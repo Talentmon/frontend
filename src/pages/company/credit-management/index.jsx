@@ -7,6 +7,7 @@ import UsageAnalytics from './components/UsageAnalytics';
 import LowBalanceAlertSettings from './components/LowBalanceAlertSettings';
 import PaymentMethods from './components/PaymentMethods';
 import Icon from 'components/AppIcon';
+import CreditCoin from 'components/ui/CreditCoin';
 import Select from 'components/ui/Select';
 import { usePaddleCheckout } from 'lib/usePaddleCheckout';
 import { useCreditBalance } from 'lib/creditBalance';
@@ -248,7 +249,7 @@ const CreditManagement = () => {
 
           <div className={styles.headR}>
             <div className={`${styles.balChip} ${isLowBalance ? styles.low : ''}`}>
-              <span className={styles.coin}></span>
+              <CreditCoin size={20} />
               <span>{currentBalance?.toLocaleString('sr-RS')}</span>
               <span className={styles.balChipUnit}>{creditWord(currentBalance)}</span>
             </div>

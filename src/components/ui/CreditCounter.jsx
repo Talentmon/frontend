@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import Icon from '../AppIcon';
+import CreditCoin from './CreditCoin';
 import { HEADER_FOCUS } from './headerStyles';
 import BuyCreditsModal from 'pages/company/candidate-search-dashboard/components/BuyCreditsModal';
 import { listPackages, packageToFrontend } from 'pages/company/credit-management/creditsApi';
@@ -31,15 +32,8 @@ const CreditCounter = () => {
           isLowBalance ? 'border-warning' : 'border-white/[0.06]'
         }`}
       >
-        <span
-          aria-hidden="true"
-          className="flex-none w-4 h-4 rounded-full"
-          style={{
-            background: isLowBalance
-              ? 'var(--color-warning)'
-              : 'radial-gradient(circle at 35% 35%, #F7C766 0%, #E6A93C 55%, #C98A1F 100%)',
-          }}
-        />
+        {/* Stays gold when the balance is low: the tray's border, the number and the warning icon say that. */}
+        <CreditCoin size={20} />
         <span className="inline-flex items-center gap-1.5 pl-1 pr-2.5">
           <span
             aria-label={`${creditBalance} credits left`}

@@ -249,7 +249,7 @@ const CreditManagement = () => {
 
           <div className={styles.headR}>
             <div className={`${styles.balChip} ${isLowBalance ? styles.low : ''}`}>
-              <CreditCoin size={20} />
+              <CreditCoin size={20} tone="light" />
               <span>{currentBalance?.toLocaleString('sr-RS')}</span>
               <span className={styles.balChipUnit}>{creditWord(currentBalance)}</span>
             </div>

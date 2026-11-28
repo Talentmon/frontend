@@ -39,6 +39,27 @@ export function getPackageBookmarkBonuses() {
   return apiClient.get('/companies/me/bookmarks/package-bonuses').then((r) => r.data);
 }
 
+/**
+ * The packages (packageToFrontend) with the bookmarks each adds — `bookmarkBonus`, lasting
+ * `bookmarkBonusMonths`. Bonuses are optional decoration: packages still load if that call fails.
+ */
+export function listPackagesWithBonuses() {
+  return Promise.all([listPackages(), getPackageBookmarkBonuses().catch(() => null)]).then(([rows, bonuses]) => {
+    const bonusById = new Map((bonuses?.packages || []).map((b) => [b.packageId, b.bookmarks]));
+    return rows.map((row) => ({
+      ...packageToFrontend(row),
+      bookmarkBonus: bonusById.get(row.id) || 0,
+      bookmarkBonusMonths: bonuses?.validMonths || 0,
+    }));
+  });
+}
+
+/** Whole-percent saving per unlock against the 1-Credit package, rounded down so it's never overstated. */
+export const savingsPercent = (pkg, base) => {
+  if (!base || pkg.id === base.id) return 0;
+  return Math.floor((1 - pkg.pricePerCredit / base.pricePerCredit) * 100 + 1e-9);
+};
+
 // ---- Balance & transactions ----
 export function getBalance() {
   return apiClient.get('/companies/me/credits/balance').then((r) => r.data);

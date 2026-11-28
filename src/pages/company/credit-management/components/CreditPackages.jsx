@@ -2,14 +2,8 @@ import React, { useEffect, useState } from 'react';
 import Icon from 'components/AppIcon';
 import { useCurrentUser } from 'lib/CurrentUserContext';
 import { creditWord } from 'utils/formatCredits';
-import { checkoutCurrencyNote, formatPrice, getPackageBookmarkBonuses, listPackages, packageToFrontend } from '../creditsApi';
+import { checkoutCurrencyNote, formatPrice, listPackagesWithBonuses, savingsPercent } from '../creditsApi';
 import styles from '../styles/credits.module.scss';
-
-/** Whole-percent saving per unlock against the 1-Credit package, rounded down so it's never overstated. */
-const savingsPercent = (pkg, base) => {
-  if (!base || pkg.id === base.id) return 0;
-  return Math.floor((1 - pkg.pricePerCredit / base.pricePerCredit) * 100 + 1e-9);
-};
 
 // The strip under the packages. Prices are VAT-inclusive in Paddle (tax_mode internal) and no card data is stored here.
 const payNotes = [
@@ -50,18 +44,8 @@ const CreditPackages = ({ onPurchase }) => {
   const currencyNote = checkoutCurrencyNote(company?.paymentCurrency);
 
   useEffect(() => {
-    // Bonuses are optional decoration — packages still render if that call fails.
-    Promise.all([listPackages(), getPackageBookmarkBonuses().catch(() => null)])
-      .then(([rows, bonuses]) => {
-        const bonusById = new Map((bonuses?.packages || []).map((b) => [b.packageId, b.bookmarks]));
-        setPackages(
-          rows.map((row) => ({
-            ...packageToFrontend(row),
-            bookmarkBonus: bonusById.get(row.id) || 0,
-            bookmarkBonusMonths: bonuses?.validMonths || 0,
-          })),
-        );
-      })
+    listPackagesWithBonuses()
+      .then(setPackages)
       .catch(() => {})
       .finally(() => setLoading(false));
   }, []);

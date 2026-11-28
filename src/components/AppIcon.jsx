@@ -1,25 +1,37 @@
 import React from 'react';
 import * as LucideIcons from 'lucide-react';
 import { HelpCircle } from 'lucide-react';
+import CartIcon from './ui/CartIcon';
+
+// Our own drawings that stand in for a lucide name everywhere in the app.
+const CUSTOM_ICONS = {
+    ShoppingCart: CartIcon,
+};
 
 function Icon({
     name,
     size = 24,
     color = "currentColor",
     className = "",
-    strokeWidth = 2,
+    strokeWidth,
     ...props
 }) {
+    const CustomIcon = CUSTOM_ICONS[name];
+    if (CustomIcon) {
+        // Its own default stroke unless the caller sets one.
+        return <CustomIcon size={size} color={color} className={className} {...(strokeWidth != null ? { strokeWidth } : {})} {...props} />;
+    }
+
     const IconComponent = LucideIcons?.[name];
 
     if (!IconComponent) {
-        return <HelpCircle size={size} color="gray" strokeWidth={strokeWidth} className={className} {...props} />;
+        return <HelpCircle size={size} color="gray" strokeWidth={strokeWidth ?? 2} className={className} {...props} />;
     }
 
     return <IconComponent
         size={size}
         color={color}
-        strokeWidth={strokeWidth}
+        strokeWidth={strokeWidth ?? 2}
         className={className}
         {...props}
     />;

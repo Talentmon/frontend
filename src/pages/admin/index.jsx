@@ -12,6 +12,7 @@ import {
   barHeight,
   companyVisual,
 } from './adminApi';
+import CartIcon from 'components/ui/CartIcon';
 import './styles.scss';
 
 const TABS = [
@@ -26,7 +27,7 @@ const TABS = [
     id: 'purchases',
     label: 'Purchases',
     icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="21" r="1" /><circle cx="18" cy="21" r="1" /><path d="M3 4h2l2 12h11l2-8H6" /></svg>
+      <CartIcon />
     ),
   },
   {
@@ -203,7 +204,7 @@ const AdminPanel = () => {
               <div className="card-h"><h3>The revenue loop</h3><span className="tag">BUY → BURN → REBUY</span></div>
               <div className="loop">
                 <div className="loop-node buy">
-                  <span className="li"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="21" r="1" /><circle cx="18" cy="21" r="1" /><path d="M3 4h2l2 12h11l2-8H6" /></svg></span>
+                  <span className="li"><CartIcon /></span>
                   <h4>Buy</h4>
                   <div className="ln">{overview?.loop?.buyRatePercent ?? '—'}%</div>
                   <div className="ll">of companies activate<br />(buy ≥ 1 pack)</div>

@@ -459,40 +459,72 @@
   /* ============================ CREDITS / PRICING ============================ */
   .price-sec { background: var(--lp-paper); }
   .tokmodel { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; margin-bottom: 56px; .chip { display: flex; align-items: center; gap: .6em; background: var(--lp-white); border: 1px solid var(--lp-line); border-radius: 99px; padding: .65em 1.1em; font-size: .9rem; font-weight: 500; color: var(--lp-ink); svg { width: 17px; height: 17px; color: var(--lp-gold-deep); } } }
-  // Five equal cards only at full width (their bonus line needs it); 3 + 2 and
-  // 2 + 2 + 1 below that, the short last row centred (see RESPONSIVE).
-  .plans { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; align-items: stretch; }
+  // Same cards as the company Purchase tab (2026-11-28 design, the landing's fonts). Five in a
+  // row where they fit, then 3 + 2, then 2 + 2 + 1, then one per row: below five the cards
+  // keep their width and the rows are centred, so a short row has room on both sides instead
+  // of stretched cards. The cards' row width decides it (container queries), not the screen.
+  // 214px holds the longest line ("€18.29 per Credit · save €671").
+  .plans-wrap { container: plans / inline-size; }
+  .plans { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+  @container plans (max-width: 1125.98px) {
+    .plans { display: flex; flex-wrap: wrap; justify-content: center; gap: 30px 14px; max-width: 670px; margin: 0 auto; } // 3 x 214 + 2 x 14
+    .plan { flex: 0 0 214px; }
+  }
+  @container plans (max-width: 669.98px) {
+    .plans { max-width: 442px; } // 2 x 214 + 14
+  }
   .plan {
-    background: var(--lp-white); border: 1px solid var(--lp-line); border-radius: var(--lp-r-lg); padding: 26px 18px 20px; display: flex; flex-direction: column; text-align: left; transition: transform .3s var(--lp-ease), box-shadow .3s;
+    position: relative; min-width: 0; display: flex; flex-direction: column; gap: 14px; padding: 20px 16px 18px; text-align: left;
+    background: var(--lp-white); border: 1px solid var(--lp-line); border-radius: 18px;
+    box-shadow: 0 1px 2px rgba(11, 26, 44, .04), 0 14px 32px -26px rgba(11, 26, 44, .3);
+    transition: transform .3s var(--lp-ease), box-shadow .3s;
+    // Hover as before the redesign.
     &:hover { transform: translateY(-4px); box-shadow: 0 26px 50px -30px rgba(11, 26, 44, .35); }
-    &.pop {
-      border-color: var(--lp-gold); box-shadow: 0 0 0 1px var(--lp-gold), 0 30px 60px -34px rgba(230, 169, 60, .55); position: relative;
-      &::before { content: "Most popular"; position: absolute; top: -13px; left: 50%; transform: translateX(-50%); background: var(--lp-gold); color: #241704; font-size: .72rem; font-weight: 700; letter-spacing: .04em; padding: .4em 1em; border-radius: 99px; font-family: 'Plus Jakarta Sans'; white-space: nowrap; }
+    &.pop { border: 1.5px solid var(--lp-gold); box-shadow: 0 1px 2px rgba(11, 26, 44, .04), 0 24px 44px -26px rgba(201, 138, 31, .6); }
+    .plan-badge {
+      position: absolute; top: -13px; left: 50%; transform: translateX(-50%); height: 26px; display: inline-flex; align-items: center; gap: 5px; padding: 0 12px;
+      border-radius: 999px; background: var(--lp-gold); color: #3B2606; font-size: .78rem; font-weight: 700; white-space: nowrap; svg { flex: none; }
     }
-    // Same card as the company Purchase tab: name + "Save N%", Credits, price box, saving, bonus, Buy.
-    .plan-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 26px; }
-    .plan-name { font-family: 'Bricolage Grotesque'; font-weight: 700; font-size: 1.15rem; color: var(--lp-ink); }
-    .plan-save-badge { flex: none; background: rgba(60, 200, 130, .13); color: #1f7a50; font-size: .72rem; font-weight: 700; padding: .3em .7em; border-radius: 99px; white-space: nowrap; }
-    .plan-credits { display: flex; align-items: baseline; gap: .4em; margin: 12px 0 14px; b { font-family: 'Bricolage Grotesque'; font-weight: 800; font-size: 3rem; line-height: 1; letter-spacing: -.02em; color: var(--lp-ink); } span { font-size: 1rem; color: var(--lp-slate); } }
-    .plan-box { background: #F2F5F8; border-radius: 12px; padding: 12px 14px; }
-    .plan-price { font-family: 'Bricolage Grotesque'; font-weight: 800; font-size: 1.6rem; line-height: 1.2; color: var(--lp-ink); }
-    .plan-unlocks { font-size: .82rem; color: var(--lp-slate); margin-top: 2px; }
-    .plan-save { display: flex; align-items: center; gap: .45em; margin: 12px 0 14px; font-size: .85rem; color: #33424f; svg { flex: none; color: #2f9e69; } }
-    // The empty line only lines cards up side by side; in a single column it's just the gap above Buy.
-    .plan-save-empty { @media (max-width: 480px) { height: 0; overflow: hidden; margin: 14px 0 0; } }
-    // Big icon beside two lines; the second starts under the number, not the "+".
-    .plan-bonus {
-      display: flex; align-items: center; justify-content: center; gap: .55em; margin-bottom: 18px; padding: .55em .6em;
-      border-radius: var(--lp-r-sm); background: rgba(230, 169, 60, .14); color: var(--lp-gold-deep);
-      font-size: .78rem; font-weight: 600; line-height: 1.4; text-align: left;
-      > span { display: flex; flex-direction: column; white-space: nowrap; }
-      svg { flex: none; }
-      .plan-bonus-indent { visibility: hidden; user-select: none; }
+    // Name + "Save N%", coin + Credits, price under a line, bonus box, Buy.
+    .plan-head { height: 24px; margin-top: 2px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .plan-name { font-family: 'Bricolage Grotesque'; font-weight: 700; font-size: 1rem; line-height: 20px; letter-spacing: 0; color: var(--lp-ink); white-space: nowrap; }
+    .plan-save-badge { flex: none; height: 24px; display: inline-flex; align-items: center; padding: 0 9px; border-radius: 999px; background: #E7F4EC; color: #1C6B45; font-size: .75rem; font-weight: 700; white-space: nowrap; }
+    .plan-credits {
+      display: flex; align-items: center; gap: 9px; margin-top: -2px;
+      b { font-family: 'Bricolage Grotesque'; font-weight: 800; font-size: 2.5rem; line-height: 44px; letter-spacing: -.035em; color: var(--lp-ink); }
+      > span:last-child { align-self: flex-end; padding-bottom: 6px; font-size: .875rem; line-height: 18px; font-weight: 500; color: #5B6573; }
     }
-    .btn { margin-top: auto; justify-content: center; width: 100%; }
+    .plan-coin {
+      position: relative; flex: none; width: 26px; height: 26px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #F9D37F 0%, var(--lp-gold) 55%, var(--lp-gold-deep) 100%); box-shadow: 0 2px 6px -2px rgba(201, 138, 31, .6);
+      &::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .55); }
+    }
+    .plan-price-block { padding-top: 14px; border-top: 1px solid #EEF0F3; }
+    &.pop .plan-price-block { border-top-color: #F1E6D0; }
+    .plan-price { font-family: 'Bricolage Grotesque'; font-weight: 800; font-size: 1.625rem; line-height: 32px; letter-spacing: -.025em; color: var(--lp-ink); }
+    .plan-sub { margin-top: 2px; font-size: .8125rem; line-height: 18px; color: #6B7482; white-space: nowrap; b { font-weight: 700; color: #1C6B45; } }
+    // Same height on every card, so the Buy buttons line up.
+    .plan-bonus { height: 56px; display: flex; align-items: center; gap: 8px; padding: 0 10px; border-radius: 12px; background: #FDF3E1; }
+    .plan-bonus-icon { flex: none; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 9px; background: var(--lp-white); color: var(--lp-gold-deep); }
+    .plan-bonus-text {
+      min-width: 0;
+      b { display: block; font-size: .84rem; line-height: 18px; font-weight: 700; color: var(--lp-ink); white-space: nowrap; }
+      span { display: block; font-size: .75rem; line-height: 16px; color: #9A6410; }
+    }
+    .plan-bonus.none {
+      background: none; border: 1px dashed #D5DAE0;
+      .plan-bonus-icon { background: #F1F3F6; color: #A0A8B3; }
+      .plan-bonus-text b { font-size: .78rem; font-weight: 600; color: #6B7482; }
+      .plan-bonus-text span { color: var(--lp-slate-2); }
+    }
+    .btn { margin-top: auto; height: 44px; padding: 0; justify-content: center; width: 100%; gap: 8px; border-radius: 12px; font-size: .9rem; font-weight: 700; }
+    .btn-ghost { background: var(--lp-white); border: 1px solid #DDE1E6; }
+    // No shadow on hover (the gold buttons elsewhere on the page get a bigger glow).
+    .btn-gold { color: var(--lp-ink); &:hover { box-shadow: none; } }
+    // Hover as before the redesign (the gold one lifts like every gold button on the page).
     .btn-ghost:hover { border-color: var(--lp-gold-deep); background: rgba(230, 169, 60, .1); color: var(--lp-gold-deep); }
     // "Buy now" on one column: the demo balance is far up the page, so the card confirms it.
-    .plan-added { display: flex; align-items: center; justify-content: center; gap: .4em; margin-top: 10px; font-size: .8rem; font-weight: 600; color: #1f7a50; svg { flex: none; } }
+    .plan-added { display: flex; align-items: center; justify-content: center; gap: .4em; margin-top: -4px; font-size: .8rem; font-weight: 600; color: #1f7a50; svg { flex: none; } }
   }
   .price-incl { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 38px; > span { font-family: 'JetBrains Mono', monospace; font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--lp-slate); } em { font-style: normal; font-weight: 600; font-size: .86rem; color: #33424f; background: var(--lp-white); border: 1px solid var(--lp-line); border-radius: 99px; padding: .5em 1em; display: inline-flex; align-items: center; gap: .45em; svg { width: 15px; height: 15px; color: var(--lp-gold-deep); } } }
   .price-note { text-align: center; font-family: 'JetBrains Mono', monospace; font-size: .78rem; color: var(--lp-slate); margin-top: 28px; letter-spacing: .02em; }
@@ -571,12 +603,6 @@
   @media (max-width: 1080px) {
     .an-facts { grid-template-columns: repeat(2, 1fr); }
   }
-  // Three a row: 3 + 2, the two centred (six tracks, every card spans two).
-  @media (min-width: 961px) and (max-width: 1180px) {
-    .plans { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-    .plan { grid-column: span 2; }
-    .plan:nth-child(4) { grid-column: 2 / span 2; }
-  }
   @media (max-width: 960px) {
     // minmax(0, …): the unlocked demo card's long LinkedIn line would otherwise widen the column past the screen.
     .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 48px; }
@@ -586,17 +612,12 @@
     .nav-cta { margin-left: auto; }
     .nav-in .pnm-toggle { display: flex; }
     .steps { grid-template-columns: 1fr 1fr; }
-    .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 560px; margin: 0 auto; }
     .foot-grid { grid-template-columns: 1fr 1fr; }
     .ba { grid-template-columns: 1fr; gap: 24px; }
     .ba-card.after, .ba-mid { position: static; }
     .ba-mid { padding: 4px 0; }
     .ba-arrow { transform: rotate(90deg); }
     .ba-cost { transform: none; }
-  }
-  // Two a row: the fifth card centred under the four.
-  @media (min-width: 481px) and (max-width: 960px) {
-    .plan:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 9px); }
   }
   // Phones: the headline first, the demo card under it.
   @media (max-width: 767px) {
@@ -623,7 +644,6 @@
   }
   @media (max-width: 480px) {
     .steps { grid-template-columns: 1fr; }
-    .plans { grid-template-columns: minmax(0, 1fr); max-width: 340px; }
     .foot-grid { grid-template-columns: 1fr 1fr; gap: 30px; }
     .hero-points { gap: 1.1rem; }
     .ba-head, .ba-body, .ba-foot { padding-left: 18px; padding-right: 18px; }

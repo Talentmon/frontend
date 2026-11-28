@@ -8,14 +8,19 @@ import SalaryNetGross from '../SalaryNetGross';
 import './styles.scss';
 
 // Same cards as the company Purchase tab, in EUR. Kept in step by hand with the
-// packages in backend/prisma/seed.ts; bonus bookmarks last 6 months.
+// packages in backend/prisma/seed.ts (bonus bookmarks last 6 months). Prices are
+// whole euros; per Credit, "Save N%" and "save €X" are worked out from them.
 const PLANS = [
-  { name: 'Buy 1', credits: 1, price: '€25', perUnlock: '€25.00' },
-  { name: 'Starter', credits: 10, price: '€199', perUnlock: '€19.90', save: 20 },
-  { name: 'Growth', credits: 30, price: '€569', perUnlock: '€18.97', save: 24, bonus: 5, popular: true },
-  { name: 'Scale', credits: 50, price: '€929', perUnlock: '€18.58', save: 25, bonus: 10 },
-  { name: 'Agency', credits: 100, price: '€1,829', perUnlock: '€18.29', save: 26, bonus: 20 },
+  { name: 'Buy 1', credits: 1, price: 25 },
+  { name: 'Starter', credits: 10, price: 199 },
+  { name: 'Growth', credits: 30, price: 569, bonus: 5, popular: true },
+  { name: 'Scale', credits: 50, price: 929, bonus: 10 },
+  { name: 'Agency', credits: 100, price: 1829, bonus: 20 },
 ];
+const BASE_PER_CREDIT = PLANS[0].price / PLANS[0].credits;
+const BONUS_MONTHS = 6;
+const FIRST_BONUS_CREDITS = PLANS.find((plan) => plan.bonus).credits;
+const eur = (amount, cents = false) => `€${amount.toLocaleString('en-US', { minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: cents ? 2 : 0 })}`;
 
 // The Hire tracking stages on a Purchased card.
 const STATUS_OPTIONS = [
@@ -827,55 +832,61 @@ const LandingPage = () => {
               <span className="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><rect x="2" y="5" width="20" height="14" rx="2" /><line x1="2" y1="10" x2="22" y2="10" /></svg>No subscription required</span>
               <span className="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" strokeLinecap="round" /></svg>Credits never expire</span>
             </div>
-            <div className="plans">
-              {PLANS.map((plan) => (
-                <div key={plan.name} className={`plan fx${plan.popular ? ' pop' : ''}`}>
-                  <div className="plan-head">
-                    <span className="plan-name">{plan.name}</span>
-                    {plan.save && <span className="plan-save-badge">Save {plan.save}%</span>}
-                  </div>
-                  <div className="plan-credits">
-                    <b>{plan.credits}</b>
-                    <span>{plan.credits === 1 ? 'Credit' : 'Credits'}</span>
-                  </div>
-                  <div className="plan-box">
-                    <div className="plan-price">{plan.price}</div>
-                    <div className="plan-unlocks">{plan.perUnlock} per unlock</div>
-                  </div>
-                  {/* Kept even when empty so every card's bonus and button line up. */}
-                  <div className={`plan-save${plan.save ? '' : ' plan-save-empty'}`}>
-                    {plan.save ? (
-                      <>
-                        <Icon name="Check" size={16} />
-                        Save {plan.save}% vs Buy 1
-                      </>
-                    ) : ' '}
-                  </div>
-                  {plan.bonus && (
-                    <div className="plan-bonus">
-                      <Icon name="Bookmark" size={20} />
-                      <span>
-                        <span>+{plan.bonus} bonus bookmarks</span>
-                        {/* An invisible "+" so this line starts under the number, not the sign. */}
-                        <span><span className="plan-bonus-indent" aria-hidden="true">+</span>for 6 months</span>
-                      </span>
-                    </div>
-                  )}
-                  <a
-                    href="#heroBalance"
-                    onClick={(e) => { e.preventDefault(); handleBuyCredits(plan); }}
-                    className={`btn ${plan.popular ? 'btn-gold' : 'btn-ghost'}`}
-                  >
-                    <Icon name="ShoppingCart" size={16} />Buy now
-                  </a>
-                  {added?.plan === plan.name && (
-                    <p className="plan-added" role="status">
-                      <Icon name="Check" size={14} />
-                      +{plan.credits} {plan.credits === 1 ? 'Credit' : 'Credits'} · demo balance {added.balance}
-                    </p>
-                  )}
-                </div>
-              ))}
+            <div className="plans-wrap">
+              <div className="plans">
+                {PLANS.map((plan) => {
+                  const perCredit = plan.price / plan.credits;
+                  // Whole-percent saving per Credit against Buy 1, rounded down; and what the same Credits would cost one by one, less this price.
+                  const save = plan.credits === 1 ? 0 : Math.floor((1 - perCredit / BASE_PER_CREDIT) * 100 + 1e-9);
+                  const saved = plan.credits === 1 ? 0 : Math.round(BASE_PER_CREDIT * plan.credits - plan.price);
+                  const word = plan.credits === 1 ? 'Credit' : 'Credits';
+                  return (
+                    <article key={plan.name} className={`plan fx${plan.popular ? ' pop' : ''}`} aria-label={`${plan.name}: ${plan.credits} ${word} for ${eur(plan.price)}`}>
+                      {plan.popular && <span className="plan-badge"><Icon name="Star" size={12} fill="currentColor" />Most popular</span>}
+                      <div className="plan-head">
+                        <h3 className="plan-name">{plan.name}</h3>
+                        {save > 0 && <span className="plan-save-badge">Save {save}%</span>}
+                      </div>
+                      <p className="plan-credits">
+                        <span className="plan-coin" aria-hidden="true" />
+                        <b>{plan.credits}</b>
+                        <span>{word}</span>
+                      </p>
+                      <div className="plan-price-block">
+                        <p className="plan-price">{eur(plan.price)}</p>
+                        <p className="plan-sub">
+                          {saved > 0 ? <>{eur(perCredit, true)} per Credit · <b>save {eur(saved)}</b></> : 'Pay as you go'}
+                        </p>
+                      </div>
+                      {/* Every card has the box, so the Buy buttons line up; without a bonus it says where bonuses start. */}
+                      {plan.bonus ? (
+                        <div className="plan-bonus">
+                          <span className="plan-bonus-icon"><Icon name="Bookmark" size={15} strokeWidth={2.2} /></span>
+                          <span className="plan-bonus-text"><b>+{plan.bonus} bookmarks</b><span>Bonus for {BONUS_MONTHS} months</span></span>
+                        </div>
+                      ) : (
+                        <div className="plan-bonus none">
+                          <span className="plan-bonus-icon"><Icon name="Bookmark" size={15} strokeWidth={2.2} /></span>
+                          <span className="plan-bonus-text"><b>No bookmark bonus</b><span>From {FIRST_BONUS_CREDITS} Credits</span></span>
+                        </div>
+                      )}
+                      <a
+                        href="#heroBalance"
+                        onClick={(e) => { e.preventDefault(); handleBuyCredits(plan); }}
+                        className={`btn ${plan.popular ? 'btn-gold' : 'btn-ghost'}`}
+                      >
+                        <Icon name="CreditCard" size={17} />Buy now
+                      </a>
+                      {added?.plan === plan.name && (
+                        <p className="plan-added" role="status">
+                          <Icon name="Check" size={14} />
+                          +{plan.credits} {word} · demo balance {added.balance}
+                        </p>
+                      )}
+                    </article>
+                  );
+                })}
+              </div>
             </div>
             <div className="price-incl fx">
               <span>Every package includes</span>

@@ -1,6 +1,7 @@
 import React from 'react';
 
-// Two stacked coin piles (the Talentmon navbar design), drawn like a lucide icon.
+// Two coins, the front one with a rim (the 2026-11-28 "Two coins" navbar
+// design), drawn like a lucide icon.
 const CreditsIcon = ({ size = 16, strokeWidth = 2, className = '' }) => (
   <svg
     aria-hidden="true"
@@ -14,10 +15,9 @@ const CreditsIcon = ({ size = 16, strokeWidth = 2, className = '' }) => (
     strokeLinejoin="round"
     className={`flex-none ${className}`}
   >
-    <ellipse cx="9" cy="8" rx="5.5" ry="3" />
-    <path d="M3.5 8v4c0 1.7 2.5 3 5.5 3" />
-    <ellipse cx="15" cy="14" rx="5.5" ry="3" />
-    <path d="M9.5 14v3c0 1.7 2.5 3 5.5 3s5.5-1.3 5.5-3v-3" />
+    <circle cx="9.5" cy="14.5" r="6.5" />
+    <circle cx="9.5" cy="14.5" r="2.6" />
+    <path d="M8.1 8.1A6.5 6.5 0 1 1 15.9 15.9" />
   </svg>
 );
 

@@ -24,7 +24,6 @@ import {
   listBookmarkIds,
   createBookmark,
   removeBookmark,
-  listCreditPackages,
 } from './candidateSearchApi';
 
 const UNLOCK_COST = 1;
@@ -124,7 +123,6 @@ const CandidateSearchDashboard = () => {
 
   const [bookmarksById, setBookmarksById] = useState({});
   const { balance: credits } = useCreditBalance();
-  const [creditPackages, setCreditPackages] = useState([]);
 
   const [unlockTarget, setUnlockTarget] = useState(null);
   const [isBuyOpen, setIsBuyOpen] = useState(false);
@@ -338,12 +336,7 @@ const CandidateSearchDashboard = () => {
     }
   };
 
-  const handleOpenBuyCredits = () => {
-    setIsBuyOpen(true);
-    if (creditPackages.length === 0) {
-      listCreditPackages().then(setCreditPackages).catch(() => {});
-    }
-  };
+  const handleOpenBuyCredits = () => setIsBuyOpen(true);
 
   // Clear all in the sidebar searches right away, with no filters.
   const handleClearFilters = () => {
@@ -531,8 +524,6 @@ const CandidateSearchDashboard = () => {
         {/* Buy credits modal */}
         {isBuyOpen && (
           <BuyCreditsModal
-            balance={credits}
-            packages={creditPackages}
             onClose={() => setIsBuyOpen(false)}
             onPurchased={({ credited }) => {
               showToast(credited ? 'Credits added to your balance!' : 'Payment confirmed — credits are on their way.');

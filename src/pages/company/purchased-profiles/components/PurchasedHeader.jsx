@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from 'components/AppIcon';
 import BuyCreditsModal from '../../candidate-search-dashboard/components/BuyCreditsModal';
-import { listPackages, packageToFrontend } from '../../credit-management/creditsApi';
 import { useCreditBalance } from 'lib/creditBalance';
 import styles from '../styles/purchased.module.scss';
 
@@ -20,14 +19,8 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const PurchasedHeader = ({ analytics }) => {
   const { balance, lowBalanceThreshold } = useCreditBalance();
   const [buyOpen, setBuyOpen] = useState(false);
-  const [packages, setPackages] = useState([]);
 
-  const openBuy = () => {
-    setBuyOpen(true);
-    if (!packages.length) {
-      listPackages().then((rows) => setPackages(rows.map(packageToFrontend))).catch(() => {});
-    }
-  };
+  const openBuy = () => setBuyOpen(true);
 
   const {
     profilesUnlocked: total,
@@ -138,7 +131,7 @@ const PurchasedHeader = ({ analytics }) => {
         </Link>
       </div>
 
-      {buyOpen && <BuyCreditsModal balance={balance} packages={packages} onClose={() => setBuyOpen(false)} />}
+      {buyOpen && <BuyCreditsModal onClose={() => setBuyOpen(false)} />}
     </header>
   );
 };

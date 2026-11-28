@@ -3,24 +3,15 @@ import Icon from '../AppIcon';
 import CreditCoin from './CreditCoin';
 import { HEADER_FOCUS } from './headerStyles';
 import BuyCreditsModal from 'pages/company/candidate-search-dashboard/components/BuyCreditsModal';
-import { listPackages, packageToFrontend } from 'pages/company/credit-management/creditsApi';
 import { useCreditBalance } from 'lib/creditBalance';
 
 const CreditCounter = () => {
   const { balance: creditBalance, lowBalanceThreshold } = useCreditBalance();
-  const [packages, setPackages] = useState([]);
   const [showPurchaseModal, setShowPurchaseModal] = useState(false);
 
   const isLowBalance = creditBalance <= lowBalanceThreshold;
 
-  const handlePurchaseClick = () => {
-    setShowPurchaseModal(true);
-    if (packages.length === 0) {
-      listPackages()
-        .then((rows) => setPackages(rows.map(packageToFrontend)))
-        .catch(() => {});
-    }
-  };
+  const handlePurchaseClick = () => setShowPurchaseModal(true);
 
   return (
     <>
@@ -59,11 +50,7 @@ const CreditCounter = () => {
       </div>
 
       {showPurchaseModal && (
-        <BuyCreditsModal
-          balance={creditBalance}
-          packages={packages}
-          onClose={() => setShowPurchaseModal(false)}
-        />
+        <BuyCreditsModal onClose={() => setShowPurchaseModal(false)} />
       )}
     </>
   );

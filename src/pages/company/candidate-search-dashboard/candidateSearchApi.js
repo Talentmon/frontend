@@ -281,20 +281,6 @@ export function deleteNote(noteId) {
   return apiClient.delete(`/companies/me/notes/${noteId}`).then((r) => r.data);
 }
 
-// ---- Credits ----
-export function listCreditPackages() {
-  return apiClient.get('/companies/me/credits/packages').then((r) =>
-    r.data.map((p) => ({
-      id: p.id,
-      credits: p.credits,
-      price: p.priceCents / 100,
-      currency: p.currency,
-      pricePerCredit: p.priceCents / 100 / p.credits,
-      popular: p.popular,
-    }))
-  );
-}
-
 // ---- Saved filters ----
 export function listSavedFilters() {
   return apiClient.get('/companies/me/saved-search-filters').then((r) => r.data);

@@ -18,16 +18,26 @@ const payNotes = [
   { icon: 'Infinity', chip: 'chipAmber', title: 'Credits never expire', text: 'Use them whenever you need them.' },
 ];
 
+// What costs nothing, as pills in the green "Always free" box.
+const FREE_THINGS = ['Search', 'Filters', 'CV previews', 'Bookmarks', 'Notes'];
+
+// The gold coin beside Credit amounts.
+const Coin = ({ big = false }) => <span className={`${styles.pkgCoin} ${big ? styles.pkgCoinBig : ''}`} aria-hidden="true" />;
+
 // What a Credit pays for on the left, what costs nothing on the right.
 const PackagesHead = () => (
   <div className={styles.pkgsHead}>
     <div className={styles.pkgsTitle}>
       <h2>Choose a Credits package</h2>
-      <p><b>1 Credit unlocks one candidate</b>: full profile with contact details.</p>
+      <p><Coin /><span><b>1 Credit unlocks one candidate</b>: full profile with contact details.</span></p>
     </div>
     <div className={styles.pkgsFree}>
-      <Icon name="CheckCircle2" size={18} />
-      <span>Searching, filtering, CV previews, bookmarking and notes are <b>free</b>.</span>
+      <p className={styles.pkgsFreeLabel}><Icon name="Gift" size={17} />Always free</p>
+      <ul>
+        {FREE_THINGS.map((thing) => (
+          <li key={thing}><Icon name="Check" size={12} strokeWidth={2.8} />{thing}</li>
+        ))}
+      </ul>
     </div>
   </div>
 );
@@ -66,65 +76,83 @@ const CreditPackages = ({ onPurchase }) => {
   }
 
   const basePackage = packages.find((pkg) => pkg.credits === 1);
+  // The smallest package with a bonus, for the cards without one ("From 30 Credits").
+  const firstBonus = packages.filter((pkg) => pkg.bookmarkBonus > 0).sort((a, b) => a.credits - b.credits)[0];
 
   return (
     <div>
       <PackagesHead />
 
-      <div className={styles.pkgs} style={{ '--pkg-count': packages.length }}>
-        {packages.map((pkg) => {
-          const savings = savingsPercent(pkg, basePackage);
-          return (
-            <div key={pkg.id} className={`${styles.pkg} ${pkg.popular ? styles.pop : ''}`}>
-              {pkg.popular && (
-                <div className={styles.pkgBadge}>Most popular</div>
-              )}
-
-              <div className={styles.pkgHead}>
-                <span className={styles.pkgName}>{pkg.name}</span>
-                {savings > 0 && <span className={styles.pkgSaveBadge}>Save {savings}%</span>}
-              </div>
-
-              <div className={styles.pkgBig}>
-                <b>{pkg.credits}</b>
-                <span>{creditWord(pkg.credits)}</span>
-              </div>
-
-              <div className={styles.pkgBox}>
-                <div className={styles.pkgPrice}>{formatPrice(pkg.price, pkg.currency)}</div>
-                <div className={styles.pkgPriceSub}>{formatPrice(pkg.pricePerCredit, pkg.currency, { cents: true })} per unlock</div>
-              </div>
-
-              {/* Kept even when empty so every card's bonus and button line up. */}
-              <div className={`${styles.pkgSavings} ${savings > 0 ? '' : styles.pkgSavingsEmpty}`}>
-                {savings > 0 ? (
-                  <>
-                    <Icon name="Check" size={16} />
-                    Save {savings}% vs {basePackage.name}
-                  </>
-                ) : ' '}
-              </div>
-
-              {pkg.bookmarkBonus > 0 && (
-                <div className={styles.pkgBonus}>
-                  <Icon name="Bookmark" size={20} />
-                  <span>
-                    <span>+{pkg.bookmarkBonus} bonus bookmarks</span>
-                    {/* An invisible "+" so this line starts under the number, not the sign. */}
-                    <span><span className={styles.pkgBonusIndent} aria-hidden="true">+</span>for {pkg.bookmarkBonusMonths} months</span>
-                  </span>
-                </div>
-              )}
-
-              <button
-                className={`${styles.pkgBtn} ${pkg.popular ? styles.pop : ''}`}
-                onClick={() => onPurchase(pkg)}
+      <div className={styles.pkgsWrap}>
+        <div className={styles.pkgs} style={{ '--pkg-count': packages.length }}>
+          {packages.map((pkg) => {
+            const savings = savingsPercent(pkg, basePackage);
+            // What the same Credits would cost one by one, less this package's price.
+            const saved = basePackage && pkg.id !== basePackage.id
+              ? Math.round(basePackage.pricePerCredit * pkg.credits - pkg.price)
+              : 0;
+            const price = formatPrice(pkg.price, pkg.currency);
+            return (
+              <article
+                key={pkg.id}
+                className={`${styles.pkg} ${pkg.popular ? styles.pop : ''}`}
+                aria-label={`${pkg.name}: ${pkg.credits} ${creditWord(pkg.credits)} for ${price}`}
               >
-                <Icon name="ShoppingCart" size={16} />Buy now
-              </button>
-            </div>
-          );
-        })}
+                {pkg.popular && (
+                  <span className={styles.pkgBadge}><Icon name="Star" size={12} fill="currentColor" />Most popular</span>
+                )}
+
+                <div className={styles.pkgHead}>
+                  <h3 className={styles.pkgName}>{pkg.name}</h3>
+                  {savings > 0 && <span className={styles.pkgSaveBadge}>Save {savings}%</span>}
+                </div>
+
+                <p className={styles.pkgBig}>
+                  <Coin big />
+                  <b>{pkg.credits}</b>
+                  <span>{creditWord(pkg.credits)}</span>
+                </p>
+
+                <div className={styles.pkgPriceBlock}>
+                  <p className={styles.pkgPrice}>{price}</p>
+                  <p className={styles.pkgPriceSub}>
+                    {saved > 0 ? (
+                      <>{formatPrice(pkg.pricePerCredit, pkg.currency, { cents: true })} per Credit · <b>save {formatPrice(saved, pkg.currency)}</b></>
+                    ) : 'Pay as you go'}
+                  </p>
+                </div>
+
+                {/* Every card has the box, so the Buy buttons line up; without a bonus it says where bonuses start. */}
+                {firstBonus && (pkg.bookmarkBonus > 0 ? (
+                  <div className={styles.pkgBonus}>
+                    <span className={styles.pkgBonusIcon}><Icon name="Bookmark" size={15} strokeWidth={2.2} /></span>
+                    <span className={styles.pkgBonusText}>
+                      <b>+{pkg.bookmarkBonus} bookmarks</b>
+                      <span>Bonus for {pkg.bookmarkBonusMonths} months</span>
+                    </span>
+                  </div>
+                ) : (
+                  <div className={`${styles.pkgBonus} ${styles.pkgBonusNone}`}>
+                    <span className={styles.pkgBonusIcon}><Icon name="Bookmark" size={15} strokeWidth={2.2} /></span>
+                    <span className={styles.pkgBonusText}>
+                      <b>No bookmark bonus</b>
+                      <span>From {firstBonus.credits} {creditWord(firstBonus.credits)}</span>
+                    </span>
+                  </div>
+                ))}
+
+                <button
+                  type="button"
+                  className={`${styles.pkgBtn} ${pkg.popular ? styles.pop : ''}`}
+                  onClick={() => onPurchase(pkg)}
+                >
+                  {/* A card, not a cart: Buy now goes straight to payment (Paddle), there is no cart step. */}
+                  <Icon name="CreditCard" size={17} />Buy now
+                </button>
+              </article>
+            );
+          })}
+        </div>
       </div>
 
       {currencyNote && <p className={styles.pkgsNote}>* {currencyNote}</p>}

@@ -611,21 +611,53 @@ $ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 // ===== Buy packages =====
-// Below the page's full content width (1180px) the packages turn into full-width rows —
-// five cards only fit their bonus line at full width.
-$pkg-rows: 1179px;
+// Cards from the 2026-11-28 design, in the app's fonts. Five in a row where they
+// fit (the page's full width), then 3 + 2, then 2 + 2 + 1, then one per row.
+// Below five the cards keep their width and the rows are centred, so a short
+// row has the same room on both sides instead of stretched cards.
+// 216px holds the longest line ("€18.29 per Credit · save €671") in Inter, and five of them
+// with their gaps are exactly the page's full content width (1136px).
+$pkg-w: 216px;
+$pkg-gap: 14px;
 
-// Title and what a Credit buys beside the green "free" note, one divider under both.
+// The gold coin beside Credit amounts (a gradient disc with a thin inner ring).
+.pkgCoin {
+  position: relative;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f9d37f 0%, $gold 55%, $gold-deep 100%);
+  box-shadow: 0 2px 6px -2px rgba(201, 138, 31, 0.6);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+  }
+}
+
+.pkgCoinBig {
+  width: 26px;
+  height: 26px;
+
+  &::after {
+    inset: 4px;
+    border-width: 1.5px;
+  }
+}
+
+// Title and what a Credit buys on the left, the green "Always free" box on the right.
 .pkgsHead {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: 14px 24px;
-  padding: 6px 0 20px;
-  border-bottom: 1px solid $line;
+  gap: 16px 24px;
   // Room for the "Most popular" badge that sticks out above its card.
-  margin-bottom: 30px;
+  margin-bottom: 36px;
 }
 
 .pkgsTitle {
@@ -634,17 +666,21 @@ $pkg-rows: 1179px;
 
   h2 {
     font-family: "Bricolage Grotesque", sans-serif;
-    font-size: 1.5rem;
+    font-size: 1.625rem;
     font-weight: 700;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.015em;
     line-height: 1.25;
     color: $ink;
-    margin-bottom: 3px;
   }
 
   p {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
     font-size: 0.9rem;
-    color: $slate;
+    line-height: 1.4;
+    color: #5b6573;
 
     b {
       font-weight: 700;
@@ -654,185 +690,248 @@ $pkg-rows: 1179px;
 }
 
 .pkgsFree {
+  flex: none;
+  max-width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 10px 10px 14px;
+  background: #edf7f1;
+  border: 1px solid #d3ebdd;
+  border-radius: 14px;
+
+  ul {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+  }
+
+  li {
+    height: 26px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0 10px 0 8px;
+    border-radius: 999px;
+    background: $white;
+    color: #1c6b45;
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+
+    svg {
+      flex: none;
+      color: #2e9e63;
+    }
+  }
+}
+
+.pkgsFreeLabel {
   display: flex;
   align-items: center;
-  gap: 0.6em;
-  background: $green-bg;
-  border: 1px solid $green-bd;
-  border-radius: $r-md;
-  padding: 0.7em 1em;
-  color: #1f6e4a;
-  font-size: 0.86rem;
-  line-height: 1.45;
+  gap: 8px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #1c6b45;
+  white-space: nowrap;
 
   svg {
-    color: $green;
     flex: none;
+    color: #2e9e63;
   }
-  b {
-    font-weight: 700;
-  }
+}
 
-  @media (max-width: $pkg-rows) {
-    flex-basis: 100%;
-  }
+// The cards' row width decides the layout (container queries below), not the screen.
+.pkgsWrap {
+  container: pkgs / inline-size;
 }
 
 .pkgs {
   display: grid;
-  // All packages on one row; --pkg-count is the number of active packages.
+  // Five in a row: --pkg-count is the number of active packages.
   grid-template-columns: repeat(var(--pkg-count, 5), minmax(0, 1fr));
-  gap: 14px;
+  gap: $pkg-gap;
+}
 
-  @media (max-width: $pkg-rows) {
-    grid-template-columns: 1fr;
-    gap: 12px;
+// Too narrow for five: fixed-width cards in centred rows. Three a row first (3 + 2) ...
+@container pkgs (max-width: #{5 * $pkg-w + 4 * $pkg-gap - 0.02px}) {
+  .pkgs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 30px $pkg-gap; // rows apart enough for the "Most popular" badge
+    max-width: 3 * $pkg-w + 2 * $pkg-gap;
+    margin: 0 auto;
+  }
+
+  .pkg {
+    flex: 0 0 $pkg-w;
   }
 }
 
-// Rows only between phone and full width; on a phone the packages are full-width cards again.
-$pkg-rows-mq: "(min-width: 561px) and (max-width: #{$pkg-rows})";
+// ... then two a row (2 + 2 + 1); below two, one per row.
+@container pkgs (max-width: #{3 * $pkg-w + 2 * $pkg-gap - 0.02px}) {
+  .pkgs {
+    max-width: 2 * $pkg-w + $pkg-gap;
+  }
+}
 
 .pkg {
-  background: $white;
-  border: 2px solid $line;
-  border-radius: $r-lg;
-  padding: 26px 18px 20px;
-  display: grid;
-  grid-template-areas: "head" "big" "box" "save" "bonus" "btn";
-  // The bonus row takes the slack, so every Buy button sits at the bottom.
-  grid-template-rows: auto auto auto auto 1fr auto;
-  text-align: left;
   position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 16px 18px;
+  background: $white;
+  border: 1px solid $line;
+  border-radius: $r-lg;
+  box-shadow:
+    0 1px 2px rgba(11, 26, 44, 0.04),
+    0 14px 32px -26px rgba(11, 26, 44, 0.3);
+  text-align: left;
   transition:
     transform 0.25s $ease,
     box-shadow 0.25s,
     border-color 0.2s;
 
+  // Hover as before the redesign: lifted, the same shadow, and a 2px soft-gold outline. The
+  // border is 1px now, so a 1px ring outside makes up the other pixel (nothing moves).
   &:hover {
     transform: translateY(-3px);
-    box-shadow: 0 24px 44px -30px rgba(11, 26, 44, 0.4);
+    box-shadow:
+      0 0 0 1px rgba(230, 169, 60, 0.5),
+      0 24px 44px -30px rgba(11, 26, 44, 0.4);
     border-color: rgba(230, 169, 60, 0.5);
   }
 
   &.pop {
-    border-color: $gold;
-    box-shadow: 0 0 0 1px $gold;
-    background: rgba(230, 169, 60, 0.04);
+    border: 1.5px solid $gold;
+    box-shadow:
+      0 1px 2px rgba(11, 26, 44, 0.04),
+      0 24px 44px -26px rgba(201, 138, 31, 0.6);
   }
 
-  // Row: name, Credits and bonus on the left; price box and saving in the middle; Buy on the right.
-  @media #{$pkg-rows-mq} {
-    grid-template-columns: minmax(0, 1fr) 210px auto;
-    grid-template-areas:
-      "head  box  btn"
-      "big   box  btn"
-      "bonus save btn";
-    grid-template-rows: auto;
-    column-gap: 24px;
-    row-gap: 6px;
-    align-items: center;
-    padding: 20px 22px;
+  p {
+    margin: 0;
   }
 }
 
 .pkgBadge {
   position: absolute;
-  top: -12px;
+  top: -13px;
   left: 50%;
   transform: translateX(-50%);
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 12px;
+  border-radius: 999px;
   background: $gold;
-  color: #241704;
-  font-size: 0.68rem;
+  color: #3b2606;
+  font-size: 0.78rem;
   font-weight: 700;
-  padding: 0.35em 0.9em;
-  border-radius: 99px;
   white-space: nowrap;
 
-  @media #{$pkg-rows-mq} {
-    left: 20px;
-    transform: none;
+  svg {
+    flex: none;
   }
 }
 
 // Name on the left, "Save N%" pill on the right.
 .pkgHead {
-  grid-area: head;
+  height: 24px;
+  margin-top: 2px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 26px;
-
-  @media #{$pkg-rows-mq} {
-    justify-content: flex-start;
-    gap: 12px;
-  }
 }
 
 .pkgName {
   font-family: "Bricolage Grotesque", sans-serif;
-  font-size: 1.15rem;
+  font-size: 1rem;
   font-weight: 700;
+  line-height: 20px;
   color: $ink;
+  white-space: nowrap;
 }
 
 .pkgSaveBadge {
   flex: none;
-  background: $green-bg;
-  color: #1f7a50;
-  font-size: 0.72rem;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: #e7f4ec;
+  color: #1c6b45;
+  font-size: 0.75rem;
   font-weight: 700;
-  padding: 0.3em 0.7em;
-  border-radius: 99px;
   white-space: nowrap;
 }
 
-// The headline: how many Credits.
-.pkgBig {
-  grid-area: big;
+// The headline: coin, how many Credits, the word.
+.pkgs .pkgBig {
   display: flex;
-  align-items: baseline;
-  gap: 0.4em;
-  margin: 12px 0 14px;
+  align-items: center;
+  gap: 9px;
+  margin-top: -2px;
 
   b {
     font-family: "Bricolage Grotesque", sans-serif;
+    font-size: 2.5rem;
     font-weight: 800;
-    font-size: 3rem;
-    line-height: 1;
-    letter-spacing: -0.02em;
+    line-height: 44px;
+    letter-spacing: -0.035em;
     color: $ink;
   }
 
-  span {
-    font-size: 1rem;
-    color: $slate;
-  }
-
-  @media #{$pkg-rows-mq} {
-    margin: 0;
-
-    b {
-      font-size: 2.2rem;
-    }
+  > span:last-child {
+    align-self: flex-end;
+    padding-bottom: 6px;
+    font-size: 0.875rem;
+    line-height: 18px;
+    font-weight: 500;
+    color: #5b6573;
   }
 }
 
-// Grey box: what the package costs.
-.pkgBox {
-  grid-area: box;
-  background: #f2f5f8;
-  border-radius: 12px;
-  padding: 12px 14px;
+// Price under a thin line, then per Credit and the saving (or "Pay as you go").
+.pkgPriceBlock {
+  padding-top: 14px;
+  border-top: 1px solid #eef0f3;
+
+  .pop & {
+    border-top-color: #f1e6d0;
+  }
 }
 
 .pkgPrice {
   font-family: "Bricolage Grotesque", sans-serif;
+  font-size: 1.625rem;
   font-weight: 800;
-  font-size: 1.6rem;
-  line-height: 1.2;
+  line-height: 32px;
+  letter-spacing: -0.025em;
   color: $ink;
+}
+
+.pkgs .pkgPriceSub {
+  margin-top: 2px;
+  font-size: 0.8125rem;
+  line-height: 18px;
+  color: #6b7482;
+  white-space: nowrap;
+
+  b {
+    font-weight: 700;
+    color: #1c6b45;
+  }
 }
 
 // One note under the packages: the currency Paddle charges at checkout.
@@ -844,114 +943,95 @@ $pkg-rows-mq: "(min-width: 561px) and (max-width: #{$pkg-rows})";
   text-align: center;
 }
 
-.pkgPriceSub {
-  font-size: 0.82rem;
-  color: $slate;
-  margin-top: 2px;
-}
-
-// "✓ Save N% vs Buy 1" under the price box.
-.pkgSavings {
-  grid-area: save;
+// Bonus bookmarks (gold), or a dashed "No bookmark bonus" saying where they start.
+// Same height on every card, so the Buy buttons line up.
+.pkgBonus {
+  height: 56px;
   display: flex;
   align-items: center;
-  gap: 0.45em;
-  margin: 12px 0 14px;
-  font-size: 0.85rem;
-  color: #33424f;
-
-  svg {
-    flex: none;
-    color: $green;
-  }
-
-  @media #{$pkg-rows-mq} {
-    margin: 0;
-  }
+  gap: 8px;
+  padding: 0 10px; // "No bookmark bonus" only just fits a 216px card
+  border-radius: 12px;
+  background: #fdf3e1;
 }
 
-// The empty line only lines cards up side by side: gone in rows, just a gap above Buy on a phone.
-.pkgSavingsEmpty {
-  @media #{$pkg-rows-mq} {
-    display: none;
-  }
-
-  @media (max-width: 560px) {
-    height: 0;
-    overflow: hidden;
-    margin: 14px 0 0;
-  }
-}
-
-// Bonus bookmarks a package adds (same for every company size): a big icon
-// beside two lines, the second starting under the number rather than the "+".
-.pkgBonus {
-  grid-area: bonus;
-  align-self: start;
-  width: 100%;
+.pkgBonusIcon {
+  flex: none;
+  width: 28px;
+  height: 28px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.55em;
-  background: $amber-bg;
+  border-radius: 9px;
+  background: $white;
   color: $gold-deep;
-  border-radius: $r-sm;
-  padding: 0.55em 0.7em;
-  margin-bottom: 18px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  line-height: 1.4;
-  text-align: left;
+}
 
-  > span {
-    display: flex;
-    flex-direction: column;
+.pkgBonusText {
+  min-width: 0;
+
+  b {
+    display: block;
+    font-size: 0.84rem;
+    line-height: 18px;
+    font-weight: 700;
+    color: $ink;
     white-space: nowrap;
   }
 
-  svg {
-    flex: none;
+  span {
+    display: block;
+    font-size: 0.75rem;
+    line-height: 16px;
+    color: #9a6410;
+  }
+}
+
+.pkgBonusNone {
+  background: none;
+  border: 1px dashed #d5dae0;
+
+  .pkgBonusIcon {
+    background: #f1f3f6;
+    color: #a0a8b3;
   }
 
-  .pkgBonusIndent {
-    visibility: hidden;
-    user-select: none;
-  }
+  .pkgBonusText {
+    b {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #6b7482;
+    }
 
-  @media #{$pkg-rows-mq} {
-    width: auto;
-    justify-self: start;
-    align-self: center;
-    justify-content: flex-start;
-    margin-bottom: 0;
+    span {
+      color: $slate-2;
+    }
   }
 }
 
 .pkgBtn {
-  grid-area: btn;
-  width: 100%;
+  margin-top: auto; // at the bottom, level with its neighbours'
+  height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5em;
-  padding: 0.8em;
-  border-radius: $r-sm;
-  font-weight: 700;
-  font-size: 0.92rem;
-  border: 1.5px solid $line;
+  gap: 8px;
+  border-radius: 12px;
+  border: 1px solid #dde1e6;
   background: $white;
   color: $ink;
+  font-size: 0.9rem;
+  font-weight: 700;
   cursor: pointer;
   transition:
     border-color 0.2s,
     background-color 0.2s;
 
-  @media #{$pkg-rows-mq} {
-    width: auto;
-    padding: 0.7em 1.4em;
-    white-space: nowrap;
+  svg {
+    flex: none;
   }
 
+  // Hover as before the redesign.
   &:hover {
     border-color: $gold-deep;
     background: rgba(230, 169, 60, 0.1);
@@ -959,8 +1039,9 @@ $pkg-rows-mq: "(min-width: 561px) and (max-width: #{$pkg-rows})";
 
   &.pop {
     background: $gold;
-    color: #241704;
     border-color: $gold;
+    color: $ink;
+    box-shadow: 0 10px 20px -12px rgba(201, 138, 31, 0.9);
 
     &:hover {
       background: $gold-2;

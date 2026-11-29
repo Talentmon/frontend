@@ -90,6 +90,16 @@ $push-bp: 1502px;
   }
 
   @media (min-width: $overlay-max + 1) {
+    // The page's bottom padding moves under the cards (.main): a sticky box
+    // can't leave its grid row, so padding below the row would let the end of
+    // the page (a short results list, the last cards) push the stuck filters
+    // up under the header. Only the filters' 20px gap stays below the row.
+    padding-bottom: 20px;
+
+    > .main {
+      padding-bottom: 50px;
+    }
+
     > .filters {
       width: auto;
     }
@@ -404,15 +414,19 @@ $hint: #5b6573;
   flex: none;
   display: flex;
   flex-direction: column;
-  // site header (64px) + sticky top (20px) + 20px breathing room below the card
-  max-height: calc(100dvh - 104px);
+  // site header (64px + its 1px line) + sticky top (24px) + 20px breathing
+  // room below the card
+  max-height: calc(100dvh - 109px);
   overflow: hidden;
   background: $white;
   border: 1px solid $line;
   border-radius: $r-lg;
   align-self: start;
   position: sticky;
-  top: 20px; // from the top of the scroll area under the header (CompanyLayout)
+  // From the top of the scroll area under the header (AppLayout). The same as
+  // .body's top padding, so the card never moves: with few results the page
+  // is exactly as tall as the window and doesn't scroll at all.
+  top: 24px;
   box-shadow:
     0 1px 2px rgba(11, 26, 44, 0.06),
     0 12px 32px -14px rgba(11, 26, 44, 0.22);

@@ -29,6 +29,40 @@ button.notesOpen {
   line-height: 1;
 }
 
+// Bookmarked: the notes sheet, the count in a dark badge on the top-right
+// corner (the 2026-11-30 "Saved candidate card 3" design).
+button.notesSheetBtn {
+  position: relative;
+}
+
+.notesSheetIcon {
+  flex: none;
+  // The pencil's tip reaches the viewBox edge; its stroke may go past it.
+  overflow: visible;
+}
+
+.notesBadge {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  min-width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: $ink;
+  border: 2px solid $white;
+  color: $white;
+  font-size: 11px;
+  line-height: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
 .notesOlder {
   align-self: flex-start;
   display: inline-flex;

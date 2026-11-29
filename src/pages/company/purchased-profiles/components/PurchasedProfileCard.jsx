@@ -100,7 +100,7 @@ const PurchasedProfileCard = React.forwardRef(({
         />
       </div>
 
-      {/* Header: avatar, name/role/meta/status, notes pencil */}
+      {/* Header: avatar, name/role/meta/status, notes button */}
       <div className={dashboardStyles.scHead}>
         <CardAvatar candidate={profile} unlocked />
 
@@ -110,14 +110,16 @@ const PurchasedProfileCard = React.forwardRef(({
         </div>
 
         <NotesButton
+          variant="sheet"
           count={notes.length}
           isOpen={isNotesOpen}
           onClick={() => setIsNotesOpen(!isNotesOpen)}
           className={styles.headNotesBtn}
+          label={notes.length ? `Notes, ${notes.length}` : 'Add a note'}
         />
       </div>
 
-      {/* Notes: a grey panel under the header, opened with the pencil */}
+      {/* Notes: a grey panel under the header, opened with the notes button */}
       <div className={`${styles.notesWrap} ${isNotesOpen ? styles.open : ''}`}>
         <div className={styles.notesInner}>
           <div className={styles.notesPanel}>

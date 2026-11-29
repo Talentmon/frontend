@@ -216,10 +216,11 @@ $card-muted: #5f6b78;
   color: $green;
 }
 
-// The notes pencil in the match ring's spot: the shared grid icon button, sized to its content.
+// The notes button in the match ring's spot: the shared grid icon button, a 48px square.
 .headNotesBtn {
-  min-width: 48px;
-  padding: 0 12px;
+  flex: none;
+  width: 48px;
+  padding: 0;
 }
 
 // Notes panel under the header. Opens via the grid 0fr -> 1fr trick, so the

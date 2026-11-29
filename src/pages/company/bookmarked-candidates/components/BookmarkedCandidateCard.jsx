@@ -119,10 +119,17 @@ const BookmarkedCandidateCard = ({
             View profile
           </button>
         )}
-        <NotesButton count={notes.length} isOpen={isNotesOpen} onClick={onToggleNotes} tabIndex={skipTab} />
+        <NotesButton
+          variant="sheet"
+          count={notes.length}
+          isOpen={isNotesOpen}
+          onClick={onToggleNotes}
+          label={notes.length ? `Notes, ${notes.length}` : 'Add a note'}
+          tabIndex={skipTab}
+        />
       </div>
 
-      {/* Notes: a grey band under the card, opened with the pencil */}
+      {/* Notes: a grey band under the card, opened with the notes button */}
       <div className={`${styles.notesWrap} ${isNotesOpen ? styles.open : ''}`}>
         <div className={styles.notesInner}>
           <div className={styles.notesBand}>

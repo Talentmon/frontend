@@ -28,10 +28,36 @@ const noteKeys = (onSave, onCancel) => (e) => {
   }
 };
 
+// A page with lines and a pencil on it (the 2026-11-30 "Saved candidate card 3" design).
+const NotesSheetIcon = () => (
+  <svg
+    aria-hidden="true"
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={styles.notesSheetIcon}
+  >
+    <g transform="translate(1.75 0)">
+      <path d="M9.5 21.5H6a2.5 2.5 0 0 1-2.5-2.5V5A2.5 2.5 0 0 1 6 2.5h8.5A2.5 2.5 0 0 1 17 5v6" />
+      <path d="M7 7.5h6.5M7 11h6.5M7 14.5h4" />
+      <path d="M12.2 21.6L13 18.4L19.8 11.6A1.7 1.7 0 0 1 22.2 14L15.4 20.8Z" />
+      <path d="M18 13.4l2.4 2.4" />
+    </g>
+  </svg>
+);
+
 /**
- * The notes pencil on the Bookmarked and Purchased cards (and the Purchased
- * table). Shows the count and turns gold once there are notes; open with none
- * yet, it keeps its hover look. The caller sizes it through `className`.
+ * The notes button on the Bookmarked and Purchased cards (and the Purchased
+ * table). Turns gold once there are notes; open with none yet, it keeps its
+ * hover look. The caller sizes it through `className`.
+ * variant "pencil" (Purchased): a pencil with the count beside it.
+ * variant "sheet" (Bookmarked): the notes sheet, the count in a dark badge on
+ * the button's top-right corner.
  */
 export const NotesButton = ({
   count = 0,
@@ -41,23 +67,34 @@ export const NotesButton = ({
   tabIndex,
   iconSize = 18,
   label = 'Notes',
-  controls
-}) => (
-  <button
-    onClick={onClick}
-    tabIndex={tabIndex}
-    className={`${dashboardStyles.scIconBtn} ${dashboardStyles.scSaveBtn} ${count ? dashboardStyles.on : isOpen ? styles.notesOpen : ''} ${className}`}
-    title="Notes"
-    aria-label={label}
-    aria-expanded={isOpen}
-    aria-controls={controls}
-  >
-    <span className={styles.notesBtnInner}>
-      <Icon name="Pencil" size={iconSize} />
-      {count > 0 && <span className={styles.notesCount}>{count}</span>}
-    </span>
-  </button>
-);
+  controls,
+  variant = 'pencil'
+}) => {
+  const sheet = variant === 'sheet';
+  return (
+    <button
+      onClick={onClick}
+      tabIndex={tabIndex}
+      className={`${dashboardStyles.scIconBtn} ${dashboardStyles.scSaveBtn} ${count ? dashboardStyles.on : isOpen ? styles.notesOpen : ''} ${sheet ? styles.notesSheetBtn : ''} ${className}`}
+      title="Notes"
+      aria-label={label}
+      aria-expanded={isOpen}
+      aria-controls={controls}
+    >
+      {sheet ? (
+        <>
+          <NotesSheetIcon />
+          {count > 0 && <span aria-hidden="true" className={styles.notesBadge}>{count}</span>}
+        </>
+      ) : (
+        <span className={styles.notesBtnInner}>
+          <Icon name="Pencil" size={iconSize} />
+          {count > 0 && <span className={styles.notesCount}>{count}</span>}
+        </span>
+      )}
+    </button>
+  );
+};
 
 /**
  * The team's notes on a candidate: the list (who wrote or last edited each one,

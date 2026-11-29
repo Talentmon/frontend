@@ -13,8 +13,10 @@ const workArrangementIcons = {
   'On-site': 'Building2'
 };
 
+// The card's "Notice period" stat. No notice period reads "None" here; the CV
+// still says "Available Immediately" (cvHelpers.js).
 const noticeLabels = {
-  immediately: 'Immediately',
+  immediately: 'None',
   '2-weeks': '2 weeks',
   '1-month': '1 month',
   '3-months': '3 months'

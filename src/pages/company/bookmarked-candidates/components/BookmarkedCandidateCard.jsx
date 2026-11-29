@@ -85,12 +85,13 @@ const BookmarkedCandidateCard = ({
       {skills.length > 0 && <SkillsRow skills={skills} />}
       <p className={dashboardStyles.scDesc}>{candidate?.description}</p>
 
-      {/* Actions */}
-      <div className={`${dashboardStyles.scActions} ${mutedClass}`}>
+      {/* Actions, as on Search's grid card but split 45 / rest / 15: Unlock,
+          "Preview CV" (the eye), notes (.bmActions) */}
+      <div className={`${dashboardStyles.scActions} ${styles.bmActions} ${mutedClass}`}>
         {!isUnlocked ? (
           <>
             <button
-              className={`${dashboardStyles.scPrimary} ${styles.primaryBtn}`}
+              className={`${dashboardStyles.scPrimary} ${dashboardStyles.scPrimaryFixed} ${styles.primaryBtn}`}
               onClick={() => onUnlockProfile(candidate?.id)}
               disabled={creditBalance < candidate?.unlockCost}
               tabIndex={skipTab}
@@ -100,13 +101,13 @@ const BookmarkedCandidateCard = ({
             </button>
             <button
               onClick={handlePreviewClick}
-              className={`${dashboardStyles.scIconBtn} ${dashboardStyles.scPreviewBtn} ${isActive ? dashboardStyles.active : ''}`}
-              aria-label="Preview CV"
-              title="Preview CV"
+              className={`${dashboardStyles.scIconBtn} ${dashboardStyles.scPreviewBtn} ${dashboardStyles.scPreviewWide} ${isActive ? dashboardStyles.active : ''}`}
               aria-pressed={isActive}
               tabIndex={skipTab}
             >
               <Icon name="Eye" size={19} />
+              {/* " CV" drops on the narrowest phones (.scPreviewCv) */}
+              <span>Preview<span className={dashboardStyles.scPreviewCv}> CV</span></span>
             </button>
           </>
         ) : (
@@ -124,6 +125,7 @@ const BookmarkedCandidateCard = ({
           count={notes.length}
           isOpen={isNotesOpen}
           onClick={onToggleNotes}
+          className={styles.notesBtn}
           label={notes.length ? `Notes, ${notes.length}` : 'Add a note'}
           tabIndex={skipTab}
         />

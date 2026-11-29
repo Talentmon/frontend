@@ -1280,6 +1280,21 @@ $card-gold: #f0ae2e;
   }
 }
 
+// Search's button row, split differently: Unlock 45% (Search: 48%), notes 15%
+// (never under its 48px height), "Preview CV" the rest (175.5 / 140 / 58.5 in
+// the 440px card). Above .scActions' own rules in dashboard scss.
+.bmCard > .bmActions {
+  > .primaryBtn {
+    flex-basis: 45%;
+  }
+
+  > .notesBtn {
+    flex: none;
+    width: 15%;
+    min-width: 48px;
+  }
+}
+
 // Not enough Credits: the gold button stays put instead of lighting up.
 .primaryBtn:disabled {
   opacity: 0.5;

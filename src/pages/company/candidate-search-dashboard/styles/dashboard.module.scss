@@ -2595,18 +2595,27 @@ $sc-gold: #f0ae2e;
   }
 }
 
+// The avatar's lock badge (2026-11-29 mockups): gold with a light sheen and a
+// soft drop shadow, and a solid ink padlock with a gold keyhole in its middle.
+// The padlock is a background image, not an inline <svg>: a background snaps
+// to whole pixels with the badge, so it stays sharp and centred where a card
+// sits on a half pixel (the centred Search page often does).
+$lock-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 10.5V8a4 4 0 0 1 8 0v2.5' fill='none' stroke='%230b1a2c' stroke-width='2.8' stroke-linecap='round'/%3E%3Crect x='4.5' y='10' width='15' height='11.5' rx='3' fill='%230b1a2c'/%3E%3Ccircle cx='12' cy='15.6' r='1.7' fill='%23f6c35a'/%3E%3C/svg%3E");
+$lock-badge-bg:
+  $lock-glyph center / 12px 12px no-repeat,
+  linear-gradient(145deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 60%),
+  $sc-gold;
+
 .scLockBadge {
   position: absolute;
-  right: -3px;
-  bottom: -3px;
-  width: 25px;
-  height: 25px;
+  right: -4px;
+  bottom: -4px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   border: 2px solid $white;
-  background: $sc-gold;
-  color: $sc-text;
-  display: grid;
-  place-items: center;
+  background: $lock-badge-bg;
+  box-shadow: 0 2px 6px -1px rgba(11, 26, 44, 0.28);
 }
 
 .scInfo {

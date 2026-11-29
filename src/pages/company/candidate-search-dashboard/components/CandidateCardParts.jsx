@@ -111,7 +111,10 @@ export const SkillsRow = ({ skills }) => {
   );
 };
 
-/** Photo once unlocked; until then a silhouette with a lock badge. */
+/**
+ * Photo once unlocked; until then a silhouette with a lock badge (the padlock
+ * is the badge's background image, $lock-badge-bg in dashboard.module.scss).
+ */
 export const CardAvatar = ({ candidate, unlocked }) => (
   <div className={styles.scAvatar}>
     {unlocked ? (
@@ -119,9 +122,7 @@ export const CardAvatar = ({ candidate, unlocked }) => (
     ) : (
       <>
         <Icon name="User" size={32} strokeWidth={1.6} />
-        <span className={styles.scLockBadge}>
-          <Icon name="Lock" size={12} strokeWidth={2.5} />
-        </span>
+        <span className={styles.scLockBadge} aria-hidden="true" />
       </>
     )}
   </div>

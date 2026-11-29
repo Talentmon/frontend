@@ -3038,6 +3038,59 @@ $lock-badge-bg:
     color 0.2s;
 }
 
+// Search's grid card: Unlock is 55% of the row, the bookmark a 48px square
+// and "Preview" (the eye) gets the rest (214.5 / 111.5 / 48 in the 440px
+// card). On phones, where that doesn't fit, Unlock gives way and "Preview"
+// keeps its text.
+.scActions {
+  > .scPrimaryFixed {
+    flex: 0 1 55%;
+    white-space: nowrap;
+  }
+
+  > .scPreviewWide {
+    flex: 1 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 4px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  > .scSquareBtn {
+    flex: none;
+    width: 48px;
+  }
+
+  // Phones: Unlock and "Preview" a size down, so the row (with some air in
+  // "Preview") still fits a 360px screen.
+  @media (max-width: 480px) {
+    > .scPrimaryFixed {
+      gap: 7px;
+      font-size: 0.875rem;
+
+      svg {
+        width: 16px;
+        height: 16px;
+      }
+    }
+
+    > .scPreviewWide {
+      gap: 6px;
+      padding: 0 8px;
+      font-size: 0.875rem;
+
+      svg {
+        width: 17px;
+        height: 17px;
+      }
+    }
+  }
+}
+
 // Preview (eye): gold outline — grid icon button and list "Preview".
 .scPreviewBtn {
   border-color: rgba(230, 169, 60, 0.5);

@@ -61,13 +61,14 @@ const CandidateCard = forwardRef(({
 
   const desc = <p className={styles.scDesc}>{candidate?.description}</p>;
 
-  const primaryButton = isPurchased ? (
+  // extraClass: the grid's Unlock keeps its own width (.scPrimaryFixed).
+  const renderPrimaryButton = (extraClass = '') => isPurchased ? (
     <button className={`${styles.scPrimary} ${styles.done}`} onClick={handlePreviewClick}>
       <Icon name="Eye" size={18} />
       View profile
     </button>
   ) : (
-    <button onClick={handleUnlockClick} className={styles.scPrimary}>
+    <button onClick={handleUnlockClick} className={`${styles.scPrimary} ${extraClass}`}>
       <Icon name="Unlock" size={18} />
       Unlock profile
     </button>
@@ -104,7 +105,7 @@ const CandidateCard = forwardRef(({
               <Icon name="Bookmark" size={19} style={isBookmarked ? { fill: 'currentColor' } : undefined} />
               {isBookmarked ? 'Saved' : 'Save'}
             </button>
-            {primaryButton}
+            {renderPrimaryButton()}
           </div>
         </div>
       </div>
@@ -130,17 +131,18 @@ const CandidateCard = forwardRef(({
       {skillsRow}
       {desc}
 
-      {/* Actions */}
+      {/* Actions: Unlock, "Preview" (the eye) and a square bookmark */}
       <div className={styles.scActions}>
-        {primaryButton}
+        {renderPrimaryButton(styles.scPrimaryFixed)}
         {!isPurchased && (
-          <button onClick={handlePreviewClick} className={`${styles.scIconBtn} ${styles.scPreviewBtn} ${isActive ? styles.active : ''}`} aria-label="Preview CV" title="Preview CV" aria-pressed={isActive}>
+          <button onClick={handlePreviewClick} className={`${styles.scIconBtn} ${styles.scPreviewBtn} ${styles.scPreviewWide} ${isActive ? styles.active : ''}`} title="Preview CV" aria-pressed={isActive}>
             <Icon name="Eye" size={19} />
+            Preview
           </button>
         )}
         <button
           onClick={handleBookmarkClick}
-          className={`${styles.scIconBtn} ${styles.scSaveBtn} ${isBookmarked ? styles.on : ''}`}
+          className={`${styles.scIconBtn} ${styles.scSaveBtn} ${styles.scSquareBtn} ${isBookmarked ? styles.on : ''}`}
           aria-label={bookmarkLabel}
           title={bookmarkLabel}
         >

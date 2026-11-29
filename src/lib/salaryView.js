@@ -183,11 +183,23 @@ export const salaryBase = (expectedSalary, view = DEFAULT_SALARY_VIEW) => expect
  * sentence with the unlock (unlocks/salary-clause.ts).
  */
 export function salaryClauseAmounts(expectedSalary, view = DEFAULT_SALARY_VIEW) {
+  const parts = salaryClauseParts(expectedSalary, view);
+  if (!parts) return '';
+  return parts.other ? `${parts.main} (${parts.other})` : parts.main;
+}
+
+/**
+ * The same two amounts apart, for the bulk unlock's list, which styles them
+ * differently: { main: "€1,500 net per month", other: "€2,100 gross per month" | null },
+ * or null without a salary.
+ */
+export function salaryClauseParts(expectedSalary, view = DEFAULT_SALARY_VIEW) {
   const main = salaryForView(expectedSalary, view);
-  if (!main) return '';
+  if (!main) return null;
   const part = (amount, basis) => `${formatMoney(amount, main.currency)} ${basisWord(basis)} per ${periodWord(view.period, 'long')}`;
-  const other = expectedSalary[salaryKey({ basis: otherBasis(main.basis), period: view.period })];
-  return other != null ? `${part(main.amount, main.basis)} (${part(other, otherBasis(main.basis))})` : part(main.amount, main.basis);
+  const basis = otherBasis(main.basis);
+  const other = expectedSalary[salaryKey({ basis, period: view.period })];
+  return { main: part(main.amount, main.basis), other: other != null ? part(other, basis) : null };
 }
 
 /**

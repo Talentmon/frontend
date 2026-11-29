@@ -3,8 +3,16 @@ import { useNavigate } from 'react-router-dom';
 import Icon from 'components/AppIcon';
 import Image from 'components/AppImage';
 import { creditWord, formatCredits } from 'utils/formatCredits';
-import { salaryClauseAmounts, useSalaryView } from 'lib/salaryView';
-import dashboardStyles from '../../candidate-search-dashboard/styles/dashboard.module.scss';
+import { salaryClauseParts, useSalaryView } from 'lib/salaryView';
+import {
+  BalanceAfter,
+  UnlockCandidate,
+  UnlockHead,
+  UnlockNote,
+  UnlockReveals,
+  UnlockShell
+} from '../../candidate-search-dashboard/components/UnlockModalParts';
+import unlockStyles from '../../candidate-search-dashboard/styles/unlockModal.module.scss';
 import styles from '../styles/bookmarked.module.scss';
 
 const BulkActionsToolbar = ({
@@ -21,11 +29,14 @@ const BulkActionsToolbar = ({
   const [actionType, setActionType] = useState(null);
   const [unlockedCandidates, setUnlockedCandidates] = useState(null);
   const [bulkBusy, setBulkBusy] = useState(false);
-  // The clause lists each candidate's amounts, the viewed basis first.
+  // Each candidate's salary the way the company views salaries: in the chips,
+  // and first in the clause with the other basis in brackets.
   const [salaryView] = useSalaryView();
 
   const selectedCount = selectedCandidates?.length;
   const allSelected = selectedCount === allCandidates?.length && allCandidates?.length > 0;
+  const selected = (selectedCandidates || []).map((id) => allCandidates?.find((c) => c?.id === id)).filter(Boolean);
+  const one = selectedCount === 1;
 
   const calculateUnlockCost = () => {
     return selectedCandidates?.reduce((total, candidateId) => {
@@ -98,6 +109,10 @@ const BulkActionsToolbar = ({
 
   const unlockCost = calculateUnlockCost();
   const canAffordUnlock = creditBalance >= unlockCost;
+  // "2 × 1 Credit" next to the total, when every profile costs the same.
+  const eachCost = selected.length > 1 && selected.every((c) => c?.unlockCost === selected[0]?.unlockCost)
+    ? selected[0]?.unlockCost
+    : null;
 
   return (
     <>
@@ -138,187 +153,156 @@ const BulkActionsToolbar = ({
       )}
 
       {showConfirmModal && actionType === 'insufficientCredits' && (
-        <div className={dashboardStyles.unlockOverlay} onClick={cancelBulkAction}>
-          <div
-            className={dashboardStyles.unlockModal}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="insufficientCreditsTitle"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button className={dashboardStyles.unlockClose} onClick={cancelBulkAction} aria-label="Close">
-              <Icon name="X" size={18} />
-            </button>
+        <UnlockShell labelledBy="insufficientCreditsTitle" onClose={cancelBulkAction}>
+          <UnlockHead
+            icon="AlertTriangle"
+            eyebrow="Not enough Credits"
+            title={one ? "Can't unlock this candidate" : `Can't unlock all ${selectedCount} candidates`}
+            titleId="insufficientCreditsTitle"
+          />
 
-            <div className={dashboardStyles.unlockHead}>
-              <div className={dashboardStyles.unlockIconWrap}>
-                <Icon name="AlertTriangle" size={22} />
-              </div>
-              <div>
-                <p className={dashboardStyles.unlockEyebrow}>Not enough Credits</p>
-                <h2 className={dashboardStyles.unlockTitle} id="insufficientCreditsTitle">
-                  Can't unlock all {selectedCount} candidates
-                </h2>
-              </div>
-            </div>
+          <p className={unlockStyles.lead}>
+            You have <b>{creditBalance}</b> {creditWord(creditBalance)}, but unlocking{' '}
+            {one ? 'the selected candidate' : `all ${selectedCount} selected candidates`} needs <b>{unlockCost}</b>.
+          </p>
 
-            <p className={dashboardStyles.unlockSub}>
-              You have <b>{creditBalance}</b> {creditWord(creditBalance)}, but unlocking all {selectedCount} selected candidates needs <b>{unlockCost}</b>.
+          <UnlockNote>
+            <p>
+              You decide who gets unlocked - either unlock candidates one at a time from your bookmarks, or buy more Credits to unlock all of them now.
             </p>
+          </UnlockNote>
 
-            <div className={dashboardStyles.unlockNote}>
-              <span className={dashboardStyles.unlockNoteIcon}>
-                <Icon name="Info" size={14} />
-              </span>
-              <p className={dashboardStyles.unlockNoteText}>
-                You decide who gets unlocked - either unlock candidates one at a time from your bookmarks, or buy more Credits to unlock all of them now.
-              </p>
-            </div>
-
-            <div className={dashboardStyles.unlockActions}>
-              <button className={dashboardStyles.unlockBtnGo} onClick={handleGoToCreditManagement}>
-                <Icon name="ShoppingCart" size={16} />
-                Buy Credits
-              </button>
-              <button className={dashboardStyles.unlockBtnX} onClick={cancelBulkAction}>Close</button>
-            </div>
+          <div className={unlockStyles.actions}>
+            <button type="button" className={unlockStyles.go} onClick={handleGoToCreditManagement}>
+              <Icon name="ShoppingCart" size={18} />
+              Buy Credits
+            </button>
+            <button type="button" className={unlockStyles.cancel} onClick={cancelBulkAction}>Close</button>
           </div>
-        </div>
+        </UnlockShell>
       )}
 
       {showConfirmModal && actionType === 'unlock' && !unlockedCandidates && (
-        <div className={dashboardStyles.unlockOverlay} onClick={cancelBulkAction}>
-          <div
-            className={dashboardStyles.unlockModal}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="bulkUnlockModalTitle"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button className={dashboardStyles.unlockClose} onClick={cancelBulkAction} aria-label="Close">
-              <Icon name="X" size={18} />
-            </button>
+        <UnlockShell
+          labelledBy="bulkUnlockModalTitle"
+          describedBy="bulkUnlockModalReveals"
+          onClose={cancelBulkAction}
+          busy={bulkBusy}
+        >
+          <UnlockHead
+            eyebrow={one ? 'Unlocking profile' : 'Unlocking profiles'}
+            title={`Unlock ${selectedCount} candidate${one ? '' : 's'}?`}
+            titleId="bulkUnlockModalTitle"
+            count={selectedCount}
+          />
 
-            <div className={dashboardStyles.unlockHead}>
-              <div className={dashboardStyles.unlockIconWrap}>
-                <Icon name="Unlock" size={22} />
-              </div>
-              <div>
-                <p className={dashboardStyles.unlockEyebrow}>Unlocking Profiles</p>
-                <h2 className={dashboardStyles.unlockTitle} id="bulkUnlockModalTitle">
-                  Unlock {selectedCandidates?.length} candidate{selectedCandidates?.length === 1 ? '' : 's'}?
-                </h2>
-              </div>
-            </div>
-
-            <p className={dashboardStyles.unlockSub}>You'll reveal the full name, contact info, and profile details.</p>
-
-            <div className={dashboardStyles.unlockRows}>
-              <div className={dashboardStyles.unlockRow} style={{ alignItems: 'flex-start' }}>
-                <span className={dashboardStyles.k}>Candidate{selectedCandidates?.length === 1 ? '' : 's'}</span>
-                <div className={styles.unlockCandidateList}>
-                  {selectedCandidates?.map((candidateId) => {
-                    const candidate = allCandidates?.find((c) => c?.id === candidateId);
-                    return (
-                      <span key={candidateId} className={dashboardStyles.v}>
-                        {candidate?.position}
-                      </span>
-                    );
-                  })}
-                </div>
-              </div>
-              <div className={dashboardStyles.unlockRow}>
-                <span className={dashboardStyles.k}>Price</span>
-                <span className={`${dashboardStyles.v} ${dashboardStyles.vGold}`}>{formatCredits(unlockCost)}</span>
-              </div>
-              <div className={dashboardStyles.unlockRow}>
-                <span className={dashboardStyles.k}>Balance after</span>
-                <span className={dashboardStyles.v}>{formatCredits(Math.max(creditBalance - unlockCost, 0))}</span>
-              </div>
-            </div>
-
-            <div className={dashboardStyles.unlockNote}>
-              <span className={dashboardStyles.unlockNoteIcon}>
-                <Icon name="Info" size={14} />
-              </span>
-              <div className={dashboardStyles.unlockNoteText}>
-                <p>
-                  By unlocking, I accept the salary clause:{' '}
-                  <b>the salary stated by each candidate is the salary minimum that will be offered to them.</b>
-                </p>
-                <ul className={dashboardStyles.unlockClauseList}>
-                  {selectedCandidates?.map((candidateId) => {
-                    const candidate = allCandidates?.find((c) => c?.id === candidateId);
-                    const amounts = salaryClauseAmounts(candidate?.expectedSalary, salaryView);
-                    return (
-                      <li key={candidateId}>
-                        {candidate?.position}
-                        {amounts && <> — <b>{amounts}</b></>}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            </div>
-
-            <div className={dashboardStyles.unlockActions}>
-              <button
-                className={dashboardStyles.unlockBtnGo}
-                onClick={confirmBulkAction}
-                disabled={!canAffordUnlock || bulkBusy}
-                style={!canAffordUnlock ? { opacity: 0.5, cursor: 'not-allowed' } : undefined}
-              >
-                <Icon name="Unlock" size={16} />
-                {bulkBusy ? 'Unlocking…' : 'Confirm unlock'}
-              </button>
-              <button className={dashboardStyles.unlockBtnX} onClick={cancelBulkAction} disabled={bulkBusy}>Cancel</button>
-            </div>
+          <div className={unlockStyles.candidate}>
+            <ul className={unlockStyles.candList} aria-label="Candidates">
+              {selected.map((candidate) => (
+                <UnlockCandidate key={candidate.id} as="li" candidate={candidate} salaryView={salaryView} small />
+              ))}
+            </ul>
+            <div className={unlockStyles.rule} />
+            <UnlockReveals
+              id="bulkUnlockModalReveals"
+              label={one ? 'Unlocking reveals' : 'Unlocking reveals, for each candidate'}
+            />
           </div>
-        </div>
+
+          <dl className={unlockStyles.rows}>
+            <div className={unlockStyles.row}>
+              <dt>Price</dt>
+              <dd className={unlockStyles.priceSplit}>
+                {eachCost != null && (
+                  <span className={unlockStyles.priceEach}>{selectedCount} × {formatCredits(eachCost)}</span>
+                )}
+                <span className={unlockStyles.price}>{formatCredits(unlockCost)}</span>
+              </dd>
+            </div>
+            <div className={unlockStyles.row}>
+              <dt>Balance after</dt>
+              <BalanceAfter balance={creditBalance} cost={unlockCost} />
+            </div>
+          </dl>
+
+          <UnlockNote title="Salary clause">
+            <p>
+              By unlocking, I accept that{' '}
+              <strong>
+                the salary stated by {one ? 'the candidate' : 'each candidate'} is the salary minimum that will be offered to them:
+              </strong>
+            </p>
+            <ul className={unlockStyles.clauseList}>
+              {selected.map((candidate) => {
+                const parts = salaryClauseParts(candidate?.expectedSalary, salaryView);
+                return (
+                  <li key={candidate.id}>
+                    <span className={unlockStyles.clauseDot} aria-hidden="true" />
+                    <span>
+                      <span className={unlockStyles.clausePos}>{candidate?.position || candidate?.anonCode}</span>
+                      {parts && (
+                        <>
+                          {' '}<span className={unlockStyles.clauseDash}>—</span>{' '}
+                          <strong>{parts.main}</strong>
+                          {parts.other && <>{' '}<span className={unlockStyles.clauseOther}>({parts.other})</span></>}
+                        </>
+                      )}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </UnlockNote>
+
+          <div className={unlockStyles.actions}>
+            <button
+              type="button"
+              className={unlockStyles.go}
+              onClick={confirmBulkAction}
+              disabled={!canAffordUnlock || bulkBusy}
+            >
+              <Icon name="Unlock" size={18} strokeWidth={2.1} />
+              {bulkBusy ? 'Unlocking…' : 'Confirm unlock'}
+            </button>
+            <button type="button" className={unlockStyles.cancel} onClick={cancelBulkAction} disabled={bulkBusy}>
+              Cancel
+            </button>
+          </div>
+        </UnlockShell>
       )}
 
       {showConfirmModal && actionType === 'unlock' && unlockedCandidates && (
-        <div className={dashboardStyles.unlockOverlay} onClick={cancelBulkAction}>
-          <div
-            className={dashboardStyles.unlockModal}
-            role="dialog"
-            aria-modal="true"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button className={dashboardStyles.unlockClose} onClick={cancelBulkAction} aria-label="Close">
-              <Icon name="X" size={18} />
-            </button>
-
-            <div className={styles.unlockedList}>
-              {unlockedCandidates?.map((candidate) => (
-                <div key={candidate?.id} className={styles.unlockedRow}>
-                  <div className={styles.unlockedAvatar}>
-                    <Image src={candidate?.avatar} alt={candidate?.name} />
-                  </div>
-                  <div className={styles.unlockedInfo}>
-                    <span className={styles.unlockedNameRow}>
-                      <span className={styles.unlockedName}>{candidate?.name}</span>
-                      <Icon name="CheckCircle2" size={15} className={styles.unlockedCheck} />
-                    </span>
-                    <span className={styles.unlockedRole}>{candidate?.position}</span>
-                  </div>
+        <UnlockShell labelledBy="bulkUnlockedText" onClose={cancelBulkAction}>
+          {/* Clear of Close, which sits over the top right. */}
+          <ul className={`${unlockStyles.doneList} ${unlockStyles.doneListTop}`}>
+            {unlockedCandidates?.map((candidate) => (
+              <li key={candidate?.id}>
+                <div className={unlockStyles.donePhoto}>
+                  <Image src={candidate?.avatar} alt={candidate?.name} />
                 </div>
-              ))}
-            </div>
+                <div className={unlockStyles.doneInfo}>
+                  <span className={unlockStyles.doneRowName}>
+                    <span>{candidate?.name}</span>
+                    <Icon name="CheckCircle2" size={15} />
+                  </span>
+                  <span className={unlockStyles.doneRowRole}>{candidate?.position}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
 
-            <p className={dashboardStyles.unlockDoneSub}>
-              {unlockedCandidates?.length === 1 ? 'The candidate is' : 'The candidates are'} now available on the{' '}
-              <b>"Purchased"</b> page, where you can view their contact information.
-            </p>
+          <p className={unlockStyles.doneSub} id="bulkUnlockedText">
+            {unlockedCandidates?.length === 1 ? 'The candidate is' : 'The candidates are'} now available on the{' '}
+            <b>"Purchased"</b> page, where you can view their contact information.
+          </p>
 
-            <div className={dashboardStyles.unlockActions}>
-              <button className={dashboardStyles.unlockBtnPurchased} onClick={handleGoToPurchased}>
-                <Icon name="ArrowUpRight" size={16} />
-                Purchased
-              </button>
-            </div>
+          <div className={unlockStyles.actions}>
+            <button type="button" className={unlockStyles.purchased} onClick={handleGoToPurchased}>
+              <Icon name="ArrowUpRight" size={16} />
+              Purchased
+            </button>
           </div>
-        </div>
+        </UnlockShell>
       )}
 
       {showConfirmModal && actionType === 'remove' && (

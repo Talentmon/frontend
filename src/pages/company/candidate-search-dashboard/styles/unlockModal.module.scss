@@ -1,0 +1,834 @@
+// The unlock modals, per the 2026-11-29 "Unlock candidate" and "Unlock
+// candidates" designs: the Top up modal's navy and gold, the candidate(s) with
+// their salary minimum, what unlocking reveals, price and balance, and the
+// salary clause. App fonts. One candidate: UnlockConfirmModal (Search,
+// Bookmarked); several: BulkActionsToolbar (Bookmarked). Shared pieces:
+// UnlockModalParts.jsx.
+
+$ink: #0b1a2c;
+$gold: #e6a93c;
+$gold-hover: #edb651;
+$gold-text: #f2c26a;
+$dim: #9aa6b5;
+$soft: #d5dce5;
+$line: rgba(255, 255, 255, 0.08);
+$rule: rgba(255, 255, 255, 0.07);
+$panel: rgba(255, 255, 255, 0.04);
+$green-bd: rgba(60, 200, 130, 0.32);
+$green-bg: rgba(60, 200, 130, 0.12);
+$ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+$phone: 480px;
+
+// The avatar's lock badge: the cards' padlock, as a background so it stays sharp.
+$lock-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 10.5V8a4 4 0 0 1 8 0v2.5' fill='none' stroke='%230b1a2c' stroke-width='2.8' stroke-linecap='round'/%3E%3Crect x='4.5' y='10' width='15' height='11.5' rx='3' fill='%230b1a2c'/%3E%3Ccircle cx='12' cy='15.6' r='1.7' fill='%23f6c35a'/%3E%3C/svg%3E");
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(11, 26, 44, 0.55);
+  animation: fadeIn 0.3s $ease;
+
+  @media (max-width: $phone) {
+    padding: 12px;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.modal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 460px;
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 24px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #13263d 0%, #0e1e31 100%);
+  border: 1px solid $line;
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  animation: popIn 0.45s $ease;
+
+  button:focus-visible {
+    outline: 2px solid $gold;
+    outline-offset: 2px;
+  }
+
+  @media (max-width: $phone) {
+    max-height: calc(100dvh - 24px);
+    padding: 20px 16px;
+  }
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+// Top right, where the design's header puts it (24px padding, -4px / -6px).
+.close {
+  position: absolute;
+  top: 20px;
+  right: 18px;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: $dim;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+
+  &:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+
+  @media (max-width: $phone) {
+    top: 16px;
+    right: 10px;
+  }
+}
+
+// ===== Header =====
+.head {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding-right: 32px; // room for Close
+}
+
+.headIcon {
+  position: relative;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #f8cd6e 0%, $gold 60%, #d3932a 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 8px 20px -8px rgba(230, 169, 60, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+// Bulk: how many, on the tile's top right corner.
+.headCount {
+  position: absolute;
+  right: -7px;
+  top: -7px;
+  min-width: 22px;
+  height: 22px;
+  box-sizing: border-box;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: $ink;
+  border: 2px solid #13263d;
+  color: #fff;
+  font-size: 11.5px;
+  line-height: 14px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.headText {
+  flex: 1;
+  min-width: 0;
+  padding-top: 1px;
+}
+
+.eyebrow {
+  margin: 0;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: $gold;
+}
+
+.title {
+  margin: 3px 0 0;
+  font-size: 21px;
+  line-height: 27px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: #fff;
+
+  // One line on a 360px phone too.
+  @media (max-width: $phone) {
+    font-size: 19px;
+    line-height: 25px;
+  }
+}
+
+// ===== The candidate =====
+.candidate {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  background: $panel;
+  border: 1px solid $line;
+  border-radius: 14px;
+}
+
+// Avatar, position + meta, salary chip. Phones: the chip goes under them, across.
+.who {
+  --avatar: 46px;
+  display: grid;
+  grid-template-columns: var(--avatar) minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+
+  @media (max-width: $phone) {
+    grid-template-columns: var(--avatar) minmax(0, 1fr);
+    row-gap: 12px;
+  }
+}
+
+// Bulk: a row per candidate, a size down.
+.whoSm {
+  --avatar: 40px;
+
+  .lockBadge {
+    width: 19px;
+    height: 19px;
+    background-size: 9px 9px, auto;
+  }
+
+  .position {
+    font-size: 14.5px;
+    line-height: 19px;
+  }
+}
+
+.avatar {
+  position: relative;
+  width: var(--avatar);
+  height: var(--avatar);
+}
+
+.avatarFace {
+  width: var(--avatar);
+  height: var(--avatar);
+  border-radius: 50%;
+  overflow: hidden;
+  background: linear-gradient(160deg, #2a3d55 0%, #1c2e44 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+
+  svg {
+    display: block;
+  }
+}
+
+.lockBadge {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 21px;
+  height: 21px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 2px solid #182b42;
+  background:
+    $lock-glyph center / 10px 10px no-repeat,
+    linear-gradient(145deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 60%),
+    #f0ae2e;
+  box-shadow: 0 2px 6px -1px rgba(0, 0, 0, 0.4);
+}
+
+.info {
+  min-width: 0;
+}
+
+.position {
+  margin: 0;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// City · years · work mode; wraps rather than running under the chip.
+.meta {
+  margin: 2px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 6px;
+  font-size: 12.5px;
+  line-height: 17px;
+  color: $dim;
+
+  > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+}
+
+.salary {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: rgba(230, 169, 60, 0.1);
+  border: 1px solid rgba(230, 169, 60, 0.28);
+  white-space: nowrap;
+
+  @media (max-width: $phone) {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 6px;
+    padding: 7px 12px;
+  }
+}
+
+.salaryK {
+  font-size: 10.5px;
+  line-height: 12px;
+  font-weight: 500;
+  color: $dim;
+
+  @media (max-width: $phone) {
+    font-size: 12px;
+    line-height: 16px;
+
+    &:first-child {
+      margin-right: auto;
+    }
+  }
+}
+
+.salaryV {
+  font-size: 13.5px;
+  line-height: 17px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: $gold-text;
+
+  @media (max-width: $phone) {
+    font-size: 14px;
+  }
+}
+
+.rule {
+  height: 1px;
+  background: $rule;
+}
+
+// Bulk: the candidates, a line between them. Past four the list scrolls,
+// with the fifth cut in half so it shows there's more.
+.candList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 330px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(230, 169, 60, 0.3) transparent;
+
+  > li + li {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid $rule;
+  }
+
+  @media (max-width: $phone) {
+    max-height: 340px;
+  }
+}
+
+.reveals {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.revealsK {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 16px;
+  color: $dim;
+}
+
+// Spread across: the first at the left edge, the last at the right, the same
+// space between each (equal columns left more after the shorter "Full name").
+.revealsList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+
+  li {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    line-height: 16px;
+    font-weight: 600;
+    color: #fff;
+    white-space: nowrap;
+  }
+
+  // Phones: the icon over its label, so three still fit across.
+  @media (max-width: $phone) {
+    li {
+      flex-direction: column;
+      gap: 6px;
+      text-align: center;
+      white-space: normal;
+    }
+  }
+}
+
+.revealIcon {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: rgba(230, 169, 60, 0.12);
+  color: $gold-text;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+// ===== Price and balance =====
+.rows {
+  margin: 0;
+  padding: 4px 14px;
+  background: $panel;
+  border: 1px solid $line;
+  border-radius: 14px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+
+  & + & {
+    border-top: 1px solid $rule;
+  }
+
+  dt {
+    font-size: 13.5px;
+    line-height: 18px;
+    color: $dim;
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.price {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+  color: $gold-text;
+}
+
+// Bulk: "2 × 1 Credit  2 Credits"
+.priceSplit {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.priceEach {
+  font-size: 12px;
+  line-height: 16px;
+  color: #6b7a8c;
+  white-space: nowrap;
+}
+
+// "7 → 6 Credits"
+.after {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  line-height: 18px;
+  color: $dim;
+
+  strong {
+    font-size: 15px;
+    font-weight: 800;
+    color: #fff;
+  }
+}
+
+.afterArrow {
+  display: flex;
+  color: #6b7a8c;
+}
+
+// ===== The gold note (salary clause) =====
+.note {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(230, 169, 60, 0.08);
+  border: 1px solid rgba(230, 169, 60, 0.28);
+}
+
+.noteIcon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: rgba(230, 169, 60, 0.14);
+  color: $gold-text;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.noteText {
+  min-width: 0;
+  font-size: 13.5px;
+  line-height: 20px;
+  color: $soft;
+
+  // The note's size and 20px lines, not the app's global <p> ones.
+  p {
+    margin: 0;
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  strong {
+    font-weight: 700;
+    color: $gold-text;
+  }
+
+  // The title right above the text (the design's 2px); this selector also
+  // outranks the `p` one above.
+  > .noteTitle {
+    margin-bottom: 2px;
+    font-size: 12.5px;
+    line-height: 16px;
+    font-weight: 700;
+    color: #fff;
+  }
+}
+
+// Bulk: each candidate's salary under the clause, a gold dot before it.
+.clauseList {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 19px;
+
+  li {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+}
+
+.clauseDot {
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: $gold;
+  transform: translateY(-2px);
+}
+
+.clausePos {
+  font-weight: 600;
+  color: #fff;
+}
+
+.clauseDash {
+  color: #6b7a8c;
+}
+
+.clauseOther {
+  color: $dim;
+}
+
+// Not enough Credits: the sentence under the header.
+.lead {
+  margin: 0;
+  font-size: 14px;
+  line-height: 21px;
+  color: $dim;
+
+  b {
+    font-weight: 800;
+    color: #fff;
+  }
+}
+
+// ===== Buttons =====
+.actions {
+  display: flex;
+  gap: 10px;
+}
+
+.go,
+.purchased {
+  flex: 1;
+  height: 50px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 0;
+  border-radius: 13px;
+  background: $gold;
+  color: $ink;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 700;
+  box-shadow: 0 12px 26px -14px rgba(230, 169, 60, 0.9);
+  transition: background-color 0.15s ease;
+
+  &:hover:not(:disabled) {
+    background: $gold-hover;
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.7;
+  }
+}
+
+.cancel {
+  flex: none;
+  width: 112px;
+  height: 50px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.03);
+  color: $soft;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+
+  &:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.24);
+    color: #fff;
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+
+  @media (max-width: $phone) {
+    width: 96px;
+  }
+}
+
+// ===== After the unlock =====
+.doneHead {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-right: 32px;
+}
+
+.doneAvatar {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 2px solid $green-bd;
+  box-shadow: 0 0 0 4px rgba(60, 200, 130, 0.12);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.doneName {
+  display: block;
+  font-size: 18px;
+  line-height: 23px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.doneRole {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 19px;
+  font-weight: 600;
+  color: $gold-text;
+}
+
+.doneSub {
+  margin: 0;
+  font-size: 14px;
+  line-height: 21px;
+  color: $dim;
+
+  b {
+    color: #fff;
+  }
+}
+
+// Bulk: who got unlocked, about four rows, then it scrolls.
+.doneList {
+  list-style: none;
+  margin: 0;
+  padding: 0 14px;
+  max-height: 300px;
+  overflow-y: auto;
+  background: $panel;
+  border: 1px solid $line;
+  border-radius: 14px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(230, 169, 60, 0.3) transparent;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+  }
+
+  li + li {
+    border-top: 1px solid $rule;
+  }
+}
+
+// First in the modal (no header): starts under Close.
+.doneListTop {
+  margin-top: 32px;
+}
+
+.donePhoto {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1.5px solid $green-bd;
+  box-shadow: 0 0 0 3px rgba(60, 200, 130, 0.12);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.doneInfo {
+  min-width: 0;
+}
+
+.doneRowName {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 700;
+  color: #fff;
+
+  > span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  svg {
+    flex: none;
+    color: #6fd39a;
+  }
+}
+
+.doneRowRole {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  color: $gold-text;
+}
+
+.doneBadge {
+  flex: 1;
+  height: 50px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1.5px solid $green-bd;
+  border-radius: 13px;
+  background: $green-bg;
+  color: #6fd39a;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: default;
+}

@@ -135,9 +135,10 @@ const CandidateCard = forwardRef(({
       <div className={styles.scActions}>
         {renderPrimaryButton(styles.scPrimaryFixed)}
         {!isPurchased && (
-          <button onClick={handlePreviewClick} className={`${styles.scIconBtn} ${styles.scPreviewBtn} ${styles.scPreviewWide} ${isActive ? styles.active : ''}`} title="Preview CV" aria-pressed={isActive}>
+          <button onClick={handlePreviewClick} className={`${styles.scIconBtn} ${styles.scPreviewBtn} ${styles.scPreviewWide} ${isActive ? styles.active : ''}`} aria-pressed={isActive}>
             <Icon name="Eye" size={19} />
-            Preview
+            {/* " CV" drops on the narrowest phones (.scPreviewCv) */}
+            <span>Preview<span className={styles.scPreviewCv}> CV</span></span>
           </button>
         )}
         <button

@@ -3052,13 +3052,13 @@ $lock-badge-bg:
     color 0.2s;
 }
 
-// Search's grid card: Unlock is 55% of the row, the bookmark a 48px square
-// and "Preview" (the eye) gets the rest (214.5 / 111.5 / 48 in the 440px
-// card). On phones, where that doesn't fit, Unlock gives way and "Preview"
-// keeps its text.
+// Search's grid card: Unlock is 48% of the row, the bookmark a 48px square
+// and "Preview CV" (the eye) gets the rest (187.2 / 138.8 / 48 in the 440px
+// card). On phones, where that doesn't fit, Unlock gives way and "Preview
+// CV" keeps its text; below 375px only "Preview".
 .scActions {
   > .scPrimaryFixed {
-    flex: 0 1 55%;
+    flex: 0 1 48%;
     white-space: nowrap;
   }
 
@@ -3094,13 +3094,18 @@ $lock-badge-bg:
 
     > .scPreviewWide {
       gap: 6px;
-      padding: 0 8px;
       font-size: 0.875rem;
 
       svg {
         width: 17px;
         height: 17px;
       }
+    }
+  }
+
+  @media (max-width: 374px) {
+    .scPreviewCv {
+      display: none;
     }
   }
 }

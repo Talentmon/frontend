@@ -129,12 +129,62 @@ export const CardAvatar = ({ candidate, unlocked }) => (
 );
 
 /**
- * The position on one line, cut with "…" (Search's grid card). Resting on a cut
- * one runs it on over the match ring to the card's edge; one still cut there
- * also gets a tooltip with the whole title. The styles do the hover; this only
- * measures whether the title is cut, and how far it may run (--title-room).
+ * The list row's avatar: the match ring around it with the % in a pill at its
+ * foot, and the lock badge top right until unlocked. Without a match (no Match
+ * filters) the avatar takes the ring's whole circle.
  */
-const OneLineTitle = ({ text }) => {
+export const RingAvatar = ({ candidate, unlocked, score }) => {
+  const hasScore = score != null;
+  const filled = hasScore ? RING_C * (Math.min(Math.max(score, 0), 100) / 100) : 0;
+
+  return (
+    <div
+      className={`${styles.scRingAvatar} ${hasScore ? '' : styles.noScore}`}
+      title={hasScore ? 'Match: how well this candidate fits your search' : undefined}
+    >
+      {hasScore && (
+        <svg className={styles.scRingAvatarRing} viewBox="0 0 56 56" aria-hidden="true">
+          <circle cx="28" cy="28" r={RING_R} className={styles.scRingAvatarTrack} />
+          {filled > 0 && (
+            <circle
+              cx="28"
+              cy="28"
+              r={RING_R}
+              className={styles.scRingAvatarFill}
+              strokeDasharray={`${filled} ${RING_C}`}
+              transform="rotate(-90 28 28)"
+            />
+          )}
+        </svg>
+      )}
+      <div className={styles.scRingAvatarFace}>
+        {unlocked ? (
+          <Image src={candidate?.avatar} alt={candidate?.name} />
+        ) : (
+          <Icon name="User" size={22} strokeWidth={1.8} />
+        )}
+      </div>
+      {!unlocked && <span className={styles.scRingAvatarLock} aria-hidden="true" />}
+      {hasScore && (
+        <span className={styles.scRingAvatarPct}>
+          <span className="sr-only">Match </span>
+          <span className={styles.scRingAvatarNum}>{score}</span>
+          <span className={styles.scRingAvatarSign}>%</span>
+        </span>
+      )}
+    </div>
+  );
+};
+
+/**
+ * The position on one line, cut with "…" (Search's grid and list cards). In the
+ * grid card, resting on a cut one runs it on over the match ring to the card's
+ * edge; one still cut there also gets a tooltip with the whole title. `runOn`
+ * false (list row, where the stats strip sits beside it): no run-on, a cut
+ * title just gets the tooltip. The styles do the hover; this only measures
+ * whether the title is cut, and how far it may run (--title-room).
+ */
+const OneLineTitle = ({ text, runOn = true }) => {
   const wrapRef = useRef(null);
   const titleRef = useRef(null);
   const [fit, setFit] = useState({ cut: false, long: false, room: 0 });
@@ -143,7 +193,7 @@ const OneLineTitle = ({ text }) => {
     const wrap = wrapRef.current;
     const title = titleRef.current;
     // .scInfo, then .scHead: the room is its gap and the match ring.
-    const head = wrap.parentElement?.parentElement;
+    const head = runOn ? wrap.parentElement?.parentElement : null;
     let live = true;
 
     const measure = () => {
@@ -164,7 +214,7 @@ const OneLineTitle = ({ text }) => {
       live = false;
       observer.disconnect();
     };
-  }, [text]);
+  }, [text, runOn]);
 
   return (
     <div
@@ -182,9 +232,10 @@ const OneLineTitle = ({ text }) => {
 
 /**
  * Name (pills until unlocked), role and location/work arrangement.
- * `oneLineTitle`: the position on one line (Search's grid card), else up to two.
+ * `oneLineTitle`: the position on one line (Search's cards), else up to two;
+ * `titleRunOn` false keeps a cut one from running on (list row).
  */
-export const CardIdentity = ({ candidate, unlocked, oneLineTitle = false }) => {
+export const CardIdentity = ({ candidate, unlocked, oneLineTitle = false, titleRunOn = true }) => {
   const workArrangement = candidate?.workArrangement || (candidate?.jobType?.includes('remote') ? 'Remote' : 'On-site');
 
   return (
@@ -198,7 +249,7 @@ export const CardIdentity = ({ candidate, unlocked, oneLineTitle = false }) => {
         </span>
       )}
       {oneLineTitle ? (
-        <OneLineTitle text={candidate?.position} />
+        <OneLineTitle text={candidate?.position} runOn={titleRunOn} />
       ) : (
         <h3 className={styles.scTitle}>{candidate?.position}</h3>
       )}

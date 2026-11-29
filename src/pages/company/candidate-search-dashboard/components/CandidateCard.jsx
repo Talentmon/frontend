@@ -1,6 +1,6 @@
 import React, { forwardRef, useEffect, useRef } from 'react';
 import Icon from 'components/AppIcon';
-import { CardAvatar, CardIdentity, CardStats, MatchRing, SkillsRow, StatusBadge } from './CandidateCardParts';
+import { CardAvatar, CardIdentity, CardStats, MatchRing, RingAvatar, SkillsRow, StatusBadge } from './CandidateCardParts';
 import styles from '../styles/dashboard.module.scss';
 
 // Resting the pointer this long on a card starts loading its CV, so Preview opens on it at once.
@@ -53,7 +53,6 @@ const CandidateCard = forwardRef(({
   const bookmarkLabel = isBookmarked ? 'Remove from bookmarks' : 'Bookmark candidate';
 
   const avatar = <CardAvatar candidate={candidate} unlocked={isPurchased} />;
-  const identity = <CardIdentity candidate={candidate} unlocked={isPurchased} oneLineTitle={!isList} />;
   // Each card glides to its new place when the filters are shown or hidden (index.jsx).
   const transitionStyle = { viewTransitionName: `search-card-${candidate?.id}` };
   const statusBadge = <StatusBadge searchStatus={candidate?.searchStatus} />;
@@ -77,12 +76,13 @@ const CandidateCard = forwardRef(({
   if (isList) {
     return (
       <div ref={ref} {...prefetchProps} style={transitionStyle} className={`${styles.card} ${styles.scCard} ${styles.scListCard} ${isPurchased ? styles.unlocked : ''} ${isActive ? styles.active : ''}`}>
-        {/* Main: avatar/identity + stats, skills, description */}
+        {/* Main: avatar (match ring around it), identity and the stats strip
+            on one row, then skills and the description */}
         <div className={styles.scListMain}>
           <div className={styles.scListTop}>
-            <div className={styles.scListHead}>
-              {avatar}
-              <div className={styles.scInfo}>{identity}</div>
+            <RingAvatar candidate={candidate} unlocked={isPurchased} score={matchScore} />
+            <div className={styles.scInfo}>
+              <CardIdentity candidate={candidate} unlocked={isPurchased} oneLineTitle titleRunOn={false} />
             </div>
             {stats}
           </div>
@@ -90,17 +90,9 @@ const CandidateCard = forwardRef(({
           {desc}
         </div>
 
-        {/* Side: match + status, unlock, preview + save */}
+        {/* Side: the status at the top, preview / save / unlock at the bottom */}
         <div className={styles.scListSide}>
           {statusBadge}
-          {matchScore != null && (
-            <div className={styles.listMatch}>
-              <span className={styles.factK}>Match</span>
-              <span className={styles.matchDot} aria-hidden="true" />
-              <span className={`${styles.factV} ${styles.factVGold}`}>{matchScore}%</span>
-            </div>
-          )}
-          {primaryButton}
           <div className={styles.scListBtns}>
             {!isPurchased && (
               <button onClick={handlePreviewClick} className={`${styles.scTextBtn} ${styles.scPreviewBtn} ${isActive ? styles.active : ''}`} title="Preview CV" aria-pressed={isActive}>
@@ -112,6 +104,7 @@ const CandidateCard = forwardRef(({
               <Icon name="Bookmark" size={19} style={isBookmarked ? { fill: 'currentColor' } : undefined} />
               {isBookmarked ? 'Saved' : 'Save'}
             </button>
+            {primaryButton}
           </div>
         </div>
       </div>
@@ -126,7 +119,7 @@ const CandidateCard = forwardRef(({
         {avatar}
 
         <div className={styles.scInfo}>
-          {identity}
+          <CardIdentity candidate={candidate} unlocked={isPurchased} oneLineTitle />
           {statusBadge}
         </div>
 

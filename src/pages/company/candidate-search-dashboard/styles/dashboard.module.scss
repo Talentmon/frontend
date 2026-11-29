@@ -2740,7 +2740,9 @@ $lock-badge-bg:
     font-size: 0.8rem;
   }
 
-  span {
+  // Direct children only: the list row's status badge sits here too, and its
+  // own spans keep their look.
+  > span {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -3050,58 +3052,180 @@ $lock-badge-bg:
 }
 
 // ===== Search card (list view) =====
-// Same pieces as the grid card, laid out as a row: main content on the left,
-// match/status and the actions in a fixed side column. Desktop-only — the
-// page falls back to grid view below 1000px, so no phone layout here.
+// The "Candidate row 2 · redesign" mockup (Row2NewB, 2026-11-29). The avatar
+// (with the match ring around it, .scRingAvatar), the identity and the stats
+// strip share one row that never wraps, so the strip never drops under the
+// city: the title gives way instead (one line, "…", the whole title in a
+// tooltip). Skills and the description go under that row. On the right, a
+// light panel: the status at the top, Preview / Save / Unlock at the bottom.
+// App fonts and the shared badge colours stay. Desktop-only: the page falls
+// back to grid view below 1000px, so no phone layout here.
 .scListCard {
   flex-direction: row;
   align-items: stretch;
+  gap: 18px;
+  padding: 16px 16px 16px 20px;
+  border-color: #e6e9ed;
+  box-shadow:
+    0 1px 2px rgba(11, 26, 44, 0.04),
+    0 16px 36px -24px rgba(11, 26, 44, 0.3);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+
+  // No lift on hover: a darker edge and a deeper shadow. Unlocked / CV-open
+  // keep their own edge.
+  &:hover {
+    transform: none;
+  }
+
+  &:not(.active):not(.unlocked):hover {
+    border-color: #dce1e7;
+    box-shadow:
+      0 1px 2px rgba(11, 26, 44, 0.05),
+      0 22px 44px -26px rgba(11, 26, 44, 0.38);
+  }
 
   .scInfo {
+    flex: 1;
     padding-top: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .scNamePills {
+    height: 16px;
+    align-items: center;
+
+    i {
+      height: 9px;
+    }
+  }
+
+  .scTitleWrap {
+    margin-top: 0;
   }
 
   .scTitle {
-    margin-top: 6px;
+    font-size: 1.125rem;
+    line-height: 23px;
+    letter-spacing: -0.015em;
   }
 
+  // One line: city · work mode.
   .scMeta {
-    margin-top: 5px;
+    margin-top: 0;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8125rem;
+    line-height: 18px;
+    white-space: nowrap;
+    overflow: hidden;
+
+    > span {
+      gap: 5px;
+    }
+
+    > span + span::before {
+      content: '';
+      flex: none;
+      width: 3px;
+      height: 3px;
+      margin-right: 3px; // + the 5px gap: 8px to the icon
+      border-radius: 50%;
+      background: #c5cbd3;
+    }
+
+    svg {
+      width: 14px;
+      height: 14px;
+      color: $slate-2;
+    }
+  }
+
+  // Atop the side panel: 24px tall, a size down.
+  .statusBadge {
+    align-self: center;
+    height: 24px;
+    gap: 6px;
+    padding: 0 9px 0 8px;
+  }
+
+  .statusTitle {
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 14px;
+  }
+
+  .pulse {
+    width: 6px;
+    height: 6px;
   }
 
   .scStats {
     flex: none;
     display: flex;
-    margin-top: 3px;
-    padding: 10px 0;
+    margin-top: 0;
+    padding: 9px 0;
+    border: 1px solid #eef0f3;
+    border-radius: 14px;
+    background: #f6f7f9;
   }
 
   .scStat {
     justify-content: start;
-    gap: 2px;
-    padding: 0 18px;
+    gap: 3px;
+    padding: 0 14px;
 
-    &:first-child {
-      padding-left: 16px;
-    }
-
-    &:last-child {
-      padding-right: 16px;
+    & + .scStat {
+      border-left-color: #e6eaee;
     }
   }
 
   .scStatK {
-    font-size: 0.76rem;
+    font-size: 0.75rem;
+    line-height: 16px;
     white-space: nowrap;
   }
 
   .scStatV {
-    line-height: 1.4;
+    font-size: 0.96875rem; // 15.5px
+    line-height: 21px;
+    letter-spacing: -0.01em;
     white-space: nowrap;
   }
 
+  .scSkills {
+    margin-top: 0;
+  }
+
+  .scTag {
+    height: 26px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 9px;
+    background: #f3f5f8;
+    font-size: 0.78125rem; // 12.5px
+    line-height: 16px;
+  }
+
+  // "+N more": the dashed chip at the list tags' size.
+  .scMore {
+    height: 26px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 9px;
+    font-size: 0.78125rem;
+    line-height: 16px;
+  }
+
   .scDesc {
-    margin-top: 12px;
+    margin-top: 0;
+    font-size: 0.84375rem; // 13.5px
+    line-height: 21px;
+    color: $sc-muted;
     -webkit-line-clamp: 2;
   }
 }
@@ -3109,48 +3233,76 @@ $lock-badge-bg:
 .scListMain {
   flex: 1;
   min-width: 0;
+  padding-top: 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .scListTop {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 16px 24px;
-}
-
-.scListHead {
-  flex: 1 1 240px;
-  min-width: 0;
-  display: flex;
   align-items: center;
   gap: 14px;
-  padding-top: 3px;
 }
 
+// A light panel: the status at its top, the buttons at its bottom (at least
+// 10px apart).
 .scListSide {
   flex: none;
-  width: 217px;
-  margin-left: 26px;
-  padding-left: 24px;
-  border-left: 1px solid #e9ebef;
+  width: 164px;
+  padding: 8px;
+  border: 1px solid #eef0f3;
+  border-radius: 16px;
+  background: #f8f9fb;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-
-  .statusBadge {
-    align-self: center;
-  }
+  justify-content: space-between;
+  gap: 10px;
 
   .scPrimary {
     flex: none;
-    height: 44px;
-    margin-top: 16px;
-    font-size: 0.92rem;
+    height: 38px;
+    gap: 7px;
+    border-radius: 11px;
+    font-size: 0.875rem;
+    white-space: nowrap;
+
+    svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    // A light sheen on the gold, brighter on hover.
+    &:not(.done) {
+      border: 0;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0) 100%),
+        $sc-gold;
+      transition: filter 0.15s ease;
+
+      &:hover {
+        background:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0) 100%),
+          $sc-gold;
+        filter: brightness(1.05);
+      }
+    }
+  }
+
+  .scPreviewBtn:not(.active) {
+    color: #b07a1e;
   }
 }
 
+// Preview, Save, Unlock.
+.scListBtns {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
 // Status badge, shared by both views ("Open to offers" is green like
-// "Actively searching"), and the list side column's "MATCH · 80%" line.
+// "Actively searching").
 .statusBadge {
   display: inline-flex;
   align-items: center;
@@ -3204,57 +3356,146 @@ $lock-badge-bg:
   }
 }
 
-.listMatch {
-  margin-top: 8px;
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 0.4em;
+// List row avatar (RingAvatar): a 44px avatar inside the match ring, the lock
+// badge top right, and the % in a dark pill over the ring's foot.
+.scRingAvatar {
+  position: relative;
+  flex: none;
+  width: 56px;
+  height: 62px;
 
-  // Same size as the grid card's "MATCH" (.scRingLabel); .factK itself stays
-  // small for the bookmarked cards.
-  .factK {
-    font-size: 0.8rem;
+  // No match: the avatar fills the ring's circle, the lock on its edge.
+  &.noScore {
+    height: 56px;
+
+    .scRingAvatarFace {
+      top: 0;
+      left: 0;
+      width: 56px;
+      height: 56px;
+
+      > svg {
+        width: 28px;
+        height: 28px;
+      }
+    }
   }
 }
 
-// Drawn as a circle rather than a "·" glyph: a bigger glyph rides up above
-// the text's middle, a box can be centred.
-.matchDot {
-  align-self: center;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: $gold-deep;
+.scRingAvatarRing {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 56px;
+  height: 56px;
 }
 
-.scListBtns {
-  margin-top: 12px;
-  display: flex;
-  gap: 8px;
+.scRingAvatarTrack,
+.scRingAvatarFill {
+  fill: none;
+  stroke-width: 3.2;
+}
+
+.scRingAvatarTrack {
+  stroke: #f1e4c6;
+}
+
+.scRingAvatarFill {
+  stroke: $sc-gold;
+  stroke-linecap: round;
+}
+
+.scRingAvatarFace {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(160deg, #f3f5f8 0%, #e6eaef 100%);
+  color: #8a94a3;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+// The grid card's .scLockBadge (same size and look), top right on the ring.
+.scRingAvatarLock {
+  position: absolute;
+  top: -2px;
+  right: -3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid $white;
+  background: $lock-badge-bg;
+  box-shadow: 0 2px 6px -1px rgba(11, 26, 44, 0.28);
+}
+
+// A light pill with a gold rim, a white ring around it so it cuts the match
+// ring cleanly; the "%" a size down.
+.scRingAvatarPct {
+  position: absolute;
+  bottom: -1px;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 20px;
+  padding: 3px 7px 0;
+  border-radius: 999px;
+  border: 1.5px solid $sc-gold;
+  background: linear-gradient(180deg, $white 0%, #fff8ea 100%);
+  box-shadow:
+    0 0 0 2px $white,
+    0 3px 8px -3px rgba(201, 138, 31, 0.55);
+  color: $ink;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 1px;
+  white-space: nowrap;
+}
+
+.scRingAvatarNum {
+  font-size: 0.75rem;
+  font-weight: 800;
+  line-height: 13px;
+  letter-spacing: -0.02em;
+}
+
+.scRingAvatarSign {
+  font-size: 0.5625rem; // 9px
+  font-weight: 700;
+  line-height: 13px;
 }
 
 // List "Preview"/"Save" shape (thinner border); colours come from
-// .scPreviewBtn / .scSaveBtn, same as the grid buttons. Content-sized basis,
-// then the leftover width is split evenly, so the longer "Preview" label
-// ends up with the wider button.
+// .scPreviewBtn / .scSaveBtn, same as the grid buttons.
 .scTextBtn {
-  flex: 1 1 auto;
-  height: 44px;
+  height: 30px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  border-radius: 12px;
+  gap: 6px;
+  border-radius: 10px;
   border-width: 1px;
   border-style: solid;
   background: $white;
-  font-size: 0.9rem;
-  font-weight: 500;
+  font-size: 0.8125rem;
+  font-weight: 600;
   transition:
     border-color 0.2s,
     background-color 0.2s,
     color 0.2s;
+
+  svg {
+    width: 15px;
+    height: 15px;
+  }
 }
 
 // ===== Unlock confirm modal (dark, matches navbar "Buy credits" style) =====

@@ -15,6 +15,53 @@ import {
 import unlockStyles from '../../candidate-search-dashboard/styles/unlockModal.module.scss';
 import styles from '../styles/bookmarked.module.scss';
 
+/**
+ * After a bulk unlock: who got unlocked (real names and photos), and the way
+ * to Purchased. The page (index.jsx) shows it, so it stays up even when the
+ * unlock empties the list and the toolbar goes.
+ */
+export const BulkUnlockedModal = ({ candidates, onClose }) => {
+  const navigate = useNavigate();
+  const handleGoToPurchased = () => {
+    onClose();
+    navigate('/purchased-profiles');
+  };
+
+  return (
+    <UnlockShell labelledBy="bulkUnlockedText" onClose={onClose}>
+      {/* Clear of Close, which sits over the top right. */}
+      <ul className={`${unlockStyles.doneList} ${unlockStyles.doneListTop}`}>
+        {candidates.map((candidate) => (
+          <li key={candidate?.id}>
+            <div className={unlockStyles.donePhoto}>
+              <Image src={candidate?.avatar} alt={candidate?.name} />
+            </div>
+            <div className={unlockStyles.doneInfo}>
+              <span className={unlockStyles.doneRowName}>
+                <span>{candidate?.name}</span>
+                <Icon name="CheckCircle2" size={15} />
+              </span>
+              <span className={unlockStyles.doneRowRole}>{candidate?.position}</span>
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      <p className={unlockStyles.doneSub} id="bulkUnlockedText">
+        {candidates.length === 1 ? 'The candidate is' : 'The candidates are'} now available on the{' '}
+        <b>"Purchased"</b> page, where you can view their contact information.
+      </p>
+
+      <div className={unlockStyles.actions}>
+        <button type="button" className={unlockStyles.purchased} onClick={handleGoToPurchased}>
+          <Icon name="ArrowUpRight" size={16} />
+          Purchased
+        </button>
+      </div>
+    </UnlockShell>
+  );
+};
+
 const BulkActionsToolbar = ({
   selectedCandidates,
   allCandidates,
@@ -27,7 +74,6 @@ const BulkActionsToolbar = ({
   const navigate = useNavigate();
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [actionType, setActionType] = useState(null);
-  const [unlockedCandidates, setUnlockedCandidates] = useState(null);
   const [bulkBusy, setBulkBusy] = useState(false);
   // Each candidate's salary the way the company views salaries: in the chips,
   // and first in the clause with the other basis in brackets.
@@ -72,22 +118,16 @@ const BulkActionsToolbar = ({
     navigate('/credit-management');
   };
 
-  // onBulkUnlock resolves to { unlocked: revealedCandidate[], failed: [...] }
-  // with real name/photo already attached (see index.jsx) - the backend
-  // unlocks best-effort, so the success view only lists candidates that
-  // actually got unlocked, not everything that was selected.
+  // The page does the unlock and then shows who got unlocked (BulkUnlockedModal),
+  // or a toast when nobody did; this modal just closes either way.
   const confirmBulkAction = async () => {
     if (actionType === 'unlock') {
       setBulkBusy(true);
       try {
-        const result = await onBulkUnlock(selectedCandidates);
-        if (result?.unlocked?.length > 0) {
-          setUnlockedCandidates(result.unlocked);
-        } else {
-          cancelBulkAction();
-        }
+        await onBulkUnlock(selectedCandidates);
       } finally {
         setBulkBusy(false);
+        cancelBulkAction();
       }
     } else if (actionType === 'remove') {
       onBulkRemove(selectedCandidates);
@@ -99,12 +139,6 @@ const BulkActionsToolbar = ({
   const cancelBulkAction = () => {
     setShowConfirmModal(false);
     setActionType(null);
-    setUnlockedCandidates(null);
-  };
-
-  const handleGoToPurchased = () => {
-    cancelBulkAction();
-    navigate('/purchased-profiles');
   };
 
   const unlockCost = calculateUnlockCost();
@@ -182,7 +216,7 @@ const BulkActionsToolbar = ({
         </UnlockShell>
       )}
 
-      {showConfirmModal && actionType === 'unlock' && !unlockedCandidates && (
+      {showConfirmModal && actionType === 'unlock' && (
         <UnlockShell
           labelledBy="bulkUnlockModalTitle"
           describedBy="bulkUnlockModalReveals"
@@ -266,40 +300,6 @@ const BulkActionsToolbar = ({
             </button>
             <button type="button" className={unlockStyles.cancel} onClick={cancelBulkAction} disabled={bulkBusy}>
               Cancel
-            </button>
-          </div>
-        </UnlockShell>
-      )}
-
-      {showConfirmModal && actionType === 'unlock' && unlockedCandidates && (
-        <UnlockShell labelledBy="bulkUnlockedText" onClose={cancelBulkAction}>
-          {/* Clear of Close, which sits over the top right. */}
-          <ul className={`${unlockStyles.doneList} ${unlockStyles.doneListTop}`}>
-            {unlockedCandidates?.map((candidate) => (
-              <li key={candidate?.id}>
-                <div className={unlockStyles.donePhoto}>
-                  <Image src={candidate?.avatar} alt={candidate?.name} />
-                </div>
-                <div className={unlockStyles.doneInfo}>
-                  <span className={unlockStyles.doneRowName}>
-                    <span>{candidate?.name}</span>
-                    <Icon name="CheckCircle2" size={15} />
-                  </span>
-                  <span className={unlockStyles.doneRowRole}>{candidate?.position}</span>
-                </div>
-              </li>
-            ))}
-          </ul>
-
-          <p className={unlockStyles.doneSub} id="bulkUnlockedText">
-            {unlockedCandidates?.length === 1 ? 'The candidate is' : 'The candidates are'} now available on the{' '}
-            <b>"Purchased"</b> page, where you can view their contact information.
-          </p>
-
-          <div className={unlockStyles.actions}>
-            <button type="button" className={unlockStyles.purchased} onClick={handleGoToPurchased}>
-              <Icon name="ArrowUpRight" size={16} />
-              Purchased
             </button>
           </div>
         </UnlockShell>

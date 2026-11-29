@@ -5,7 +5,7 @@ import BookmarkedCandidatesFilters from './components/BookmarkedCandidatesFilter
 import BookmarkedFilterSidebar from './components/BookmarkedFilterSidebar';
 import CvSide from '../candidate-filters/CvSide';
 import BookmarkedResultsBar from './components/BookmarkedResultsBar';
-import BulkActionsToolbar from './components/BulkActionsToolbar';
+import BulkActionsToolbar, { BulkUnlockedModal } from './components/BulkActionsToolbar';
 import BookmarkedCandidatesGrid from './components/BookmarkedCandidatesGrid';
 import EmptyBookmarksState from './components/EmptyBookmarksState';
 import Toast from './components/Toast';
@@ -56,6 +56,9 @@ const BookmarkedCandidatesPage = () => {
   const [personalLimit, setPersonalLimit] = useState(0);
   const [overflowDeadline, setOverflowDeadline] = useState(null);
   const [unlockTarget, setUnlockTarget] = useState(null);
+  // Who a bulk unlock just unlocked. Shown here, not in the toolbar: unlocking
+  // every bookmark empties the list and takes the toolbar with it.
+  const [bulkUnlocked, setBulkUnlocked] = useState(null);
   const [previewId, setPreviewId] = useState(null);
   const [toastMsg, setToastMsg] = useState('');
   const toastTimer = useRef(null);
@@ -270,9 +273,9 @@ const BookmarkedCandidatesPage = () => {
     setSelectedCandidates([]);
   };
 
-  // Returns { unlocked, failed } so the toolbar can show the real outcome
-  // (the backend unlocks best-effort - one candidate running out of balance
-  // mid-batch doesn't roll back the ones already unlocked).
+  // Returns { unlocked, failed }, and opens the "unlocked" modal with only the
+  // ones that got unlocked (the backend unlocks best-effort - one candidate
+  // running out of balance mid-batch doesn't roll back the ones already unlocked).
   const handleBulkUnlock = async (candidateIds) => {
     const totalCost = candidateIds?.length * UNLOCK_COST;
     if (creditBalance < totalCost) {
@@ -299,6 +302,7 @@ const BookmarkedCandidatesPage = () => {
       // Real name/photo per candidate, straight from what was just unlocked
       // (not looked up from the still-anonymized local list).
       const unlocked = (result?.unlocked || []).map((u) => ({ id: u.candidateId, ...revealedToFrontend(u.cvSnapshot) }));
+      if (unlocked.length > 0) setBulkUnlocked(unlocked);
       return { unlocked, failed: result?.failed || [] };
     } catch (err) {
       showToast(err?.response?.data?.message || 'Could not unlock these profiles — please try again.');
@@ -571,6 +575,8 @@ const BookmarkedCandidatesPage = () => {
           onClose={() => setUnlockTarget(null)}
         />
       )}
+
+      {bulkUnlocked && <BulkUnlockedModal candidates={bulkUnlocked} onClose={() => setBulkUnlocked(null)} />}
     </div>
   );
 };

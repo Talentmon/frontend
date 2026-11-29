@@ -16,12 +16,12 @@ const BasicsSection = ({ basics, open, onToggleOpen, onChangeField, onPhotoUploa
     return [{ options: sorted.map((c) => ({ value: c.code, iso: c.iso, label: c.code, title: c.country })) }];
   }, []);
 
-  const tf = (key, label, ph, half, required = true) => {
+  const tf = (key, label, ph, half, required = true, maxLength) => {
     const invalid = required && !String(b[key] || '').trim();
     return (
       <div className={`field${half ? '' : ' full'}${invalid ? ' invalid' : ''}`} key={key}>
         <label>{label}</label>
-        <input type="text" placeholder={ph || ''} value={b[key] || ''} onChange={(e) => onChangeField(key, e.target.value)} />
+        <input type="text" placeholder={ph || ''} value={b[key] || ''} maxLength={maxLength} onChange={(e) => onChangeField(key, e.target.value)} />
         {invalid && <span className="field-hint error">This field is required.</span>}
       </div>
     );
@@ -75,7 +75,8 @@ const BasicsSection = ({ basics, open, onToggleOpen, onChangeField, onPhotoUploa
 
         {tf('name', 'Full name', 'e.g. Jovana Kovacevic')}
         <div className="fgrid fgrid-role">
-          {tf('role', 'Position', 'e.g. Product Designer', 1)}
+          {/* The position on the companies' cards: 100 characters at most (backend too). */}
+          {tf('role', 'Position', 'e.g. Product Designer', 1, true, 100)}
           <div className="field">
             <label>Years of experience</label>
             <input type="text" value={b.years || '0'} disabled title="Computed automatically from your work experience entries" />

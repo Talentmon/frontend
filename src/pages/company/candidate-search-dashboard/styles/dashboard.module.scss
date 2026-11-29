@@ -2668,10 +2668,11 @@ $lock-badge-bg:
   }
 }
 
-// Search's grid card: the position on one line, cut with "…". Resting on a cut
-// one runs it on over the match ring (which fades) to the card's edge; one
-// still cut there also gets a tooltip with the whole title. OneLineTitle
-// (CandidateCardParts.jsx) sets data-cut, data-long and --title-room.
+// Search's cards: the position on one line, cut with "…". In the grid card,
+// resting on a cut one runs it on over the match ring (which fades out) to the
+// card's edge; one still cut there also gets a tooltip with the whole title
+// (the list row: just the tooltip). OneLineTitle (CandidateCardParts.jsx) sets
+// data-cut, data-long and --title-room.
 .scTitleWrap {
   position: relative;
   z-index: 1; // over the match ring it runs into
@@ -2691,40 +2692,59 @@ $lock-badge-bg:
   transition-delay: 0.15s;
 }
 
+// Faded out, not removed: the ring keeps its column, so nothing moves and the
+// title's room (measured to the card's edge) stays the same while it shows.
 .scHead:has(.scTitleWrap[data-cut]:hover) .scRing {
-  opacity: 0.1;
+  opacity: 0;
   transition-delay: 0.15s;
 }
 
+// Above the title, over the name pills, so the city, status and stats under
+// it stay in view.
 .scTitleTip {
   position: absolute;
-  top: calc(100% + 8px);
+  bottom: calc(100% + 4px);
   left: -10px;
   width: max-content;
   max-width: calc(100% + var(--title-room, 0px) + 20px);
-  padding: 8px 10px;
+  padding: 6px 10px;
   border-radius: 10px;
   background: $ink;
   color: $white;
-  font-size: 0.9rem;
+  font-size: 0.8125rem; // 13px, like the city line
   font-weight: 600;
   line-height: 1.35;
   box-shadow: 0 12px 28px -12px rgba(11, 26, 44, 0.45);
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
-  transform: translateY(-4px);
+  transform: translateY(4px);
   transition:
     opacity 0.15s $ease,
     transform 0.15s $ease,
     visibility 0s linear 0.15s;
 }
 
+// The grid card waits for the run-on over the ring (done at 0.35s) first.
 .scTitleWrap[data-long]:hover .scTitleTip {
   opacity: 1;
   visibility: visible;
   transform: none;
   transition-delay: 0.5s;
+}
+
+// List row: no run-on before it, so sooner; and one line, over the stats
+// strip and the side panel if it has to (positions are 100 characters at most,
+// which fits in the narrowest row).
+.scListCard {
+  .scTitleTip {
+    max-width: none;
+    white-space: nowrap;
+  }
+
+  .scTitleWrap[data-long]:hover .scTitleTip {
+    transition-delay: 0.3s;
+  }
 }
 
 .scMeta {

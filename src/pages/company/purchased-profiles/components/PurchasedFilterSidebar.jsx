@@ -9,7 +9,7 @@ import { STATUS_KEYS } from '../purchasesApi';
 import { STATUS_LABELS, UNLOCKED_OPTIONS, filterOptions } from '../purchasedFilters';
 import styles from '../styles/purchased.module.scss';
 
-const STATUS_TONES = { new: 'sNew', contacted: 'sContacted', interviewed: 'sInterviewed', hired: 'sHired', rejected: 'sRejected' };
+const STATUS_TONES = { new: 'toneNew', contacted: 'toneContacted', interviewed: 'toneInterviewed', hired: 'toneHired', rejected: 'toneRejected' };
 
 /**
  * The filters beside an open CV (CandidateFilterSidebar, Search's layout):

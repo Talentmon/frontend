@@ -38,3 +38,19 @@ export const relativeTime = (value) => {
   if (days < 30) return `${days} day${days === 1 ? '' : 's'} ago`;
   return shortDate(value);
 };
+
+/** By calendar day: "today", "yesterday", "21 days ago", then "3 months ago", "2 years ago". */
+export const daysAgo = (value) => {
+  const d = new Date(value);
+  const now = new Date();
+  const days = Math.round(
+    (new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000
+  );
+  if (days <= 0) return 'today';
+  if (days === 1) return 'yesterday';
+  if (days < 31) return `${days} days ago`;
+  const months = Math.floor(days / 30.44);
+  if (months < 12) return `${months} month${months === 1 ? '' : 's'} ago`;
+  const years = Math.floor(days / 365.25);
+  return `${years} year${years === 1 ? '' : 's'} ago`;
+};

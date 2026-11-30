@@ -5,7 +5,7 @@ import Image from 'components/AppImage';
 import Select from 'components/ui/Select';
 import CandidateNotes, { NotesButton } from '../../candidate-search-dashboard/components/CandidateNotes';
 import { formatSalaryAmount, salaryForView, useSalaryView } from 'lib/salaryView';
-import { shortDate } from 'utils/formatDate';
+import { daysAgo, shortDate } from 'utils/formatDate';
 import HiringForField from './HiringForField';
 import { COLUMN_FIRST_DIR, parseSort } from '../purchasedFilters';
 import styles from '../styles/purchased.module.scss';
@@ -18,12 +18,16 @@ const STATUS_OPTIONS = [
   { value: 'rejected', label: 'Rejected' }
 ];
 
-const STATUS_CLASS = {
-  new: 'sNew',
-  contacted: 'sContacted',
-  interviewed: 'sInterviewed',
-  hired: 'sHired',
-  rejected: 'sRejected'
+// The hire steps under the stage pill (Rejected isn't one of them).
+const STEPS = ['new', 'contacted', 'interviewed', 'hired'];
+
+// Each status's tone (bg / text / dot), the same as Hire tracking on the cards.
+const TONE = {
+  new: 'toneNew',
+  contacted: 'toneContacted',
+  interviewed: 'toneInterviewed',
+  hired: 'toneHired',
+  rejected: 'toneRejected'
 };
 
 const PAGE_SIZES = [10, 25, 50];
@@ -33,19 +37,21 @@ const MENU_HEIGHT = 196;
 const initials = (name = '') => name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
 const hasPhoto = (avatar) => !!avatar && !avatar.includes('no_image');
 
-const SortHeader = ({ id, label, sort, onSort, end = false }) => {
+// A sortable column: the sorted one is dark with a gold arrow; the others show
+// a faint arrow (the way a click sorts them) on hover.
+const SortHeader = ({ id, label, sort, onSort, className = '' }) => {
   const active = sort.key === id;
+  const dir = active ? sort.dir : COLUMN_FIRST_DIR[id];
   return (
     <div
       role="columnheader"
       aria-sort={active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}
-      className={`${styles.tHead} ${end ? styles.tEnd : ''}`}
+      className={`${styles.tHead} ${className}`}
     >
       <button type="button" className={`${styles.tSort} ${active ? styles.on : ''}`} onClick={() => onSort(id)}>
         {label}
-        <svg aria-hidden="true" width="10" height="14" viewBox="0 0 10 14" className={styles.tSortIcon}>
-          <path d="M5 1l4 4.5H1z" className={active && sort.dir === 'asc' ? styles.tSortOn : ''} />
-          <path d="M5 13l4-4.5H1z" className={active && sort.dir === 'desc' ? styles.tSortOn : ''} />
+        <svg aria-hidden="true" width="9" height="9" viewBox="0 0 10 10" className={styles.tSortIcon}>
+          <path d={dir === 'asc' ? 'M5 1.5L8.2 5.5H1.8z' : 'M5 8.5L1.8 4.5h6.4z'} />
         </svg>
       </button>
     </div>
@@ -53,8 +59,8 @@ const SortHeader = ({ id, label, sort, onSort, end = false }) => {
 };
 
 /**
- * The status pill and its menu. The menu is portalled to <body> with a fixed
- * position, so the table's own horizontal scroll can't clip it, and follows
+ * The stage pill and its menu. The menu is portalled to <body> with a fixed
+ * position, so the list's own horizontal scroll can't clip it, and follows
  * the pill on scroll; it closes on a click outside or Escape, and opens
  * upwards near the bottom of the window.
  */
@@ -119,15 +125,15 @@ const StatusCell = ({ profile, onStatusChange }) => {
       <button
         ref={buttonRef}
         type="button"
-        className={`${styles.tStatus} ${styles[STATUS_CLASS[current.value]]}`}
+        className={`${styles.tStatus} ${styles[TONE[current.value]]}`}
         onClick={toggle}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
-        aria-label={`Status for ${profile?.name}: ${current.label}`}
+        aria-label={`Stage for ${profile?.name}: ${current.label}`}
       >
         <span className={styles.tDot} aria-hidden="true" />
         {current.label}
-        <Icon name="ChevronDown" size={14} strokeWidth={2.4} className={`${styles.tStatusChevron} ${isOpen ? styles.up : ''}`} />
+        <Icon name="ChevronDown" size={12} strokeWidth={2.4} className={`${styles.tStatusChevron} ${isOpen ? styles.up : ''}`} />
       </button>
 
       {isOpen && createPortal(
@@ -143,7 +149,7 @@ const StatusCell = ({ profile, onStatusChange }) => {
                 className={`${styles.tMenuItem} ${selected ? styles.on : ''}`}
                 onClick={() => pick(option.value)}
               >
-                <span className={`${styles.tDot} ${styles[STATUS_CLASS[option.value]]}`} aria-hidden="true" />
+                <span className={`${styles.tDot} ${styles[TONE[option.value]]}`} aria-hidden="true" />
                 <span className={styles.tMenuLabel}>{option.label}</span>
                 <Icon name="Check" size={14} strokeWidth={2.6} className={styles.tMenuCheck} />
               </button>
@@ -156,8 +162,37 @@ const StatusCell = ({ profile, onStatusChange }) => {
   );
 };
 
-// `profiles` come sorted by the page's `sortBy` — the same one as the cards' Sort menu;
-// a header click picks that column (or flips its direction).
+/**
+ * Four bars under the stage pill: how far along the hire is ("2/4"). A
+ * rejected candidate shows, in red, the step they were rejected at.
+ */
+const StageSteps = ({ status, statusBeforeReject }) => {
+  const rejected = status === 'rejected';
+  const reached = Math.max(0, STEPS.indexOf(rejected ? statusBeforeReject : status));
+  const step = `${reached + 1}/${STEPS.length}`;
+  const label = rejected
+    ? `Rejected at step ${reached + 1} of ${STEPS.length}`
+    : `Step ${reached + 1} of ${STEPS.length}`;
+  return (
+    <span role="img" aria-label={label} className={`${styles.tSteps} ${styles[TONE[status] || TONE.new]}`}>
+      <span className={styles.tStepBars}>
+        {STEPS.map((value, i) => (
+          <span key={value} className={`${styles.tStepBar} ${i <= reached ? styles.on : ''}`} />
+        ))}
+      </span>
+      {step}
+    </span>
+  );
+};
+
+/**
+ * Purchased in list mode (the 2026-11-30 "Unlocked candidates list" design):
+ * a card per candidate on a grey board, the column labels above them (the
+ * sortable ones sort), and the notes opening inside the candidate's card. In a
+ * narrow window the board scrolls sideways; the pagination under it stays put.
+ * `profiles` come sorted by the page's `sortBy`, the same one as the cards'
+ * Sort menu; a column label picks that column (or flips its direction).
+ */
 const PurchasedProfilesTable = ({
   profiles,
   sortBy,
@@ -180,6 +215,7 @@ const PurchasedProfilesTable = ({
   const [notesOpenId, setNotesOpenId] = useState(null);
   const [copied, setCopied] = useState(null);
   const copiedTimer = useRef(null);
+  const notesBtnRefs = useRef({});
 
   useEffect(() => () => clearTimeout(copiedTimer.current), []);
 
@@ -188,15 +224,14 @@ const PurchasedProfilesTable = ({
     onSortChange(`${key}-${dir}`);
   };
 
-  const sortedProfiles = profiles;
-  const totalItems = sortedProfiles.length;
+  const totalItems = profiles.length;
   const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
 
   useEffect(() => {
     if (currentPage > totalPages) setCurrentPage(totalPages);
   }, [totalPages, currentPage]);
 
-  const pageProfiles = sortedProfiles.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+  const pageProfiles = profiles.slice((currentPage - 1) * pageSize, currentPage * pageSize);
   const rangeStart = totalItems === 0 ? 0 : (currentPage - 1) * pageSize + 1;
   const rangeEnd = Math.min(currentPage * pageSize, totalItems);
 
@@ -207,25 +242,38 @@ const PurchasedProfilesTable = ({
     copiedTimer.current = setTimeout(() => setCopied(null), COPIED_MS);
   };
 
+  // Escape in the notes field closes them and hands focus back to the button.
+  const closeNotes = (id) => {
+    setNotesOpenId(null);
+    notesBtnRefs.current[id]?.focus();
+  };
+
   // One contact line: icon, mailto/tel link and copy (a check mark for a moment), or "Not provided".
   const contactLine = (profile, kind) => {
     const value = profile?.[kind];
     const key = `${profile?.id}:${kind}`;
     const isEmail = kind === 'email';
     const label = isEmail ? 'email' : 'phone number';
+    const isCopied = copied === key;
     return (
       <div className={styles.tContactLine}>
-        <Icon name={isEmail ? 'Mail' : 'Phone'} size={14} strokeWidth={1.9} className={styles.tContactIcon} />
+        <Icon name={isEmail ? 'Mail' : 'Phone'} size={14} strokeWidth={2} className={styles.tContactIcon} />
         {value ? (
           <>
-            <a href={isEmail ? `mailto:${value}` : `tel:${value.replace(/[^\d+]/g, '')}`} className={styles.tContactLink}>{value}</a>
+            <a
+              href={isEmail ? `mailto:${value}` : `tel:${value.replace(/[^\d+]/g, '')}`}
+              className={styles.tContactLink}
+              title={value}
+            >
+              {value}
+            </a>
             <button
               type="button"
-              className={`${styles.tCopy} ${copied === key ? styles.copied : ''}`}
+              className={`${styles.tCopy} ${isCopied ? styles.copied : ''}`}
               onClick={() => handleCopy(key, value)}
-              aria-label={copied === key ? `${isEmail ? 'Email' : 'Phone number'} copied` : `Copy ${label} of ${profile?.name}`}
+              aria-label={isCopied ? `${isEmail ? 'Email' : 'Phone number'} copied` : `Copy ${label} of ${profile?.name}`}
             >
-              <Icon name={copied === key ? 'Check' : 'Copy'} size={14} strokeWidth={copied === key ? 2.6 : 1.9} />
+              <Icon name={isCopied ? 'Check' : 'Copy'} size={13} strokeWidth={isCopied ? 2.6 : 2} />
             </button>
           </>
         ) : (
@@ -242,14 +290,16 @@ const PurchasedProfilesTable = ({
     <div className={styles.ptable}>
       <div className={styles.tScroll}>
         <div role="table" aria-label="Unlocked candidates" aria-rowcount={totalItems} className={styles.tGrid}>
-          <div role="row" className={`${styles.tRow} ${styles.tHeadRow}`}>
-            <SortHeader id="name" label="Candidate" sort={sort} onSort={handleSort} />
-            <SortHeader id="experience" label="Experience" sort={sort} onSort={handleSort} />
-            <SortHeader id="salary" label="Salary" sort={sort} onSort={handleSort} end />
-            <SortHeader id="unlocked" label="Unlocked" sort={sort} onSort={handleSort} />
-            <div role="columnheader" className={styles.tHead}>Status</div>
-            <div role="columnheader" className={styles.tHead}>Contact</div>
-            <div role="columnheader" className={styles.tHead}>Actions</div>
+          <div role="rowgroup">
+            <div role="row" className={`${styles.tRow} ${styles.tHeadRow}`}>
+              <SortHeader id="name" label="Candidate" sort={sort} onSort={handleSort} />
+              <SortHeader id="experience" label="Experience" sort={sort} onSort={handleSort} />
+              <SortHeader id="salary" label="Salary" sort={sort} onSort={handleSort} className={styles.tSalaryHead} />
+              <SortHeader id="unlocked" label="Unlocked" sort={sort} onSort={handleSort} />
+              <div role="columnheader" className={styles.tHead}>Stage</div>
+              <div role="columnheader" className={styles.tHead}>Contact</div>
+              <div role="columnheader" className={`${styles.tHead} ${styles.tEnd}`}>Actions</div>
+            </div>
           </div>
 
           {pageProfiles.map((profile) => {
@@ -260,56 +310,63 @@ const PurchasedProfilesTable = ({
             const salary = salaryForView(profile?.expectedSalary, salaryView);
             const experience = profile?.experience || 0;
             const notesId = `table-notes-${id}`;
+            let notesLabel = isNotesOpen ? `Hide notes for ${profile?.name}` : `Show notes for ${profile?.name}`;
+            if (notes.length) notesLabel += `, ${notes.length} saved`;
 
             return (
-              <React.Fragment key={id}>
-                <div role="row" className={`${styles.tRow} ${styles.tBodyRow} ${isNotesOpen || isPreviewed ? styles.tRowOn : ''}`}>
-                  <div role="cell" className={`${styles.tCell} ${styles.tCandidate}`}>
+              <div
+                key={id}
+                role="rowgroup"
+                className={`${styles.tCard} ${isNotesOpen ? styles.open : ''} ${isPreviewed ? styles.viewing : ''}`}
+              >
+                <div role="row" className={`${styles.tRow} ${styles.tBodyRow}`}>
+                  <div role="cell" className={styles.tCandidate}>
                     <span className={styles.tAvatar} aria-hidden="true">
                       {hasPhoto(profile?.avatar) ? <Image src={profile.avatar} alt="" /> : initials(profile?.name)}
                     </span>
                     <span className={styles.tWho}>
                       <span className={styles.tName} title={profile?.name}>{profile?.name}</span>
-                      <span className={styles.tRole} title={profile?.position}>{profile?.position}</span>
+                      <span className={styles.tRoleLine}>
+                        {profile?.position && <span className={styles.tRole} title={profile.position}>{profile.position}</span>}
+                        <HiringForField
+                          id={`table-hiring-for-${id}`}
+                          size="chip"
+                          value={profile?.hiringFor}
+                          suggestions={positionSuggestions}
+                          onSave={(text) => onSaveHiringFor(id, text)}
+                        />
+                      </span>
                     </span>
                   </div>
-                  <div role="cell" className={styles.tCell}>{experience} {experience === 1 ? 'year' : 'years'}</div>
-                  <div role="cell" className={`${styles.tCell} ${styles.tEnd} ${styles.tNowrap}`}>
-                    {salary ? (
-                      <>
-                        {/* Bare amount, like the cards: the results line says net/gross and month/year once. */}
-                        <span className={styles.tSalary}>{formatSalaryAmount(salary)}</span>
-                      </>
-                    ) : '—'}
+                  <div role="cell" className={styles.tExp}>{experience} {experience === 1 ? 'year' : 'years'}</div>
+                  <div role="cell" className={styles.tSalary}>
+                    {/* Bare amount, like the cards: the results line says net/gross and month/year once. */}
+                    {salary ? formatSalaryAmount(salary) : '—'}
                   </div>
-                  <div role="cell" className={`${styles.tCell} ${styles.tNowrap}`}>
-                    {shortDate(profile?.unlockedDate)}
-                    {profile?.unlockedBy && <span className={styles.tBy}>by {profile.unlockedBy}</span>}
+                  <div role="cell" className={styles.tUnlocked}>
+                    <span className={styles.tDate}>{shortDate(profile?.unlockedDate)}</span>
+                    <span className={styles.tAgo}>{daysAgo(profile?.unlockedDate)}</span>
+                    {/* "by Mirko", only when the company works as a team. */}
+                    {profile?.unlockedBy && <span className={styles.tAgo} title={`Unlocked by ${profile.unlockedBy}`}>by {profile.unlockedBy}</span>}
                   </div>
-                  <div role="cell" className={`${styles.tCell} ${styles.tStatusCell}`}>
+                  <div role="cell" className={styles.tStage}>
                     <StatusCell profile={profile} onStatusChange={onStatusChange} />
-                    <HiringForField
-                      id={`table-hiring-for-${id}`}
-                      size="row"
-                      value={profile?.hiringFor}
-                      suggestions={positionSuggestions}
-                      onSave={(text) => onSaveHiringFor(id, text)}
-                    />
+                    <StageSteps status={profile?.recruitmentStatus} statusBeforeReject={profile?.statusBeforeReject} />
                   </div>
-                  <div role="cell" className={`${styles.tCell} ${styles.tContact}`}>
+                  <div role="cell" className={styles.tContact}>
                     {contactLine(profile, 'email')}
                     {contactLine(profile, 'phone')}
                   </div>
-                  <div role="cell" className={`${styles.tCell} ${styles.tActions}`}>
+                  <div role="cell" className={styles.tActions}>
                     <button
                       type="button"
-                      className={styles.tIconBtn}
+                      className={styles.tOpenCv}
                       onClick={() => onViewDetails(id)}
-                      title="Preview"
-                      aria-label={`Preview profile of ${profile?.name}`}
                       aria-pressed={isPreviewed}
+                      aria-label={`Open CV of ${profile?.name}`}
                     >
-                      <Icon name="Eye" size={18} strokeWidth={1.8} />
+                      <Icon name="FileText" size={15} strokeWidth={2.1} />
+                      Open CV
                     </button>
                     <button
                       type="button"
@@ -318,15 +375,16 @@ const PurchasedProfilesTable = ({
                       title="Download CV"
                       aria-label={`Download CV of ${profile?.name}`}
                     >
-                      <Icon name="Download" size={18} strokeWidth={1.8} />
+                      <Icon name="Download" size={17} strokeWidth={1.9} />
                     </button>
                     <NotesButton
+                      ref={(el) => { notesBtnRefs.current[id] = el; }}
+                      variant="inline"
                       count={notes.length}
                       isOpen={isNotesOpen}
                       onClick={() => setNotesOpenId(isNotesOpen ? null : id)}
-                      className={styles.tNotesBtn}
-                      iconSize={17}
-                      label={notes.length ? `Notes for ${profile?.name}` : `Add note for ${profile?.name}`}
+                      className={`${styles.tNotesBtn} ${notes.length ? styles.filled : ''} ${isNotesOpen ? styles.open : ''}`}
+                      label={notesLabel}
                       controls={notesId}
                     />
                   </div>
@@ -345,12 +403,12 @@ const PurchasedProfilesTable = ({
                         onAdd={(text) => onAddNote(id, text)}
                         onEdit={(noteId, text) => onEditNote(id, noteId, text)}
                         onDelete={(noteId) => onDeleteNote(id, noteId)}
-                        onCancel={() => setNotesOpenId(null)}
+                        onClose={() => closeNotes(id)}
                       />
                     </div>
                   </div>
                 </div>
-              </React.Fragment>
+              </div>
             );
           })}
         </div>
@@ -358,7 +416,7 @@ const PurchasedProfilesTable = ({
 
       <div className={styles.pagBar}>
         <p role="status" className={styles.pagInfo}>
-          Showing <strong>{rangeStart}–{rangeEnd}</strong> of {totalItems} candidates
+          Showing <strong>{rangeStart}–{rangeEnd}</strong> of <strong>{totalItems}</strong> candidates
         </p>
         <div className={styles.pagControls}>
           <div className={styles.pagSize}>
@@ -382,7 +440,7 @@ const PurchasedProfilesTable = ({
               onClick={() => setCurrentPage((p) => p - 1)}
               aria-label="Previous page"
             >
-              <Icon name="ChevronLeft" size={16} strokeWidth={2.2} />
+              <Icon name="ChevronLeft" size={14} strokeWidth={2.4} />
             </button>
             {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
               <button
@@ -403,7 +461,7 @@ const PurchasedProfilesTable = ({
               onClick={() => setCurrentPage((p) => p + 1)}
               aria-label="Next page"
             >
-              <Icon name="ChevronRight" size={16} strokeWidth={2.2} />
+              <Icon name="ChevronRight" size={14} strokeWidth={2.4} />
             </button>
           </nav>
         </div>

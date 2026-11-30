@@ -13,6 +13,8 @@ const PANEL_HEIGHT = 190;
  * that takes any text and suggests the positions already in use. The panel is
  * portalled to <body>, so neither the card nor the table's scroll clips it, and
  * follows its button when the page scrolls.
+ * size "chip" (the Purchased list, beside the position): a small tag, and the
+ * panel opens from its left edge.
  * `onSave(text)` ('' clears) resolves to whether it worked.
  */
 const HiringForField = ({ id, value = '', suggestions = [], onSave, size = 'card' }) => {
@@ -23,12 +25,15 @@ const HiringForField = ({ id, value = '', suggestions = [], onSave, size = 'card
   const panelRef = useRef(null);
   const isOpen = !!pos;
   const fieldId = `${id}-field`;
+  const chip = size === 'chip';
 
   // Under the button (above it near the bottom of the window), its right edge at
-  // the button's (the button sits at the card's right; the CV drawer opens to the right), inside the window.
+  // the button's (the button sits at the card's right; the CV drawer opens to the right),
+  // or the chip's left edge at the chip's, inside the window.
   const placement = () => {
     const rect = triggerRef.current.getBoundingClientRect();
-    const left = Math.max(8, Math.min(rect.right - PANEL_WIDTH, window.innerWidth - PANEL_WIDTH - 8));
+    const edge = chip ? rect.left : rect.right - PANEL_WIDTH;
+    const left = Math.max(8, Math.min(edge, window.innerWidth - PANEL_WIDTH - 8));
     const below = rect.bottom + 6;
     const top = below + PANEL_HEIGHT > window.innerHeight ? Math.max(8, rect.top - PANEL_HEIGHT - 6) : below;
     return { left, top };
@@ -104,14 +109,14 @@ const HiringForField = ({ id, value = '', suggestions = [], onSave, size = 'card
       <button
         ref={triggerRef}
         type="button"
-        className={`${styles.hfTrigger} ${size === 'row' ? styles.hfRow : ''} ${value ? '' : styles.hfEmpty}`}
+        className={`${styles.hfTrigger} ${chip ? styles.hfChip : ''} ${value ? '' : styles.hfEmpty}`}
         onClick={open}
         aria-haspopup="dialog"
         aria-expanded={isOpen}
         aria-label={value ? `Hiring for: ${value}. Change` : 'Set the position you are hiring for'}
         title={value ? `Hiring for: ${value}` : 'Set the position you are hiring for'}
       >
-        <Icon name={value ? 'Briefcase' : 'Plus'} size={13} strokeWidth={2.2} />
+        <Icon name={value ? 'Briefcase' : 'Plus'} size={chip ? (value ? 11 : 10) : 13} strokeWidth={chip ? (value ? 2.3 : 2.6) : 2.2} />
         <span className={styles.hfText}>{value || 'Hiring for'}</span>
       </button>
 

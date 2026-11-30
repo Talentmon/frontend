@@ -1,6 +1,6 @@
 import React, { forwardRef, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Icon from 'components/AppIcon';
-import { noteTime, relativeTime } from 'utils/formatDate';
+import { noteTime } from 'utils/formatDate';
 import dashboardStyles from '../styles/dashboard.module.scss';
 import styles from '../styles/candidateNotes.module.scss';
 
@@ -47,11 +47,11 @@ const focusAtEnd = (el) => {
 };
 
 // A page with lines and a pencil on it (the 2026-11-30 "Saved candidate card 3" design).
-const NotesSheetIcon = () => (
+const NotesSheetIcon = ({ size = 24 }) => (
   <svg
     aria-hidden="true"
-    width="24"
-    height="24"
+    width={size}
+    height={size}
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
@@ -89,12 +89,12 @@ const EmptySheetIcon = () => (
 );
 
 /**
- * The notes button on the Bookmarked and Purchased cards (and the Purchased
- * table). Turns gold once there are notes; open with none yet, it keeps its
+ * The notes button on the Bookmarked and Purchased cards and the Purchased
+ * list. Turns gold once there are notes; open with none yet, it keeps its
  * hover look. The caller sizes it through `className`.
- * variant "pencil" (Purchased table): a pencil with the count beside it.
  * variant "sheet" (cards): the notes sheet, the count in a dark badge on the
  * button's top-right corner.
+ * variant "inline" (Purchased list): a smaller sheet with the count beside it.
  */
 export const NotesButton = forwardRef(({
   count = 0,
@@ -102,33 +102,32 @@ export const NotesButton = forwardRef(({
   onClick,
   className = '',
   tabIndex,
-  iconSize = 18,
   label = 'Notes',
   controls,
-  variant = 'pencil'
+  variant = 'sheet'
 }, ref) => {
-  const sheet = variant === 'sheet';
+  const inline = variant === 'inline';
   return (
     <button
       ref={ref}
       onClick={onClick}
       tabIndex={tabIndex}
-      className={`${dashboardStyles.scIconBtn} ${dashboardStyles.scSaveBtn} ${count ? dashboardStyles.on : isOpen ? styles.notesOpen : ''} ${sheet ? styles.notesSheetBtn : ''} ${className}`}
+      className={`${dashboardStyles.scIconBtn} ${dashboardStyles.scSaveBtn} ${count ? dashboardStyles.on : isOpen ? styles.notesOpen : ''} ${inline ? styles.notesInlineBtn : styles.notesSheetBtn} ${className}`}
       title="Notes"
       aria-label={label}
       aria-expanded={isOpen}
       aria-controls={controls}
     >
-      {sheet ? (
+      {inline ? (
+        <>
+          <NotesSheetIcon size={18} />
+          {count > 0 && <span aria-hidden="true">{count}</span>}
+        </>
+      ) : (
         <>
           <NotesSheetIcon />
           {count > 0 && <span aria-hidden="true" className={styles.notesBadge}>{count}</span>}
         </>
-      ) : (
-        <span className={styles.notesBtnInner}>
-          <Icon name="Pencil" size={iconSize} />
-          {count > 0 && <span className={styles.notesCount}>{count}</span>}
-        </span>
       )}
     </button>
   );
@@ -192,6 +191,9 @@ const NoteEditor = ({ note, draft, setDraft, saving, onSave, onCancel, tabIndex 
  * the newest notes (all of them behind "Show all notes"), each with who wrote
  * or last edited it and when, edit and delete (asks first) for anyone on the
  * team, and a field for a new one. The caller supplies the panel around it.
+ * `columns` (the Purchased list, the 2026-11-30 "Unlocked candidates list"
+ * design): the new note for `candidateName` on the left, the saved notes on
+ * the right; otherwise the field sits under the notes.
  * `onAdd(text)` and `onEdit(noteId, text)` resolve to whether the save worked,
  * so the field knows to clear. Escape in the field calls `onClose`.
  */
@@ -203,7 +205,9 @@ const CardNotes = ({
   onEdit,
   onDelete,
   onClose,
-  tabIndex
+  tabIndex,
+  columns = false,
+  candidateName = ''
 }) => {
   const [draft, setDraft] = useState('');
   const [savingDraft, setSavingDraft] = useState(false);
@@ -349,277 +353,114 @@ const CardNotes = ({
     );
   };
 
-  return (
-    <>
-      <div className={styles.cnHead}>
-        <h3 className={styles.cnTitle}>
-          Notes
-          {notes.length > 0 && <span className={styles.cnCount}>{notes.length}</span>}
-        </h3>
-        {hasOlder && (
-          <button
-            type="button"
-            className={styles.cnOlder}
-            onClick={() => setShowAllNotes((prev) => !prev)}
-            aria-expanded={showAllNotes}
-            tabIndex={tabIndex}
-          >
-            {showAllNotes ? 'Show less' : 'Show all notes'}
-            <Icon
-              name="ChevronDown"
-              size={13}
-              strokeWidth={2.4}
-              className={`${styles.cnOlderChevron} ${showAllNotes ? styles.up : ''}`}
-            />
-          </button>
-        )}
-      </div>
+  const firstName = candidateName.split(' ')[0];
 
-      {notes.length > 0 ? (
-        <ul aria-label="Notes" className={styles.cnList}>
-          {shownNotes.map(noteItem)}
-        </ul>
-      ) : (
-        <p className={styles.cnEmpty}>
-          <EmptySheetIcon />
-          No notes yet. Write the first one below.
-        </p>
-      )}
-
-      <div className={styles.cnComposer}>
-        <label htmlFor={fieldId} className={styles.srOnly}>Add a note</label>
-        <textarea
-          ref={fieldRef}
-          id={fieldId}
-          value={draft}
-          onChange={(e) => setDraft(e?.target?.value)}
-          onKeyDown={handleFieldKeys}
-          placeholder="Add a note about this candidate…"
-          className={styles.cnInput}
-          maxLength={2000}
-          rows={3}
+  const head = (title) => (
+    <div className={styles.cnHead}>
+      <h3 className={styles.cnTitle}>
+        {title}
+        {notes.length > 0 && <span className={styles.cnCount}>{notes.length}</span>}
+      </h3>
+      {hasOlder && (
+        <button
+          type="button"
+          className={styles.cnOlder}
+          onClick={() => setShowAllNotes((prev) => !prev)}
+          aria-expanded={showAllNotes}
           tabIndex={tabIndex}
-        />
-        <div className={styles.cnComposerFoot}>
-          <span className={styles.cnHint}>
-            <kbd className={styles.cnKbd}>Enter</kbd>to add
-            <span aria-hidden="true" className={styles.cnHintDot}>·</span>
-            <kbd className={styles.cnKbd}>Shift + Enter</kbd>new line
-          </span>
-          <button
-            type="button"
-            className={styles.cnAdd}
-            onClick={handleAdd}
-            disabled={!draft.trim() || savingDraft}
-            tabIndex={tabIndex}
-          >
-            <Icon name="Plus" size={14} strokeWidth={2.4} />
-            Add note
-          </button>
+        >
+          {showAllNotes ? 'Show less' : 'Show all notes'}
+          <Icon
+            name="ChevronDown"
+            size={13}
+            strokeWidth={2.4}
+            className={`${styles.cnOlderChevron} ${showAllNotes ? styles.up : ''}`}
+          />
+        </button>
+      )}
+    </div>
+  );
+
+  const list = notes.length > 0 ? (
+    <ul aria-label={columns ? 'Saved notes' : 'Notes'} className={styles.cnList}>
+      {shownNotes.map(noteItem)}
+    </ul>
+  ) : (
+    <p className={styles.cnEmpty}>
+      <EmptySheetIcon />
+      {columns ? 'No notes yet. Write the first one on the left.' : 'No notes yet. Write the first one below.'}
+    </p>
+  );
+
+  const composer = (
+    <div className={styles.cnComposer}>
+      <label htmlFor={fieldId} className={styles.srOnly}>
+        {columns && candidateName ? `New note for ${candidateName}` : 'Add a note'}
+      </label>
+      <textarea
+        ref={fieldRef}
+        id={fieldId}
+        value={draft}
+        onChange={(e) => setDraft(e?.target?.value)}
+        onKeyDown={handleFieldKeys}
+        placeholder={columns && firstName ? `Add a note about ${firstName}…` : 'Add a note about this candidate…'}
+        className={styles.cnInput}
+        maxLength={2000}
+        rows={3}
+        tabIndex={tabIndex}
+      />
+      <div className={styles.cnComposerFoot}>
+        <span className={styles.cnHint}>
+          <kbd className={styles.cnKbd}>Enter</kbd>to add
+          <span aria-hidden="true" className={styles.cnHintDot}>·</span>
+          <kbd className={styles.cnKbd}>Shift + Enter</kbd>new line
+        </span>
+        <button
+          type="button"
+          className={styles.cnAdd}
+          onClick={handleAdd}
+          disabled={!draft.trim() || savingDraft}
+          tabIndex={tabIndex}
+        >
+          <Icon name="Plus" size={14} strokeWidth={2.4} />
+          Add note
+        </button>
+      </div>
+    </div>
+  );
+
+  if (columns) {
+    return (
+      <div className={styles.cnColumns}>
+        <div className={styles.cnColumn}>
+          <div className={styles.cnHead}>
+            <h3 className={styles.cnTitle}>
+              <span>New note {candidateName && <span className={styles.cnTitleFor}>for {candidateName}</span>}</span>
+            </h3>
+          </div>
+          {composer}
+        </div>
+        <div className={styles.cnColumn}>
+          {head('Saved notes')}
+          {list}
         </div>
       </div>
+    );
+  }
+
+  return (
+    <>
+      {head('Notes')}
+      {list}
+      {composer}
     </>
   );
 };
 
-// "You, just now" / "Mirko, 2 days ago · edited" (the table's notes).
-const tableNoteMeta = (note) => {
-  const who = noteAuthor(note);
-  const when = relativeTime(note?.editedAt || note?.createdAt);
-  const meta = who ? `${who}, ${when}` : when.charAt(0).toUpperCase() + when.slice(1);
-  return note?.editedAt ? `${meta} · edited` : meta;
-};
-
 /**
- * The Purchased table's notes row: the new note on the left for
- * `candidateName`, every saved note in a scrolling list on the right, and
- * Cancel (`onCancel`) closes the panel. Same callbacks as the cards.
+ * layout "stack" (cards): the field under the notes. layout "columns"
+ * (Purchased list): the new note on the left, the saved notes on the right.
  */
-const TableNotes = ({
-  notes = [],
-  fieldId,
-  isOpen,
-  onAdd,
-  onEdit,
-  onDelete,
-  onCancel,
-  tabIndex,
-  candidateName = ''
-}) => {
-  const [draft, setDraft] = useState('');
-  const [savingDraft, setSavingDraft] = useState(false);
-  const [editingId, setEditingId] = useState(null);
-  const [editDraft, setEditDraft] = useState('');
-  const [savingEdit, setSavingEdit] = useState(false);
-  const fieldRef = useRef(null);
-  const listRef = useRef(null);
-
-  // Closing the panel drops a half-done edit; opening puts the cursor in the field.
-  useEffect(() => {
-    if (isOpen) fieldRef.current?.focus({ preventScroll: true });
-    else setEditingId(null);
-  }, [isOpen]);
-
-  // The list keeps its newest note in view.
-  useEffect(() => {
-    if (listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
-  }, [isOpen, notes.length]);
-
-  const handleSaveDraft = async () => {
-    const text = draft.trim();
-    if (!text || savingDraft) return;
-    setSavingDraft(true);
-    if (await onAdd(text)) setDraft('');
-    setSavingDraft(false);
-  };
-
-  const handleCancel = onCancel && (() => {
-    setDraft('');
-    onCancel();
-  });
-
-  const startEdit = (note) => {
-    setEditingId(note?.id);
-    setEditDraft(note?.text);
-  };
-
-  const cancelEdit = () => setEditingId(null);
-
-  const handleSaveEdit = async (note) => {
-    const text = editDraft.trim();
-    if (!text || savingEdit) return;
-    if (text === note?.text) {
-      setEditingId(null);
-      return;
-    }
-    setSavingEdit(true);
-    if (await onEdit(note?.id, text)) setEditingId(null);
-    setSavingEdit(false);
-  };
-
-  const noteItem = (note) => (
-    <li key={note?.id} className={styles.note}>
-      {editingId === note?.id ? (
-        <>
-          <textarea
-            value={editDraft}
-            onChange={(e) => setEditDraft(e?.target?.value)}
-            onKeyDown={noteKeys(() => handleSaveEdit(note), cancelEdit)}
-            className={`${styles.noteInput} ${styles.noteInputEdit}`}
-            aria-label="Edit note"
-            maxLength={2000}
-            rows={3}
-            autoFocus
-            tabIndex={tabIndex}
-          />
-          <div className={styles.noteFormFoot}>
-            <button type="button" className={`${styles.noteCancel} ${styles.small}`} onClick={cancelEdit} tabIndex={tabIndex}>
-              Cancel
-            </button>
-            <button
-              type="button"
-              className={`${styles.noteSave} ${styles.small}`}
-              onClick={() => handleSaveEdit(note)}
-              disabled={!editDraft.trim() || savingEdit}
-              tabIndex={tabIndex}
-            >
-              <Icon name="Check" size={15} strokeWidth={2.2} />
-              Save
-            </button>
-          </div>
-        </>
-      ) : (
-        <>
-          <span className={styles.noteText}>{note?.text}</span>
-          <div className={styles.noteFoot}>
-            <span className={styles.noteMeta}>{tableNoteMeta(note)}</span>
-            <span className={styles.noteActions}>
-              <button
-                type="button"
-                className={`${styles.noteAction} ${styles.tooltip}`}
-                onClick={() => startEdit(note)}
-                data-tooltip="Edit note"
-                aria-label="Edit note"
-                tabIndex={tabIndex}
-              >
-                <Icon name="Pencil" size={14} />
-              </button>
-              <button
-                type="button"
-                className={`${styles.noteAction} ${styles.noteDelete} ${styles.tooltip} ${styles.tooltipEnd}`}
-                onClick={() => onDelete(note?.id)}
-                data-tooltip="Delete note"
-                aria-label="Delete note"
-                tabIndex={tabIndex}
-              >
-                <Icon name="Trash2" size={14} />
-              </button>
-            </span>
-          </div>
-        </>
-      )}
-    </li>
-  );
-
-  const firstName = candidateName.split(' ')[0];
-
-  return (
-    <div className={styles.columns}>
-      <div className={styles.column}>
-        <label htmlFor={fieldId} className={styles.noteLabel}>
-          New note {candidateName && <span className={styles.noteLabelFor}>for {candidateName}</span>}
-        </label>
-        <textarea
-          ref={fieldRef}
-          id={fieldId}
-          value={draft}
-          onChange={(e) => setDraft(e?.target?.value)}
-          onKeyDown={noteKeys(handleSaveDraft, handleCancel)}
-          placeholder={firstName ? `Add a note about ${firstName}…` : 'Add a note about this candidate…'}
-          className={styles.noteInput}
-          maxLength={2000}
-          rows={3}
-          tabIndex={tabIndex}
-        />
-        <div className={styles.noteFormFoot}>
-          {handleCancel && (
-            <button type="button" className={styles.noteCancel} onClick={handleCancel} tabIndex={tabIndex}>
-              Cancel
-            </button>
-          )}
-          <button
-            type="button"
-            className={styles.noteSave}
-            onClick={handleSaveDraft}
-            disabled={!draft.trim() || savingDraft}
-            tabIndex={tabIndex}
-          >
-            <Icon name="Check" size={16} strokeWidth={2.2} />
-            Save note
-          </button>
-        </div>
-      </div>
-      <div className={styles.column}>
-        <span className={styles.noteLabel}>
-          Saved notes <span className={styles.noteLabelFor}>({notes.length})</span>
-        </span>
-        {notes.length > 0 ? (
-          <ul ref={listRef} aria-label="Saved notes" className={`${styles.noteList} ${styles.noteListScroll}`}>
-            {notes.map(noteItem)}
-          </ul>
-        ) : (
-          <p className={styles.notesEmpty}>No notes yet. What you write on the left will show up here.</p>
-        )}
-      </div>
-    </div>
-  );
-};
-
-/**
- * layout "stack" (cards): CardNotes. layout "columns" (Purchased table):
- * TableNotes, which keeps the table's own look.
- */
-const CandidateNotes = ({ layout = 'stack', ...props }) =>
-  layout === 'columns' ? <TableNotes {...props} /> : <CardNotes {...props} />;
+const CandidateNotes = ({ layout = 'stack', ...props }) => <CardNotes columns={layout === 'columns'} {...props} />;
 
 export default CandidateNotes;

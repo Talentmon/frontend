@@ -776,21 +776,25 @@ $ht-reject: #b42318; // the Reject button (mockup); the status tones are below
   color: $slate;
 }
 
-// ===== Table view: the unlocked candidates list =====
-// A grid "table": a header row, a row per candidate and a notes row under
-// each one. It needs 1164px; in a narrower column it scrolls sideways inside
-// its box (the pagination below stays put).
-// Actions fits Preview, Download and the notes pencil with its count.
-$t-cols: minmax(200px, 1.3fr) 104px 148px 124px 160px minmax(260px, 1.9fr) 168px;
+// ===== List view (PurchasedProfilesTable): the 2026-11-30 "Unlocked
+// candidates list" design =====
+// A grey board with the column labels on top and a white card per candidate;
+// the notes open inside the candidate's card. The columns need 1274px; in a
+// narrower window the board scrolls sideways (the pagination under it stays put).
+$t-cols: 250px 80px 110px 112px 140px minmax(200px, 1fr) 208px;
+$t-line: #e6e9ee;
+$t-text: #3d4652;
+$t-muted: #6b7482;
+$t-quiet: #5b6573;
 
 .ptable {
-  background: $white;
-  border: 1px solid $line;
-  border-radius: 16px;
+  background: #f4f6f8;
+  border: 1px solid #e1e5ea;
+  border-radius: 20px;
   overflow: hidden;
   box-shadow:
-    0 1px 2px rgba(11, 26, 44, 0.04),
-    0 10px 28px -16px rgba(11, 26, 44, 0.16);
+    0 1px 2px rgba(11, 26, 44, 0.05),
+    0 24px 48px -30px rgba(11, 26, 44, 0.4);
 }
 
 .tScroll {
@@ -799,56 +803,70 @@ $t-cols: minmax(200px, 1.3fr) 104px 148px 124px 160px minmax(260px, 1.9fr) 168px
   scrollbar-color: #cbd2da transparent;
 }
 
+// Room under the last card for its hover shadow (the scroll box clips it).
 .tGrid {
-  min-width: 1164px;
+  min-width: 1274px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 20px 12px;
 }
 
 .tRow {
   display: grid;
   grid-template-columns: $t-cols;
+  column-gap: 16px;
   align-items: center;
 }
 
+// The labels line up with the cards' content (18px padding + 1px border).
 .tHeadRow {
-  height: 48px;
-  background: #f8f9fa;
+  height: 26px;
+  padding: 0 19px;
 }
 
 .tHead {
+  min-width: 0;
   display: flex;
   align-items: center;
-  padding: 0 16px;
-  font-family: "JetBrains Mono", monospace;
-  font-size: 0.6875rem;
-  line-height: 16px;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  line-height: 14px;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: $card-muted;
+  color: $slate-2;
+  white-space: nowrap;
 
   &.tEnd {
     justify-content: flex-end;
   }
 }
 
+// Over the amounts, which keep 18px clear on their right.
+.tSalaryHead {
+  justify-content: flex-end;
+  padding-right: 18px;
+}
+
 .tSort {
+  height: 26px;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 6px;
+  gap: 5px;
   margin: 0 -6px;
+  padding: 0 6px;
   border-radius: 7px;
   font: inherit;
   letter-spacing: inherit;
   text-transform: inherit;
   color: inherit;
   transition:
-    background-color 0.15s,
-    color 0.15s;
+    background-color 0.15s ease,
+    color 0.15s ease;
 
   &:hover {
-    background: #eef0f3;
+    background: #e9ecf0;
     color: $ink;
   }
 
@@ -857,54 +875,70 @@ $t-cols: minmax(200px, 1.3fr) 104px 148px 124px 160px minmax(260px, 1.9fr) 168px
   }
 }
 
-// Both arrows grey; the sorted column dims the other arrow and turns its own gold.
-.tSortIcon path {
+// Only the sorted column shows its (gold) arrow; the others show a faint one on hover.
+.tSortIcon {
+  flex: none;
   fill: $slate-2;
-  opacity: 0.35;
+  opacity: 0;
+  transition: opacity 0.15s ease;
 
-  .tSort.on & {
-    opacity: 0.25;
+  .tSort:hover &,
+  .tSort:focus-visible & {
+    opacity: 0.6;
   }
 
-  .tSort.on &.tSortOn {
-    fill: $gold-deep;
+  .tSort.on & {
+    fill: $gold;
     opacity: 1;
   }
 }
 
+.tCard {
+  background: $white;
+  border: 1px solid $t-line;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(11, 26, 44, 0.04);
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.18s ease;
+
+  &:not(.open):hover {
+    border-color: #d3d9e1;
+    box-shadow:
+      0 1px 2px rgba(11, 26, 44, 0.04),
+      0 12px 24px -16px rgba(11, 26, 44, 0.28);
+    transform: translateY(-1px);
+  }
+
+  // Its CV is open in the drawer.
+  &.viewing,
+  &.viewing:not(.open):hover {
+    border-color: $gold;
+  }
+
+  // Its notes are open: a gold frame and ring, a little apart from the others.
+  &.open {
+    margin: 4px 0;
+    border: 1.5px solid $gold;
+    border-radius: 16px;
+    box-shadow:
+      0 0 0 4px rgba(230, 169, 60, 0.14),
+      0 22px 40px -24px rgba(11, 26, 44, 0.4);
+
+    .tBodyRow {
+      padding: 14px 17.5px;
+    }
+  }
+}
+
 .tBodyRow {
-  min-height: 76px;
-  border-top: 1px solid #eef0f3;
-  transition: background-color 0.12s ease;
-
-  &:hover {
-    background: #fafbfc;
-  }
-}
-
-// Its notes are open, or its CV is open in the drawer.
-.tRowOn {
-  background: #fafbfc;
-  box-shadow: inset 3px 0 0 $gold;
-}
-
-.tCell {
-  min-width: 0;
-  padding: 12px 16px;
-  font-size: 0.875rem;
-  line-height: 20px;
-  color: $card-text;
-
-  &.tEnd {
-    text-align: right;
-  }
-}
-
-.tNowrap {
-  white-space: nowrap;
+  padding: 14px 18px;
 }
 
 .tCandidate {
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -912,15 +946,15 @@ $t-cols: minmax(200px, 1.3fr) 104px 148px 124px 160px minmax(260px, 1.9fr) 168px
 
 .tAvatar {
   flex: none;
-  width: 38px;
-  height: 38px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
   overflow: hidden;
-  background: $amber-bg;
+  background: #fdf3e1;
   color: $gold-deep;
   display: grid;
   place-items: center;
-  font-size: 0.8125rem;
+  font-size: 13.5px;
   line-height: 16px;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -936,52 +970,104 @@ $t-cols: minmax(200px, 1.3fr) 104px 148px 124px 160px minmax(260px, 1.9fr) 168px
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
-}
-
-.tName,
-.tRole {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  align-items: flex-start;
+  gap: 3px;
 }
 
 .tName {
-  font-weight: 600;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14.5px;
+  line-height: 19px;
+  font-weight: 700;
   color: $ink;
+}
+
+// The position, then the "Hiring for" tag; the position gives way first.
+.tRoleLine {
+  max-width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  line-height: 17px;
+  color: $t-muted;
+  white-space: nowrap;
 }
 
 .tRole {
-  font-size: 0.8125rem;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tExp {
+  font-size: 14px;
   line-height: 18px;
-  color: $card-muted;
+  font-weight: 500;
+  color: $t-text;
+  white-space: nowrap;
 }
 
 .tSalary {
-  font-weight: 600;
+  justify-self: end;
+  padding-right: 18px;
+  font-size: 15px;
+  line-height: 19px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: $ink;
+  white-space: nowrap;
+}
+
+// The date, how long ago, and (a team's) who unlocked them.
+.tUnlocked {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  white-space: nowrap;
+}
+
+.tDate {
+  font-size: 13.5px;
+  line-height: 18px;
+  font-weight: 500;
   color: $ink;
 }
 
-// "by Mirko" under the date, only when the company works as a team.
-.tBy {
-  display: block;
+.tAgo {
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: 0.75rem;
+  font-size: 12px;
   line-height: 16px;
-  color: $card-muted;
+  color: $slate-2;
 }
 
-// Status pill (opens the menu) and the dots, toned per status through --dot.
+// The stage pill, the steps under it.
+.tStage {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+// Toned per status through the tone classes (--st-bg / --st-color / --st-dot).
 .tStatus {
-  height: 30px;
+  height: 26px;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 0 8px 0 10px;
+  gap: 6px;
+  padding: 0 8px 0 9px;
   border-radius: 999px;
-  font-size: 0.8125rem;
-  line-height: 18px;
+  background: var(--st-bg);
+  color: var(--st-color);
+  font-size: 12.5px;
+  line-height: 16px;
   font-weight: 600;
   white-space: nowrap;
   transition: filter 0.15s ease;
@@ -989,32 +1075,18 @@ $t-cols: minmax(200px, 1.3fr) 104px 148px 124px 160px minmax(260px, 1.9fr) 168px
   &:hover {
     filter: brightness(0.96);
   }
-
-  &.sNew { background: $mist; color: $slate; }
-  &.sContacted { background: $blue-bg; color: $blue; }
-  &.sInterviewed { background: $amber-bg; color: $gold-deep; }
-  &.sHired { background: $green-bg; color: $green; }
-  &.sRejected { background: $red-bg; color: $red; }
-}
-
-.tStatus,
-.tDot {
-  &.sNew { --dot: #{$slate-2}; }
-  &.sContacted { --dot: #{$blue}; }
-  &.sInterviewed { --dot: #{$gold}; }
-  &.sHired { --dot: #{$green}; }
-  &.sRejected { --dot: #{$red}; }
 }
 
 .tDot {
   flex: none;
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: var(--dot);
+  background: var(--st-dot);
 }
 
 .tStatusChevron {
+  flex: none;
   opacity: 0.7;
   transition: transform 0.2s ease;
 
@@ -1077,25 +1149,56 @@ $t-cols: minmax(200px, 1.3fr) 104px 148px 124px 160px minmax(260px, 1.9fr) 168px
   }
 }
 
+// "2/4" with four bars; rejected: in red, the step they were rejected at.
+.tSteps {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 600;
+  color: $slate-2;
+
+  &.toneRejected {
+    color: var(--st-color);
+  }
+}
+
+.tStepBars {
+  display: flex;
+  gap: 3px;
+}
+
+.tStepBar {
+  width: 16px;
+  height: 4px;
+  border-radius: 2px;
+  background: $line;
+
+  &.on {
+    background: var(--st-dot);
+  }
+}
+
 .tContact {
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding-top: 10px;
-  padding-bottom: 10px;
+  gap: 4px;
 }
 
 .tContactLine {
+  min-width: 0;
   display: flex;
   align-items: center;
-  gap: 4px;
-  min-width: 0;
-  min-height: 28px;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 18px;
+  color: $t-text;
 }
 
 .tContactIcon {
   flex: none;
-  margin-right: 4px;
   color: $slate-2;
 }
 
@@ -1104,9 +1207,7 @@ $t-cols: minmax(200px, 1.3fr) 104px 148px 124px 160px minmax(260px, 1.9fr) 168px
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 0.8125rem;
-  line-height: 18px;
-  color: $card-text;
+  color: inherit;
 
   &:hover {
     color: $ink;
@@ -1116,81 +1217,126 @@ $t-cols: minmax(200px, 1.3fr) 104px 148px 124px 160px minmax(260px, 1.9fr) 168px
 }
 
 .tContactMissing {
-  font-size: 0.8125rem;
-  line-height: 18px;
-  color: $card-muted;
+  color: $slate-2;
 }
 
 // Copy: turns into a green check for a moment.
 .tCopy {
   flex: none;
-  width: 28px;
-  height: 28px;
-  display: grid;
-  place-items: center;
-  border-radius: 7px;
-  color: $slate-2;
+  width: 24px;
+  height: 24px;
+  margin: -3px 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  color: #a0a8b3;
   transition:
-    background-color 0.15s,
-    color 0.15s;
+    background-color 0.15s ease,
+    color 0.15s ease;
 
   &:hover {
-    background: #eef0f3;
+    background: #f1f3f6;
     color: $ink;
   }
 
-  &.copied {
-    color: $green;
+  &.copied,
+  &.copied:hover {
+    color: #1c6b45;
   }
 }
 
-// From the left, so Preview and Download line up whatever the notes count.
 .tActions {
   display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+// Opens the CV in the drawer (a ring while it's this candidate's).
+.tOpenCv {
+  flex: none;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
   gap: 6px;
+  padding: 0 13px 0 11px;
+  border-radius: 10px;
+  background: #f0ae2e;
+  color: $ink;
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition:
+    filter 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &:hover {
+    filter: brightness(1.05);
+  }
+
+  &[aria-pressed="true"] {
+    box-shadow: 0 0 0 3px rgba(230, 169, 60, 0.3);
+  }
 }
 
 .tIconBtn {
   flex: none;
   width: 36px;
   height: 36px;
-  display: grid;
-  place-items: center;
-  border: 1px solid #e3e6eb;
-  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #dde1e6;
+  border-radius: 10px;
   background: $white;
-  color: #3d4652;
+  color: $t-text;
   transition:
-    border-color 0.15s,
-    background-color 0.15s,
-    color 0.15s;
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 
   &:hover {
-    border-color: $gold;
-    background: $amber-bg;
-    color: $gold-deep;
-  }
-
-  // Preview: this row's CV is open in the drawer.
-  &[aria-pressed="true"] {
-    background: $ink;
-    border-color: $ink;
-    color: $white;
+    background: #f6f7f9;
+    border-color: #c5ccd6;
+    color: $ink;
   }
 }
 
-// The notes pencil: the card's button (count, gold once there are notes) at
-// this row's 36px size. Two classes, so it wins over the shared .scIconBtn size.
-.tActions .tNotesBtn {
+// The notes button (the shared one, "inline": the sheet and the count). The
+// element in the selector lets it win over the shared button's own look.
+.tActions > button.tNotesBtn {
   flex: none;
-  min-width: 36px;
+  width: 56px;
   height: 36px;
-  padding: 0 8px;
-  border-width: 1px;
-  border-radius: 9px;
+  padding: 0;
+  border: 1px solid #dde1e6;
+  border-radius: 10px;
+  background: $white;
+  color: $ink;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    filter 0.15s ease;
+
+  &:hover {
+    filter: brightness(0.97);
+  }
+
+  &.filled {
+    background: #fdf3e1;
+    border-color: $gold;
+  }
+
+  &.open {
+    background: #fae6bf;
+    border-color: $gold;
+    box-shadow: 0 0 0 3px rgba(230, 169, 60, 0.22);
+  }
 }
 
-// Notes row under a candidate: opens via the grid 0fr -> 1fr trick.
+// Notes under a candidate, inside the card: opens via the grid 0fr -> 1fr trick.
 .tNotesWrap {
   display: grid;
   grid-template-rows: 0fr;
@@ -1215,9 +1361,10 @@ $t-cols: minmax(200px, 1.3fr) 104px 148px 124px 160px minmax(260px, 1.9fr) 168px
 }
 
 .tNotesPanel {
-  padding: 4px 24px 20px 66px;
-  background: #fafbfc;
-  box-shadow: inset 3px 0 0 $gold;
+  --notes-hover: #fbefd6;
+  padding: 18px 20px 20px;
+  background: #fffbf3;
+  border-top: 1px solid #f3e6c8;
 }
 
 .pagBar {
@@ -1226,17 +1373,16 @@ $t-cols: minmax(200px, 1.3fr) 104px 148px 124px 160px minmax(260px, 1.9fr) 168px
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
-  padding: 12px 16px 12px 20px;
-  border-top: 1px solid $line;
+  padding: 2px 28px 18px;
 }
 
 .pagInfo {
-  font-size: 0.875rem;
-  line-height: 20px;
-  color: $slate;
+  font-size: 13px;
+  line-height: 18px;
+  color: $t-quiet;
 
   strong {
-    font-weight: 600;
+    font-weight: 700;
     color: $ink;
   }
 }
@@ -1254,48 +1400,53 @@ $t-cols: minmax(200px, 1.3fr) 104px 148px 124px 160px minmax(260px, 1.9fr) 168px
 }
 
 .pagSizeLabel {
-  font-size: 0.8125rem;
+  font-size: 13px;
   line-height: 18px;
-  color: $card-muted;
+  color: $t-quiet;
   white-space: nowrap;
 }
 
 .pagNav {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
 }
 
 .pagArrow,
 .pagBtn {
-  width: 36px;
-  height: 36px;
-  display: grid;
-  place-items: center;
-  border: 1px solid #e3e6eb;
+  min-width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid $line;
   border-radius: 9px;
   background: $white;
-  color: #3d4652;
-  transition: border-color 0.15s;
+  color: $t-text;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
 
   &:hover:not(:disabled) {
-    border-color: #c9d0d8;
+    background: #f6f7f9;
   }
 }
 
 .pagArrow:disabled {
-  opacity: 0.45;
+  color: #c5ccd6;
   cursor: not-allowed;
 }
 
+// The current page stays gold (the board is grey, so the tint is mixed solid).
 .pagBtn {
-  font-size: 0.875rem;
-  line-height: 18px;
+  font-size: 13px;
+  line-height: 16px;
   font-weight: 600;
 
-  &.on {
+  &.on,
+  &.on:hover:not(:disabled) {
     border-color: $gold;
-    background: $amber-bg;
+    background: color.mix($gold, $white, 14%);
     color: $gold-deep;
     font-weight: 700;
   }
@@ -1744,12 +1895,38 @@ $t-cols: minmax(200px, 1.3fr) 104px 148px 124px 160px minmax(260px, 1.9fr) 168px
     }
   }
 
-  // In the table, under the status pill.
-  &.hfRow {
-    max-width: 100%;
-    height: 24px;
-    padding: 0 8px;
-    font-size: 0.75rem;
+  // The list: a small tag beside the position.
+  &.hfChip {
+    flex: none;
+    max-width: 120px;
+    height: 20px;
+    gap: 4px;
+    padding: 0 7px;
+    border-color: transparent;
+    border-radius: 6px;
+    background: #fdf3e1;
+    color: #9a6410;
+    font-size: 11px;
+    line-height: 14px;
+
+    &:hover,
+    &[aria-expanded="true"] {
+      border-color: $gold;
+    }
+
+    &.hfEmpty {
+      gap: 3px;
+      padding: 0 7px 0 5px;
+      border-color: #cdd3da;
+      background: transparent;
+      color: #6b7482;
+
+      &:hover,
+      &[aria-expanded="true"] {
+        border-color: #b8c0c9;
+        color: $ink;
+      }
+    }
   }
 }
 
@@ -1841,14 +2018,6 @@ $t-cols: minmax(200px, 1.3fr) 104px 148px 124px 160px minmax(260px, 1.9fr) 168px
     color: #6b7482;
     cursor: not-allowed;
   }
-}
-
-// Table: the status pill with "Hiring for" under it.
-.tStatusCell {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
 }
 
 // ===== Header: title, and the key numbers in a card ending with Analytics =====

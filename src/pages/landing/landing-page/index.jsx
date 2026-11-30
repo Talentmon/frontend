@@ -5,6 +5,8 @@ import PublicNavMenu from 'components/ui/PublicNavMenu';
 import { scrollPageToTop } from 'components/ui/appScroll';
 import Icon from 'components/AppIcon';
 import SalaryNetGross from '../SalaryNetGross';
+import DemoNotes, { NotesSheetIcon } from './DemoNotes';
+import DemoHireTracking from './DemoHireTracking';
 import './styles.scss';
 
 // Same cards as the company Purchase tab, in EUR. Kept in step by hand with the
@@ -21,15 +23,6 @@ const BASE_PER_CREDIT = PLANS[0].price / PLANS[0].credits;
 const BONUS_MONTHS = 6;
 const FIRST_BONUS_CREDITS = PLANS.find((plan) => plan.bonus).credits;
 const eur = (amount, cents = false) => `€${amount.toLocaleString('en-US', { minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: cents ? 2 : 0 })}`;
-
-// The Hire tracking stages on a Purchased card.
-const STATUS_OPTIONS = [
-  { value: 'new', label: 'New' },
-  { value: 'contacted', label: 'Contacted' },
-  { value: 'interviewed', label: 'Interviewed' },
-  { value: 'hired', label: 'Hired' },
-  { value: 'rejected', label: 'Rejected' }
-];
 
 const SUPPORT_EMAIL = 'talentmon.app@gmail.com';
 
@@ -74,12 +67,9 @@ const LandingPage = () => {
   const [bookmarkedDate, setBookmarkedDate] = useState(null);
   const [bookmarkMsg, setBookmarkMsg] = useState('');
   const [isNotesOpen, setIsNotesOpen] = useState(false);
-  // Notes like the company pages keep them: a list, each "You, just now".
+  // The demo's notes, as the company cards keep them (DemoNotes).
   const [notes, setNotes] = useState([]);
-  const [noteDraft, setNoteDraft] = useState('');
-  const [editingNoteId, setEditingNoteId] = useState(null);
-  const [recruitmentStatus, setRecruitmentStatus] = useState('new');
-  const [isTrackingOpen, setIsTrackingOpen] = useState(false);
+  const notesBtnRef = useRef(null);
   const [copied, setCopied] = useState(null);
   const [added, setAdded] = useState(null); // { plan, balance } after "Buy now" on one column
   const rootRef = useRef(null);
@@ -166,33 +156,6 @@ const LandingPage = () => {
     showBookmarkMsg('Removed from Bookmarked');
   };
 
-  const handleSaveNote = () => {
-    const text = noteDraft.trim();
-    if (!text) return;
-    if (editingNoteId) {
-      setNotes((list) => list.map((note) => (note.id === editingNoteId ? { ...note, text, edited: true } : note)));
-    } else {
-      setNotes((list) => [...list, { id: Date.now(), text }]);
-    }
-    setNoteDraft('');
-    setEditingNoteId(null);
-  };
-
-  const handleEditNote = (note) => {
-    setEditingNoteId(note.id);
-    setNoteDraft(note.text);
-  };
-
-  const handleCancelEdit = () => {
-    setEditingNoteId(null);
-    setNoteDraft('');
-  };
-
-  const handleDeleteNote = (id) => {
-    setNotes((list) => list.filter((note) => note.id !== id));
-    if (editingNoteId === id) handleCancelEdit();
-  };
-
   const handleCopy = (key, value) => {
     navigator.clipboard?.writeText(value)?.catch(() => {});
     setCopied(key);
@@ -200,64 +163,35 @@ const LandingPage = () => {
     copiedTimeoutRef.current = setTimeout(() => setCopied(null), COPIED_MS);
   };
 
-  const currentStage = STATUS_OPTIONS.find((opt) => opt.value === recruitmentStatus);
+  // Escape in the notes field closes them and hands focus back to the button.
+  const closeNotes = () => {
+    setIsNotesOpen(false);
+    notesBtnRef.current?.focus();
+  };
 
+  // The notes sheet, the count in a badge on the corner (as on the company cards).
   const notesButton = (className) => (
     <button
+      ref={notesBtnRef}
       type="button"
-      className={`${className}${notes.length ? ' on' : ''}${isNotesOpen ? ' open' : ''}`}
+      className={`${className} tc-notes-btn${notes.length ? ' on' : ''}${isNotesOpen ? ' open' : ''}`}
       onClick={() => setIsNotesOpen((v) => !v)}
-      aria-label={isNotesOpen ? 'Close notes' : 'Notes'}
+      title="Notes"
+      aria-label={notes.length ? `Notes, ${notes.length}` : 'Add a note'}
       aria-expanded={isNotesOpen}
+      aria-controls="lpNotes"
     >
-      <Icon name="Pencil" size={17} />
-      {notes.length > 0 && <span className="tc-count">{notes.length}</span>}
+      <NotesSheetIcon />
+      {notes.length > 0 && <span aria-hidden="true" className="tc-notes-badge">{notes.length}</span>}
     </button>
   );
 
   const notesPanel = (
     <div className={`tc-notes-wrap${isNotesOpen ? ' open' : ''}`}>
       <div className="tc-notes-inner">
-        <div className="tc-notes">
-          {notes.length > 0 && (
-            <ul className="tc-note-list" aria-label="Notes">
-              {notes.map((note) => (
-                <li key={note.id} className="tc-note">
-                  <p className="tc-note-text">{note.text}</p>
-                  <div className="tc-note-foot">
-                    <span>You, just now{note.edited ? ' · edited' : ''}</span>
-                    <span className="tc-note-btns">
-                      <button type="button" onClick={() => handleEditNote(note)} aria-label="Edit note">
-                        <Icon name="Pencil" size={14} />
-                      </button>
-                      <button type="button" onClick={() => handleDeleteNote(note.id)} aria-label="Delete note">
-                        <Icon name="Trash2" size={14} />
-                      </button>
-                    </span>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-          <label className="tc-note-label" htmlFor="lpNote">{editingNoteId ? 'Edit note' : 'Note'}</label>
-          <textarea
-            id="lpNote"
-            value={noteDraft}
-            onChange={(e) => setNoteDraft(e.target.value)}
-            placeholder="Add a note about this candidate..."
-            className="tc-notes-textarea"
-            rows={3}
-          />
-          <div className="tc-note-actions">
-            {editingNoteId && (
-              <button type="button" className="tc-note-cancel" onClick={handleCancelEdit}>Cancel</button>
-            )}
-            <button type="button" className="tc-notes-save" onClick={handleSaveNote} disabled={!noteDraft.trim()}>
-              <Icon name="Check" size={14} />
-              Save note
-            </button>
-          </div>
-        </div>
+        <section id="lpNotes" aria-label="Notes" className="tc-notes">
+          <DemoNotes notes={notes} setNotes={setNotes} isOpen={isNotesOpen} onClose={closeNotes} />
+        </section>
       </div>
     </div>
   );
@@ -457,44 +391,8 @@ const LandingPage = () => {
                       </button>
                     </div>
 
-                    {/* Hire tracking: a bar across the card's bottom; the pills set the stage. */}
-                    <div className="tc-track">
-                      <button
-                        type="button"
-                        className="tc-track-toggle"
-                        onClick={() => setIsTrackingOpen((v) => !v)}
-                        aria-expanded={isTrackingOpen}
-                        aria-controls="lpHireStages"
-                      >
-                        <Icon name="Route" size={16} className="tc-track-icon" />
-                        <span className="tc-track-label">Hire tracking</span>
-                        {!isTrackingOpen && <span className={`tc-stage s-${currentStage.value}`}>{currentStage.label}</span>}
-                        <Icon name="ChevronDown" size={16} strokeWidth={2.2} className={`tc-track-chevron${isTrackingOpen ? ' up' : ''}`} />
-                      </button>
-                      <div className={`tc-expand${isTrackingOpen ? ' open' : ''}`}>
-                        <div className="tc-expand-inner">
-                          <div id="lpHireStages" className="tc-stages" role="group" aria-label="Hire stage">
-                            {STATUS_OPTIONS.map((stage, index) => {
-                              const isCurrent = stage.value === recruitmentStatus;
-                              return (
-                                <React.Fragment key={stage.value}>
-                                  {index > 0 && index < 4 && <Icon name="ChevronRight" size={12} strokeWidth={2.6} className="tc-stage-arrow" />}
-                                  {index === 4 && <span className="tc-stage-or" aria-hidden="true">or</span>}
-                                  <button
-                                    type="button"
-                                    className={`tc-stage s-${stage.value}${isCurrent ? ' on' : ''}`}
-                                    onClick={() => setRecruitmentStatus(stage.value)}
-                                    aria-pressed={isCurrent}
-                                  >
-                                    {stage.label}
-                                  </button>
-                                </React.Fragment>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+                    {/* Hire tracking: a bar across the card's bottom; opened, the steps that set the stage. */}
+                    <DemoHireTracking />
                   </>
                 ) : (
                   <div className="tc-actions">

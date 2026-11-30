@@ -251,11 +251,16 @@
     &.open:not(.on) { border-color: var(--lp-gold); color: var(--lp-gold-2); }
   }
   .tc-preview { border-color: rgba(230, 169, 60, .45); color: var(--lp-gold); &:hover { background: rgba(230, 169, 60, .1); } }
-  .tc-head-notes { flex: none; padding: 0 12px; }
+  .tc-head-notes { flex: none; width: 48px; padding: 0; }
+  // The notes sheet, the count in a gold badge on the button's corner (as on the company cards).
+  .tc-notes-btn { position: relative; }
+  .tc-sheet-icon { flex: none; overflow: visible; }
+  .tc-notes-badge { position: absolute; top: -7px; right: -7px; min-width: 20px; height: 20px; box-sizing: border-box; padding: 0 5px; border-radius: 99px; background: var(--lp-gold); border: 2px solid #11253B; color: #241704; font-size: 11px; line-height: 12px; font-weight: 800; font-variant-numeric: tabular-nums; display: flex; align-items: center; justify-content: center; pointer-events: none; }
   .tc-cv-row { margin-top: 16px; .tc-icon-btn { flex: none; width: 48px; } }
   .tc-bookmark-msg { text-align: center; font-size: .76rem; color: var(--lp-gold-2); margin: 0; font-family: 'JetBrains Mono', monospace; }
 
-  /* notes: the list ("You, just now"), then a Note field and Save note */
+  /* notes: the company cards' notes (DemoNotes) in the dark palette. "Notes" with a count, the
+     newest notes, then the field for a new one. */
   // Opens via the grid 0fr -> 1fr trick, as on the company cards. The panel keeps its full
   // height and the wrapper cuts it (overflow), so it never vanishes before the space it leaves.
   .tc-notes-wrap { display: grid; grid-template-rows: 0fr; overflow: hidden; transition: grid-template-rows .32s var(--lp-ease), margin .32s var(--lp-ease); &.open { grid-template-rows: 1fr; } }
@@ -266,23 +271,80 @@
   // 24px bottom padding): the band opens down from that line and the card's bottom closes up to
   // it, never reaching Unlock profile and the buttons beside it.
   .tc-actions .tc-notes-wrap { margin: 20px -24px -20px; border-radius: 0 0 21px 21px; &.open { margin: 20px -24px -24px; } }
-  .tc-actions .tc-notes { padding: 20px 24px 24px; border: 0; border-top: 1px solid rgba(255, 255, 255, .08); border-radius: 0; }
+  .tc-actions .tc-notes { padding: 16px 24px 24px; border: 0; border-top: 1px solid rgba(255, 255, 255, .08); border-radius: 0; }
   // Unlocked card (as on Purchased): under the header. Closed, it sits in the middle of the 20px
   // between the header and the stats (10px down, pulled back 10px), so it opens from there and
   // closes back there; open, it has 20px above and below.
   .tc-head + .tc-notes-wrap { margin: 10px 0 -10px; &.open { margin: 20px 0 0; } }
-  .tc-notes { display: flex; flex-direction: column; gap: 8px; padding: 14px; background: rgba(255, 255, 255, .035); border: 1px solid rgba(255, 255, 255, .07); border-radius: 14px; }
-  .tc-note-list { list-style: none; display: grid; gap: 8px; margin-bottom: 4px; }
-  .tc-note { padding: 10px 12px; background: var(--lp-ink-2); border: 1px solid var(--lp-ink-3); border-radius: 10px; }
-  .tc-note-text { font-size: .84rem; color: var(--lp-text-light); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .tc-note-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; font-size: .74rem; color: var(--lp-slate-2); }
-  .tc-note-btns { display: flex; gap: 2px; button { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; color: var(--lp-slate-2); transition: background-color .15s, color .15s; &:hover { background: rgba(255, 255, 255, .07); color: var(--lp-text-light); } } }
-  .tc-note-label { font-size: .8rem; font-weight: 600; color: var(--lp-text-light); }
-  .tc-notes-textarea { width: 100%; background: var(--lp-ink-2); border: 1px solid var(--lp-ink-3); border-radius: 10px; color: var(--lp-text-light); font-size: .84rem; font-family: 'Plus Jakarta Sans'; padding: 10px 12px; resize: vertical; &::placeholder { color: var(--lp-slate-2); } &:focus { outline: none; border-color: var(--lp-gold); box-shadow: 0 0 0 3px rgba(230, 169, 60, .16); } }
-  .tc-note-actions { display: flex; justify-content: flex-end; gap: 8px; }
-  .tc-note-cancel { font-size: .8rem; font-weight: 600; color: var(--lp-text-dim); padding: .5em .9em; border-radius: 9px; &:hover { color: var(--lp-text-light); } }
-  .tc-notes-save { display: inline-flex; align-items: center; gap: .4em; background: var(--lp-gold); color: #241704; font-weight: 700; font-size: .8rem; padding: .55em 1em; border-radius: 9px; &:disabled { background: rgba(255, 255, 255, .08); color: var(--lp-slate-2); cursor: not-allowed; } }
-  .tc-count { font-size: .9rem; font-weight: 700; }
+  .tc-notes { display: flex; flex-direction: column; gap: 10px; padding: 14px; background: rgba(255, 255, 255, .035); border: 1px solid rgba(255, 255, 255, .07); border-radius: 16px; }
+
+  .tc-n-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .tc-n-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .tc-n-title { margin: 0; display: inline-flex; align-items: center; gap: 7px; font-family: inherit; font-size: .84rem; line-height: 18px; font-weight: 700; color: var(--lp-text-light); }
+  .tc-n-count { min-width: 20px; height: 20px; box-sizing: border-box; padding: 0 6px; border-radius: 99px; background: rgba(230, 169, 60, .18); color: var(--lp-gold-2); font-size: 11.5px; line-height: 12px; font-weight: 800; font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; justify-content: center; }
+  .tc-n-older { flex: none; height: 28px; display: inline-flex; align-items: center; gap: 5px; margin: -4px -8px -4px 0; padding: 0 8px 0 9px; border-radius: 8px; color: var(--lp-text-dim); font-size: .78rem; line-height: 16px; font-weight: 600; white-space: nowrap; transition: background-color .15s, color .15s; &:hover { background: rgba(255, 255, 255, .06); color: var(--lp-text-light); } }
+  .tc-n-older-chevron { flex: none; transition: transform .2s ease; &.up { transform: rotate(180deg); } }
+  .tc-n-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .tc-n-note {
+    min-width: 0; padding: 11px 12px; background: var(--lp-ink-2); border: 1px solid var(--lp-ink-3); border-radius: 12px; display: flex; flex-direction: column; gap: 3px;
+    &.editing { border-color: var(--lp-gold); }
+    &.confirming { background: rgba(207, 75, 75, .08); border-color: rgba(207, 75, 75, .38); }
+  }
+  .tc-n-text { font-size: .875rem; line-height: 20px; color: var(--lp-text-light); white-space: pre-wrap; overflow-wrap: anywhere; }
+  // Who and when, with edit and delete on the right; a hairline under the text.
+  .tc-n-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 16px; &.ruled { margin-top: 6px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, .07); } }
+  .tc-n-meta { min-width: 0; font-size: .75rem; line-height: 16px; color: var(--lp-slate-2); strong { font-weight: 600; color: var(--lp-text-light); } }
+  .tc-n-actions { flex: none; display: flex; gap: 2px; margin: -7px -6px -7px 0; }
+  .tc-n-action {
+    width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; color: var(--lp-slate-2); transition: background-color .15s, color .15s;
+    &:hover { background: rgba(255, 255, 255, .07); color: var(--lp-text-light); }
+    &.del:hover { background: rgba(207, 75, 75, .16); color: #e99a9a; }
+  }
+  // Editing in place: 3 rows at least, grows to 10 (10 x 20px + 18px padding + 2px border), then scrolls.
+  .tc-n-edit-input {
+    display: block; margin-top: 4px; width: 100%; max-height: 220px; box-sizing: border-box; resize: none; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--lp-ink-3) transparent;
+    padding: 9px 11px; border: 1px solid var(--lp-ink-3); border-radius: 10px; background: var(--lp-ink); font-family: inherit; font-size: .875rem; line-height: 20px; color: var(--lp-text-light); transition: border-color .15s, box-shadow .15s;
+    &:focus { outline: none; border-color: var(--lp-gold); box-shadow: 0 0 0 3px rgba(230, 169, 60, .16); }
+  }
+  .tc-n-edit-btns { display: flex; justify-content: flex-end; gap: 6px; margin-top: 5px; }
+  .tc-n-ghost { height: 32px; padding: 0 11px; border-radius: 8px; color: var(--lp-text-dim); font-size: .8125rem; line-height: 16px; font-weight: 600; transition: background-color .15s, color .15s; &:hover { background: rgba(255, 255, 255, .06); color: var(--lp-text-light); } }
+  // Add note, Save and "Move to": the app's dark buttons, light here on the dark card.
+  .tc-n-save, .tc-n-add, .tc-ht-next { background: var(--lp-text-light); color: var(--lp-ink); transition: background-color .15s, color .15s; &:hover:not(:disabled) { background: #fff; } }
+  .tc-n-save { height: 32px; padding: 0 11px; display: inline-flex; align-items: center; gap: 5px; border-radius: 8px; font-size: .8125rem; line-height: 16px; font-weight: 600; }
+  .tc-n-save:disabled, .tc-n-add:disabled { background: rgba(255, 255, 255, .08); color: var(--lp-slate-2); cursor: not-allowed; }
+  // "Delete this note?" in place of the text. width: 0 + flex: 1 so the one-line preview never widens the card.
+  .tc-n-confirm { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 2px; }
+  .tc-n-confirm-text { flex: 1 1 0; width: 0; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .tc-n-confirm-title { font-size: .84rem; line-height: 18px; font-weight: 600; color: #e99a9a; }
+  .tc-n-confirm-preview { font-size: .75rem; line-height: 16px; color: var(--lp-slate-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tc-n-confirm-btns { flex: none; display: flex; gap: 6px; }
+  .tc-n-delete { height: 32px; padding: 0 11px; border: 1px solid rgba(207, 75, 75, .42); border-radius: 8px; background: rgba(207, 75, 75, .16); color: #f0a8a8; font-size: .8125rem; line-height: 16px; font-weight: 600; transition: background-color .15s; &:hover { background: rgba(207, 75, 75, .26); } }
+  .tc-n-empty { margin: 0; display: flex; align-items: center; gap: 8px; padding: 11px 12px; border: 1px dashed rgba(230, 169, 60, .3); border-radius: 12px; font-size: .8125rem; line-height: 18px; color: rgba(242, 200, 113, .85); }
+  .tc-n-empty-icon { flex: none; }
+  // The new note: the field and its footer in one box that lights up gold.
+  .tc-n-composer {
+    container-type: inline-size; display: flex; flex-direction: column; background: var(--lp-ink-2); border: 1px solid var(--lp-ink-3); border-radius: 12px; transition: border-color .15s, box-shadow .15s;
+    &:focus-within { border-color: var(--lp-gold); box-shadow: 0 0 0 3px rgba(230, 169, 60, .16); }
+  }
+  // 3 rows at least, grows to 10 (10 x 20px + 13px padding), then scrolls.
+  .tc-n-input {
+    display: block; width: 100%; max-height: 213px; box-sizing: border-box; resize: none; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--lp-ink-3) transparent;
+    padding: 11px 12px 2px; border: 0; border-radius: 12px 12px 0 0; background: transparent; font-family: inherit; font-size: .875rem; line-height: 20px; color: var(--lp-text-light);
+    &::placeholder { color: var(--lp-slate-2); }
+    &:focus { outline: none; box-shadow: none; }
+  }
+  .tc-n-composer-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 6px 6px 12px; }
+  // "Enter to add · Shift + Enter new line": gone where it doesn't fit beside the button (it needs
+  // ~331px with Add note; the card is 20px narrower than the app's, so a size down), and on touch
+  // keyboards (there Enter is a new line).
+  .tc-n-hint {
+    min-width: 0; display: inline-flex; align-items: center; gap: 4px; font-size: 11px; line-height: 14px; color: var(--lp-slate-2); white-space: nowrap;
+    kbd { display: inline-flex; align-items: center; height: 18px; box-sizing: border-box; padding: 0 5px; border: 1px solid rgba(255, 255, 255, .12); border-bottom-width: 2px; border-radius: 5px; background: rgba(255, 255, 255, .05); font-family: inherit; font-size: 10px; line-height: 12px; font-weight: 600; color: var(--lp-text-dim); }
+    @container (max-width: 334px) { display: none; }
+    @media (pointer: coarse) { display: none; }
+  }
+  .tc-n-hint-dot { padding: 0 2px; color: var(--lp-ink-3); }
+  .tc-n-add { flex: none; margin-left: auto; height: 32px; display: inline-flex; align-items: center; gap: 5px; padding: 0 12px 0 10px; border-radius: 9px; font-size: .8125rem; line-height: 16px; font-weight: 600; white-space: nowrap; }
 
   /* contact */
   .tc-contact { margin-top: 18px; display: flex; flex-direction: column; gap: 9px; }
@@ -295,11 +357,12 @@
   .tc-crow-value { font-size: .86rem; font-weight: 500; color: var(--lp-text-light); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tc-copy { width: 36px; height: 36px; border-radius: 10px; color: var(--lp-slate-2); display: grid; place-items: center; flex: none; transition: background-color .2s, color .2s; &:hover { background: rgba(255, 255, 255, .07); color: var(--lp-text-light); } &.copied { color: #56d291; } }
 
-  /* Hire tracking: a bar across the card's bottom */
-  .tc-track { margin: 16px -24px -24px; padding: 4px 12px 14px; border-top: 1px solid rgba(255, 255, 255, .08); }
+  /* Hire tracking (DemoHireTracking): the Purchased card's stepper in the dark palette. A bar across
+     the card's bottom with the stage chip; opened, the steps, "Step N of 4", Reject and Move to. */
+  .tc-track { margin: 16px -24px -24px; padding: 6px 16px 16px; border-top: 1px solid rgba(255, 255, 255, .08); background: rgba(255, 255, 255, .015); }
   .tc-track-toggle {
     width: 100%; height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 8px; border-radius: 10px;
-    color: var(--lp-text-light); font-size: .86rem; font-weight: 600; text-align: left; transition: background-color .18s;
+    color: var(--lp-text-light); font-size: .9rem; font-weight: 600; text-align: left; transition: background-color .18s;
     &:hover { background: rgba(255, 255, 255, .04); }
   }
   .tc-track-icon { flex: none; color: var(--lp-slate-2); }
@@ -308,20 +371,51 @@
   .tc-expand { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .32s var(--lp-ease); &.open { grid-template-rows: 1fr; } }
   .tc-expand-inner { overflow: hidden; min-height: 0; visibility: hidden; transition: visibility 0s .32s; }
   .tc-expand.open > .tc-expand-inner { visibility: visible; transition: none; }
-  .tc-stages { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 2px; margin-top: 6px; padding: 10px 6px; background: rgba(255, 255, 255, .03); border: 1px solid rgba(255, 255, 255, .07); border-radius: 12px; }
-  .tc-stage {
-    height: 26px; display: inline-flex; align-items: center; padding: 0 6px; border: 1.5px solid transparent; border-radius: 99px;
-    font-size: .72rem; font-weight: 600; white-space: nowrap; transition: filter .15s, border-color .2s;
-    &.s-new { background: rgba(255, 255, 255, .07); color: var(--lp-text-dim); --ring: var(--lp-slate-2); }
-    &.s-contacted { background: rgba(59, 111, 176, .2); color: #8fb4e4; --ring: #6f9bd6; }
-    &.s-interviewed { background: rgba(230, 169, 60, .16); color: var(--lp-gold-2); --ring: var(--lp-gold); }
-    &.s-hired { background: rgba(60, 200, 130, .15); color: #7bd9a8; --ring: #3cc882; }
-    &.s-rejected { background: rgba(207, 75, 75, .15); color: #e99a9a; --ring: #cf4b4b; }
-    &.on { border-color: var(--ring); font-weight: 700; }
+  // Stage tones (the landing's): chip background, text and dot.
+  .t-new { --st-bg: rgba(255, 255, 255, .07); --st-color: var(--lp-text-dim); --st-dot: var(--lp-slate-2); }
+  .t-contacted { --st-bg: rgba(59, 111, 176, .2); --st-color: #8fb4e4; --st-dot: #6f9bd6; }
+  .t-interviewed { --st-bg: rgba(230, 169, 60, .16); --st-color: var(--lp-gold-2); --st-dot: var(--lp-gold); }
+  .t-hired { --st-bg: rgba(60, 200, 130, .15); --st-color: #7bd9a8; --st-dot: #3cc882; }
+  .t-rejected { --st-bg: rgba(207, 75, 75, .15); --st-color: #e99a9a; --st-dot: #cf4b4b; }
+  .tc-chip { height: 24px; display: inline-flex; align-items: center; gap: 6px; padding: 0 10px 0 8px; border-radius: 99px; background: var(--st-bg); color: var(--st-color); font-size: .75rem; line-height: 16px; font-weight: 700; white-space: nowrap; }
+  .tc-chip-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--st-dot); }
+  .tc-ht-panel { margin-top: 8px; display: flex; flex-direction: column; gap: 14px; padding: 16px 12px 12px; background: rgba(255, 255, 255, .03); border: 1px solid rgba(255, 255, 255, .07); border-radius: 14px; }
+  // The four steps on a line: a faint track, green fill up to the current step. Rejected: faded, nothing filled.
+  .tc-stepper { position: relative; &.off { opacity: .45; } }
+  .tc-step-track, .tc-step-fill { position: absolute; top: 12px; left: 12.5%; height: 2px; border-radius: 2px; }
+  .tc-step-track { right: 12.5%; background: rgba(255, 255, 255, .1); }
+  .tc-step-fill { background: linear-gradient(90deg, #3cc882 0%, var(--st-dot) 100%); transition: width .25s ease; }
+  .tc-steps { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tc-step {
+    min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 0;
+    &:focus-visible { outline: none; .tc-step-dot { outline: 2px solid var(--lp-gold); outline-offset: 2px; } }
+    &:hover .tc-step-dot { transform: scale(1.08); }
+    &.current { cursor: default; }
   }
-  button.tc-stage:hover:not(.on) { filter: brightness(1.2); }
-  .tc-stage-arrow { flex: none; color: var(--lp-slate-2); }
-  .tc-stage-or { padding: 0 2px; font-size: .72rem; color: var(--lp-slate-2); }
+  .tc-step-dot {
+    width: 26px; height: 26px; box-sizing: border-box; border-radius: 50%; background: var(--lp-ink-2); border: 1.5px solid rgba(255, 255, 255, .18); color: var(--lp-slate-2);
+    font-size: 11px; line-height: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .tc-step.done .tc-step-dot { background: #3cc882; border: 0; color: var(--lp-ink); }
+  .tc-step.current .tc-step-dot { border: 2px solid var(--st-dot); box-shadow: 0 0 0 4px color-mix(in srgb, var(--st-dot) 22%, transparent); }
+  .tc-step-dot-in { width: 8px; height: 8px; border-radius: 50%; background: var(--st-dot); }
+  .tc-step-label {
+    max-width: 100%; font-size: .75rem; line-height: 16px; font-weight: 500; color: var(--lp-slate-2); white-space: nowrap;
+  }
+  .tc-step.done .tc-step-label { font-weight: 600; color: #7bd9a8; }
+  .tc-step.current .tc-step-label { font-weight: 700; color: var(--st-color); }
+  // "Step 2 of 4" and the buttons; the buttons drop under it where they don't fit.
+  .tc-ht-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 10px; min-height: 32px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, .07); }
+  .tc-ht-info {
+    display: inline-flex; align-items: center; gap: 6px; font-size: .78rem; line-height: 16px; font-weight: 500; color: var(--lp-text-dim); white-space: nowrap;
+    &.is-hired { font-weight: 600; color: #7bd9a8; }
+    &.is-rejected { font-weight: 600; color: #e99a9a; }
+  }
+  .tc-ht-btns { flex: none; margin-left: auto; display: flex; gap: 6px; }
+  .tc-ht-reject, .tc-ht-undo, .tc-ht-next { height: 32px; display: inline-flex; align-items: center; gap: 5px; padding: 0 11px; border-radius: 9px; font-size: .78rem; line-height: 16px; font-weight: 600; white-space: nowrap; }
+  .tc-ht-reject { border: 1px solid rgba(207, 75, 75, .42); color: #e99a9a; transition: background-color .15s; &:hover { background: rgba(207, 75, 75, .12); } }
+  .tc-ht-undo { border: 1px solid rgba(255, 255, 255, .16); color: var(--lp-text-light); transition: background-color .15s; &:hover { background: rgba(255, 255, 255, .06); } }
+  .tc-ht-next { gap: 6px; padding: 0 11px 0 12px; }
 
   .flash { position: absolute; inset: 0; border-radius: var(--lp-r-lg); pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 60%, rgba(242, 200, 113, .5), transparent 60%); }
   .talent-card.flashing .flash { animation: lp-flash .8s var(--lp-ease); }
@@ -643,6 +737,11 @@
     .cmp-bar { grid-column: 1 / -1; order: 3; }
   }
   @media (max-width: 480px) {
+    // The demo card's four step labels: the bar's sides and the steps reach out for more room,
+    // and a size down.
+    .tc-track { padding: 6px 8px 12px; }
+    .tc-stepper { margin: 0 -8px; }
+    .tc-step-label { font-size: 11px; }
     .steps { grid-template-columns: 1fr; }
     .foot-grid { grid-template-columns: 1fr 1fr; gap: 30px; }
     .hero-points { gap: 1.1rem; }

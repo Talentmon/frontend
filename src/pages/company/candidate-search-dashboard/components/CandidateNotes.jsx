@@ -1,6 +1,7 @@
 import React, { forwardRef, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Icon from 'components/AppIcon';
 import { noteTime } from 'utils/formatDate';
+import useNotesFold from 'hooks/useNotesFold';
 import dashboardStyles from '../styles/dashboard.module.scss';
 import styles from '../styles/candidateNotes.module.scss';
 
@@ -8,39 +9,6 @@ import styles from '../styles/candidateNotes.module.scss';
 const VISIBLE_NOTES = 2;
 // The Purchased list's "Show all notes": a window as tall as this many notes, scrolling.
 const SCROLL_NOTES = 3;
-// How long that window takes to open and close.
-const LIST_MS = 380;
-
-// cubic-bezier(x1, y1, x2, y2) as a function of time (0..1), like the CSS one.
-const cubicBezier = (x1, y1, x2, y2) => {
-  const cx = 3 * x1;
-  const bx = 3 * (x2 - x1) - cx;
-  const ax = 1 - cx - bx;
-  const cy = 3 * y1;
-  const by = 3 * (y2 - y1) - cy;
-  const ay = 1 - cy - by;
-  return (t) => {
-    let s = t;
-    for (let i = 0; i < 8; i += 1) {
-      const err = ((ax * s + bx) * s + cx) * s - t;
-      const slope = (3 * ax * s + 2 * bx) * s + cx;
-      if (Math.abs(err) < 1e-5 || Math.abs(slope) < 1e-6) break;
-      s = Math.min(1, Math.max(0, s - err / slope));
-    }
-    return ((ay * s + by) * s + cy) * s;
-  };
-};
-// The notes panel's own easing ($ease in the stylesheets).
-const ease = cubicBezier(0.2, 0.7, 0.2, 1);
-const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-
-// From the top of a list's `count`-th last note to the bottom of its last one.
-const lastNotesHeight = (el, count) => {
-  const items = el.children;
-  const first = items[Math.max(0, items.length - count)];
-  const last = items[items.length - 1];
-  return last.offsetTop + last.offsetHeight - first.offsetTop;
-};
 
 // Who wrote the note, or last edited it (`you` marks the current member).
 const noteAuthor = (note) => {
@@ -250,20 +218,19 @@ const CardNotes = ({
   const [editDraft, setEditDraft] = useState('');
   const [savingEdit, setSavingEdit] = useState(false);
   const [confirmingId, setConfirmingId] = useState(null);
-  const [showAllNotes, setShowAllNotes] = useState(false);
-  // The list's window is closing (it folds back to two notes once that's done).
-  const [collapsing, setCollapsing] = useState(false);
   const fieldRef = useRef(null);
   const listRef = useRef(null);
-  const shownCount = useRef(notes.length);
-  const wasAllShown = useRef(false);
-  const openFrom = useRef(0);
-  const collapsingRef = useRef(false);
-  const frameRef = useRef(0);
+  // "Show all notes" / "Show less": eased open and closed; the list (columns)
+  // opens to a window three notes tall that scrolls, the cards to every note.
+  const {
+    showAll: showAllNotes,
+    expanded,
+    windowed,
+    toggle: toggleAllNotes,
+    reset: foldNotes
+  } = useNotesFold({ listRef, count: notes.length, visible: VISIBLE_NOTES, windowCount: columns ? SCROLL_NOTES : 0 });
 
   useAutoGrow(fieldRef, draft);
-
-  useEffect(() => () => cancelAnimationFrame(frameRef.current), []);
 
   // Opening puts the cursor in the field; closing drops a half-done edit or
   // delete and folds the older notes again.
@@ -274,9 +241,7 @@ const CardNotes = ({
     }
     setEditingId(null);
     setConfirmingId(null);
-    setShowAllNotes(false);
-    setCollapsing(false);
-    collapsingRef.current = false;
+    foldNotes();
   }, [isOpen]);
 
   const handleAdd = async () => {
@@ -333,122 +298,6 @@ const CardNotes = ({
 
   const hasOlder = notes.length > VISIBLE_NOTES;
   const shownNotes = showAllNotes ? notes : notes.slice(-VISIBLE_NOTES);
-  // "Show all notes" opens the list down from the two newest notes and "Show
-  // less" closes it back up to them, smoothly, the newest note staying at the
-  // bottom. On the cards the list opens to all the notes. In the Purchased list
-  // (columns) it opens to a window as tall as the newest three that scrolls,
-  // kept on the newest: a new note scrolls into view, a deleted one doesn't
-  // move it.
-  const allShown = showAllNotes && hasOlder;
-  const windowed = columns && allShown;
-  const expanded = showAllNotes && !collapsing;
-
-  // Eases the list's height to `toHeight`. `toNewest` brings the newest note to
-  // the bottom edge along the way (from wherever it was: already there, it stays
-  // put). `clip` hides what's outside meanwhile (no scrollbar while it moves);
-  // whoever asks for it takes it off again (`onDone`, or the fold to two notes).
-  const tweenList = (toHeight, { toNewest = false, clip = false, onDone } = {}) => {
-    const el = listRef.current;
-    if (!el) return;
-    cancelAnimationFrame(frameRef.current);
-    if (clip) el.style.overflow = 'hidden';
-    const fromHeight = el.getBoundingClientRect().height;
-    const fromGap = el.scrollHeight - el.clientHeight - el.scrollTop;
-    const duration = prefersReducedMotion() ? 0 : LIST_MS;
-    const start = performance.now();
-    const step = (now) => {
-      const t = duration ? Math.min(1, (now - start) / duration) : 1;
-      const k = ease(t);
-      el.style.height = `${fromHeight + (toHeight - fromHeight) * k}px`;
-      if (toNewest) el.scrollTop = el.scrollHeight - el.clientHeight - fromGap * (1 - k);
-      if (t < 1) {
-        frameRef.current = requestAnimationFrame(step);
-        return;
-      }
-      onDone?.();
-    };
-    frameRef.current = requestAnimationFrame(step);
-  };
-
-  // Open: to the window (list) or to every note, after which the card's list
-  // goes back to its own height.
-  const openList = (el) => {
-    const unclip = () => {
-      el.style.overflow = '';
-    };
-    if (columns) {
-      tweenList(lastNotesHeight(el, SCROLL_NOTES), { toNewest: true, clip: true, onDone: unclip });
-      return;
-    }
-    tweenList(el.scrollHeight, {
-      toNewest: true,
-      clip: true,
-      onDone: () => {
-        el.style.height = '';
-        unclip();
-      }
-    });
-  };
-
-  useLayoutEffect(() => {
-    const el = listRef.current;
-    const grew = notes.length > shownCount.current;
-    shownCount.current = notes.length;
-    if (!el || !allShown) {
-      cancelAnimationFrame(frameRef.current);
-      if (el) {
-        el.style.height = '';
-        el.style.overflow = '';
-        openFrom.current = el.getBoundingClientRect().height;
-      }
-      wasAllShown.current = false;
-      return;
-    }
-    if (collapsingRef.current) return;
-    if (wasAllShown.current) {
-      // A note added or deleted: the window follows (a card's list just grows).
-      if (columns) tweenList(lastNotesHeight(el, SCROLL_NOTES), { toNewest: grew });
-      return;
-    }
-    // Just opened: start at the two newest notes' height, the newest at the bottom.
-    wasAllShown.current = true;
-    el.style.height = `${openFrom.current}px`;
-    el.style.overflow = 'hidden';
-    el.scrollTop = el.scrollHeight;
-    openList(el);
-  }, [allShown, notes.length]);
-
-  const toggleAllNotes = () => {
-    const el = listRef.current;
-    if (!el) {
-      setShowAllNotes((prev) => !prev);
-      return;
-    }
-    if (!showAllNotes) {
-      openFrom.current = el.getBoundingClientRect().height;
-      setShowAllNotes(true);
-      return;
-    }
-    // Opened again halfway through closing.
-    if (collapsingRef.current) {
-      collapsingRef.current = false;
-      setCollapsing(false);
-      openList(el);
-      return;
-    }
-    collapsingRef.current = true;
-    setCollapsing(true);
-    tweenList(lastNotesHeight(el, VISIBLE_NOTES), {
-      toNewest: true,
-      clip: true,
-      onDone: () => {
-        collapsingRef.current = false;
-        setCollapsing(false);
-        setShowAllNotes(false);
-      }
-    });
-  };
-
   const noteItem = (note) => {
     const isEditing = editingId === note?.id;
     const isConfirming = !isEditing && confirmingId === note?.id;

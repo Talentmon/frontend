@@ -7,6 +7,7 @@ import Icon from 'components/AppIcon';
 import SalaryNetGross from '../SalaryNetGross';
 import DemoNotes, { NotesSheetIcon } from './DemoNotes';
 import DemoHireTracking from './DemoHireTracking';
+import useHeroAnchor from './useHeroAnchor';
 import './styles.scss';
 
 // Same cards as the company Purchase tab, in EUR. Kept in step by hand with the
@@ -73,9 +74,16 @@ const LandingPage = () => {
   const [copied, setCopied] = useState(null);
   const [added, setAdded] = useState(null); // { plan, balance } after "Buy now" on one column
   const rootRef = useRef(null);
+  const heroRef = useRef(null);
+  const heroGridRef = useRef(null);
+  const heroCopyRef = useRef(null);
+  const cardStageRef = useRef(null);
   const bookmarkMsgTimeoutRef = useRef(null);
   const copiedTimeoutRef = useRef(null);
   const addedTimeoutRef = useRef(null);
+
+  // Side by side, the demo card's notes grow it downwards without moving the headline.
+  useHeroAnchor({ heroRef, gridRef: heroGridRef, copyRef: heroCopyRef, stageRef: cardStageRef });
 
   useEffect(() => {
     const nodes = rootRef.current?.querySelectorAll('.fx') || [];
@@ -241,9 +249,9 @@ const LandingPage = () => {
 
       <PublicScroll>
         {/* ===================== HERO ===================== */}
-        <header className="hero dark">
-          <div className="wrap hero-grid">
-            <div className="hero-copy fx">
+        <header ref={heroRef} className="hero dark">
+          <div ref={heroGridRef} className="wrap hero-grid">
+            <div ref={heroCopyRef} className="hero-copy fx">
               <span className="eyebrow">Pre-screened talent · Pay per unlock</span>
               {/* "a job." stays together, so "job." never sits alone on the last line. */}
               <h1>Find top talent <span className="u">without</span> posting a&nbsp;job.</h1>
@@ -263,7 +271,7 @@ const LandingPage = () => {
             </div>
 
             {/* SIGNATURE: interactive unlock card */}
-            <div className="card-stage fx">
+            <div ref={cardStageRef} className="card-stage fx">
               <div className="balance" id="heroBalance"><span className="coin" />Credits <span id="balNum" className={balanceBump ? 'bump' : ''}>{balance}</span></div>
               {/* The Search card, then the Bookmarked card once saved, then the Purchased card once unlocked. */}
               <div className={`talent-card${revealed ? ' revealed' : ''}${flashing ? ' flashing' : ''}`} id="heroCard">

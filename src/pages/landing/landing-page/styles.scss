@@ -332,7 +332,10 @@
     padding: 11px 12px 2px; border: 0; border-radius: 12px 12px 0 0; background: transparent; font-family: inherit; font-size: .875rem; line-height: 20px; color: var(--lp-text-light);
     &::placeholder { color: var(--lp-slate-2); }
     &:focus { outline: none; box-shadow: none; }
+    // The demo's 3 notes are there: the field only says to delete one first.
+    &:disabled { cursor: not-allowed; &::placeholder { color: var(--lp-text-dim); } }
   }
+  .tc-n-composer.full { border-style: dashed; background: transparent; }
   .tc-n-composer-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 6px 6px 12px; }
   // "Enter to add · Shift + Enter new line": gone where it doesn't fit beside the button (it needs
   // ~331px with Add note; the card is 20px narrower than the app's, so a size down), and on touch

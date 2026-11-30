@@ -1,9 +1,12 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Icon from 'components/AppIcon';
 import { noteTime } from 'utils/formatDate';
+import useNotesFold from 'hooks/useNotesFold';
 
 // The newest notes show; "Show all notes" brings back the older ones.
 const VISIBLE_NOTES = 2;
+// A demo: enough notes to show the list, "Show all notes" and the count.
+const MAX_NOTES = 3;
 
 // Touch keyboards have no Shift+Enter, so there Enter is a new line and the button adds.
 const isTouchKeyboard = () => window.matchMedia?.('(pointer: coarse)')?.matches;
@@ -90,7 +93,9 @@ const NoteEditor = ({ draft, setDraft, onSave, onCancel }) => {
  * notes and "Show all notes", "You · just now", edit in place (Esc cancels,
  * Ctrl+Enter saves), delete after asking, and a field that grows with the text
  * from 3 rows to 10 (Enter adds, Shift+Enter starts a new line, Escape calls
- * `onClose`). Opening puts the cursor in the field.
+ * `onClose`). Opening puts the cursor in the field. "Show all notes" and
+ * "Show less" ease the list open and closed (useNotesFold, as in the app).
+ * Up to MAX_NOTES notes: then the field says to delete one first.
  * notes: [{ id, text, createdAt, editedAt }].
  */
 const DemoNotes = ({ notes, setNotes, isOpen, onClose }) => {
@@ -98,8 +103,10 @@ const DemoNotes = ({ notes, setNotes, isOpen, onClose }) => {
   const [editingId, setEditingId] = useState(null);
   const [editDraft, setEditDraft] = useState('');
   const [confirmingId, setConfirmingId] = useState(null);
-  const [showAll, setShowAll] = useState(false);
   const fieldRef = useRef(null);
+  const listRef = useRef(null);
+  const { showAll, expanded, toggle, reset } = useNotesFold({ listRef, count: notes.length, visible: VISIBLE_NOTES });
+  const full = notes.length >= MAX_NOTES;
 
   useAutoGrow(fieldRef, draft);
 
@@ -110,12 +117,12 @@ const DemoNotes = ({ notes, setNotes, isOpen, onClose }) => {
     }
     setEditingId(null);
     setConfirmingId(null);
-    setShowAll(false);
+    reset();
   }, [isOpen]);
 
   const handleAdd = () => {
     const text = draft.trim();
-    if (!text) return;
+    if (!text || full) return;
     setNotes((list) => [...list, { id: Date.now(), text, createdAt: new Date(), editedAt: null }]);
     setDraft('');
   };
@@ -166,15 +173,15 @@ const DemoNotes = ({ notes, setNotes, isOpen, onClose }) => {
           {notes.length > 0 && <span className="tc-n-count">{notes.length}</span>}
         </h4>
         {notes.length > VISIBLE_NOTES && (
-          <button type="button" className="tc-n-older" onClick={() => setShowAll((v) => !v)} aria-expanded={showAll}>
-            {showAll ? 'Show less' : 'Show all notes'}
-            <Icon name="ChevronDown" size={13} strokeWidth={2.4} className={`tc-n-older-chevron${showAll ? ' up' : ''}`} />
+          <button type="button" className="tc-n-older" onClick={toggle} aria-expanded={expanded}>
+            {expanded ? 'Show less' : 'Show all notes'}
+            <Icon name="ChevronDown" size={13} strokeWidth={2.4} className={`tc-n-older-chevron${expanded ? ' up' : ''}`} />
           </button>
         )}
       </div>
 
       {notes.length > 0 ? (
-        <ul className="tc-n-list" aria-label="Notes">
+        <ul ref={listRef} className="tc-n-list" aria-label="Notes">
           {shown.map((note) => {
             const isEditing = editingId === note.id;
             const isConfirming = !isEditing && confirmingId === note.id;
@@ -223,7 +230,7 @@ const DemoNotes = ({ notes, setNotes, isOpen, onClose }) => {
         </p>
       )}
 
-      <div className="tc-n-composer">
+      <div className={`tc-n-composer${full ? ' full' : ''}`}>
         <label htmlFor="lpNote" className="tc-n-sr">Add a note</label>
         <textarea
           ref={fieldRef}
@@ -231,18 +238,21 @@ const DemoNotes = ({ notes, setNotes, isOpen, onClose }) => {
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={handleFieldKeys}
-          placeholder="Add a note about this candidate…"
+          placeholder={full ? `This demo keeps up to ${MAX_NOTES} notes. Delete one to write another.` : 'Add a note about this candidate…'}
           className="tc-n-input"
+          disabled={full}
           maxLength={2000}
           rows={3}
         />
         <div className="tc-n-composer-foot">
-          <span className="tc-n-hint">
-            <kbd>Enter</kbd>to add
-            <span aria-hidden="true" className="tc-n-hint-dot">·</span>
-            <kbd>Shift + Enter</kbd>new line
-          </span>
-          <button type="button" className="tc-n-add" onClick={handleAdd} disabled={!draft.trim()}>
+          {!full && (
+            <span className="tc-n-hint">
+              <kbd>Enter</kbd>to add
+              <span aria-hidden="true" className="tc-n-hint-dot">·</span>
+              <kbd>Shift + Enter</kbd>new line
+            </span>
+          )}
+          <button type="button" className="tc-n-add" onClick={handleAdd} disabled={full || !draft.trim()}>
             <Icon name="Plus" size={14} strokeWidth={2.4} />
             Add note
           </button>

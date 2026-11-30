@@ -7,6 +7,26 @@ export const shortDate = (value) => {
   return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
 };
 
+/**
+ * Notes on the cards: "just now", "53 min ago", "3 hours ago" (earlier today),
+ * "yesterday", then the date ("28 Nov 2026").
+ */
+export const noteTime = (value) => {
+  const d = new Date(value);
+  const now = new Date();
+  const minutes = Math.floor((now.getTime() - d.getTime()) / 60000);
+  if (minutes < 1) return 'just now';
+  if (minutes < 60) return `${minutes} min ago`;
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  if (d.getTime() >= startOfToday) {
+    const hours = Math.floor(minutes / 60);
+    return `${hours} hour${hours === 1 ? '' : 's'} ago`;
+  }
+  const startOfYesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1).getTime();
+  if (d.getTime() >= startOfYesterday) return 'yesterday';
+  return shortDate(value);
+};
+
 /** "just now", "5 min ago", "3 hours ago", "2 days ago", then the date ("18 Oct 2026"). */
 export const relativeTime = (value) => {
   const minutes = Math.round((Date.now() - new Date(value).getTime()) / 60000);

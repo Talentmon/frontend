@@ -260,10 +260,11 @@ $card-muted: #5f6b78;
 }
 
 .notesPanel {
-  padding: 16px;
-  background: #f8f9fa;
-  border: 1px solid #e9ebef;
-  border-radius: 14px;
+  --notes-hover: #fbefd6; // "Show all notes" (candidateNotes.module.scss)
+  padding: 14px;
+  background: #fffbf3;
+  border: 1px solid #f1ddb0;
+  border-radius: 16px;
   display: flex;
   flex-direction: column;
   gap: 10px;

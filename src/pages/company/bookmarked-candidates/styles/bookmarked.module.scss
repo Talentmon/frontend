@@ -1366,16 +1366,17 @@ $card-gold: #f0ae2e;
 }
 
 .notesBand {
-  padding: 20px 24px 24px;
+  --notes-hover: #eef0f3; // "Show all notes" (candidateNotes.module.scss)
+  padding: 16px 24px 24px;
   background: #f8f9fa;
-  border-top: 1px solid #e9ebef;
+  border-top: 1px solid #eef0f3;
   border-radius: 0 0 19px 19px;
   display: flex;
   flex-direction: column;
   gap: 10px;
 
   @media (max-width: 480px) {
-    padding: 18px 16px;
+    padding: 16px 16px 18px;
     border-radius: 0 0 17px 17px;
   }
 }

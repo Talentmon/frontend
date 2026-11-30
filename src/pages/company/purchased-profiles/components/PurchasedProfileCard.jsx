@@ -50,14 +50,22 @@ const PurchasedProfileCard = React.forwardRef(({
   const [isTrackingOpen, setIsTrackingOpen] = useState(false);
   const [copied, setCopied] = useState(null);
   const copiedTimer = useRef(null);
+  const notesBtnRef = useRef(null);
 
   useEffect(() => () => clearTimeout(copiedTimer.current), []);
 
   const notes = profile?.notes || [];
   const skills = profile?.skills || [];
   const contactId = `contact-${profile?.id}`;
+  const notesId = `notes-${profile?.id}`;
   const stagesId = `hire-stages-${profile?.id}`;
   const currentStage = STATUS_OPTIONS.find((stage) => stage.value === profile?.recruitmentStatus);
+
+  // Escape in the notes field closes them and hands focus back to the button.
+  const closeNotes = () => {
+    setIsNotesOpen(false);
+    notesBtnRef.current?.focus();
+  };
 
   const handleCopy = (key, text) => {
     navigator.clipboard?.writeText(text)?.catch(() => {});
@@ -110,29 +118,31 @@ const PurchasedProfileCard = React.forwardRef(({
         </div>
 
         <NotesButton
+          ref={notesBtnRef}
           variant="sheet"
           count={notes.length}
           isOpen={isNotesOpen}
           onClick={() => setIsNotesOpen(!isNotesOpen)}
           className={styles.headNotesBtn}
           label={notes.length ? `Notes, ${notes.length}` : 'Add a note'}
+          controls={notesId}
         />
       </div>
 
-      {/* Notes: a grey panel under the header, opened with the notes button */}
+      {/* Notes: a cream panel under the header, opened with the notes button */}
       <div className={`${styles.notesWrap} ${isNotesOpen ? styles.open : ''}`}>
         <div className={styles.notesInner}>
-          <div className={styles.notesPanel}>
+          <section id={notesId} aria-label="Notes" className={styles.notesPanel}>
             <CandidateNotes
               notes={notes}
-              visibleNotes={2}
               fieldId={`note-${profile?.id}`}
               isOpen={isNotesOpen}
+              onClose={closeNotes}
               onAdd={(text) => onAddNote(profile?.id, text)}
               onEdit={(noteId, text) => onEditNote(profile?.id, noteId, text)}
               onDelete={(noteId) => onDeleteNote(profile?.id, noteId)}
             />
-          </div>
+          </section>
         </div>
       </div>
 

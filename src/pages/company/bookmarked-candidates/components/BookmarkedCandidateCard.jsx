@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import Icon from 'components/AppIcon';
 import {
   CardAvatar,
@@ -39,6 +39,14 @@ const BookmarkedCandidateCard = ({
     : '';
   const skills = candidate?.skills || [];
   const noteFieldId = `note-${candidate?.id}`;
+  const notesId = `notes-${candidate?.id}`;
+  const notesBtnRef = useRef(null);
+
+  // Escape in the notes field closes them and hands focus back to the button.
+  const closeNotes = () => {
+    onToggleNotes?.();
+    notesBtnRef.current?.focus();
+  };
 
   const handlePreviewClick = () => {
     onPreviewCandidate?.(candidate?.id);
@@ -121,12 +129,14 @@ const BookmarkedCandidateCard = ({
           </button>
         )}
         <NotesButton
+          ref={notesBtnRef}
           variant="sheet"
           count={notes.length}
           isOpen={isNotesOpen}
           onClick={onToggleNotes}
           className={styles.notesBtn}
           label={notes.length ? `Notes, ${notes.length}` : 'Add a note'}
+          controls={notesId}
           tabIndex={skipTab}
         />
       </div>
@@ -134,17 +144,18 @@ const BookmarkedCandidateCard = ({
       {/* Notes: a grey band under the card, opened with the notes button */}
       <div className={`${styles.notesWrap} ${isNotesOpen ? styles.open : ''}`}>
         <div className={styles.notesInner}>
-          <div className={styles.notesBand}>
+          <section id={notesId} aria-label="Notes" className={styles.notesBand}>
             <CandidateNotes
               notes={notes}
               fieldId={noteFieldId}
               isOpen={isNotesOpen}
+              onClose={closeNotes}
               onAdd={(text) => onAddNote(candidate?.id, text)}
               onEdit={(noteId, text) => onEditNote(candidate?.id, noteId, text)}
               onDelete={(noteId) => onDeleteNote(candidate?.id, noteId)}
               tabIndex={skipTab}
             />
-          </div>
+          </section>
         </div>
       </div>
     </article>

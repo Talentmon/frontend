@@ -99,14 +99,14 @@ const SectionHead = ({ num, eyebrow, title, subtitle, icon }) => (
 // it, images loading during the jump pushed the target down and it stopped short).
 // Update the numbers when a screenshot is replaced.
 const SHOT_SIZE = {
-  '/help/bookmarks-notes.webp': [672, 1242],
+  '/help/bookmarks-notes.webp': [660, 1341],
   '/help/bookmarks-overview.webp': [2160, 1350],
   '/help/bookmarks-select.webp': [2160, 1350],
   '/help/credits-alert.webp': [1704, 939],
   '/help/credits-packages.webp': [1752, 990],
   '/help/credits-payment-methods.webp': [1704, 1098],
   '/help/profile-required.webp': [1752, 1522],
-  '/help/purchased-card.webp': [672, 1178],
+  '/help/purchased-card.webp': [660, 1400],
   '/help/purchased-feedback.webp': [840, 1104],
   '/help/purchased-overview.webp': [2160, 1350],
   '/help/reputation.webp': [1278, 1046],
@@ -579,7 +579,7 @@ const CompanyHelp = () => {
                   narrow
                   src="/help/bookmarks-notes.webp"
                   alt="Bookmarked candidate card with a note"
-                  caption="A bookmarked candidate with a note."
+                  caption="A bookmarked candidate with its notes open."
                   onZoom={setZoomed}
                 />
                 <div className={styles.stack}>
@@ -590,7 +590,7 @@ const CompanyHelp = () => {
                       { icon: 'X', title: 'Remove', text: 'Takes the candidate off your list.' },
                       { icon: 'Unlock', title: 'Unlock', text: 'Unlock straight from your shortlist.' },
                       { icon: 'Eye', title: 'Preview', text: 'Opens the CV.' },
-                      { icon: 'Pencil', title: 'Notes', text: 'Add notes on the candidate. Each shows who wrote it and when; your whole team sees them and can edit them.' },
+                      { icon: 'Pencil', title: 'Notes', text: 'Add notes on the candidate: Enter adds one, Shift + Enter starts a new line. Each shows who wrote it and when; your whole team sees them and can edit or delete them.' },
                     ]}
                   />
                 </div>
@@ -681,7 +681,7 @@ const CompanyHelp = () => {
                   narrow
                   src="/help/purchased-card.webp"
                   alt="An unlocked candidate card with contact details"
-                  caption="An unlocked candidate."
+                  caption="An unlocked candidate, with Hire tracking open."
                   onZoom={setZoomed}
                 />
                 <div className={styles.stack}>
@@ -691,8 +691,8 @@ const CompanyHelp = () => {
                       { icon: 'Mail', title: 'Contact', text: 'Email and phone with a copy button (click to write or call), and a link to their LinkedIn.' },
                       { icon: 'FileText', title: 'Open CV', text: 'The full CV, with Send email and Print. Choose "Save as PDF" in the print dialog to keep a PDF.' },
                       { icon: 'Download', title: 'Download CV', text: 'Saves a copy of the CV to your computer.' },
-                      { icon: 'Pencil', title: 'Notes', text: 'The same notes as on Bookmarked. Each shows who wrote it and when; your whole team sees them and can edit them.' },
-                      { icon: 'Route', title: 'Hire tracking', text: 'The bar at the bottom shows the current status. Open it and click a pill to change it.' },
+                      { icon: 'Pencil', title: 'Notes', text: 'The button beside the name opens the same notes as on Bookmarked. Each shows who wrote it and when; your whole team sees them and can edit them.' },
+                      { icon: 'Route', title: 'Hire tracking', text: 'The bar at the bottom shows the current status. Open it to see the steps: click one, or use Move to and Reject. Undo puts a rejected candidate back on their step.' },
                       { icon: 'Briefcase', title: 'Hiring for', text: 'The position you\'re considering them for: pick one you already use or type a new one. It fills in the hire form, and the pipeline can show one position at a time.' },
                       { icon: 'Unlock', title: 'Unlocked date', text: 'When the profile was unlocked, and by whom.' },
                     ]}
@@ -702,7 +702,7 @@ const CompanyHelp = () => {
 
               <div className={styles.subTitle}>Track your hiring</div>
               <div className={styles.prose}>
-                <p>Open <b>Hire tracking</b> on each card and click a status to follow every candidate through your process:</p>
+                <p>Open <b>Hire tracking</b> on each card and move every candidate through your process step by step, or mark them <b>Rejected</b>:</p>
               </div>
               <div className={styles.pipeline}>
                 {PIPELINE.map((stage, index) => (

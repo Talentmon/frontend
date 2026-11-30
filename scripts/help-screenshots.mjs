@@ -248,20 +248,19 @@ const SAVED_FILTERS = [
   { id: 'help-sf-2', name: 'Remote designers', filters: { position: 'Designer', status: 'OPEN' }, createdAt: daysAgo(9), updatedAt: daysAgo(9) },
 ];
 
+// `note`: one text (written the day it was saved), or several [text, minutes ago], oldest first.
 const bookmark = (cand, i, note = null, savedDaysAgo = i + 1) => ({
   id: `help-bm-${cand.id}`,
   companyId: 'help-company',
   candidateId: cand.id,
-  notes: note
-    ? [{
-        id: `help-note-${cand.id}`,
-        text: note,
-        createdAt: daysAgo(savedDaysAgo),
-        author: { id: 'help-member', name: 'You', removed: false, you: true },
-        editedAt: null,
-        editedBy: null,
-      }]
-    : [],
+  notes: (Array.isArray(note) ? note : note ? [[note, savedDaysAgo * 1440]] : []).map(([text, minutes], n) => ({
+    id: `help-note-${cand.id}-${n}`,
+    text,
+    createdAt: new Date(NOW - minutes * 60000).toISOString(),
+    author: { id: 'help-member', name: 'You', removed: false, you: true },
+    editedAt: null,
+    editedBy: null,
+  })),
   sortIndex: i,
   pocket: 'SHARED',
   bookmarkedByMemberId: 'help-member',
@@ -273,7 +272,11 @@ const bookmark = (cand, i, note = null, savedDaysAgo = i + 1) => ({
 });
 
 const BOOKMARKS = [
-  bookmark(SEARCH[0], 0, 'Strong design-system experience. Ask about the Next.js migration in the first call.'),
+  bookmark(SEARCH[0], 0, [
+    ['Came in through a team referral.', 1440],
+    ['Strong design-system experience. Ask about the Next.js migration in the first call.', 180],
+    ['Available for a call next week, prefers mornings.', 20],
+  ]),
   bookmark(SEARCH[2], 1),
   bookmark(SEARCH[3], 2, 'Good fit for the reporting role, available right away.'),
   bookmark(SEARCH[5], 3),
@@ -508,6 +511,20 @@ async function save(buffer, name) {
 
 const settle = (page, ms = 700) => page.waitForTimeout(ms);
 
+// A card taller than the window only gets painted where the page's scroll area
+// shows it, so card shots use a taller window for a moment.
+async function withTallWindow(page, run) {
+  const size = page.viewportSize();
+  await page.setViewportSize({ width: size.width, height: 1500 });
+  await settle(page, 500);
+  try {
+    return await run();
+  } finally {
+    await page.setViewportSize(size);
+    await settle(page, 300);
+  }
+}
+
 async function open(page, route, readySelector) {
   await page.goto(`${BASE}${route}`, { waitUntil: 'domcontentloaded' });
   // The first request after the dev database has been idle can fail — one reload covers it.
@@ -642,10 +659,18 @@ async function shotBookmarks(page) {
   await save(await page.screenshot(), 'bookmarks-overview');
 
   const noted = page.locator('article').filter({ hasText: 'Senior Frontend Developer' }).first();
-  await noted.locator('button[aria-label="Notes"]').click();
+  const notesButton = noted.locator('button[aria-label^="Notes"]');
+  await notesButton.click();
   await settle(page, 800);
-  await save(await noted.screenshot(), 'bookmarks-notes');
-  await noted.locator('button[aria-label="Notes"]').click();
+  // Opening puts the cursor in the new-note field; the picture shows it at rest.
+  await page.evaluate(() => document.activeElement?.blur());
+  await page.mouse.move(0, 0);
+  await withTallWindow(page, async () => {
+    await noted.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await settle(page, 400);
+    await save(await noted.screenshot(), 'bookmarks-notes');
+  });
+  await notesButton.click();
   await settle(page, 500);
 
   await page.locator('button', { hasText: 'Select multiple' }).click();
@@ -669,14 +694,20 @@ async function shotPurchased(page) {
   const card = page.locator('article').filter({ hasText: 'Sarah Thompson' }).first();
   // The card is almost as tall as the window, so the fixed site header would cover its top edge.
   await page.evaluate(() => { document.querySelector('header').style.visibility = 'hidden'; });
-  await card.evaluate((el) => el.scrollIntoView({ block: 'center' }));
-  await settle(page, 400);
-  await save(await card.screenshot(), 'purchased-card');
+  // Hire tracking open: the steps, and Move to / Reject.
+  await card.locator('button', { hasText: 'Hire tracking' }).click();
+  await settle(page, 600);
+  await page.mouse.move(0, 0);
+  await withTallWindow(page, async () => {
+    await card.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await settle(page, 400);
+    await save(await card.screenshot(), 'purchased-card');
+  });
   await page.evaluate(() => { document.querySelector('header').style.visibility = ''; });
 
   const other = page.locator('article').filter({ hasText: 'James Mitchell' }).first();
   await other.locator('button', { hasText: 'Hire tracking' }).click();
-  await other.locator('button[aria-pressed]', { hasText: 'Hired' }).click();
+  await other.locator('[role="group"][aria-label="Hire stage"] button', { hasText: 'Hired' }).click();
   const modal = page.locator('[role="dialog"][aria-label="Hiring feedback"]');
   await modal.waitFor();
   await settle(page, 600);

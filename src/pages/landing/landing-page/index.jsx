@@ -302,8 +302,8 @@ const LandingPage = () => {
                       <span className="mono">MC</span>
                     ) : (
                       <>
-                        <Icon name="User" size={30} strokeWidth={1.6} />
-                        <span className="tc-lock"><Icon name="Lock" size={11} strokeWidth={2.6} /></span>
+                        <Icon name="User" size={32} strokeWidth={1.6} />
+                        <span className="tc-lock" aria-hidden="true" />
                       </>
                     )}
                   </div>
@@ -404,16 +404,20 @@ const LandingPage = () => {
                   </>
                 ) : (
                   <div className="tc-actions">
-                    <div className="tc-actions-row">
-                      <button className="tc-unlock" onClick={handleUnlock}>
+                    {/* As on Search's grid card (Unlock 48%, "Preview CV", the bookmark a square);
+                        once saved, as on Bookmarked's (45%, "Preview CV", notes 15%). */}
+                    <div className={`tc-actions-row${bookmarked ? ' saved' : ''}`}>
+                      <button className="tc-unlock tc-unlock-fixed" onClick={handleUnlock}>
                         <Icon name="Unlock" size={18} />
                         Unlock profile
                       </button>
-                      <button type="button" className="tc-icon-btn tc-preview" aria-label="Preview CV" title="Preview CV" onClick={scrollToReveal}>
-                        <Icon name="Eye" size={18} />
+                      <button type="button" className="tc-icon-btn tc-preview tc-preview-wide" aria-label="Preview CV" onClick={scrollToReveal}>
+                        <Icon name="Eye" size={19} />
+                        {/* " CV" drops on phones, the whole text on the narrowest (.tc-preview-cv) */}
+                        <span>Preview<span className="tc-preview-cv"> CV</span></span>
                       </button>
                       {bookmarked ? notesButton('tc-icon-btn tc-bookmark') : (
-                        <button type="button" className="tc-icon-btn tc-bookmark" onClick={handleBookmark} aria-label="Bookmark candidate" title="Bookmark candidate">
+                        <button type="button" className="tc-icon-btn tc-bookmark tc-square" onClick={handleBookmark} aria-label="Bookmark candidate" title="Bookmark candidate">
                           <Icon name="Bookmark" size={18} />
                         </button>
                       )}

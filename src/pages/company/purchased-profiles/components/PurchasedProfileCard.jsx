@@ -11,29 +11,14 @@ import CandidateNotes, { NotesButton } from '../../candidate-search-dashboard/co
 import dashboardStyles from '../../candidate-search-dashboard/styles/dashboard.module.scss';
 import { shortDate } from 'utils/formatDate';
 import HiringForField from './HiringForField';
+import HireTracking from './HireTracking';
 import styles from '../styles/purchased.module.scss';
-
-const STATUS_OPTIONS = [
-  { value: 'new', label: 'New' },
-  { value: 'contacted', label: 'Contacted' },
-  { value: 'interviewed', label: 'Interviewed' },
-  { value: 'hired', label: 'Hired' },
-  { value: 'rejected', label: 'Rejected' }
-];
-
-const STATUS_CLASS = {
-  new: 'sNew',
-  contacted: 'sContacted',
-  interviewed: 'sInterviewed',
-  hired: 'sHired',
-  rejected: 'sRejected'
-};
 
 // How long a copy button shows its check mark.
 const COPIED_MS = 1600;
 
 // Same card as Bookmarked (shared CandidateCardParts and notes), with the
-// notes pencil where the match ring would be, "Hiring for", the contact details and Hire tracking.
+// notes button where the match ring would be, "Hiring for", the contact details and Hire tracking.
 const PurchasedProfileCard = React.forwardRef(({
   profile,
   onStatusChange,
@@ -47,7 +32,6 @@ const PurchasedProfileCard = React.forwardRef(({
   isActive = false
 }, ref) => {
   const [isNotesOpen, setIsNotesOpen] = useState(false);
-  const [isTrackingOpen, setIsTrackingOpen] = useState(false);
   const [copied, setCopied] = useState(null);
   const copiedTimer = useRef(null);
   const notesBtnRef = useRef(null);
@@ -58,8 +42,6 @@ const PurchasedProfileCard = React.forwardRef(({
   const skills = profile?.skills || [];
   const contactId = `contact-${profile?.id}`;
   const notesId = `notes-${profile?.id}`;
-  const stagesId = `hire-stages-${profile?.id}`;
-  const currentStage = STATUS_OPTIONS.find((stage) => stage.value === profile?.recruitmentStatus);
 
   // Escape in the notes field closes them and hands focus back to the button.
   const closeNotes = () => {
@@ -215,47 +197,13 @@ const PurchasedProfileCard = React.forwardRef(({
         </button>
       </div>
 
-      {/* Hire tracking: a bar across the card's bottom; the pills set the status */}
-      <div className={styles.hireTracking}>
-        <button
-          type="button"
-          className={styles.htToggle}
-          onClick={() => setIsTrackingOpen(!isTrackingOpen)}
-          aria-expanded={isTrackingOpen}
-          aria-controls={stagesId}
-        >
-          <Icon name="Route" size={16} className={styles.htIcon} />
-          <span className={styles.htLabel}>Hire tracking</span>
-          {!isTrackingOpen && currentStage && (
-            <span className={`${styles.htCurrent} ${styles[STATUS_CLASS?.[currentStage.value]]}`}>{currentStage.label}</span>
-          )}
-          <Icon name="ChevronDown" size={16} strokeWidth={2.2} className={`${styles.htChevron} ${isTrackingOpen ? styles.up : ''}`} />
-        </button>
-
-        <div className={`${styles.expandWrap} ${isTrackingOpen ? styles.open : ''}`}>
-          <div className={styles.expandInner}>
-            <div id={stagesId} role="group" aria-label="Hire stage" className={styles.pipeline}>
-              {STATUS_OPTIONS?.map((stage, index) => {
-                const isCurrent = stage?.value === profile?.recruitmentStatus;
-                return (
-                  <React.Fragment key={stage?.value}>
-                    {index > 0 && index < 4 && <Icon name="ChevronRight" size={12} strokeWidth={2.6} className={styles.pipeArrow} />}
-                    {index === 4 && <span className={styles.pipeOr} aria-hidden="true">or</span>}
-                    <button
-                      type="button"
-                      className={`${styles.stage} ${styles[STATUS_CLASS?.[stage?.value]]} ${isCurrent ? styles.stageOn : ''}`}
-                      onClick={() => !isCurrent && onStatusChange(profile?.id, stage?.value)}
-                      aria-pressed={isCurrent}
-                    >
-                      {stage?.label}
-                    </button>
-                  </React.Fragment>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </div>
+      {/* Hire tracking: a bar across the bottom of the card; opened, the stepper that sets the status */}
+      <HireTracking
+        id={profile?.id}
+        status={profile?.recruitmentStatus}
+        statusBeforeReject={profile?.statusBeforeReject}
+        onChange={(status) => onStatusChange(profile?.id, status)}
+      />
     </article>
   );
 });

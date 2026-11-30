@@ -62,6 +62,8 @@ export function purchaseToFrontend(row) {
     notice: NOTICE_LABELS[base.availability] || '',
     isAvailable: row.status === 'ACTIVE',
     recruitmentStatus: STATUS_TO_FRONTEND[row.recruitmentStatus] || 'new',
+    // The stage they were at when rejected, for Undo on Hire tracking (null when not rejected).
+    statusBeforeReject: STATUS_TO_FRONTEND[row.statusBeforeReject] || null,
     // { id, text, createdAt, author, editedAt, editedBy }, oldest first — author/editedBy carry `you`.
     // (A backend from before the note list sends one string; ignore it rather than break the card.)
     notes: Array.isArray(row.notes) ? row.notes : [],

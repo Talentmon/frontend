@@ -383,22 +383,45 @@ $card-muted: #5f6b78;
   width: 48px;
 }
 
-// ===== Hire tracking =====
-// A bar across the bottom of the card: the toggle (showing the current status
-// while it's closed) and, opened, the status pills that set it.
+// ===== Hire tracking (HireTracking.jsx) =====
+// The 2026-11-30 "Unlocked candidate with note" design: a bar across the
+// bottom of the card (the toggle shows the status) that opens a stepper.
+$ht-ink: #0b1a2c;
+$ht-muted: #5b6573;
+$ht-meta: #6b7482;
+$ht-reject: #b42318; // the Reject button (mockup); the status tones are below
+
 .hireTracking {
   margin: 16px -24px -24px;
-  padding: 4px 16px 16px;
+  padding: 6px 16px 16px;
   border-top: 1px solid #e9ebef;
+  border-radius: 0 0 19px 19px; // the card's corners (20px less its border)
+  background: #fbfbfc;
 
   // Phones: the card's padding is 18px 16px (dashboard .scCard), so the bar
   // bleeds that far and no further; 8px sides keep the toggle's icon on the
-  // card's 16px line and leave the pills the room for one row.
+  // card's 16px line.
   @media (max-width: 480px) {
     margin: 16px -16px -18px;
-    padding: 4px 8px 12px;
+    padding: 6px 8px 12px;
+    border-radius: 0 0 17px 17px;
   }
 }
+
+// Status tones (background, text, dot): the header pipeline's (PipelineCard
+// .seg: dot = --tone, text = --ink, picked tint = 16%), except Contacted, which
+// keeps the mockup's lighter blue (user's pick, 2026-11-30).
+@mixin ht-tone($dot, $ink) {
+  --st-bg: #{color.mix($dot, $white, 16%)};
+  --st-color: #{$ink};
+  --st-dot: #{$dot};
+}
+
+.toneNew { @include ht-tone($slate-2, $slate); }
+.toneContacted { --st-bg: #e8effc; --st-color: #2f5bb7; --st-dot: #4c7be0; }
+.toneInterviewed { @include ht-tone($gold, $gold-deep); }
+.toneHired { @include ht-tone($green, $green); }
+.toneRejected { @include ht-tone($red, $red); }
 
 .htToggle {
   width: 100%;
@@ -408,12 +431,12 @@ $card-muted: #5f6b78;
   gap: 8px;
   padding: 0 8px;
   border-radius: 10px;
-  color: $card-text;
-  font-size: 0.875rem;
+  color: $ht-ink;
+  font-size: 14.5px;
   line-height: 18px;
   font-weight: 600;
   text-align: left;
-  transition: background-color 0.18s;
+  transition: background-color 0.15s ease;
 
   &:hover {
     background: #f6f7f9;
@@ -422,7 +445,7 @@ $card-muted: #5f6b78;
 
 .htIcon {
   flex: none;
-  color: $card-muted;
+  color: $ht-muted;
 }
 
 .htLabel {
@@ -431,7 +454,7 @@ $card-muted: #5f6b78;
 
 .htChevron {
   flex: none;
-  color: $card-muted;
+  color: $ht-muted;
   transition: transform 0.2s ease;
 
   &.up {
@@ -439,27 +462,27 @@ $card-muted: #5f6b78;
   }
 }
 
-// The current status on the closed bar.
-.htCurrent {
+// The current status, on the bar.
+.htChip {
   height: 24px;
   display: inline-flex;
   align-items: center;
-  padding: 0 10px;
+  gap: 6px;
+  padding: 0 10px 0 8px;
   border-radius: 999px;
-  font-size: 0.75rem;
+  background: var(--st-bg);
+  color: var(--st-color);
+  font-size: 12px;
   line-height: 16px;
-  font-weight: 600;
+  font-weight: 700;
   white-space: nowrap;
 }
 
-// Status tones; --ring is the current pill's frame.
-.htCurrent,
-.stage {
-  &.sNew { background: $mist; color: $slate; --ring: #{$slate}; }
-  &.sContacted { background: $blue-bg; color: $blue; --ring: #{$blue}; }
-  &.sInterviewed { background: $amber-bg; color: $gold-deep; --ring: #{$gold}; }
-  &.sHired { background: $green-bg; color: $green; --ring: #{$green}; }
-  &.sRejected { background: $red-bg; color: $red; --ring: #{$red}; }
+.htChipDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--st-dot);
 }
 
 .expandWrap {
@@ -472,7 +495,7 @@ $card-muted: #5f6b78;
   }
 }
 
-// Hidden once closed, so the pills drop out of the tab order.
+// Hidden once closed, so the steps drop out of the tab order.
 .expandInner {
   overflow: hidden;
   min-height: 0;
@@ -485,95 +508,229 @@ $card-muted: #5f6b78;
   }
 }
 
-.pipeline {
+.htPanel {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 12px 12px;
+  background: $white;
+  border: 1px solid #e9ebef;
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(11, 26, 44, 0.03);
+}
+
+// The four steps on a line: grey track, green fill up to the current step.
+// Rejected: the whole stepper fades and nothing is filled.
+.stepper {
+  position: relative;
+
+  // Phones: the steps reach into the panel's padding, for the four labels.
+  @media (max-width: 480px) {
+    margin: 0 -6px;
+  }
+
+  &.stepperOff {
+    opacity: 0.45;
+  }
+}
+
+.stepTrack,
+.stepFill {
+  position: absolute;
+  top: 12px;
+  left: 12.5%;
+  height: 2px;
+  border-radius: 2px;
+}
+
+.stepTrack {
+  right: 12.5%;
+  background: #e4e7ea;
+}
+
+.stepFill {
+  background: linear-gradient(90deg, $green 0%, var(--st-dot) 100%);
+  transition: width 0.25s ease;
+}
+
+.steps {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.step {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 0;
+
+  &:focus-visible {
+    outline: none;
+
+    .stepDot {
+      outline: 2px solid $gold;
+      outline-offset: 2px;
+    }
+  }
+
+  &:hover .stepDot {
+    transform: scale(1.08);
+  }
+
+  &.current {
+    cursor: default;
+  }
+}
+
+.stepDot {
+  width: 26px;
+  height: 26px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: $white;
+  border: 1.5px solid #d2d8df;
+  color: #8693a0;
+  font-size: 11px;
+  line-height: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+
+  .done & {
+    background: $green;
+    border: 0;
+    color: $white;
+  }
+
+  .current & {
+    border: 2px solid var(--st-dot);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--st-dot) 16%, transparent);
+  }
+}
+
+.stepDotInner {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--st-dot);
+}
+
+.stepLabel {
+  max-width: 100%;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: $ht-meta;
+  white-space: nowrap;
+
+  .done & {
+    font-weight: 600;
+    color: $green;
+  }
+
+  .current & {
+    font-weight: 700;
+    color: var(--st-color);
+  }
+
+  @media (max-width: 480px) {
+    font-size: 11px;
+  }
+}
+
+// "Step 2 of 4" and the buttons; the buttons drop under it where they don't fit.
+.htFoot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  // One line on a 440px card: 2px between the pills, 6px inside the bar's
-  // sides and 7px inside the pills leave a few px to spare even with the
-  // widest pill bold; what's left is spread between them.
   justify-content: space-between;
-  gap: 6px 2px;
-  margin-top: 6px;
-  padding: 10px 6px;
-  background: #f8f9fa;
-  border: 1px solid #e9ebef;
-  border-radius: 12px;
+  gap: 8px 10px;
+  min-height: 32px;
+  padding-top: 12px;
+  border-top: 1px solid #f1f3f6;
+}
 
-  // Phones: still one line down to 360px, with 11px pills and the arrows
-  // pulled in (see .stage, .pipeArrow and .pipeOr).
-  @media (max-width: 480px) {
-    padding: 8px 4px;
-    gap: 6px 1px;
+.htInfo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  line-height: 16px;
+  font-weight: 500;
+  color: $ht-meta;
+  white-space: nowrap;
+
+  &.isHired {
+    font-weight: 600;
+    color: $green;
+  }
+
+  &.isRejected {
+    font-weight: 600;
+    color: $red;
   }
 }
 
-.stage {
-  height: 28px;
+.htBtns {
+  flex: none;
+  margin-left: auto;
+  display: flex;
+  gap: 6px;
+}
+
+.htReject,
+.htUndo,
+.htNext {
+  height: 32px;
   display: inline-flex;
   align-items: center;
-  padding: 0 7px;
-  border: 1.5px solid transparent;
-  border-radius: 999px;
-  font-family: inherit;
-  font-size: 0.75rem;
+  gap: 5px;
+  padding: 0 11px;
+  border-radius: 9px;
+  font-size: 12.5px;
   line-height: 16px;
   font-weight: 600;
   white-space: nowrap;
-  cursor: pointer;
   transition:
-    filter 0.15s ease,
-    border-color 0.2s $ease,
-    box-shadow 0.2s $ease;
+    background-color 0.15s ease,
+    filter 0.15s ease;
+}
 
-  @media (max-width: 480px) {
-    padding: 0 4px;
-    font-size: 0.6875rem;
-  }
+.htReject {
+  border: 1px solid #f3c9c6;
+  color: $ht-reject;
 
   &:hover {
-    filter: brightness(0.96);
-  }
-
-  &:focus-visible {
-    outline: 3px solid $gold;
-    outline-offset: 2px;
-  }
-
-  // The candidate's current status: a frame in its own colour, a soft ring and bolder text.
-  &.stageOn {
-    border-color: var(--ring);
-    box-shadow:
-      0 0 0 2px $white,
-      0 0 0 3px color-mix(in srgb, var(--ring) 20%, transparent);
-    font-weight: 700;
-    cursor: default;
-
-    &:hover {
-      filter: none;
-    }
+    background: #fdecec;
   }
 }
 
-.pipeArrow {
-  flex: none;
-  color: $slate-2;
+.htUndo {
+  border: 1px solid #dde1e6;
+  background: $white;
+  color: $ht-ink;
 
-  // The chevron's ink is ~4px of its 12px box: a 6px slot is enough.
-  @media (max-width: 480px) {
-    margin: 0 -3px;
+  &:hover {
+    background: #f6f7f9;
   }
 }
 
-.pipeOr {
-  padding: 0 3px;
-  font-size: 0.75rem;
-  line-height: 16px;
-  color: $card-muted;
+.htNext {
+  gap: 6px;
+  padding: 0 11px 0 12px;
+  background: $ht-ink;
+  color: $white;
 
-  @media (max-width: 480px) {
-    padding: 0 1px;
-    font-size: 0.6875rem;
+  &:hover {
+    filter: brightness(1.3);
   }
 }
 

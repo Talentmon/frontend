@@ -121,24 +121,35 @@ const PurchasedProfiles = () => {
   };
 
   const handleStatusChange = async (profileId, newStatus) => {
+    const purchase = purchasedProfiles?.find((p) => p?.id === profileId);
+    if (!purchase) return;
+
     // Hiring isn't a bare status flip - it needs the feedback form, since
     // that's what actually creates the Hire record (see handleSubmitFeedback).
-    if (newStatus === 'hired') {
+    // Once that record exists (back to Hired after a step back), it's a plain flip.
+    if (newStatus === 'hired' && !purchase.hire) {
       handleProvideFeedback(profileId);
       return;
     }
 
-    const purchase = purchasedProfiles?.find((p) => p?.id === profileId);
-    if (!purchase) return;
-    const { recruitmentStatus: previousStatus, statusChangedAt: previousChangedAt } = purchase;
+    const previous = {
+      recruitmentStatus: purchase.recruitmentStatus,
+      statusBeforeReject: purchase.statusBeforeReject,
+      statusChangedAt: purchase.statusChangedAt,
+    };
+    // As the backend does: rejecting remembers the stage it came from (for Undo), anything else clears it.
+    let statusBeforeReject = null;
+    if (newStatus === 'rejected') {
+      statusBeforeReject = purchase.recruitmentStatus === 'rejected' ? purchase.statusBeforeReject : purchase.recruitmentStatus;
+    }
 
-    updateProfile(profileId, { recruitmentStatus: newStatus, statusChangedAt: new Date() });
+    updateProfile(profileId, { recruitmentStatus: newStatus, statusBeforeReject, statusChangedAt: new Date() });
 
     try {
       await updatePurchaseStatus(purchase.purchaseId, newStatus);
       showNotification('Candidate status successfully updated');
     } catch {
-      updateProfile(profileId, { recruitmentStatus: previousStatus, statusChangedAt: previousChangedAt });
+      updateProfile(profileId, previous);
       showNotification('Could not update status — please try again.', 'error');
     }
   };
@@ -247,6 +258,7 @@ const PurchasedProfiles = () => {
       // The backend fills an empty "Hiring for" with the position hired for.
       updateProfile(profileId, (p) => ({
         recruitmentStatus: 'hired',
+        statusBeforeReject: null,
         statusChangedAt: new Date(),
         hiringFor: p?.hiringFor || feedback?.position?.trim() || '',
         hire,

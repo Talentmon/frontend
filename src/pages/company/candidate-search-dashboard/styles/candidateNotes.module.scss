@@ -155,6 +155,52 @@ $cn-focus-ring: 0 0 0 3px rgba(230, 169, 60, 0.18);
   gap: 8px;
 }
 
+// The Purchased list's "Show all notes": a window three notes tall (its
+// max-height set by CardNotes) that scrolls. The narrow bar, in the notes'
+// sand on a cream track, sits in the panel's padding, so the notes keep
+// their width (14px out = 8px gap + 6px bar).
+.cnListScroll {
+  position: relative; // the notes' offsetTop is measured from here
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  margin-right: -14px;
+  padding-right: 8px;
+  // scrollbar-color is inherited, and the list's board sets one: in Chrome
+  // any value switches the ::-webkit-scrollbar look below off.
+  scrollbar-color: auto;
+
+  &:focus-visible {
+    outline: 2px solid $gold;
+    outline-offset: 2px;
+  }
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: #f6ead2;
+    border-radius: 3px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #e2c58c;
+    border-radius: 3px;
+  }
+
+  &::-webkit-scrollbar-thumb:hover,
+  &::-webkit-scrollbar-thumb:active {
+    background: #cfa457;
+  }
+
+  // Browsers without ::-webkit-scrollbar (Firefox): their thin bar, same colours.
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin;
+    scrollbar-color: #e2c58c #f6ead2;
+  }
+}
+
 .cnNote {
   min-width: 0;
   padding: 11px 12px;

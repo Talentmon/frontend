@@ -1,0 +1,151 @@
+// Checkbox: a hidden native input + a gold box drawn on its label, then the text.
+// Modifiers come after the base classes, so the later one wins.
+@use '../mixins' as *;
+
+.ui-check {
+  display: flex;
+  align-items: center;
+
+  & > :not([hidden]) ~ :not([hidden]) {
+    margin-right: 0;
+    margin-left: 0.625rem;
+  }
+}
+
+// With a description the box lines up with the first line.
+.ui-check--top {
+  align-items: flex-start;
+}
+
+.ui-check__wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+// The native checkbox: still focusable and read out, not shown.
+.ui-check__input {
+  @include sr-only;
+}
+
+.ui-check__box {
+  display: flex;
+  flex-shrink: 0;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  border-width: 1.5px;
+  border-color: rgb(230 169 60 / 1);
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+
+.ui-check__box--sm {
+  height: 1rem;
+  width: 1rem;
+  border-radius: 0.125rem;
+}
+
+// The filters' 18px box with 5px corners.
+.ui-check__box--md {
+  height: 18px;
+  width: 18px;
+  border-radius: 5px;
+}
+
+.ui-check__box--lg {
+  height: 1.25rem;
+  width: 1.25rem;
+  border-radius: 5px;
+}
+
+.ui-check__box--off {
+  background-color: rgb(255 255 255 / 1);
+}
+
+.ui-check__box--on {
+  border-color: rgb(230 169 60 / 1);
+  background-color: rgb(230 169 60 / 1);
+  color: rgb(255 255 255 / 1);
+}
+
+.ui-check__box--error {
+  border-color: var(--color-destructive);
+}
+
+.ui-check__box--disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+// The check / dash inside the box.
+.ui-check__mark {
+  height: 0.75rem;
+  width: 0.75rem;
+  color: rgb(255 255 255 / 1);
+}
+
+.ui-check__text {
+  flex: 1 1 0%;
+
+  & > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 0.25rem;
+    margin-bottom: 0;
+  }
+}
+
+.ui-check__label {
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--color-foreground);
+}
+
+.ui-check__label--error {
+  color: var(--color-destructive);
+}
+
+.ui-check__required {
+  margin-left: 0.25rem;
+  color: var(--color-destructive);
+}
+
+.ui-check__hint {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--color-muted-foreground);
+}
+
+.ui-check__error {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--color-destructive);
+}
+
+// CheckboxGroup
+.ui-check-group {
+  & > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 0.75rem;
+    margin-bottom: 0;
+  }
+}
+
+.ui-check-group__legend {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  color: var(--color-foreground);
+}
+
+.ui-check-group__legend--error {
+  color: var(--color-destructive);
+}
+
+.ui-check-group__items {
+  & > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 0.5rem;
+    margin-bottom: 0;
+  }
+}

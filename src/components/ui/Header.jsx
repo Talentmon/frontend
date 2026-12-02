@@ -73,31 +73,29 @@ const Header = () => {
     setIsMobileMenuOpen(!isMobileMenuOpen);
   };
 
-  const navItemBase = 'h-[38px] inline-flex items-center gap-2 pl-3 pr-3.5 rounded-[9px] text-sm leading-[18px] font-semibold whitespace-nowrap';
-  const mobileItemBase = 'flex items-center gap-3 px-3 py-3 rounded-[9px] text-sm font-semibold';
-  const itemState = (active) => (active
-    ? 'bg-[#E6A93C] text-[#1B2330]'
-    : 'text-[#B9C3D1] hover:text-white hover:bg-white/[0.07]');
+  const navItemBase = 'ui-header__nav-item';
+  const mobileItemBase = 'ui-header__menu-item';
+  const itemState = (active) => (active ? 'ui-header__item--active' : 'ui-header__item--idle');
 
   return (
-    <header className="relative flex-none z-[1000] bg-[#0B1A2C] border-b border-[#10243A]">
+    <header className="ui-header">
       {/* Three columns from 1280px, so the nav sits in the middle of the page, not between the sides.
           From 1024px the nav stays in the bar, between the sides (the profile button drops the
           company name to make room); narrower, it moves into the menu button. */}
-      <div className="flex items-center justify-between gap-4 xl:grid xl:grid-cols-[1fr_auto_1fr] xl:gap-6 h-16 pl-3 pr-3 sm:pl-7 sm:pr-6">
+      <div className="ui-header__bar">
         {/* Logo Section */}
-        <div className="xl:justify-self-start flex items-center">
+        <div className="ui-header__brand">
           <Link
             to={homePath}
             aria-label="Talentmon home"
-            className={`flex items-center space-x-3 rounded-lg ${HEADER_FOCUS}`}
+            className={`ui-header__home ${HEADER_FOCUS}`}
           >
-            <div className="w-8 h-8 rounded-lg overflow-hidden flex items-center justify-center">
-              <img src="/assets/images/talentmon.png" alt="" className="w-full h-full object-cover" />
+            <div className="ui-header__logo">
+              <img src="/assets/images/talentmon.png" alt="" className="ui-header__logo-img" />
             </div>
-            <div className="hidden sm:block">
-              <h1 className="text-xl font-brand font-extrabold uppercase tracking-tight text-white">
-                Talent<span className="text-[#E6A93C]">mon</span>
+            <div className="ui-header__wordmark">
+              <h1 className="ui-header__title">
+                Talent<span className="ui-header__title-accent">mon</span>
               </h1>
             </div>
           </Link>
@@ -106,14 +104,14 @@ const Header = () => {
         {/* Desktop Navigation */}
         <nav
           aria-label="Main"
-          className="hidden lg:flex xl:justify-self-center items-center gap-1.5 p-1 rounded-xl bg-[#2B3646] border border-white/[0.06]"
+          className="ui-header__nav"
         >
           {navigationItems?.map((item) => navLocked ? (
             <span
               key={item?.path}
               title={lockedTitle}
               aria-disabled="true"
-              className={`${navItemBase} text-white/35 cursor-not-allowed select-none`}
+              className={`${navItemBase} ui-header__item--locked`}
             >
               <Icon name="Lock" size={16} strokeWidth={2.1} />
               <span>{item?.name}</span>
@@ -123,7 +121,7 @@ const Header = () => {
               key={item?.path}
               to={item?.path}
               aria-current={isActivePath(item?.path) ? 'page' : undefined}
-              className={`${navItemBase} transition-colors duration-150 ${itemState(isActivePath(item?.path))} ${HEADER_FOCUS}`}
+              className={`${navItemBase} ui-header__item--link ${itemState(isActivePath(item?.path))} ${HEADER_FOCUS}`}
             >
               <NavIcon icon={item?.icon} />
               <span>{item?.name}</span>
@@ -132,7 +130,7 @@ const Header = () => {
         </nav>
 
         {/* Right Section */}
-        <div className="xl:justify-self-end flex items-center gap-1.5 sm:gap-4">
+        <div className="ui-header__end">
           {!navLocked && <CreditCounter />}
           <CompanyNotifications />
           <UserProfileDropdown />
@@ -142,7 +140,7 @@ const Header = () => {
             ref={menuButtonRef}
             type="button"
             onClick={toggleMobileMenu}
-            className={`lg:hidden flex-none inline-flex items-center justify-center w-11 h-11 rounded-xl transition-colors ${headerTray(isMobileMenuOpen)} ${HEADER_FOCUS}`}
+            className={`ui-header__menu-btn ${headerTray(isMobileMenuOpen)} ${HEADER_FOCUS}`}
             aria-label="Toggle mobile menu"
             aria-expanded={isMobileMenuOpen}
           >
@@ -152,14 +150,14 @@ const Header = () => {
       </div>
       {/* Mobile Navigation Menu: a full-width strip on phones, a panel under the menu button on wider screens */}
       {isMobileMenuOpen && (
-        <div ref={menuRef} className="lg:hidden bg-[#0B1A2C] border-t border-[#10243A] animate-slide-up md:absolute md:right-6 md:top-full md:mt-2 md:w-72 md:rounded-xl md:border md:border-white/10 md:shadow-elevation-3">
-          <nav aria-label="Main" className="px-6 py-4 space-y-2 md:p-2 md:space-y-1">
+        <div ref={menuRef} className="ui-header__menu">
+          <nav aria-label="Main" className="ui-header__menu-nav">
             {navigationItems?.map((item) => navLocked ? (
               <span
                 key={item?.path}
                 title={lockedTitle}
                 aria-disabled="true"
-                className={`${mobileItemBase} text-white/35 cursor-not-allowed select-none`}
+                className={`${mobileItemBase} ui-header__item--locked`}
               >
                 <Icon name="Lock" size={16} strokeWidth={2.1} />
                 <span>{item?.name}</span>
@@ -170,7 +168,7 @@ const Header = () => {
                 to={item?.path}
                 onClick={() => setIsMobileMenuOpen(false)}
                 aria-current={isActivePath(item?.path) ? 'page' : undefined}
-                className={`${mobileItemBase} transition-colors duration-150 ${itemState(isActivePath(item?.path))} ${HEADER_FOCUS}`}
+                className={`${mobileItemBase} ui-header__item--link ${itemState(isActivePath(item?.path))} ${HEADER_FOCUS}`}
               >
                 <NavIcon icon={item?.icon} />
                 <span>{item?.name}</span>
@@ -182,7 +180,7 @@ const Header = () => {
               to="/company-profile-settings"
               onClick={() => setIsMobileMenuOpen(false)}
               aria-current={isActivePath('/company-profile-settings') ? 'page' : undefined}
-              className={`${mobileItemBase} transition-colors duration-150 ${itemState(isActivePath('/company-profile-settings'))} ${HEADER_FOCUS}`}
+              className={`${mobileItemBase} ui-header__item--link ${itemState(isActivePath('/company-profile-settings'))} ${HEADER_FOCUS}`}
             >
               <Icon name="Building2" size={16} strokeWidth={2.1} />
               <span>Company Profile</span>

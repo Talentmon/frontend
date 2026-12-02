@@ -71,22 +71,22 @@ const UserProfileDropdown = () => {
   };
 
   return (
-    <div className="relative" ref={dropdownRef}>
+    <div className="ui-profile" ref={dropdownRef}>
       {/* Profile Button */}
       <button
         type="button"
         onClick={handleToggle}
-        className={`flex-none inline-flex items-center gap-2.5 h-[46px] pl-1.5 pr-2.5 rounded-xl transition-colors ${headerTray(isOpen)} ${HEADER_FOCUS}`}
+        className={`ui-profile__btn ${headerTray(isOpen)} ${HEADER_FOCUS}`}
         aria-label="User profile menu"
         aria-expanded={isOpen}
       >
-        <span aria-hidden="true" className="flex-none w-[34px] h-[34px] rounded-[9px] bg-[#E6A93C] text-[#1B2330] inline-flex items-center justify-center text-[15px] font-extrabold">
+        <span aria-hidden="true" className="ui-profile__initial">
           {companyName.charAt(0).toUpperCase()}
         </span>
         {/* From 1280px (below that the nav needs the room); a long name is cut at 200px and shown in full on hover. */}
         <span
           title={companyName}
-          className="hidden xl:block text-left text-sm leading-[18px] font-medium text-white truncate max-w-[200px]"
+          className="ui-profile__name"
         >
           {companyName}
         </span>
@@ -94,26 +94,26 @@ const UserProfileDropdown = () => {
           name="ChevronDown"
           size={16}
           strokeWidth={2.2}
-          className={`flex-none transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+          className={`ui-profile__chevron ${isOpen ? 'ui-profile__chevron--open' : ''}`}
         />
       </button>
       {/* Dropdown Menu: under the button; on phones it spans the screen less a 16px gutter,
           since the menu button to the right leaves too little room for 320px. */}
       {isOpen && (
-        <div className="absolute right-0 top-full mt-2 w-80 max-sm:fixed max-sm:top-[72px] max-sm:left-3 max-sm:right-3 max-sm:w-auto max-sm:mt-0 bg-popover border border-border rounded-xl shadow-elevation-3 z-[1100] animate-slide-up">
+        <div className="ui-profile__menu">
           {/* Company Info Header */}
-          <div className="p-4 border-b border-border">
-            <div className="flex items-center space-x-3">
-              <div className="w-12 h-12 bg-[#E6A93C] rounded-xl flex items-center justify-center">
-                <span className="text-lg font-bold text-[#1B2330]">
+          <div className="ui-profile__head">
+            <div className="ui-profile__head-row">
+              <div className="ui-profile__avatar">
+                <span className="ui-profile__avatar-letter">
                   {companyName.charAt(0).toUpperCase()}
                 </span>
               </div>
-              <div className="flex-1 min-w-0">
-                <div className="font-medium text-popover-foreground truncate">
+              <div className="ui-profile__who">
+                <div className="ui-profile__company">
                   {companyName}
                 </div>
-                <div className="text-sm text-muted-foreground truncate">
+                <div className="ui-profile__email">
                   {company?.email}
                 </div>
               </div>
@@ -121,34 +121,32 @@ const UserProfileDropdown = () => {
           </div>
 
           {/* Menu Items */}
-          <div className="p-2">
+          <div className="ui-profile__items">
             {menuItems?.map((item) => (
               <button
                 key={item?.path}
                 onClick={() => handleNavigate(item?.path)}
-                className={`flex items-center space-x-3 w-full px-3 py-3 rounded-lg text-sm transition-all duration-200 hover:bg-muted ${
-                  isActivePath(item?.path) ? 'bg-muted' : ''
-                }`}
+                className={`ui-profile__item ${isActivePath(item?.path) ? 'ui-profile__item--active' : ''}`}
               >
                 <Icon name={item?.icon} size={18} color="var(--color-muted-foreground)" />
-                <div className="flex-1 text-left">
-                  <div className="font-medium text-popover-foreground">{item?.name}</div>
-                  <div className="text-xs text-muted-foreground">{item?.description}</div>
+                <div className="ui-profile__item-text">
+                  <div className="ui-profile__item-name">{item?.name}</div>
+                  <div className="ui-profile__item-desc">{item?.description}</div>
                 </div>
               </button>
             ))}
           </div>
 
           {/* Logout Section */}
-          <div className="p-2 border-t border-border">
+          <div className="ui-profile__foot">
             <button
               onClick={handleLogout}
-              className="flex items-center space-x-3 w-full px-3 py-3 rounded-lg text-sm text-destructive hover:bg-destructive/10 transition-all duration-200"
+              className="ui-profile__signout"
             >
               <Icon name="LogOut" size={18} color="var(--color-destructive)" />
-              <div className="flex-1 text-left">
-                <div className="font-medium">Sign Out</div>
-                <div className="text-xs text-muted-foreground">End current session</div>
+              <div className="ui-profile__item-text">
+                <div className="ui-profile__signout-name">Sign Out</div>
+                <div className="ui-profile__item-desc">End current session</div>
               </div>
             </button>
           </div>

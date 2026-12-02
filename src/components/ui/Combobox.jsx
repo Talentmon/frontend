@@ -218,9 +218,9 @@ const Combobox = React.forwardRef(({
         : "No more options";
 
     return (
-        <div ref={containerRef} className={cn("relative", className)}>
+        <div ref={containerRef} className={cn("ui-combo", className)}>
             {label && (
-                <label htmlFor={comboId} className="text-sm font-medium leading-none mb-2 block text-foreground">
+                <label htmlFor={comboId} className="ui-combo__label">
                     {label}
                 </label>
             )}
@@ -228,26 +228,26 @@ const Combobox = React.forwardRef(({
                 ref={boxRef}
                 style={maxBoxHeight ? { maxHeight: maxBoxHeight } : undefined}
                 className={cn(
-                    "flex min-h-10 w-full flex-wrap items-center gap-1.5 rounded-[9px] border border-input bg-white px-2 py-[5px] text-sm transition-[border-color,box-shadow] focus-within:border-[#e6a93c] focus-within:shadow-[0_0_0_3px_rgba(230,169,60,0.18)]",
-                    !disabled && "hover:border-[#e6a93c] hover:shadow-[0_0_0_3px_rgba(230,169,60,0.18)]",
-                    maxBoxHeight && "overflow-y-auto overscroll-contain [scrollbar-color:#cbd2da_transparent] [scrollbar-width:thin]",
-                    invalid && "border-[#d64545] focus-within:border-[#d64545] focus-within:shadow-[0_0_0_3px_rgba(214,69,69,0.16)]",
-                    disabled && "cursor-not-allowed opacity-50"
+                    "ui-combo__box",
+                    !disabled && "ui-combo__box--hover",
+                    maxBoxHeight && "ui-combo__box--scroll",
+                    invalid && "ui-combo__box--invalid",
+                    disabled && "ui-combo__box--disabled"
                 )}
             >
                 {multiple && selectedValues?.map((v) => (
                     <span
                         key={v}
-                        className="inline-flex h-[26px] items-center gap-0.5 rounded-[6px] bg-[#FDF3E1] pl-2 pr-0.5 text-[13px] font-semibold text-[#9A6410]"
+                        className="ui-combo__chip"
                     >
                         {v}
                         <button
                             type="button"
                             aria-label={`Remove ${v}`}
                             onClick={() => removeChip(v)}
-                            className="inline-flex h-5 w-5 items-center justify-center rounded-[4px] hover:bg-[#F6E3BE]"
+                            className="ui-combo__chip-remove"
                         >
-                            <X className="h-3 w-3" strokeWidth={2.6} />
+                            <X className="ui-combo__chip-icon" strokeWidth={2.6} />
                         </button>
                     </span>
                 ))}
@@ -276,10 +276,7 @@ const Combobox = React.forwardRef(({
                     // letters to start), so it stays on the chips' line and
                     // wraps only once that room runs out; alone it fits the placeholder.
                     style={hasChips ? { minWidth: `min(100%, ${Math.max(5, (inputValue?.length || 0) + 2)}ch)` } : undefined}
-                    className={cn(
-                        "h-7 flex-1 border-none bg-transparent px-1 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed",
-                        !hasChips && "min-w-[96px]"
-                    )}
+                    className={cn("ui-combo__input", !hasChips && "ui-combo__input--alone")}
                 />
             </div>
 
@@ -297,27 +294,27 @@ const Combobox = React.forwardRef(({
                             left: rect.left,
                             width: rect.width,
                         }}
-                        className="z-50 bg-white text-[#0b1a2c] border border-[#e4e7ea] rounded-[10px] shadow-[0_14px_32px_-10px_rgba(11,26,44,0.28)] overflow-hidden"
+                        className="ui-combo__menu"
                     >
                         <div
                             id={listId}
                             role="listbox"
-                            className="max-h-60 overflow-auto overscroll-contain p-1 [scrollbar-color:#cbd2da_transparent] [scrollbar-width:thin] [&::-webkit-scrollbar-thumb]:rounded-[3px] [&::-webkit-scrollbar-thumb]:bg-[#cbd2da] [&::-webkit-scrollbar]:w-1.5"
+                            className="ui-combo__list"
                         >
                             {bulk && (
                                 <div
                                     role="option"
                                     aria-selected={false}
-                                    className="relative mb-1 flex min-h-9 cursor-pointer select-none items-center gap-2 rounded-[7px] border-b border-[#eef0f3] px-2.5 py-2 text-sm font-semibold text-[#9a6410] outline-none transition-colors hover:bg-[#fdf3e1]"
+                                    className="ui-combo__bulk"
                                     onMouseDown={(e) => e.preventDefault()}
                                     onClick={handleBulk}
                                 >
-                                    {bulk.add ? <CheckCheck className="h-4 w-4" strokeWidth={2.4} /> : <X className="h-4 w-4" strokeWidth={2.4} />}
-                                    <span className="min-w-0 flex-1">{bulk.add ? `Select all (${bulk.count})` : `Remove all (${bulk.count})`}</span>
+                                    {bulk.add ? <CheckCheck className="ui-combo__bulk-icon" strokeWidth={2.4} /> : <X className="ui-combo__bulk-icon" strokeWidth={2.4} />}
+                                    <span className="ui-combo__bulk-text">{bulk.add ? `Select all (${bulk.count})` : `Remove all (${bulk.count})`}</span>
                                 </div>
                             )}
                             {visibleOptions?.length === 0 ? (
-                                bulk ? null : <div className="px-3 py-2 text-sm text-[#5b6573]">{emptyText}</div>
+                                bulk ? null : <div className="ui-combo__empty">{emptyText}</div>
                             ) : (
                                 visibleOptions?.map((opt, i) => (
                                     <div
@@ -325,13 +322,10 @@ const Combobox = React.forwardRef(({
                                         id={optionId(i)}
                                         role="option"
                                         aria-selected={i === highlight}
-                                        className={cn(
-                                            "relative flex min-h-9 cursor-pointer select-none items-center rounded-[7px] px-2.5 py-2 text-sm outline-none transition-colors hover:bg-[#fdf3e1] hover:text-[#9a6410]",
-                                            i === highlight && "bg-[#fdf3e1] text-[#9a6410]"
-                                        )}
+                                        className={cn("ui-combo__option", i === highlight && "ui-combo__option--lit")}
                                         onClick={() => pick(opt)}
                                     >
-                                        <span className="min-w-0 flex-1 break-words">{opt}</span>
+                                        <span className="ui-combo__option-text">{opt}</span>
                                     </div>
                                 ))
                             )}

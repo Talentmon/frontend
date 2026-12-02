@@ -188,19 +188,15 @@ const CompanyNotifications = () => {
     if (link) navigate(link);
   };
 
-  const tabClass = (on) => `flex-1 h-[30px] inline-flex items-center justify-center gap-1.5 rounded-lg text-[13px] leading-[18px] font-semibold transition-colors ${
-    on ? 'bg-white text-[#0b1a2c] shadow-[0_1px_2px_rgba(11,26,44,0.14)]' : 'text-[#5B6573] hover:text-[#0b1a2c]'
-  } ${HEADER_FOCUS}`;
+  const tabClass = (on) => `ui-notif__tab ${on ? 'ui-notif__tab--on' : 'ui-notif__tab--off'} ${HEADER_FOCUS}`;
 
   return (
-    <div className="relative" ref={ref}>
+    <div className="ui-notif" ref={ref}>
       <button
         ref={bellRef}
         type="button"
         onClick={toggle}
-        className={`group relative flex-none inline-flex items-center justify-center w-[46px] h-[46px] rounded-xl border transition-colors ${headerTray(open)} ${
-          open ? 'border-[rgba(230,169,60,0.55)]' : 'border-white/[0.06]'
-        } ${HEADER_FOCUS}`}
+        className={`ui-notif__bell ${headerTray(open)} ${open ? 'ui-notif__bell--open' : 'ui-notif__bell--closed'} ${HEADER_FOCUS}`}
         aria-label={unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'}
         aria-haspopup="dialog"
         aria-expanded={open}
@@ -211,9 +207,7 @@ const CompanyNotifications = () => {
           // The ring matches the tray behind it, also when that lightens on hover or while open.
           <span
             aria-hidden="true"
-            className={`absolute top-[5px] right-[5px] min-w-[18px] h-[18px] px-[5px] rounded-full bg-[#E6A93C] text-[#1B2330] text-[10px] leading-[14px] font-extrabold text-center border-2 transition-colors ${
-              open ? 'border-[#364152]' : 'border-[#2B3646] group-hover:border-[#364152]'
-            }`}
+            className={`ui-notif__badge ${open ? 'ui-notif__badge--open' : 'ui-notif__badge--closed'}`}
           >
             {unread}
           </span>
@@ -229,63 +223,63 @@ const CompanyNotifications = () => {
           // drop-shadow (not box-shadow) follows the outline with the arrow, so the
           // panel reads as one bubble; the first one also shades the top edge.
           // It sits 10px below the bar (the arrow's tip on the bar's edge), so that shadow lands on the page.
-          className="absolute top-[calc(100%+20px)] z-[1100] bg-white border border-[#E4E7EA] rounded-2xl [filter:drop-shadow(0_-2px_8px_rgba(11,26,44,0.16))_drop-shadow(0_16px_22px_rgba(11,26,44,0.18))] text-[#0b1a2c] animate-slide-up"
+          className="ui-notif__panel"
         >
           <span
             aria-hidden="true"
             style={{ left: place.arrow, top: -ARROW_SIZE / 2, width: ARROW_SIZE, height: ARROW_SIZE }}
             // Only the upper half (plus ~1px to hide the panel's border under it) is drawn,
             // so the lower half doesn't cover the panel's header.
-            className="absolute bg-white border-l border-t border-[#E4E7EA] rounded-tl-[4px] rotate-45 [clip-path:polygon(0_0,100%_0,100%_6%,6%_100%,0_100%)]"
+            className="ui-notif__arrow"
           />
 
-          <div className="flex flex-col gap-3 pt-4 pr-3.5 pb-3 pl-[18px] border-b border-[#EEF0F3]">
-            <div className="flex items-center gap-2.5">
-              <h2 id="notif-title" className="m-0 text-base leading-[22px] font-bold text-[#0b1a2c]">Notifications</h2>
+          <div className="ui-notif__head">
+            <div className="ui-notif__title-row">
+              <h2 id="notif-title" className="ui-notif__title">Notifications</h2>
               {unread > 0 && (
-                <span className="h-[22px] inline-flex items-center px-2 rounded-full whitespace-nowrap bg-[#FDF3E1] text-[#9A6410] text-xs leading-4 font-bold">
+                <span className="ui-notif__new">
                   {unread} new
                 </span>
               )}
-              <span className="flex-1" />
+              <span className="ui-notif__spacer" />
               <button
                 type="button"
                 onClick={markAllRead}
                 disabled={unread === 0}
-                className={`h-[30px] inline-flex items-center gap-1.5 px-2 rounded-lg whitespace-nowrap text-[13px] leading-[18px] font-semibold text-[#9A6410] hover:bg-[#FDF3E1] disabled:text-[#A0A8B3] disabled:bg-transparent disabled:cursor-default transition-colors ${HEADER_FOCUS}`}
+                className={`ui-notif__read-all ${HEADER_FOCUS}`}
               >
                 {/* On a phone the row has no room for the icon too. */}
-                <Icon name="CheckCheck" size={15} strokeWidth={2.2} className="hidden sm:block" />
+                <Icon name="CheckCheck" size={15} strokeWidth={2.2} className="ui-notif__read-all-icon" />
                 Mark all as read
               </button>
             </div>
 
-            <div role="tablist" aria-label="Show" className="flex gap-0.5 p-[3px] bg-[#F1F3F6] rounded-[10px]">
+            <div role="tablist" aria-label="Show" className="ui-notif__tabs">
               <button type="button" role="tab" aria-selected={tab === 'all'} onClick={() => setTab('all')} className={tabClass(tab === 'all')}>
-                All<span className="font-medium text-[#8693a0]">{notifs.length}</span>
+                All<span className="ui-notif__tab-count">{notifs.length}</span>
               </button>
               <button type="button" role="tab" aria-selected={tab === 'unread'} onClick={() => setTab('unread')} className={tabClass(tab === 'unread')}>
-                Unread<span className="font-medium text-[#8693a0]">{unread}</span>
+                Unread<span className="ui-notif__tab-count">{unread}</span>
               </button>
             </div>
           </div>
 
-          <div className="max-h-[min(470px,calc(100vh-200px))] overflow-y-auto px-1.5 pt-1.5 pb-2 [scrollbar-width:thin] [scrollbar-color:#CBD2DA_transparent]">
+          <div className="ui-notif__list">
             {shown.length === 0 ? (
-              <div className="flex flex-col items-center gap-2.5 px-5 pt-9 pb-8 text-center">
-                <span aria-hidden="true" className="w-11 h-11 rounded-full bg-[#E7F4EC] text-[#1C6B45] flex items-center justify-center">
+              <div className="ui-notif__empty">
+                <span aria-hidden="true" className="ui-notif__empty-icon">
                   <Icon name="Check" size={20} strokeWidth={2.6} />
                 </span>
-                <p className="m-0 text-sm leading-5 font-bold text-[#0b1a2c]">You’re all caught up</p>
-                <p className="m-0 text-[13px] leading-[18px] text-[#5B6573]">New notifications will show up here.</p>
+                <p className="ui-notif__empty-title">You’re all caught up</p>
+                <p className="ui-notif__empty-text">New notifications will show up here.</p>
               </div>
             ) : (
               groupByMonth(shown).map((g) => (
                 <section key={g.label} aria-label={g.label}>
-                  <p className="mt-2 mx-3 mb-1 font-mono text-[11px] leading-4 font-semibold tracking-[0.1em] uppercase text-[#6B7482]">
+                  <p className="ui-notif__month">
                     {g.label}
                   </p>
-                  <ul className="list-none m-0 p-0 flex flex-col gap-0.5">
+                  <ul className="ui-notif__items">
                     {g.items.map((n) => {
                       const look = TYPE_LOOK[n?.type] || FALLBACK_LOOK;
                       const { lead, strong, tail } = splitTitle(n);
@@ -298,32 +292,30 @@ const CompanyNotifications = () => {
                             onClick={() => openNotification(n)}
                             aria-label={`${n?.read ? '' : 'Unread. '}${n?.title}. ${n?.description}, ${time}.${action ? ` ${action}` : ''}`}
                             // Only an unread row keeps room on the right for its dot; a read one lets the text run on.
-                            className={`group/row relative w-full flex items-start gap-3 py-3 pl-3.5 rounded-xl text-left transition-colors hover:bg-[#F4F6F8] ${
-                              n?.read ? 'pr-3.5 bg-transparent' : 'pr-9 bg-[#FFFBF3]'
-                            } focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#E6A93C]`}
+                            className={`ui-notif__row ${n?.read ? 'ui-notif__row--read' : 'ui-notif__row--unread'}`}
                           >
                             <span
                               aria-hidden="true"
                               style={{ background: look.bg, color: look.fg }}
-                              className="flex-none w-[38px] h-[38px] rounded-[11px] flex items-center justify-center"
+                              className="ui-notif__icon"
                             >
                               {typeof look.icon === 'string'
                                 ? <Icon name={look.icon} size={18} strokeWidth={2} />
                                 : React.createElement(look.icon, { size: 18, strokeWidth: 2 })}
                             </span>
-                            <span className="flex-1 min-w-0 flex flex-col gap-[3px]">
-                              <span className={`text-sm leading-[19px] text-[#0b1a2c] break-words ${n?.read ? 'font-medium' : 'font-semibold'}`}>
+                            <span className="ui-notif__body">
+                              <span className={`ui-notif__line ${n?.read ? 'ui-notif__line--read' : 'ui-notif__line--unread'}`}>
                                 {lead}
-                                {strong && <strong className="font-bold">{strong}</strong>}
+                                {strong && <strong className="ui-notif__strong">{strong}</strong>}
                                 {tail}
                               </span>
-                              <span className="text-[12.5px] leading-[17px] text-[#5B6573] break-words">
+                              <span className="ui-notif__desc">
                                 {n?.description}
-                                <span aria-hidden="true" className="mx-1.5 text-[#B8C0C9]">·</span>
-                                <span className="whitespace-nowrap">{time}</span>
+                                <span aria-hidden="true" className="ui-notif__dot-sep">·</span>
+                                <span className="ui-notif__time">{time}</span>
                               </span>
                               {action && (
-                                <span className="mt-[3px] inline-flex items-center gap-1 text-[12.5px] leading-[17px] font-semibold text-[#9A6410] group-hover/row:text-[#7A4E0A] group-hover/row:underline underline-offset-2">
+                                <span className="ui-notif__action">
                                   {action}
                                   <Icon name="ArrowRight" size={12} strokeWidth={2.4} />
                                 </span>
@@ -332,7 +324,7 @@ const CompanyNotifications = () => {
                             {!n?.read && (
                               <span
                                 aria-hidden="true"
-                                className="absolute top-[18px] right-3.5 w-2 h-2 rounded-full bg-[#E6A93C] shadow-[0_0_0_3px_rgba(230,169,60,0.18)]"
+                                className="ui-notif__unread-dot"
                               />
                             )}
                           </button>

@@ -115,7 +115,7 @@
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 }
 
-/* Rating filter dropdown is portaled to document.body, outside .cl-page */
-.rating-list .flex-1 {
+/* Rating filter dropdown is portaled to document.body, outside .cl-page; Select marks each option's text [data-select-label] */
+.rating-list [data-select-label] {
   text-align: center;
 }

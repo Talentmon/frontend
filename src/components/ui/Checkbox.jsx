@@ -20,14 +20,14 @@ const Checkbox = React.forwardRef(({
 
     // Size variants (default: the filters' 18px box with 5px corners)
     const sizeClasses = {
-        sm: "h-4 w-4 rounded-sm",
-        default: "h-[18px] w-[18px] rounded-[5px]",
-        lg: "h-5 w-5 rounded-[5px]"
+        sm: "ui-check__box--sm",
+        default: "ui-check__box--md",
+        lg: "ui-check__box--lg"
     };
 
     return (
-        <div className={cn("flex space-x-2.5", description ? "items-start" : "items-center", className)}>
-            <div className="relative flex items-center">
+        <div className={cn("ui-check", description && "ui-check--top", className)}>
+            <div className="ui-check__wrap">
                 <input
                     type="checkbox"
                     ref={ref}
@@ -35,47 +35,44 @@ const Checkbox = React.forwardRef(({
                     checked={checked}
                     disabled={disabled}
                     required={required}
-                    className="sr-only"
+                    className="ui-check__input"
                     {...props}
                 />
 
                 <label
                     htmlFor={checkboxId}
                     className={cn(
-                        "peer flex shrink-0 items-center justify-center border-[1.5px] border-[#e6a93c] focus-visible:outline-none focus-visible:shadow-[0_0_0_3px_rgba(230,169,60,0.16)] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer transition-colors",
+                        "ui-check__box",
                         sizeClasses?.[size],
-                        checked || indeterminate ? "bg-[#e6a93c] border-[#e6a93c] text-white" : "bg-white",
-                        error && "border-destructive",
-                        disabled && "cursor-not-allowed opacity-50"
+                        checked || indeterminate ? "ui-check__box--on" : "ui-check__box--off",
+                        error && "ui-check__box--error",
+                        disabled && "ui-check__box--disabled"
                     )}
                 >
-                    {checked && !indeterminate && <Check className="h-3 w-3 text-white" strokeWidth={3.5} />}
-                    {indeterminate && <Minus className="h-3 w-3 text-white" strokeWidth={3.5} />}
+                    {checked && !indeterminate && <Check className="ui-check__mark" strokeWidth={3.5} />}
+                    {indeterminate && <Minus className="ui-check__mark" strokeWidth={3.5} />}
                 </label>
             </div>
             {(label || description || error) && (
-                <div className="flex-1 space-y-1">
+                <div className="ui-check__text">
                     {label && (
                         <label
                             htmlFor={checkboxId}
-                            className={cn(
-                                "text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer",
-                                error ? "text-destructive" : "text-foreground"
-                            )}
+                            className={cn("ui-check__label", error && "ui-check__label--error")}
                         >
                             {label}
-                            {required && <span className="text-destructive ml-1">*</span>}
+                            {required && <span className="ui-check__required">*</span>}
                         </label>
                     )}
 
                     {description && !error && (
-                        <p className="text-sm text-muted-foreground">
+                        <p className="ui-check__hint">
                             {description}
                         </p>
                     )}
 
                     {error && (
-                        <p className="text-sm text-destructive">
+                        <p className="ui-check__error">
                             {error}
                         </p>
                     )}
@@ -102,31 +99,28 @@ const CheckboxGroup = React.forwardRef(({
         <fieldset
             ref={ref}
             disabled={disabled}
-            className={cn("space-y-3", className)}
+            className={cn("ui-check-group", className)}
             {...props}
         >
             {label && (
-                <legend className={cn(
-                    "text-sm font-medium",
-                    error ? "text-destructive" : "text-foreground"
-                )}>
+                <legend className={cn("ui-check-group__legend", error && "ui-check-group__legend--error")}>
                     {label}
-                    {required && <span className="text-destructive ml-1">*</span>}
+                    {required && <span className="ui-check__required">*</span>}
                 </legend>
             )}
 
             {description && !error && (
-                <p className="text-sm text-muted-foreground">
+                <p className="ui-check__hint">
                     {description}
                 </p>
             )}
 
-            <div className="space-y-2">
+            <div className="ui-check-group__items">
                 {children}
             </div>
 
             {error && (
-                <p className="text-sm text-destructive">
+                <p className="ui-check__error">
                     {error}
                 </p>
             )}

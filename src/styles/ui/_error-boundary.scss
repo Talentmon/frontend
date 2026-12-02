@@ -1,0 +1,71 @@
+// The app-wide "Something went wrong" screen.
+
+.ui-error {
+  display: flex;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  background-color: rgb(250 250 250 / 1);
+}
+
+.ui-error__box {
+  max-width: 28rem;
+  padding: 2rem;
+  text-align: center;
+}
+
+.ui-error__face {
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ui-error__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  text-align: center;
+}
+
+.ui-error__title {
+  font-size: 1.5rem;
+  line-height: 2rem;
+  font-weight: 500;
+  color: rgb(38 38 38 / 1);
+}
+
+.ui-error__message {
+  margin-left: auto;
+  margin-right: auto;
+  width: 66.666667%;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  color: rgb(82 82 82 / 1);
+}
+
+.ui-error__actions {
+  margin-top: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ui-error__back {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 0.25rem;
+  background-color: rgb(59 130 246 / 1);
+  padding: 0.5rem 1rem;
+  font-weight: 500;
+  color: rgb(255 255 255 / 1);
+  box-shadow: 0 0 #0000, 0 0 #0000, 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 200ms;
+
+  &:hover {
+    background-color: rgb(37 99 235 / 1);
+  }
+}

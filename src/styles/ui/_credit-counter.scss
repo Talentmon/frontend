@@ -1,0 +1,85 @@
+// CreditCounter: coin, balance and the Buy button in one tray.
+
+.ui-credits {
+  display: inline-flex;
+  height: 46px;
+  flex: none;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 0.75rem;
+  border-width: 1px;
+  background-color: rgb(43 54 70 / 1);
+  padding: 0.25rem 0.25rem 0.25rem 0.75rem;
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 200ms;
+}
+
+.ui-credits--ok {
+  border-color: rgb(255 255 255 / 0.06);
+}
+
+// At or under the low-balance level: the tray's border and the number turn amber.
+.ui-credits--low {
+  border-color: var(--color-warning);
+}
+
+.ui-credits__amount {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding-left: 0.25rem;
+  padding-right: 0.625rem;
+}
+
+.ui-credits__number {
+  white-space: nowrap;
+  font-family: JetBrains Mono, monospace;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 18px;
+  color: rgb(255 255 255 / 1);
+}
+
+.ui-credits__number--low {
+  color: var(--color-warning);
+}
+
+// "+ Buy", just "+" on phones.
+.ui-credits__buy {
+  display: inline-flex;
+  height: 2.25rem;
+  width: 2.25rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  white-space: nowrap;
+  border-radius: 9px;
+  background-color: rgb(230 169 60 / 1);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 700;
+  color: rgb(27 35 48 / 1);
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+
+  &:hover {
+    background-color: rgb(237 182 81 / 1);
+  }
+
+  @media (min-width: 640px) {
+    width: auto;
+    padding-left: 0.75rem;
+    padding-right: 0.875rem;
+  }
+}
+
+.ui-credits__buy-label {
+  display: none;
+
+  @media (min-width: 640px) {
+    display: inline;
+  }
+}

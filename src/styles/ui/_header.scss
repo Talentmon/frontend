@@ -1,0 +1,276 @@
+// The company top bar: Header, and the bits its controls share (headerStyles.js).
+
+// Keyboard focus ring for everything in the bar (HEADER_FOCUS).
+.ui-bar-focus {
+  &:focus-visible {
+    outline-style: solid;
+    outline-width: 2px;
+    outline-offset: 2px;
+    outline-color: #E6A93C;
+  }
+}
+
+// The slate "tray" the bell, profile and mobile-menu buttons sit in: lighter on hover,
+// and while their menu is open (headerTray()).
+.ui-bar-tray {
+  background-color: rgb(43 54 70 / 1);
+  color: rgb(201 209 220 / 1);
+
+  &:hover {
+    background-color: rgb(54 65 82 / 1);
+    color: rgb(255 255 255 / 1);
+  }
+}
+
+.ui-bar-tray--open {
+  background-color: rgb(54 65 82 / 1);
+  color: rgb(255 255 255 / 1);
+}
+
+// The bar's menus slide up 10px as they appear.
+@keyframes slideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ui-header {
+  position: relative;
+  z-index: 1000;
+  flex: none;
+  border-bottom-width: 1px;
+  border-color: rgb(16 36 58 / 1);
+  background-color: rgb(11 26 44 / 1);
+}
+
+// Logo | nav | right side. Three columns from 1280px, so the nav sits in the middle of the page.
+.ui-header__bar {
+  display: flex;
+  height: 4rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+
+  @media (min-width: 640px) {
+    padding-left: 1.75rem;
+    padding-right: 1.5rem;
+  }
+
+  @media (min-width: 1280px) {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 1.5rem;
+  }
+}
+
+.ui-header__brand {
+  display: flex;
+  align-items: center;
+
+  @media (min-width: 1280px) {
+    justify-self: start;
+  }
+}
+
+.ui-header__home {
+  display: flex;
+  align-items: center;
+  border-radius: 0.5rem;
+
+  & > :not([hidden]) ~ :not([hidden]) {
+    margin-right: 0;
+    margin-left: 0.75rem;
+  }
+}
+
+.ui-header__logo {
+  display: flex;
+  height: 2rem;
+  width: 2rem;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 0.5rem;
+}
+
+.ui-header__logo-img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+
+// "TALENTMON", from 640px.
+.ui-header__wordmark {
+  display: none;
+
+  @media (min-width: 640px) {
+    display: block;
+  }
+}
+
+.ui-header__title {
+  font-family: Baloo 2, sans-serif;
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.025em;
+  color: rgb(255 255 255 / 1);
+}
+
+.ui-header__title-accent {
+  color: rgb(230 169 60 / 1);
+}
+
+// In the bar from 1024px; narrower, the links move into the menu button.
+.ui-header__nav {
+  display: none;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: 0.75rem;
+  border-width: 1px;
+  border-color: rgb(255 255 255 / 0.06);
+  background-color: rgb(43 54 70 / 1);
+  padding: 0.25rem;
+
+  @media (min-width: 1024px) {
+    display: flex;
+  }
+
+  @media (min-width: 1280px) {
+    justify-self: center;
+  }
+}
+
+.ui-header__nav-item {
+  display: inline-flex;
+  height: 38px;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+  border-radius: 9px;
+  padding-left: 0.75rem;
+  padding-right: 0.875rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.ui-header__menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-radius: 9px;
+  padding: 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+}
+
+// Until the company profile is complete the links show locked.
+.ui-header__item--locked {
+  cursor: not-allowed;
+  user-select: none;
+  color: rgb(255 255 255 / 0.35);
+}
+
+.ui-header__item--link {
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+
+.ui-header__item--active {
+  background-color: rgb(230 169 60 / 1);
+  color: rgb(27 35 48 / 1);
+}
+
+.ui-header__item--idle {
+  color: rgb(185 195 209 / 1);
+
+  &:hover {
+    background-color: rgb(255 255 255 / 0.07);
+    color: rgb(255 255 255 / 1);
+  }
+}
+
+.ui-header__end {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+
+  @media (min-width: 640px) {
+    gap: 1rem;
+  }
+
+  @media (min-width: 1280px) {
+    justify-self: end;
+  }
+}
+
+.ui-header__menu-btn {
+  display: inline-flex;
+  height: 2.75rem;
+  width: 2.75rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.75rem;
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+
+  @media (min-width: 1024px) {
+    display: none;
+  }
+}
+
+// The menu: a full-width strip on phones, a panel under the menu button from 768px.
+.ui-header__menu {
+  border-top-width: 1px;
+  border-color: rgb(16 36 58 / 1);
+  background-color: rgb(11 26 44 / 1);
+  animation: slideUp 200ms cubic-bezier(0.4, 0.0, 0.2, 1);
+
+  @media (min-width: 768px) {
+    position: absolute;
+    right: 1.5rem;
+    top: 100%;
+    margin-top: 0.5rem;
+    width: 18rem;
+    border-radius: 0.75rem;
+    border-width: 1px;
+    border-color: rgb(255 255 255 / 0.1);
+    box-shadow: 0 0 #0000, 0 0 #0000, 0 10px 15px rgba(0, 0, 0, 0.1);
+  }
+
+  @media (min-width: 1024px) {
+    display: none;
+  }
+}
+
+.ui-header__menu-nav {
+  padding: 1rem 1.5rem;
+
+  & > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 0.5rem;
+    margin-bottom: 0;
+  }
+
+  @media (min-width: 768px) {
+    padding: 0.5rem;
+
+    & > :not([hidden]) ~ :not([hidden]) {
+      margin-top: 0.25rem;
+      margin-bottom: 0;
+    }
+  }
+}

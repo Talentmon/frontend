@@ -1,4 +1,5 @@
 import React from 'react';
+import { cn } from '../../utils/cn';
 
 // Two coins, the front one with a rim (the 2026-11-28 "Two coins" navbar
 // design), drawn like a lucide icon.
@@ -13,7 +14,7 @@ const CreditsIcon = ({ size = 16, strokeWidth = 2, className = '' }) => (
     strokeWidth={strokeWidth}
     strokeLinecap="round"
     strokeLinejoin="round"
-    className={`flex-none ${className}`}
+    className={cn('ui-credits-icon', className)}
   >
     <circle cx="9.5" cy="14.5" r="6.5" />
     <circle cx="9.5" cy="14.5" r="2.6" />

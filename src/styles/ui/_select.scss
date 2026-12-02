@@ -1,0 +1,334 @@
+// Select: a button that opens a portaled option list (single or multiple, optionally searchable).
+// Modifiers come after the base classes, so the later one wins.
+@use '../mixins' as *;
+@use 'menu' as *;
+
+.ui-select {
+  position: relative;
+}
+
+.ui-select__label {
+  margin-bottom: 0.5rem;
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--color-foreground);
+}
+
+.ui-select__label--error {
+  color: var(--color-destructive);
+}
+
+.ui-select__required {
+  margin-left: 0.25rem;
+  color: var(--color-destructive);
+}
+
+.ui-select__box {
+  position: relative;
+}
+
+.ui-select__trigger {
+  display: flex;
+  height: 2.5rem;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 9px;
+  border-width: 1px;
+  border-color: var(--color-input);
+  background-color: rgb(255 255 255 / 1);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: rgb(0 0 0 / 1);
+
+  &:focus {
+    border-color: rgb(230 169 60 / 1);
+    box-shadow: 0 0 #0000, 0 0 #0000, 0 0 0 3px rgba(230, 169, 60, 0.18);
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+  }
+
+  &:hover:enabled {
+    border-color: rgb(230 169 60 / 1);
+    box-shadow: 0 0 #0000, 0 0 #0000, 0 0 0 3px rgba(230, 169, 60, 0.18);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
+.ui-select__trigger--error {
+  border-color: var(--color-destructive);
+}
+
+// Nothing picked: the placeholder in grey.
+.ui-select__trigger--empty {
+  color: var(--color-muted-foreground);
+}
+
+.ui-select__value {
+  display: flex;
+  min-width: 0px;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.ui-select__value-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// The red x that clears the value (before it, or by the arrow).
+.ui-select__clear {
+  display: flex;
+  height: 1rem;
+  width: 1rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  color: rgb(248 113 113 / 1);
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+
+  &:hover {
+    background-color: rgb(239 68 68 / 0.5);
+    color: rgb(0 0 0 / 1);
+  }
+}
+
+.ui-select__clear-icon {
+  height: 0.75rem;
+  width: 0.75rem;
+}
+
+.ui-select__clear-end {
+  position: absolute;
+  right: 32px;
+  top: 50%;
+  display: flex;
+  height: 1.25rem;
+  width: 1.25rem;
+  transform: translateY(-50%);
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  color: rgb(248 113 113 / 1);
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+
+  &:hover {
+    background-color: rgb(239 68 68 / 0.5);
+    color: rgb(0 0 0 / 1);
+  }
+
+  &:focus-visible {
+    outline-style: solid;
+    outline-width: 2px;
+    outline-color: #e6a93c;
+  }
+}
+
+.ui-select__clear-end-icon {
+  height: 0.875rem;
+  width: 0.875rem;
+}
+
+.ui-select__end {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.ui-select__spinner {
+  height: 1rem;
+  width: 1rem;
+  animation: spin 1s linear infinite;
+}
+
+.ui-select__spinner-track {
+  opacity: 0.25;
+}
+
+.ui-select__spinner-head {
+  opacity: 0.75;
+}
+
+@include spin-keyframes;
+
+// Keeps room for the clear x by the arrow (the x sits over it, outside the button).
+.ui-select__clear-room {
+  height: 1.25rem;
+  width: 1.25rem;
+  flex-shrink: 0;
+}
+
+.ui-select__chevron {
+  height: 1rem;
+  width: 1rem;
+  transition-property: transform;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+
+.ui-select__chevron--open {
+  transform: rotate(180deg);
+}
+
+// The hidden native <select> for forms.
+.ui-select__native {
+  @include sr-only;
+}
+
+.ui-select__menu {
+  @include menu-panel;
+}
+
+.ui-select__search {
+  border-bottom-width: 1px;
+  border-color: rgb(238 240 243 / 1);
+  padding: 0.375rem;
+}
+
+.ui-select__search-wrap {
+  position: relative;
+}
+
+.ui-select__search-icon {
+  pointer-events: none;
+  position: absolute;
+  left: 0.625rem;
+  top: 50%;
+  height: 0.875rem;
+  width: 0.875rem;
+  transform: translateY(-50%);
+  color: rgb(134 147 160 / 1);
+}
+
+// Over Input's own look (_input.scss comes first in ui.scss, so these win the tie).
+// line-height: inherit undoes Input's 20px line height: this field takes the line height around it.
+.ui-select__search-input {
+  height: 34px;
+  border-radius: 8px;
+  background-color: rgb(255 255 255 / 1);
+  padding-left: 2rem;
+  padding-right: 0.625rem;
+  font-size: 13px;
+  line-height: inherit;
+
+  &::placeholder {
+    color: rgb(134 147 160 / 1);
+  }
+
+  &:focus-visible {
+    box-shadow: 0 0 #0000, 0 0 #0000, 0 0 0 3px rgba(230, 169, 60, 0.18);
+  }
+
+  &:hover:enabled {
+    box-shadow: 0 0 #0000, 0 0 #0000, 0 0 0 3px rgba(230, 169, 60, 0.18);
+  }
+}
+
+.ui-select__list {
+  @include menu-list;
+}
+
+.ui-select__empty {
+  @include menu-empty;
+}
+
+.ui-select__group {
+  padding: 0.625rem 0.625rem 0.25rem;
+  font-family: JetBrains Mono, monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  line-height: 14px;
+  letter-spacing: 0.08em;
+  color: rgb(134 147 160 / 1);
+}
+
+.ui-select__option {
+  @include menu-option;
+}
+
+// Not the picked option: light gold on hover.
+.ui-select__option--hover:hover {
+  @include menu-option-lit;
+}
+
+// The picked option (single choice).
+.ui-select__option--picked {
+  background-color: rgb(253 243 225 / 1);
+  font-weight: 600;
+  color: rgb(154 100 16 / 1);
+}
+
+// Highlighted with the arrow keys.
+.ui-select__option--lit {
+  @include menu-option-lit;
+}
+
+.ui-select__option--disabled {
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+// Multiple choice: the gold checkbox before each option.
+.ui-select__check {
+  margin-right: 0.625rem;
+  display: flex;
+  height: 1rem;
+  width: 1rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  border-width: 1.5px;
+  border-color: rgb(230 169 60 / 1);
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+
+.ui-select__check--off {
+  background-color: rgb(255 255 255 / 1);
+}
+
+.ui-select__check--on {
+  background-color: rgb(230 169 60 / 1);
+}
+
+// The option's text; pages reach it as [data-select-label] (company-list centres the ratings).
+.ui-select__option-text {
+  @include menu-option-text;
+}
+
+.ui-select__option-hint {
+  margin-left: 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--color-muted-foreground);
+}
+
+.ui-select__hint {
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--color-muted-foreground);
+}
+
+.ui-select__error {
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--color-destructive);
+}

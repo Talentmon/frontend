@@ -1,0 +1,220 @@
+// UserProfileDropdown: the company button in the bar and its menu.
+
+.ui-profile {
+  position: relative;
+}
+
+.ui-profile__btn {
+  display: inline-flex;
+  height: 46px;
+  flex: none;
+  align-items: center;
+  gap: 0.625rem;
+  border-radius: 0.75rem;
+  padding-left: 0.375rem;
+  padding-right: 0.625rem;
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+
+.ui-profile__initial {
+  display: inline-flex;
+  height: 34px;
+  width: 34px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  background-color: rgb(230 169 60 / 1);
+  font-size: 15px;
+  font-weight: 800;
+  color: rgb(27 35 48 / 1);
+}
+
+// From 1280px (below that the nav needs the room); a long name is cut at 200px.
+.ui-profile__name {
+  display: none;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 18px;
+  color: rgb(255 255 255 / 1);
+
+  @media (min-width: 1280px) {
+    display: block;
+  }
+}
+
+.ui-profile__chevron {
+  flex: none;
+  transition-property: transform;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 200ms;
+}
+
+.ui-profile__chevron--open {
+  transform: rotate(180deg);
+}
+
+// Under the button; on phones it spans the screen less a 12px gutter.
+.ui-profile__menu {
+  position: absolute;
+  right: 0px;
+  top: 100%;
+  z-index: 1100;
+  margin-top: 0.5rem;
+  width: 20rem;
+  border-radius: 0.75rem;
+  border-width: 1px;
+  border-color: var(--color-border);
+  background-color: var(--color-popover);
+  box-shadow: 0 0 #0000, 0 0 #0000, 0 10px 15px rgba(0, 0, 0, 0.1);
+  animation: slideUp 200ms cubic-bezier(0.4, 0.0, 0.2, 1);
+
+  @media not all and (min-width: 640px) {
+    position: fixed;
+    left: 0.75rem;
+    right: 0.75rem;
+    top: 72px;
+    margin-top: 0px;
+    width: auto;
+  }
+}
+
+.ui-profile__head {
+  border-bottom-width: 1px;
+  border-color: var(--color-border);
+  padding: 1rem;
+}
+
+.ui-profile__head-row {
+  display: flex;
+  align-items: center;
+
+  & > :not([hidden]) ~ :not([hidden]) {
+    margin-right: 0;
+    margin-left: 0.75rem;
+  }
+}
+
+.ui-profile__avatar {
+  display: flex;
+  height: 3rem;
+  width: 3rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.75rem;
+  background-color: rgb(230 169 60 / 1);
+}
+
+.ui-profile__avatar-letter {
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+  font-weight: 700;
+  color: rgb(27 35 48 / 1);
+}
+
+.ui-profile__who {
+  min-width: 0px;
+  flex: 1 1 0%;
+}
+
+.ui-profile__company {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+  color: var(--color-popover-foreground);
+}
+
+.ui-profile__email {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--color-muted-foreground);
+}
+
+.ui-profile__items {
+  padding: 0.5rem;
+}
+
+.ui-profile__item {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  transition-property: all;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 200ms;
+
+  & > :not([hidden]) ~ :not([hidden]) {
+    margin-right: 0;
+    margin-left: 0.75rem;
+  }
+
+  &:hover {
+    background-color: var(--color-muted);
+  }
+}
+
+// The page you're on.
+.ui-profile__item--active {
+  background-color: var(--color-muted);
+}
+
+.ui-profile__item-text {
+  flex: 1 1 0%;
+  text-align: left;
+}
+
+.ui-profile__item-name {
+  font-weight: 500;
+  color: var(--color-popover-foreground);
+}
+
+.ui-profile__item-desc {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--color-muted-foreground);
+}
+
+.ui-profile__foot {
+  border-top-width: 1px;
+  border-color: var(--color-border);
+  padding: 0.5rem;
+}
+
+// No hover background: it was hover:bg-destructive/10, which Tailwind never generated
+// (the colour is a CSS variable, so it couldn't take the /10).
+.ui-profile__signout {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--color-destructive);
+  transition-property: all;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 200ms;
+
+  & > :not([hidden]) ~ :not([hidden]) {
+    margin-right: 0;
+    margin-left: 0.75rem;
+  }
+}
+
+.ui-profile__signout-name {
+  font-weight: 500;
+}

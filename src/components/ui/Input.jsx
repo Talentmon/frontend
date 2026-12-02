@@ -14,18 +14,12 @@ const Input = React.forwardRef(({
     // Generate unique ID if not provided
     const inputId = id || `input-${Math.random()?.toString(36)?.substr(2, 9)}`;
 
-    // Base input classes
-    const baseInputClasses = "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground enabled:hover:border-[#e6a93c] enabled:hover:shadow-[0_0_0_3px_rgba(230,169,60,0.16)] focus-visible:outline-none focus-visible:border-[#e6a93c] focus-visible:shadow-[0_0_0_3px_rgba(230,169,60,0.16)] disabled:cursor-not-allowed disabled:opacity-50";
-
     // Checkbox-specific styles
     if (type === "checkbox") {
         return (
             <input
                 type="checkbox"
-                className={cn(
-                    "h-4 w-4 rounded border border-input bg-background text-[#e6a93c] focus:outline-none focus:shadow-[0_0_0_3px_rgba(230,169,60,0.16)] disabled:cursor-not-allowed disabled:opacity-50",
-                    className
-                )}
+                className={cn("ui-input__box", className)}
                 ref={ref}
                 id={inputId}
                 {...props}
@@ -38,10 +32,7 @@ const Input = React.forwardRef(({
         return (
             <input
                 type="radio"
-                className={cn(
-                    "h-4 w-4 rounded-full border border-input bg-background text-[#e6a93c] focus:outline-none focus:shadow-[0_0_0_3px_rgba(230,169,60,0.16)] disabled:cursor-not-allowed disabled:opacity-50",
-                    className
-                )}
+                className={cn("ui-input__box", "ui-input__box--radio", className)}
                 ref={ref}
                 id={inputId}
                 {...props}
@@ -51,40 +42,33 @@ const Input = React.forwardRef(({
 
     // For regular inputs with wrapper structure
     return (
-        <div className="space-y-2">
+        <div className="ui-input">
             {label && (
                 <label
                     htmlFor={inputId}
-                    className={cn(
-                        "text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70",
-                        error ? "text-destructive" : "text-foreground"
-                    )}
+                    className={cn("ui-input__label", error && "ui-input__label--error")}
                 >
                     {label}
-                    {required && <span className="text-destructive ml-1">*</span>}
+                    {required && <span className="ui-input__required">*</span>}
                 </label>
             )}
 
             <input
                 type={type}
-                className={cn(
-                    baseInputClasses,
-                    error && "border-destructive",
-                    className
-                )}
+                className={cn("ui-input__field", error && "ui-input__field--error", className)}
                 ref={ref}
                 id={inputId}
                 {...props}
             />
 
             {description && !error && (
-                <p className="text-sm text-muted-foreground">
+                <p className="ui-input__hint">
                     {description}
                 </p>
             )}
 
             {error && (
-                <p className="text-sm text-destructive">
+                <p className="ui-input__error">
                     {error}
                 </p>
             )}

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { APP_SCROLL_ID } from './appScroll';
+import { cn } from '../../utils/cn';
 
 /**
  * Shell of the signed-in pages (company, candidate, admin): the bar passed as
@@ -25,13 +26,13 @@ const AppLayout = ({ header, className = '', children }) => {
   }, [pathname]);
 
   return (
-    <div className={`h-dvh flex flex-col overflow-hidden ${className}`}>
+    <div className={cn('ui-app', className)}>
       {header}
       <div
         id={APP_SCROLL_ID}
         ref={scrollRef}
         tabIndex={-1}
-        className="flex-1 min-h-0 overflow-y-auto outline-none"
+        className="ui-app__scroll"
       >
         {children ?? <Outlet />}
       </div>

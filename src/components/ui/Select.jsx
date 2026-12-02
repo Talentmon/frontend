@@ -282,30 +282,23 @@ const Select = React.forwardRef(({
     const clearAtEnd = clearPosition === "end";
 
     return (
-        <div ref={containerRef} className={cn("relative", className)}>
+        <div ref={containerRef} className={cn("ui-select", className)}>
             {label && (
                 <label
                     htmlFor={selectId}
-                    className={cn(
-                        "text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 mb-2 block",
-                        error ? "text-destructive" : "text-foreground"
-                    )}
+                    className={cn("ui-select__label", error && "ui-select__label--error")}
                 >
                     {label}
-                    {required && <span className="text-destructive ml-1">*</span>}
+                    {required && <span className="ui-select__required">*</span>}
                 </label>
             )}
-            <div className="relative" ref={boxRef}>
+            <div className="ui-select__box" ref={boxRef}>
                 <button
                     ref={setTriggerRef}
                     id={selectId}
                     type="button"
                     role="combobox"
-                    className={cn(
-                        "flex h-10 w-full items-center justify-between rounded-[9px] border border-input bg-white text-black px-3 py-2 text-sm placeholder:text-muted-foreground enabled:hover:border-[#e6a93c] enabled:hover:shadow-[0_0_0_3px_rgba(230,169,60,0.18)] focus:outline-none focus:border-[#e6a93c] focus:shadow-[0_0_0_3px_rgba(230,169,60,0.18)] disabled:cursor-not-allowed disabled:opacity-50",
-                        error && "border-destructive",
-                        !hasValue && "text-muted-foreground"
-                    )}
+                    className={cn("ui-select__trigger", error && "ui-select__trigger--error", !hasValue && "ui-select__trigger--empty")}
                     onClick={handleToggle}
                     onKeyDown={handleTriggerKeyDown}
                     disabled={disabled}
@@ -315,31 +308,31 @@ const Select = React.forwardRef(({
                     aria-activedescendant={isOpen && highlight >= 0 ? optionId(highlight) : undefined}
                     {...props}
                 >
-                    <div className="flex items-center gap-1.5 min-w-0">
+                    <div className="ui-select__value">
                         {clearable && !clearAtEnd && hasValue && !loading && (
                             <button
                                 type="button"
                                 aria-label="Clear selection"
                                 onClick={handleClear}
-                                className="flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] text-red-400 transition-colors hover:bg-red-500/50 hover:text-black"
+                                className="ui-select__clear"
                             >
-                                <X className="h-3 w-3" />
+                                <X className="ui-select__clear-icon" />
                             </button>
                         )}
-                        <span className="truncate">{getSelectedDisplay()}</span>
+                        <span className="ui-select__value-text">{getSelectedDisplay()}</span>
                     </div>
 
-                    <div className="flex items-center gap-1">
+                    <div className="ui-select__end">
                         {loading && (
-                            <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24">
-                                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-                                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                            <svg className="ui-select__spinner" viewBox="0 0 24 24">
+                                <circle className="ui-select__spinner-track" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+                                <path className="ui-select__spinner-head" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
                             </svg>
                         )}
 
                         {/* Room for the clear x, which sits over it (outside this button). */}
-                        {showClear && clearAtEnd && <span className="h-5 w-5 shrink-0" aria-hidden="true" />}
-                        <ChevronDown className={cn("h-4 w-4 transition-transform", isOpen && "rotate-180")} />
+                        {showClear && clearAtEnd && <span className="ui-select__clear-room" aria-hidden="true" />}
+                        <ChevronDown className={cn("ui-select__chevron", isOpen && "ui-select__chevron--open")} />
                     </div>
                 </button>
 
@@ -350,9 +343,9 @@ const Select = React.forwardRef(({
                         aria-label={clearLabel || `Clear ${props["aria-label"] || label || placeholder}`}
                         title="Clear"
                         onClick={handleClear}
-                        className="absolute right-[32px] top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-[4px] text-red-400 transition-colors hover:bg-red-500/50 hover:text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#e6a93c]"
+                        className="ui-select__clear-end"
                     >
-                        <X className="h-3.5 w-3.5" />
+                        <X className="ui-select__clear-end-icon" />
                     </button>
                 )}
 
@@ -361,7 +354,7 @@ const Select = React.forwardRef(({
                     name={name}
                     value={value || ''}
                     onChange={() => { }} // Controlled by our custom logic
-                    className="sr-only"
+                    className="ui-select__native"
                     tabIndex={-1}
                     multiple={multiple}
                     required={required}
@@ -389,12 +382,12 @@ const Select = React.forwardRef(({
                                 ? { width: "max-content", minWidth: rect.width, maxWidth: "90vw" }
                                 : { width: rect.width }),
                         }}
-                        className={cn("z-50 bg-white text-[#0b1a2c] border border-[#e4e7ea] rounded-[10px] shadow-[0_14px_32px_-10px_rgba(11,26,44,0.28)] overflow-hidden", listClassName)}
+                        className={cn("ui-select__menu", listClassName)}
                     >
                         {searchable && (
-                            <div className="p-1.5 border-b border-[#eef0f3]">
-                                <div className="relative">
-                                    <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8693a0]" />
+                            <div className="ui-select__search">
+                                <div className="ui-select__search-wrap">
+                                    <Search className="ui-select__search-icon" />
                                     <Input
                                         ref={searchRef}
                                         placeholder="Search options…"
@@ -406,7 +399,7 @@ const Select = React.forwardRef(({
                                         aria-controls={listId}
                                         aria-autocomplete="list"
                                         aria-activedescendant={highlight >= 0 ? optionId(highlight) : undefined}
-                                        className="h-[34px] rounded-[8px] bg-white pl-8 pr-2.5 text-[13px] placeholder:text-[#8693a0] enabled:hover:shadow-[0_0_0_3px_rgba(230,169,60,0.18)] focus-visible:shadow-[0_0_0_3px_rgba(230,169,60,0.18)]"
+                                        className="ui-select__search-input"
                                     />
                                 </div>
                             </div>
@@ -416,10 +409,10 @@ const Select = React.forwardRef(({
                             id={listId}
                             role="listbox"
                             aria-multiselectable={multiple || undefined}
-                            className="max-h-60 overflow-auto overscroll-contain p-1 [scrollbar-color:#cbd2da_transparent] [scrollbar-width:thin] [&::-webkit-scrollbar-thumb]:rounded-[3px] [&::-webkit-scrollbar-thumb]:bg-[#cbd2da] [&::-webkit-scrollbar]:w-1.5"
+                            className="ui-select__list"
                         >
                             {filteredOptions?.length === 0 ? (
-                                <div className="px-3 py-2 text-sm text-[#5b6573]">
+                                <div className="ui-select__empty">
                                     {searchTerm ? 'No options found' : 'No options available'}
                                 </div>
                             ) : (
@@ -429,7 +422,7 @@ const Select = React.forwardRef(({
                                     return (
                                         <React.Fragment key={option?.value}>
                                             {showGroupHeader && (
-                                                <div className="px-2.5 pt-2.5 pb-1 font-mono text-[10.5px] leading-[14px] font-semibold uppercase tracking-[0.08em] text-[#8693a0]">
+                                                <div className="ui-select__group">
                                                     {option?.group}
                                                 </div>
                                             )}
@@ -439,21 +432,16 @@ const Select = React.forwardRef(({
                                                 aria-selected={isSelected(option?.value)}
                                                 aria-disabled={option?.disabled || undefined}
                                                 className={cn(
-                                                    "relative flex min-h-9 cursor-pointer select-none items-center rounded-[7px] px-2.5 py-2 text-sm outline-none transition-colors",
-                                                    !multiple && isSelected(option?.value)
-                                                        ? "bg-[#fdf3e1] text-[#9a6410] font-semibold"
-                                                        : "hover:bg-[#fdf3e1] hover:text-[#9a6410]",
-                                                    index === highlight && "bg-[#fdf3e1] text-[#9a6410]",
-                                                    option?.disabled && "pointer-events-none opacity-50"
+                                                    "ui-select__option",
+                                                    !multiple && isSelected(option?.value) ? "ui-select__option--picked" : "ui-select__option--hover",
+                                                    index === highlight && "ui-select__option--lit",
+                                                    option?.disabled && "ui-select__option--disabled"
                                                 )}
                                                 onClick={() => pickAt(index)}
                                             >
                                                 {multiple && (
                                                     <span
-                                                        className={cn(
-                                                            "mr-2.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] border-[1.5px] border-[#e6a93c] transition-colors",
-                                                            isSelected(option?.value) ? "bg-[#e6a93c]" : "bg-white"
-                                                        )}
+                                                        className={cn("ui-select__check", isSelected(option?.value) ? "ui-select__check--on" : "ui-select__check--off")}
                                                     >
                                                         {isSelected(option?.value) && (
                                                             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -462,9 +450,9 @@ const Select = React.forwardRef(({
                                                         )}
                                                     </span>
                                                 )}
-                                                <span className="min-w-0 flex-1 break-words">{renderLabel ? renderLabel(option, 'list') : option?.label}</span>
+                                                <span className="ui-select__option-text" data-select-label="">{renderLabel ? renderLabel(option, 'list') : option?.label}</span>
                                                 {option?.description && (
-                                                    <span className="text-xs text-muted-foreground ml-2">
+                                                    <span className="ui-select__option-hint">
                                                         {option?.description}
                                                     </span>
                                                 )}
@@ -479,12 +467,12 @@ const Select = React.forwardRef(({
                 )}
             </div>
             {description && !error && (
-                <p className="text-sm text-muted-foreground mt-1">
+                <p className="ui-select__hint">
                     {description}
                 </p>
             )}
             {error && (
-                <p className="text-sm text-destructive mt-1">
+                <p className="ui-select__error">
                     {error}
                 </p>
             )}

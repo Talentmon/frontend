@@ -1,0 +1,181 @@
+// Combobox: a text field with suggestions (and chips when it takes several values).
+@use 'menu' as *;
+
+.ui-combo {
+  position: relative;
+}
+
+.ui-combo__label {
+  margin-bottom: 0.5rem;
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--color-foreground);
+}
+
+// The field: chips and the text input wrap inside it.
+.ui-combo__box {
+  display: flex;
+  min-height: 2.5rem;
+  width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: 9px;
+  border-width: 1px;
+  border-color: var(--color-input);
+  background-color: rgb(255 255 255 / 1);
+  padding: 5px 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  transition-property: border-color, box-shadow;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+
+// With maxBoxHeight the chips scroll inside the field.
+.ui-combo__box--scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #cbd2da transparent;
+  scrollbar-width: thin;
+}
+
+.ui-combo__box--invalid {
+  border-color: rgb(214 69 69 / 1);
+}
+
+.ui-combo__box--disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+// Focus before hover (as Tailwind ordered them), so hovering a focused field shows the hover look.
+.ui-combo__box:focus-within {
+  border-color: rgb(230 169 60 / 1);
+  box-shadow: 0 0 #0000, 0 0 #0000, 0 0 0 3px rgba(230, 169, 60, 0.18);
+}
+
+.ui-combo__box--invalid:focus-within {
+  border-color: rgb(214 69 69 / 1);
+  box-shadow: 0 0 #0000, 0 0 #0000, 0 0 0 3px rgba(214, 69, 69, 0.16);
+}
+
+// Not disabled: gold on hover.
+.ui-combo__box--hover:hover {
+  border-color: rgb(230 169 60 / 1);
+  box-shadow: 0 0 #0000, 0 0 #0000, 0 0 0 3px rgba(230, 169, 60, 0.18);
+}
+
+.ui-combo__chip {
+  display: inline-flex;
+  height: 26px;
+  align-items: center;
+  gap: 0.125rem;
+  border-radius: 6px;
+  background-color: rgb(253 243 225 / 1);
+  padding-left: 0.5rem;
+  padding-right: 0.125rem;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgb(154 100 16 / 1);
+}
+
+.ui-combo__chip-remove {
+  display: inline-flex;
+  height: 1.25rem;
+  width: 1.25rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+
+  &:hover {
+    background-color: rgb(246 227 190 / 1);
+  }
+}
+
+.ui-combo__chip-icon {
+  height: 0.75rem;
+  width: 0.75rem;
+}
+
+.ui-combo__input {
+  height: 1.75rem;
+  flex: 1 1 0%;
+  border-style: none;
+  background-color: transparent;
+  padding-left: 0.25rem;
+  padding-right: 0.25rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+
+  &::placeholder {
+    color: var(--color-muted-foreground);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+// Without chips the field is at least as wide as its placeholder.
+.ui-combo__input--alone {
+  min-width: 96px;
+}
+
+.ui-combo__menu {
+  @include menu-panel;
+}
+
+.ui-combo__list {
+  @include menu-list;
+}
+
+// "Select all (n)" / "Remove all (n)" above the options.
+.ui-combo__bulk {
+  @include menu-option;
+  margin-bottom: 0.25rem;
+  gap: 0.5rem;
+  border-bottom-width: 1px;
+  border-color: rgb(238 240 243 / 1);
+  font-weight: 600;
+  color: rgb(154 100 16 / 1);
+
+  &:hover {
+    background-color: rgb(253 243 225 / 1);
+  }
+}
+
+.ui-combo__bulk-icon {
+  height: 1rem;
+  width: 1rem;
+}
+
+.ui-combo__bulk-text {
+  min-width: 0px;
+  flex: 1 1 0%;
+}
+
+.ui-combo__empty {
+  @include menu-empty;
+}
+
+.ui-combo__option {
+  @include menu-option;
+
+  &:hover {
+    @include menu-option-lit;
+  }
+}
+
+// Highlighted with the arrow keys.
+.ui-combo__option--lit {
+  @include menu-option-lit;
+}
+
+.ui-combo__option-text {
+  @include menu-option-text;
+}

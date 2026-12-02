@@ -1,0 +1,38 @@
+// Shared SCSS helpers. They took over from Tailwind utilities (2026-12), with the
+// exact values Tailwind generated, so nothing looks different.
+
+// Hidden on screen, still read by screen readers (was Tailwind's `sr-only`).
+@mixin sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+// The company pages' centred column: at most $max wide, 10px sides on phones, 22px from 481px.
+@mixin page-shell($max) {
+  margin-left: auto;
+  margin-right: auto;
+  max-width: $max;
+  padding-left: 10px;
+  padding-right: 10px;
+
+  @media (min-width: 481px) {
+    padding-left: 22px;
+    padding-right: 22px;
+  }
+}
+
+// Spinner rotation (was Tailwind's `animate-spin`). Use with @include spin-keyframes; in the same file.
+@mixin spin-keyframes {
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}

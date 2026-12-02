@@ -1,0 +1,19 @@
+// Styles of the shared components (src/components): plain global classes with a ui- prefix.
+//
+// They replaced the Tailwind utilities (2026-12) and load where those did: after all page styles
+// and after the base styles (see index.jsx). That keeps the cascade as it was: a component class
+// beats the reset's [type='button'] background, and wins a tie with a page's class (a page class
+// that must win over a component needs more weight, e.g. `input.fieldInput`).
+//
+// Within a file, modifier classes come after their base class, so the later one wins
+// (a class added through a modifier overrides the base class it sits next to).
+@use 'ui/app-layout';
+@use 'ui/error-boundary';
+@use 'ui/input';
+@use 'ui/checkbox';
+@use 'ui/combobox';
+@use 'ui/select';
+@use 'ui/header';
+@use 'ui/credit-counter';
+@use 'ui/profile-menu';
+@use 'ui/notifications';

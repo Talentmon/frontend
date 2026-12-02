@@ -1,0 +1,22 @@
+// AppLayout: the bar on top, and only the area under it scrolls.
+
+.ui-app {
+  display: flex;
+  height: 100dvh;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+// The scroll area takes focus (so Page Down etc. work) without showing a ring.
+.ui-app__scroll {
+  min-height: 0px;
+  flex: 1 1 0%;
+  overflow-y: auto;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+
+// CreditsIcon never shrinks in a flex row.
+.ui-credits-icon {
+  flex: none;
+}

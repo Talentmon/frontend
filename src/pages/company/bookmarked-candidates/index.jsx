@@ -35,6 +35,8 @@ import {
   UNLOCK_COST,
 } from './bookmarksApi';
 import styles from './styles/bookmarked.module.scss';
+import { cn } from 'utils/cn';
+import shell from 'styles/pageShell.module.scss';
 
 // Search's filters (shared with Purchased) plus Saved by (beside Sort): the teammates picked, empty = everyone.
 const EMPTY_FILTERS = { ...COMMON_EMPTY, savedBy: [] };
@@ -493,7 +495,7 @@ const BookmarkedCandidatesPage = () => {
 
   return (
     <div className={`${styles.page} ${previewId !== null ? styles.previewOpen : ''}`}>
-      <main className={`max-w-[1404px] mx-auto px-[10px] min-[481px]:px-[22px] ${isCompact ? cf.cvMain : ''}`}>
+      <main className={cn(shell.wide, isCompact && cf.cvMain)}>
         {/* Title, the slots strip and Search candidates (just the title beside an open CV) */}
         {isCompact ? (
           <header className={cf.cvTitle}>

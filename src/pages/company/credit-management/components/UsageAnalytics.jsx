@@ -162,7 +162,7 @@ const UsageAnalytics = () => {
               </ResponsiveContainer>
             </div>
 
-            <table className="sr-only">
+            <table className={styles.srText}>
               <caption>Unlocked profiles and hires by month</caption>
               <thead>
                 <tr><th scope="col">Month</th><th scope="col">Unlocked</th><th scope="col">Hired so far</th></tr>

@@ -10,7 +10,8 @@ import styles from '../styles/dashboard.module.scss';
 const currencyOptions = currencySelectOptions();
 
 // Filter inputs are white with the same 9px corners as the dropdowns.
-const INPUT_CLASS = 'bg-white rounded-[9px]';
+// White with 9px corners, over Input's own look (dashboard.module.scss .fieldInput).
+const INPUT_CLASS = styles.fieldInput;
 
 // Salary inputs take whole numbers only.
 const blockNonDigitKeys = (e) => {

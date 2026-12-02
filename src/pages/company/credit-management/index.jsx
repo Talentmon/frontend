@@ -15,6 +15,7 @@ import { useCurrentUser } from 'lib/CurrentUserContext';
 import { creditWord, formatCredits } from 'utils/formatCredits';
 import { checkoutCurrencyNote, formatPrice, getUsageAnalytics } from './creditsApi';
 import styles from './styles/credits.module.scss';
+import shell from 'styles/pageShell.module.scss';
 
 // Overview panel header icons (bar chart on a baseline, sparkles) — not in lucide in this shape.
 const StatsIcon = () => (
@@ -239,7 +240,7 @@ const CreditManagement = () => {
 
   return (
     <div className={styles.page}>
-      <main className="max-w-[1180px] mx-auto px-[10px] min-[481px]:px-[22px]" style={{ paddingBottom: '32px' }}>
+      <main className={shell.narrow} style={{ paddingBottom: '32px' }}>
         {/* Page Header */}
         <div className={styles.head}>
           <div>

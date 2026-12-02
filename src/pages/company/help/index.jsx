@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import Icon from 'components/AppIcon';
 import styles from './styles/help.module.scss';
+import shell from 'styles/pageShell.module.scss';
 
 // Company guide behind "Help & Support" in the profile menu. Screenshots live in
 // public/help and are regenerated with scripts/help-screenshots.mjs.
@@ -213,7 +214,7 @@ const CompanyHelp = () => {
 
   return (
     <div className={styles.page}>
-      <main className="max-w-[1180px] mx-auto px-[10px] min-[481px]:px-[22px]" style={{ paddingBottom: '80px' }}>
+      <main className={shell.narrow} style={{ paddingBottom: '80px' }}>
         {/* ===== Hero ===== */}
         <section className={styles.hero}>
           <span className={styles.heroEyebrow}>

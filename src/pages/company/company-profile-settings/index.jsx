@@ -32,6 +32,7 @@ import {
 // The tab a profile field is on (Salary view and Match are on Filter settings).
 const tabOfField = (field) => (FILTER_SETTINGS_FIELDS.includes(field) ? 'filters' : 'company');
 import styles from './styles/company.module.scss';
+import shell from 'styles/pageShell.module.scss';
 
 const CompanyProfileSettings = () => {
   const navigate = useNavigate();
@@ -296,7 +297,7 @@ const CompanyProfileSettings = () => {
   if (loading) {
     return (
       <div className={styles.page}>
-        <main className="max-w-[1180px] mx-auto px-[10px] min-[481px]:px-[22px]" style={{ paddingBottom: '70px' }}>
+        <main className={shell.narrow} style={{ paddingBottom: '70px' }}>
           <p style={{ color: '#566776', padding: '40px 0' }}>Loading your company profile…</p>
         </main>
       </div>
@@ -305,7 +306,7 @@ const CompanyProfileSettings = () => {
 
   return (
     <div className={styles.page}>
-      <main className="max-w-[1180px] mx-auto px-[10px] min-[481px]:px-[22px]" style={{ paddingBottom: '70px' }}>
+      <main className={shell.narrow} style={{ paddingBottom: '70px' }}>
         {/* Page Header — stays put on desktop while the cards scroll under it */}
         <div className={styles.head} ref={headRef}>
           <div>

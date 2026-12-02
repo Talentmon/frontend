@@ -1,0 +1,11 @@
+@use 'mixins' as *;
+
+// The company pages' column: centred, 10px sides on phones, 22px from 481px.
+// Bookmarked and Purchased (cards beside an open CV) are wider than the rest.
+.wide {
+  @include page-shell(1404px);
+}
+
+.narrow {
+  @include page-shell(1180px);
+}

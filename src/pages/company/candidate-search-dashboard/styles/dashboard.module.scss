@@ -1,6 +1,7 @@
 // Gold/ink theme for the candidate search dashboard.
 // Scoped via CSS Modules so it can't leak into the rest of the Tailwind-based app.
 @use '../../../../styles/phoneSheet' as *;
+@use '../../../../styles/mixins' as *;
 
 $ink: #0b1a2c;
 $ink-2: #192c41;
@@ -4181,4 +4182,16 @@ $qb-phone: 560px; // below it the rows tighten and the balance chip goes under t
   svg {
     color: $gold;
   }
+}
+
+// Screen-reader-only text, exactly as Tailwind's sr-only drew it (2026-12 move off Tailwind).
+.srText {
+  @include sr-only;
+}
+
+// The filter fields' text inputs: white with 9px corners. `input.` outweighs Input's own
+// .ui-input__field, which loads later (src/styles/ui.scss).
+input.fieldInput {
+  border-radius: 9px;
+  background-color: rgb(255 255 255 / 1);
 }

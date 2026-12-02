@@ -133,7 +133,7 @@ const LowBalanceAlertSettings = ({ balance, balanceLoaded, pacePerMonth, onBuy }
   };
 
   const saveIndicator = {
-    saving: <span className={styles.lbaSave}><Icon name="Loader2" size={15} className="animate-spin" />Saving…</span>,
+    saving: <span className={styles.lbaSave}><Icon name="Loader2" size={15} className={styles.spin} />Saving…</span>,
     saved: <span className={`${styles.lbaSave} ${styles.ok}`}><Icon name="Check" size={15} />Saved</span>,
     error: <span className={`${styles.lbaSave} ${styles.err}`}><Icon name="AlertCircle" size={15} />Couldn’t save — try again</span>,
   }[saveState] || null;

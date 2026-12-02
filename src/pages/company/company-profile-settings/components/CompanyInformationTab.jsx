@@ -171,7 +171,6 @@ const CompanyInformationTab = ({ companyData, onDataChange, onSave, isSaving, fi
               type="file"
               accept={ACCEPTED_IMAGE_TYPES.join(',')}
               onChange={handleLogoUpload}
-              className="hidden"
               id="logo-upload"
               style={{ display: 'none' }}
             />

@@ -4,6 +4,7 @@
 // salary clause. App fonts. One candidate: UnlockConfirmModal (Search,
 // Bookmarked); several: BulkActionsToolbar (Bookmarked). Shared pieces:
 // UnlockModalParts.jsx.
+@use '../../../../styles/mixins' as *;
 
 $ink: #0b1a2c;
 $gold: #e6a93c;
@@ -831,4 +832,9 @@ $lock-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' v
   font-size: 15px;
   font-weight: 700;
   cursor: default;
+}
+
+// Screen-reader-only text, exactly as Tailwind's sr-only drew it (2026-12 move off Tailwind).
+.srText {
+  @include sr-only;
 }

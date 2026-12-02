@@ -17,6 +17,7 @@ import {
   voteSuggestion,
 } from './suggestionsApi';
 import styles from './styles/suggestions.module.scss';
+import shell from 'styles/pageShell.module.scss';
 
 // "Your suggestions" in the profile menu: companies post ideas for the app,
 // anonymously, and vote on each other's (one vote per company). The Talentmon
@@ -479,7 +480,7 @@ const Suggestions = () => {
 
   return (
     <div className={styles.page}>
-      <main className="max-w-[1180px] mx-auto px-[10px] min-[481px]:px-[22px]" style={{ paddingBottom: '80px' }}>
+      <main className={shell.narrow} style={{ paddingBottom: '80px' }}>
         {/* ===== Hero ===== */}
         <section className={styles.hero}>
           <span className={styles.heroEyebrow}>

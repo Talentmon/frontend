@@ -34,6 +34,8 @@ import { useSalaryView } from 'lib/salaryView';
 import { useExchangeRates } from 'utils/exchangeRateService';
 import cf from '../candidate-filters/candidateFilters.module.scss';
 import styles from './styles/purchased.module.scss';
+import { cn } from 'utils/cn';
+import shell from 'styles/pageShell.module.scss';
 
 // Matches the drawer's own slide transition (.34s) so the scroll-to-center
 // below doesn't fire mid-animation, while the single-column layout is still
@@ -387,7 +389,7 @@ const PurchasedProfiles = () => {
       </Helmet>
       <div className={`${styles.page} ${isCardsPreviewOpen ? styles.previewOpen : ''}`}>
 
-        <main className={`max-w-[1404px] mx-auto px-[10px] min-[481px]:px-[22px] ${isCompact ? cf.cvMain : ''}`}>
+        <main className={cn(shell.wide, isCompact && cf.cvMain)}>
           {isCompact ? (
             <header className={cf.cvTitle}>
               <h1>Purchased Profiles</h1>

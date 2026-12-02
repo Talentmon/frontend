@@ -134,12 +134,12 @@ export const BalanceAfter = ({ balance, cost }) => {
   const after = Math.max(now - (cost ?? 0), 0);
   return (
     <dd className={styles.after}>
-      <span className="sr-only">From </span>
+      <span className={styles.srText}>From </span>
       {now}
       <span className={styles.afterArrow} aria-hidden="true">
         <Icon name="ArrowRight" size={14} strokeWidth={2.2} />
       </span>
-      <span className="sr-only"> to </span>
+      <span className={styles.srText}> to </span>
       <strong>{after}</strong>
       {creditWord(after)}
     </dd>

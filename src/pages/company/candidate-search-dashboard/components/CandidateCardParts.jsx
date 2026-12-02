@@ -167,7 +167,7 @@ export const RingAvatar = ({ candidate, unlocked, score }) => {
       {!unlocked && <span className={styles.scRingAvatarLock} aria-hidden="true" />}
       {hasScore && (
         <span className={styles.scRingAvatarPct}>
-          <span className="sr-only">Match </span>
+          <span className={styles.srText}>Match </span>
           <span className={styles.scRingAvatarNum}>{score}</span>
           <span className={styles.scRingAvatarSign}>%</span>
         </span>

@@ -895,7 +895,7 @@ $fold: 0.28s;
     min-width: 0;
     font-family: "JetBrains Mono", monospace;
     font-weight: 600;
-    // Only 400, 700 and 800 are loaded (styles/tailwind.css), so 600 alone
+    // Only 400, 700 and 800 are loaded (styles/base.css), so 600 alone
     // would show as 700. The served file is variable, so this sets the real
     // 600, for these titles only, closed, hovered or open.
     font-variation-settings: "wght" 600;

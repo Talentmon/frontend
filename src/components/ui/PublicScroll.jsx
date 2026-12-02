@@ -1,5 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef } from 'react';
-import { APP_SCROLL_ID, getAppScroller } from './appScroll';
+import { APP_SCROLL_ID, getAppScroller, scrollBehavior, scrollPageToTop, scrollToSection } from './appScroll';
 import PublicBackToTop from './PublicBackToTop';
 import '../../styles/publicScroll.scss';
 
@@ -31,19 +31,68 @@ const PublicScroll = ({ children }) => {
   }, []);
 
   // Page Down, Space and the arrow keys scroll the focused element's scroll
-  // area, so on a computer this area takes focus when the page opens, and
-  // again after a nav link that moves within the page (#pricing, the logo),
-  // which would otherwise keep the focus up in the nav.
+  // area, so on a computer this area takes focus when the page opens.
   useEffect(() => {
     const el = ref.current;
-    if (!el || getAppScroller() !== el) return undefined;
-    if (!el.contains(document.activeElement)) el.focus({ preventScroll: true });
-    const nav = el.previousElementSibling;
-    const onNavClick = (e) => {
-      if (e.target.closest?.('a[href^="#"]')) requestAnimationFrame(() => el.focus({ preventScroll: true }));
+    if (el && getAppScroller() === el && !el.contains(document.activeElement)) el.focus({ preventScroll: true });
+  }, []);
+
+  // Links to a part of this page ("#pricing", or "#" for the top) glide there
+  // instead of jumping, and the section stops under the nav. The listener is on
+  // the document, so it runs after React's own click handlers: a link that
+  // handles its click itself (preventDefault) is left alone. A link up in the
+  // nav (#pricing, the logo) then gives the focus back to this area, for the
+  // keys above, since it would otherwise stay in the nav.
+  useEffect(() => {
+    const el = ref.current;
+    const shell = el?.parentElement;
+    if (!el || !shell) return undefined;
+    const onClick = (e) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const link = e.target.closest?.('a[href^="#"]');
+      if (!link || !shell.contains(link)) return;
+      if (!e.defaultPrevented) {
+        const hash = link.getAttribute('href');
+        const target = hash.length > 1 ? document.getElementById(hash.slice(1)) : null;
+        if (hash.length > 1 && !target) return;
+        e.preventDefault();
+        if (target) scrollToSection(target);
+        else scrollPageToTop(scrollBehavior());
+        // The address shows the section, as the plain link did.
+        const { pathname, search } = window.location;
+        window.history.replaceState(window.history.state, '', `${pathname}${search}${target ? hash : ''}`);
+      }
+      if (!el.contains(link) && getAppScroller() === el) requestAnimationFrame(() => el.focus({ preventScroll: true }));
     };
-    nav?.addEventListener('click', onNavClick);
-    return () => nav?.removeEventListener('click', onNavClick);
+    document.addEventListener('click', onClick);
+    return () => document.removeEventListener('click', onClick);
+  }, []);
+
+  // Opened with a section in the address (/#pricing from the About page's
+  // footer, /privacy-policy#cookies): glide down to it once it is on the page
+  // (the legal pages give their headings ids a moment after they show) and the
+  // fonts are in, so the page doesn't grow under the scroll. ScrollToTop has put
+  // the page at its top by then.
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (!id) return undefined;
+    let cancelled = false;
+    let frame = 0;
+    let tries = 0;
+    const go = () => {
+      if (cancelled) return;
+      const target = document.getElementById(id);
+      if (target) scrollToSection(target);
+      else if (tries++ < 120) frame = requestAnimationFrame(go);
+    };
+    const fonts = document.fonts?.ready ?? Promise.resolve();
+    Promise.race([fonts, new Promise((resolve) => setTimeout(resolve, 1000))]).then(() => {
+      frame = requestAnimationFrame(go);
+    });
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(frame);
+    };
   }, []);
 
   return (

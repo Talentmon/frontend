@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet';
 import { Link, useLocation } from 'react-router-dom';
 import Icon from 'components/AppIcon';
 import PublicScroll, { PUBLIC_SHELL } from 'components/ui/PublicScroll';
+import { scrollToSection } from 'components/ui/appScroll';
 import { COMPANY_LINE, LEGAL_DOCS as DOCS, SiteFooter, SiteNav, SUPPORT_EMAIL } from './SiteChrome';
 import styles from './legal.module.scss';
 
@@ -14,9 +15,7 @@ const splitHeading = (text) => {
   return match ? { num: match[1], label: match[2] } : { num: null, label: text };
 };
 
-const scrollToId = (id) => {
-  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-};
+const scrollToId = (id) => scrollToSection(document.getElementById(id));
 
 // Phones show this many key points until "Show all" (the rest hide in CSS).
 const KEY_POINTS_ON_PHONE = 4;
@@ -81,11 +80,7 @@ const LegalLayout = ({ title, subtitle, updated, keyPoints = [], children }) => 
     return () => observer.disconnect();
   }, [sections]);
 
-  // Deep links like /privacy-policy#8-cookies, once the anchors exist.
-  useEffect(() => {
-    const id = location.hash?.slice(1);
-    if (id && sections.length) setTimeout(() => scrollToId(id), 80);
-  }, [location.hash, sections]);
+  // Deep links like /privacy-policy#cookies scroll once the anchors exist (PublicScroll).
 
   return (
     <div className={`${styles.page} ${PUBLIC_SHELL}`}>

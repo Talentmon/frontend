@@ -81,6 +81,20 @@
   outline: none;
 }
 
+// A section a link scrolls to ("#pricing") stops right under the nav, not
+// beneath it. :where() keeps this at no weight, so a page can set its own.
+:where(.public-scroll [id]) {
+  scroll-margin-top: var(--public-nav-h, 72px);
+}
+// Firefox on a computer: there the area already starts under the nav.
+@media (hover: hover) and (pointer: fine) {
+  @supports not selector(::-webkit-scrollbar) {
+    :where(.public-scroll [id]) {
+      scroll-margin-top: 0;
+    }
+  }
+}
+
 // "Back to top" (components/ui/PublicBackToTop): the nav's see-through ink with
 // a gold arrow, turning gold on hover like the pages' gold buttons. Two classes,
 // so the landings' `.lp button` / `.fc button` resets don't strip it.

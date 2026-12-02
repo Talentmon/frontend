@@ -21,3 +21,11 @@ export const scrollPageToTop = (behavior = 'auto') => {
 export const scrollBehavior = () => (
   window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
 );
+
+/**
+ * Glides a public page to one of its sections. The section stops right under
+ * the nav, by its scroll-margin-top (styles/publicScroll.scss).
+ */
+export const scrollToSection = (el) => {
+  el?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
+};

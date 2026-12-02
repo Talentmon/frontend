@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet';
 import PublicScroll, { PUBLIC_SHELL } from 'components/ui/PublicScroll';
 import PublicNavMenu from 'components/ui/PublicNavMenu';
-import { scrollPageToTop } from 'components/ui/appScroll';
+import { scrollToSection } from 'components/ui/appScroll';
 import Icon from 'components/AppIcon';
 import SalaryNetGross from '../SalaryNetGross';
 import DemoNotes, { NotesSheetIcon } from './DemoNotes';
@@ -112,15 +112,8 @@ const LandingPage = () => {
     setTimeout(() => setFlashing(false), 800);
   };
 
-  // "#" only scrolls the window, and on a computer the page scrolls in an area of its own (PublicScroll).
-  const scrollToTop = (e) => {
-    e.preventDefault();
-    scrollPageToTop();
-  };
-
-  const scrollToReveal = () => {
-    document.getElementById('reveal')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
+  // The page's "#" links (the logo, #pricing…) glide by themselves (PublicScroll).
+  const scrollToReveal = () => scrollToSection(document.getElementById('reveal'));
 
   const handleBuyCredits = (plan) => {
     const next = balance + plan.credits;
@@ -220,7 +213,7 @@ const LandingPage = () => {
       {/* ===================== NAV ===================== */}
       <nav className="nav">
         <div className="wrap nav-in">
-          <a href="#" className="brand" onClick={scrollToTop}>
+          <a href="#" className="brand">
             <span className="mark">
               <img src="/assets/images/talentmon.png" alt="Talentmon" />
             </span>
@@ -831,7 +824,7 @@ const LandingPage = () => {
           <div className="wrap">
             <div className="foot-grid">
               <div>
-                <a href="#" className="brand" onClick={scrollToTop}>
+                <a href="#" className="brand">
                   <span className="mark">
                     <img src="/assets/images/talentmon.png" alt="Talentmon" />
                   </span>

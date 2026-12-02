@@ -16,3 +16,8 @@ export const getAppScroller = () => {
 export const scrollPageToTop = (behavior = 'auto') => {
   (getAppScroller() || window).scrollTo({ top: 0, behavior });
 };
+
+/** 'smooth', or 'auto' (a jump) for people whose system asks for less motion. */
+export const scrollBehavior = () => (
+  window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+);

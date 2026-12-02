@@ -80,3 +80,75 @@
 .public-scroll {
   outline: none;
 }
+
+// "Back to top" (components/ui/PublicBackToTop): the nav's see-through ink with
+// a gold arrow, turning gold on hover like the pages' gold buttons. Two classes,
+// so the landings' `.lp button` / `.fc button` resets don't strip it.
+.public-scroll .public-top {
+  position: fixed;
+  right: 28px;
+  bottom: 28px;
+  z-index: 50; // over the page, under the navs (60) and their menu's scrim (59)
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid rgba(230, 169, 60, .42);
+  border-radius: 50%;
+  background: rgba(11, 26, 44, .8);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: #E6A93C;
+  box-shadow: 0 14px 30px -12px rgba(4, 10, 18, .55);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden; // also keeps it out of the tab order while hidden
+  transform: translateY(14px);
+  transition: opacity .3s, transform .3s cubic-bezier(.2, .7, .2, 1), visibility 0s .3s,
+    background-color .25s, border-color .25s, color .25s, box-shadow .25s;
+
+  svg { display: block; }
+
+  &.is-shown {
+    opacity: .72;
+    visibility: visible;
+    transform: none;
+    transition-delay: 0s;
+  }
+
+  @media (hover: hover) {
+    &.is-shown:hover {
+      opacity: 1;
+      background: #E6A93C;
+      border-color: #E6A93C;
+      color: #241704;
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px -10px rgba(230, 169, 60, .85);
+    }
+  }
+
+  &.is-shown:active { transform: none; }
+
+  &:focus-visible {
+    opacity: 1;
+    outline: 3px solid rgba(230, 169, 60, .55);
+    outline-offset: 3px;
+  }
+
+  @media (max-width: 640px) {
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    width: 44px;
+    height: 44px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transform: none;
+    transition: opacity .2s, visibility 0s .2s;
+    &.is-shown, &.is-shown:hover { transform: none; }
+  }
+
+  @media print { display: none; }
+}

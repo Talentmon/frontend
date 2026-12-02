@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import { APP_SCROLL_ID, getAppScroller } from './appScroll';
+import PublicBackToTop from './PublicBackToTop';
 import '../../styles/publicScroll.scss';
 
 /** Class for the root of a public page that puts everything under its nav in <PublicScroll>. */
@@ -48,6 +49,7 @@ const PublicScroll = ({ children }) => {
   return (
     <div id={APP_SCROLL_ID} ref={ref} tabIndex={-1} className="public-scroll">
       {children}
+      <PublicBackToTop areaRef={ref} />
     </div>
   );
 };

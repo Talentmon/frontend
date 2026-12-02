@@ -15,5 +15,8 @@ export default defineConfig({
     port: "4028",
     host: "0.0.0.0",
     strictPort: true,
+    // tmp/ holds the screenshot harness and test output (thousands of files per run);
+    // watching it kept the dev server busy on a full CPU core.
+    watch: { ignored: ["**/tmp/**", "**/build/**"] },
   }
 });

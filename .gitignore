@@ -12,3 +12,4 @@ vite.config.*s.*
 bash.exe.stackdump
 nul
 /backend
+tmp/

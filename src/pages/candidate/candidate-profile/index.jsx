@@ -4,7 +4,7 @@ import { Helmet } from 'react-helmet';
 import { useNavigate } from 'react-router-dom';
 import Icon from 'components/AppIcon';
 import { loadProfile } from './profileStore';
-import { createInitialState, initials, srPlural, salaryRow, DEFAULT_PHONE_CODE } from './edit/data';
+import { EMPTY_PREFERENCES, createEmptyState, initials, srPlural, salaryRow, DEFAULT_PHONE_CODE } from './edit/data';
 import {
   candidateToBasics,
   DEDICATED_LIST_RESOURCES,
@@ -80,7 +80,7 @@ const CandidateProfile = () => {
   const navigate = useNavigate();
   const { user } = useCurrentUser();
   const { candidate } = useMyCandidateProfile();
-  const [profile, setProfile] = useState(() => loadProfile() || createInitialState());
+  const [profile, setProfile] = useState(() => loadProfile(user?.id) || createEmptyState());
   const [preview, setPreview] = useState(false);
   const [status, setStatus] = useState(profile.basics.status || 'open');
   const [currentEmployer, setCurrentEmployer] = useState(profile.basics.currentEmployer || '');
@@ -96,12 +96,15 @@ const CandidateProfile = () => {
     for (const { type, candidateField, toFrontend } of DEDICATED_LIST_RESOURCES) {
       listEntriesByType[type] = (candidate[candidateField] || []).map(toFrontend);
     }
+    // What the backend doesn't have is shown empty, not kept from an earlier local copy.
+    const hasBackendSummary = backendCustomSections.some((s) => s.type === 'summary');
     setProfile((prev) => ({
       ...prev,
       basics: { ...prev.basics, ...realBasics, photo: prev.basics.photo || realBasics.photo },
       sections: mergeCustomSections(prev.sections, backendCustomSections).map((sec) => {
         if (listEntriesByType[sec.type]) return { ...sec, entries: listEntriesByType[sec.type] };
-        if (sec.type === 'preferences' && backendPreferences) return { ...sec, data: { ...sec.data, ...backendPreferences } };
+        if (sec.type === 'preferences') return { ...sec, data: { ...EMPTY_PREFERENCES, ...(backendPreferences || {}) } };
+        if (sec.type === 'summary' && !hasBackendSummary) return { ...sec, text: '' };
         return sec;
       }),
     }));

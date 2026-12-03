@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import AppLayout from 'components/ui/AppLayout';
 import { scrollPageToTop } from 'components/ui/appScroll';
 import { I } from './icons';
-import { createId, createInitialState, schemaOf } from './data';
+import { EMPTY_PREFERENCES, createEmptyState, createId, schemaOf } from './data';
 import { loadProfile, saveProfile } from '../profileStore';
 import {
   candidateToBasics,
@@ -39,7 +39,8 @@ const CandidateProfileEdit = () => {
   const navigate = useNavigate();
   const { user } = useCurrentUser();
   const { candidate, refetch: refetchCandidate } = useMyCandidateProfile();
-  const [state, setState] = useState(() => loadProfile() || createInitialState());
+  // Blank until the backend answers (never the sample profile, which Save would have stored as real).
+  const [state, setState] = useState(() => loadProfile(user?.id) || createEmptyState());
   const [saving, setSaving] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(false);
   const originalLinksRef = useRef([]);
@@ -82,10 +83,13 @@ const CandidateProfileEdit = () => {
       originalListRefs.current[type] = entries;
     }
 
+    // What the backend doesn't have is shown empty, not kept from an earlier local copy.
+    const hasBackendSummary = backendCustomSections.some((s) => s.type === 'summary');
     setState((prev) => {
       const mergedSections = mergeCustomSections(prev.sections, backendCustomSections).map((sec) => {
         if (listEntriesByType[sec.type]) return { ...sec, entries: listEntriesByType[sec.type] };
-        if (sec.type === 'preferences' && backendPreferences) return { ...sec, data: { ...sec.data, ...backendPreferences } };
+        if (sec.type === 'preferences') return { ...sec, data: { ...EMPTY_PREFERENCES, ...(backendPreferences || {}) } };
+        if (sec.type === 'summary' && !hasBackendSummary) return { ...sec, text: '' };
         return sec;
       });
       return {
@@ -113,7 +117,7 @@ const CandidateProfileEdit = () => {
       isFirstRender.current = false;
       return;
     }
-    saveProfile(state);
+    saveProfile(user?.id, state);
   }, [state]);
 
   // ---------- TOAST / UNDO ----------
@@ -485,7 +489,7 @@ const CandidateProfileEdit = () => {
       setSaving(false);
     }
 
-    saveProfile(state);
+    saveProfile(user?.id, state);
     setDirty(false);
     setSavedMode(true);
     scrollPageToTop('smooth');

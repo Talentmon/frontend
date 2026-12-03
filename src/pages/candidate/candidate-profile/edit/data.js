@@ -924,6 +924,9 @@ export function createInitialState() {
   };
 }
 
+/** Work preferences nobody has filled in yet (also what a profile without saved preferences shows). */
+export const EMPTY_PREFERENCES = { mode: '', type: '', salaryCurrency: 'EUR', salaryNet: '', salaryGross: '', salaryPeriod: 'month', salariesPerYear: '12', noticeNum: '', noticeUnit: 'week', travelReady: false, relocationReady: false };
+
 // Seeds a fresh profile from signup form input — unlike createInitialState(),
 // section titles are pre-filled but content is blank for the user to complete.
 export function createEmptyState({ name = '', role = '', years = '', location = '', country = '', email = '', phoneCode = DEFAULT_PHONE_CODE, phone = '' } = {}) {
@@ -950,7 +953,7 @@ export function createEmptyState({ name = '', role = '', years = '', location = 
         kind: 'prefs',
         icon: 'prefs',
         title: 'Work preferences',
-        data: { mode: '', type: '', salaryCurrency: 'EUR', salaryNet: '', salaryGross: '', salaryPeriod: 'month', salariesPerYear: '12', noticeNum: '', noticeUnit: 'week', travelReady: false, relocationReady: false },
+        data: { ...EMPTY_PREFERENCES },
       },
       { id: createId(), type: 'summary', kind: 'text', icon: 'summary', title: 'Summary', text: '' },
       { id: createId(), type: 'experience', kind: 'list', schema: 'experience', icon: 'experience', title: 'Experience', entries: [] },

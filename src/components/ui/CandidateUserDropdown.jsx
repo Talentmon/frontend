@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useClerk } from '@clerk/clerk-react';
-import { loadProfile } from '../../pages/candidate/candidate-profile/profileStore';
+import { useCurrentUser } from '../../lib/CurrentUserContext';
 
 const CandidateUserDropdown = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -10,8 +10,9 @@ const CandidateUserDropdown = () => {
   const navigate = useNavigate();
   const { signOut } = useClerk();
 
-  const profile = loadProfile();
-  const name = profile?.basics?.name || 'Candidate';
+  // The real name from /auth/me, not a local copy of the CV.
+  const { candidate } = useCurrentUser();
+  const name = candidate?.name || 'Candidate';
   const initials = name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
 
   const menuItems = [

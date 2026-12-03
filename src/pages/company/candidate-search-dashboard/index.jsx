@@ -9,7 +9,6 @@ import UnlockConfirmModal from './components/UnlockConfirmModal';
 import BuyCreditsModal from './components/BuyCreditsModal';
 import Toast from './components/Toast';
 import styles from './styles/dashboard.module.scss';
-import { addNotification } from 'utils/notificationStore';
 import { formatCredits } from 'utils/formatCredits';
 import { setCreditBalance, useCreditBalance } from 'lib/creditBalance';
 import { useSalaryView } from 'lib/salaryView';
@@ -321,13 +320,7 @@ const CandidateSearchDashboard = () => {
         return next;
       });
 
-      // The company's own "unlocked" notification comes from the backend (UnlocksService).
-      addNotification('candidate', {
-        type: 'unlock',
-        title: 'A company unlocked you',
-        desc: 'A company purchased access to your profile.',
-        time: 'Just now'
-      });
+      // Both "unlocked" notifications (the company's and the candidate's) come from the backend (UnlocksService).
 
       showToast(`Candidate unlocked · ${formatCredits(UNLOCK_COST)} spent`);
     } catch (err) {

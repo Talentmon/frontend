@@ -1,6 +1,18 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
-import { getNotifications, markRead as storeMarkRead, markAllRead as storeMarkAllRead, subscribeNotifications } from '../../utils/notificationStore';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import apiClient from '../../lib/apiClient';
+
+// Same wording as the company bell.
+const relativeTime = (iso) => {
+  const minutes = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+  if (minutes < 1) return 'Just now';
+  if (minutes < 60) return `${minutes} min ago`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `${hours} hour${hours === 1 ? '' : 's'} ago`;
+  const days = Math.round(hours / 24);
+  if (days < 30) return `${days} day${days === 1 ? '' : 's'} ago`;
+  return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+};
 
 const BellIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
@@ -25,11 +37,20 @@ const StarIcon = () => (
   </svg>
 );
 
+/** The candidate's own notifications from the backend (GET /notifications), e.g. "Company unlocked your profile". */
 const CandidateNotifications = () => {
   const [open, setOpen] = useState(false);
-  const [notifs, setNotifs] = useState(() => getNotifications('candidate'));
+  const [notifs, setNotifs] = useState([]);
   const ref = useRef(null);
   const location = useLocation();
+  const navigate = useNavigate();
+
+  const load = useCallback(() => {
+    apiClient
+      .get('/notifications')
+      .then(({ data }) => setNotifs(Array.isArray(data) ? data : []))
+      .catch(() => {});
+  }, []);
 
   const unread = notifs.filter(n => !n.read).length;
 
@@ -41,16 +62,27 @@ const CandidateNotifications = () => {
     return () => document.removeEventListener('mousedown', onOutside);
   }, []);
 
-  useEffect(() => { setOpen(false); }, [location.pathname]);
-
+  // Closed and refreshed on every page change, like the company bell.
   useEffect(() => {
-    const refresh = () => setNotifs(getNotifications('candidate'));
-    return subscribeNotifications(refresh);
-  }, []);
+    setOpen(false);
+    load();
+  }, [location.pathname, load]);
 
-  const markAllRead = () => storeMarkAllRead('candidate');
+  const markAllRead = () => {
+    setNotifs((list) => list.map((n) => ({ ...n, read: true })));
+    apiClient.patch('/notifications/read-all').catch(load);
+  };
 
-  const markRead = id => storeMarkRead('candidate', id);
+  const openNotification = (n) => {
+    if (!n.read) {
+      setNotifs((list) => list.map((x) => (x.id === n.id ? { ...x, read: true } : x)));
+      apiClient.patch(`/notifications/${n.id}/read`).catch(load);
+    }
+    if (n.link) {
+      setOpen(false);
+      navigate(n.link);
+    }
+  };
 
   return (
     <div className="cn-root" ref={ref}>
@@ -83,15 +115,15 @@ const CandidateNotifications = () => {
                 <div
                   key={n.id}
                   className={`cn-item${n.read ? ' cn-read' : ''}`}
-                  onClick={() => markRead(n.id)}
+                  onClick={() => openNotification(n)}
                 >
                   <div className={`cn-icon cn-icon-${n.type}`}>
                     {n.type === 'unlock' ? <UnlockIcon /> : <StarIcon />}
                   </div>
                   <div className="cn-body">
                     <b>{n.title}</b>
-                    <span>{n.desc}</span>
-                    <time>{n.time}</time>
+                    <span>{n.description}</span>
+                    <time dateTime={n.createdAt}>{relativeTime(n.createdAt)}</time>
                   </div>
                   {!n.read && <div className="cn-dot" />}
                 </div>

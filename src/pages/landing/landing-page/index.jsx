@@ -8,22 +8,47 @@ import SalaryNetGross from '../SalaryNetGross';
 import DemoNotes, { NotesSheetIcon } from './DemoNotes';
 import DemoHireTracking from './DemoHireTracking';
 import useHeroAnchor from './useHeroAnchor';
+import apiClient from 'lib/apiClient';
 import './styles.scss';
 
-// Same cards as the company Purchase tab, in EUR. Kept in step by hand with the
-// packages in backend/prisma/seed.ts (bonus bookmarks last 6 months). Prices are
-// whole euros; per Credit, "Save N%" and "save €X" are worked out from them.
-const PLANS = [
+// Same cards as the company Purchase tab, in EUR, read from the public
+// GET /credits/packages (what an admin sets is what the page shows). These are
+// only the stand-in until that answers, or if it doesn't; per Credit, "Save N%"
+// and "save €X" are worked out from the prices.
+const FALLBACK_PLANS = [
   { name: 'Buy 1', credits: 1, price: 25 },
   { name: 'Starter', credits: 10, price: 199 },
   { name: 'Growth', credits: 30, price: 569, bonus: 5, popular: true },
   { name: 'Scale', credits: 50, price: 929, bonus: 10 },
   { name: 'Agency', credits: 100, price: 1829, bonus: 20 },
 ];
-const BASE_PER_CREDIT = PLANS[0].price / PLANS[0].credits;
-const BONUS_MONTHS = 6;
-const FIRST_BONUS_CREDITS = PLANS.find((plan) => plan.bonus).credits;
+const FALLBACK_BONUS_MONTHS = 6;
+
+/** The backend's packages as the cards need them (price in euros, bonus bookmarks). */
+const toPlan = (p) => ({ name: p.name, credits: p.credits, price: p.priceCents / 100, bonus: p.bonusBookmarks || 0, popular: !!p.popular });
+
+/** The live packages; the stand-in above until they arrive. */
+function usePlans() {
+  const [state, setState] = useState({ plans: FALLBACK_PLANS, bonusMonths: FALLBACK_BONUS_MONTHS });
+  useEffect(() => {
+    let alive = true;
+    apiClient
+      .get('/credits/packages')
+      .then(({ data }) => {
+        if (!alive || !Array.isArray(data) || data.length === 0) return;
+        setState({ plans: data.map(toPlan), bonusMonths: data.find((p) => p.bonusValidMonths)?.bonusValidMonths ?? FALLBACK_BONUS_MONTHS });
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return state;
+}
 const eur = (amount, cents = false) => `€${amount.toLocaleString('en-US', { minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: cents ? 2 : 0 })}`;
+
+/** A package price: whole euros as they are, cents shown only when there are any. */
+const money = (amount) => eur(amount, !Number.isInteger(amount));
 
 const SUPPORT_EMAIL = 'talentmon.app@gmail.com';
 
@@ -58,6 +83,12 @@ const MENU_GROUPS = [
 const SINGLE_COLUMN = '(max-width: 960px)';
 
 const LandingPage = () => {
+  const { plans, bonusMonths } = usePlans();
+  // Savings are counted against the single Credit; the bonus line names the smallest package that has one.
+  const single = plans.reduce((a, b) => (b.credits < a.credits ? b : a), plans[0]);
+  const basePerCredit = single.price / single.credits;
+  const firstBonusCredits = plans.filter((plan) => plan.bonus).reduce((min, plan) => Math.min(min, plan.credits), Infinity);
+  const tenPack = plans.find((plan) => plan.credits === 10);
   const [revealed, setRevealed] = useState(false);
   const [flashing, setFlashing] = useState(false);
   const [balance, setBalance] = useState(8);
@@ -700,7 +731,7 @@ const LandingPage = () => {
               <div className="cmp-row best">
                 <div className="cmp-name">Talentmon<span>10 candidates you hand-pick</span></div>
                 <div className="cmp-bar"><i style={{ width: '11%' }} /></div>
-                <div className="cmp-cost">€199</div>
+                <div className="cmp-cost">{tenPack ? money(tenPack.price) : '€199'}</div>
               </div>
               <div className="cmp-row">
                 <div className="cmp-name">Job board ad<span>One listing, then sift every applicant</span></div>
@@ -737,14 +768,14 @@ const LandingPage = () => {
             </div>
             <div className="plans-wrap">
               <div className="plans">
-                {PLANS.map((plan) => {
+                {plans.map((plan) => {
                   const perCredit = plan.price / plan.credits;
                   // Whole-percent saving per Credit against Buy 1, rounded down; and what the same Credits would cost one by one, less this price.
-                  const save = plan.credits === 1 ? 0 : Math.floor((1 - perCredit / BASE_PER_CREDIT) * 100 + 1e-9);
-                  const saved = plan.credits === 1 ? 0 : Math.round(BASE_PER_CREDIT * plan.credits - plan.price);
+                  const save = plan.credits === 1 ? 0 : Math.floor((1 - perCredit / basePerCredit) * 100 + 1e-9);
+                  const saved = plan.credits === 1 ? 0 : Math.round(basePerCredit * plan.credits - plan.price);
                   const word = plan.credits === 1 ? 'Credit' : 'Credits';
                   return (
-                    <article key={plan.name} className={`plan fx${plan.popular ? ' pop' : ''}`} aria-label={`${plan.name}: ${plan.credits} ${word} for ${eur(plan.price)}`}>
+                    <article key={plan.name} className={`plan fx${plan.popular ? ' pop' : ''}`} aria-label={`${plan.name}: ${plan.credits} ${word} for ${money(plan.price)}`}>
                       {plan.popular && <span className="plan-badge"><Icon name="Star" size={12} fill="currentColor" />Most popular</span>}
                       <div className="plan-head">
                         <h3 className="plan-name">{plan.name}</h3>
@@ -756,7 +787,7 @@ const LandingPage = () => {
                         <span>{word}</span>
                       </p>
                       <div className="plan-price-block">
-                        <p className="plan-price">{eur(plan.price)}</p>
+                        <p className="plan-price">{money(plan.price)}</p>
                         <p className="plan-sub">
                           {saved > 0 ? <>{eur(perCredit, true)} per Credit · <b>save {eur(saved)}</b></> : 'Pay as you go'}
                         </p>
@@ -765,12 +796,12 @@ const LandingPage = () => {
                       {plan.bonus ? (
                         <div className="plan-bonus">
                           <span className="plan-bonus-icon"><Icon name="Bookmark" size={15} strokeWidth={2.2} /></span>
-                          <span className="plan-bonus-text"><b>+{plan.bonus} bookmarks</b><span>Bonus for {BONUS_MONTHS} months</span></span>
+                          <span className="plan-bonus-text"><b>+{plan.bonus} bookmarks</b><span>Bonus for {bonusMonths} months</span></span>
                         </div>
                       ) : (
                         <div className="plan-bonus none">
                           <span className="plan-bonus-icon"><Icon name="Bookmark" size={15} strokeWidth={2.2} /></span>
-                          <span className="plan-bonus-text"><b>No bookmark bonus</b><span>From {FIRST_BONUS_CREDITS} Credits</span></span>
+                          <span className="plan-bonus-text"><b>No bookmark bonus</b><span>From {firstBonusCredits} Credits</span></span>
                         </div>
                       )}
                       <a

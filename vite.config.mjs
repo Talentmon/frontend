@@ -9,6 +9,9 @@ export default defineConfig({
   build: {
     outDir: "build",
     chunkSizeWarningLimit: 2000,
+    // Vite 7 moved the default to "baseline-widely-available" (Safari 16, Chrome 107).
+    // This is Vite 6's default, so iOS/Safari 14-15 keep working.
+    target: ["es2020", "edge88", "firefox78", "chrome87", "safari14"],
   },
   plugins: [tsconfigPaths(), react()],
   server: {

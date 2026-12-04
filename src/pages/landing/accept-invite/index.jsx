@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { Helmet } from 'react-helmet';
 import { useNavigate, useSearchParams } from 'react-router';
 import { useClerk, useSignUp } from '@clerk/clerk-react';
 import apiClient from '../../../lib/apiClient';
@@ -264,9 +263,7 @@ const AcceptInvite = () => {
 
   return (
     <div className="auth-page" data-role="hr">
-      <Helmet>
-        <title>Join your team · Talentmon</title>
-      </Helmet>
+      <title>Join your team · Talentmon</title>
       <div className="auth">
         <aside className="auth-aside">
           <div className="aside-brand">

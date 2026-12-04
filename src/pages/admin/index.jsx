@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { Helmet } from 'react-helmet';
 import {
   getOverview,
   getPurchases,
@@ -150,9 +149,7 @@ const AdminPanel = () => {
 
   return (
     <div className="admin-panel">
-      <Helmet>
-        <title>Owner panel · Talentmon Admin</title>
-      </Helmet>
+      <title>Owner panel · Talentmon Admin</title>
 
       <main className="page">
         <div className="wrap">

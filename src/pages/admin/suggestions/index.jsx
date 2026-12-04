@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Helmet } from 'react-helmet';
 import { useAdminBar } from '../components/AdminLayout';
 import {
   getSuggestions,
@@ -183,9 +182,7 @@ const AdminSuggestions = () => {
 
   return (
     <div className="admin-panel">
-      <Helmet>
-        <title>Suggestions · Talentmon Admin</title>
-      </Helmet>
+      <title>Suggestions · Talentmon Admin</title>
 
       <main className="page">
         <div className="wrap">

@@ -981,7 +981,7 @@ const FilterSidebar = ({
                   </button>
                 )}
               </h3>
-              <div className={styles.fgroupFold} inert={isOpen ? undefined : ''}>
+              <div className={styles.fgroupFold} inert={isOpen ? undefined : true}>
                 <div className={styles.fgroupFoldInner}>
                   <div className={styles.fgroupBody} id={bodyId}>
                     {group?.fields?.map(renderField)}

@@ -1,6 +1,5 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { formatLocation } from 'utils/countries';
-import { Helmet } from 'react-helmet';
 import { useNavigate } from 'react-router';
 import Icon from 'components/AppIcon';
 import { loadProfile } from './profileStore';
@@ -159,9 +158,7 @@ const CandidateProfile = () => {
 
   return (
     <div className="cp-page">
-      <Helmet>
-        <title>My profile · Talentmon</title>
-      </Helmet>
+      <title>My profile · Talentmon</title>
 
       <main className="page">
         <div className="wrap">

@@ -1,5 +1,4 @@
 import React, { Fragment, useCallback, useEffect, useState } from 'react';
-import { Helmet } from 'react-helmet';
 import { useAdminBar } from '../components/AdminLayout';
 import {
   getCompanyDirectory,
@@ -353,9 +352,7 @@ const AdminCompanies = () => {
 
   return (
     <div className="admin-panel">
-      <Helmet>
-        <title>Companies · Talentmon Admin</title>
-      </Helmet>
+      <title>Companies · Talentmon Admin</title>
 
       <main className="page">
         <div className="wrap">

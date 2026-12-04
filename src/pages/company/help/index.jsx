@@ -208,12 +208,9 @@ const CompanyHelp = () => {
     return () => document.removeEventListener('keydown', onKey);
   }, [zoomed]);
 
-  useEffect(() => {
-    document.title = 'Help & Support · Talentmon';
-  }, []);
-
   return (
     <div className={styles.page}>
+      <title>Help & Support · Talentmon</title>
       <main className={shell.narrow} style={{ paddingBottom: '80px' }}>
         {/* ===== Hero ===== */}
         <section className={styles.hero}>

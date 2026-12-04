@@ -369,10 +369,6 @@ const Suggestions = () => {
   const textRef = useRef(null);
 
   useEffect(() => {
-    document.title = 'Your suggestions · Talentmon';
-  }, []);
-
-  useEffect(() => {
     listSuggestions()
       .then(setItems)
       .catch(() => setLoadError('Could not load suggestions — please refresh the page.'));
@@ -480,6 +476,7 @@ const Suggestions = () => {
 
   return (
     <div className={styles.page}>
+      <title>Your suggestions · Talentmon</title>
       <main className={shell.narrow} style={{ paddingBottom: '80px' }}>
         {/* ===== Hero ===== */}
         <section className={styles.hero}>

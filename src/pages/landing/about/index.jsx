@@ -1,5 +1,4 @@
 import React from 'react';
-import { Helmet } from 'react-helmet';
 import { Link } from 'react-router';
 import Icon from 'components/AppIcon';
 import { LEGAL_DOCS, SiteFooter, SiteNav, SUPPORT_EMAIL } from '../legal/SiteChrome';
@@ -78,13 +77,11 @@ const IS_NOT = [
 
 const About = () => (
   <div className={`${legal.page} ${PUBLIC_SHELL}`}>
-    <Helmet>
-      <title>About Talentmon</title>
-      <meta
-        name="description"
-        content="Talentmon connects companies with candidates directly: anonymous profiles with the salary up front, free to search, and paid only when a company unlocks a contact."
-      />
-    </Helmet>
+    <title>About Talentmon</title>
+    <meta
+      name="description"
+      content="Talentmon connects companies with candidates directly: anonymous profiles with the salary up front, free to search, and paid only when a company unlocks a contact."
+    />
 
     <SiteNav />
 

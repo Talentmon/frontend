@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Helmet } from 'react-helmet';
 import PublicScroll, { PUBLIC_SHELL } from 'components/ui/PublicScroll';
 import PublicNavMenu from 'components/ui/PublicNavMenu';
 import SalaryNetGross from '../SalaryNetGross';
@@ -82,10 +81,8 @@ const ForCandidates = () => {
 
   return (
     <div className={`fc ${PUBLIC_SHELL}`} ref={rootRef}>
-      <Helmet>
-        <title>For candidates — Talentmon</title>
-        <meta name="description" content="Build one profile, name the salary you want, and let pre-screened companies reach out. No job boards, no endless applying." />
-      </Helmet>
+      <title>For candidates — Talentmon</title>
+      <meta name="description" content="Build one profile, name the salary you want, and let pre-screened companies reach out. No job boards, no endless applying." />
 
       {/* ===================== NAV ===================== */}
       <nav className="nav">

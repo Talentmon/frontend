@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { flushSync } from 'react-dom';
-import { Helmet } from 'react-helmet';
 import FilterSidebar from './components/FilterSidebar';
 import SearchToolbar from './components/SearchToolbar';
 import CandidateGrid from './components/CandidateGrid';
@@ -425,10 +424,8 @@ const CandidateSearchDashboard = () => {
 
   return (
     <>
-      <Helmet>
-        <title>Candidate Search - Talentmon</title>
-        <meta name="description" content="Find the ideal candidates for your positions using advanced search filters" />
-      </Helmet>
+      <title>Candidate Search - Talentmon</title>
+      <meta name="description" content="Find the ideal candidates for your positions using advanced search filters" />
       <div className={`${styles.page} ${viewMode === 'list' ? styles.listMode : ''} ${previewId !== null ? styles.previewOpen : ''}`}>
 
         {!filtersCollapsed && (

@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { Helmet } from 'react-helmet';
 import { Link, useParams } from 'react-router';
 import { getCompanyById, getCompanyReviews, companyToDetails, reviewToFrontend } from '../companiesApi';
 import Select from 'components/ui/Select';
@@ -136,9 +135,7 @@ const CompanyDetailsReviews = () => {
 
   return (
     <div className="cpf-page">
-      <Helmet>
-        <title>Reviews · {company.name} · Talentmon</title>
-      </Helmet>
+      <title>{`Reviews · ${company.name} · Talentmon`}</title>
 
       <main className="page">
         <div className="wrap">

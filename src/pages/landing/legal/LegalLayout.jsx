@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Helmet } from 'react-helmet';
 import { Link, useLocation } from 'react-router';
 import Icon from 'components/AppIcon';
 import PublicScroll, { PUBLIC_SHELL } from 'components/ui/PublicScroll';
@@ -84,9 +83,7 @@ const LegalLayout = ({ title, subtitle, updated, keyPoints = [], children }) => 
 
   return (
     <div className={`${styles.page} ${PUBLIC_SHELL}`}>
-      <Helmet>
-        <title>{title} - Talentmon</title>
-      </Helmet>
+      <title>{`${title} - Talentmon`}</title>
 
       <SiteNav />
 

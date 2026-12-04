@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Helmet } from 'react-helmet';
 import PublicScroll, { PUBLIC_SHELL } from 'components/ui/PublicScroll';
 import PublicNavMenu from 'components/ui/PublicNavMenu';
 import { scrollToSection } from 'components/ui/appScroll';
@@ -236,10 +235,8 @@ const LandingPage = () => {
 
   return (
     <div className={`lp ${PUBLIC_SHELL}`} ref={rootRef}>
-      <Helmet>
-        <title>Talentmon — Find top talent without posting a job</title>
-        <meta name="description" content="Browse a pool of vetted candidates anonymously. Spend a credit only when unlocking the contact details of someone genuinely worth reaching out to." />
-      </Helmet>
+      <title>Talentmon — Find top talent without posting a job</title>
+      <meta name="description" content="Browse a pool of vetted candidates anonymously. Spend a credit only when unlocking the contact details of someone genuinely worth reaching out to." />
 
       {/* ===================== NAV ===================== */}
       <nav className="nav">

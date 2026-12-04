@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Helmet } from 'react-helmet';
 import { useNavigate, useSearchParams } from 'react-router';
 import { useSignIn, useSignUp } from '@clerk/clerk-react';
 import apiClient from '../../../lib/apiClient';
@@ -479,9 +478,7 @@ const Login = () => {
 
   return (
     <div className="auth-page" data-role={uiRole}>
-      <Helmet>
-        <title>Log in · Talentmon</title>
-      </Helmet>
+      <title>Log in · Talentmon</title>
 
       <div className="auth">
         {/* ===== ASIDE ===== */}

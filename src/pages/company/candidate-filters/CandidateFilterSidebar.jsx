@@ -82,7 +82,7 @@ const CandidateFilterSidebar = ({
     <section
       className={`${ds.filters} ${cf.sidebarCard} ${slideIn && !open ? ds.collapsed : ''}`}
       aria-labelledby={`${idPrefix}-filters-title`}
-      inert={slideIn && !open ? '' : undefined}
+      inert={slideIn && !open ? true : undefined}
     >
       <div className={ds.filtersHead}>
         <div className={ds.filtersHeadRow}>
@@ -148,7 +148,7 @@ const CandidateFilterSidebar = ({
                   </button>
                 )}
               </h3>
-              <div className={ds.fgroupFold} inert={isOpen ? undefined : ''}>
+              <div className={ds.fgroupFold} inert={isOpen ? undefined : true}>
                 <div className={ds.fgroupFoldInner}>
                   <div className={ds.fgroupBody} id={bodyId}>
                     {group.body}

@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { Helmet } from 'react-helmet';
 import { Link } from 'react-router';
 import Select from 'components/ui/Select';
 import { listCompanies, getCompanyFilterOptions, companyToListCard } from '../companiesApi';
@@ -102,9 +101,7 @@ const CompanyList = () => {
 
   return (
     <div className="cl-page">
-      <Helmet>
-        <title>Companies · Talentmon</title>
-      </Helmet>
+      <title>Companies · Talentmon</title>
 
       <main className="page">
         <div className="wrap">

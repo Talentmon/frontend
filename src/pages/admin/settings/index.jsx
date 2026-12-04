@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Helmet } from 'react-helmet';
 import { useNavigate } from 'react-router';
 import Select from 'components/ui/Select';
 import { useAdminBar } from '../components/AdminLayout';
@@ -275,9 +274,7 @@ const AdminSettings = () => {
 
   return (
     <div className="admin-settings">
-      <Helmet>
-        <title>Owner settings · Talentmon Admin</title>
-      </Helmet>
+      <title>Owner settings · Talentmon Admin</title>
 
       <main className="page">
         <div className="wrap">

@@ -1,5 +1,4 @@
 import React from 'react';
-import { Helmet } from 'react-helmet';
 import { Link, useNavigate } from 'react-router';
 import Icon from 'components/AppIcon';
 import styles from './notFound.module.scss';
@@ -16,9 +15,7 @@ const NotFound = () => {
 
   return (
     <div className={styles.page}>
-      <Helmet>
-        <title>Page not found · Talentmon</title>
-      </Helmet>
+      <title>Page not found · Talentmon</title>
 
       <header className={styles.bar}>
         <Link to="/" className={styles.brand}>

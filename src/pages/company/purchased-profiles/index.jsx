@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Helmet } from 'react-helmet';
 import { useNavigate, useSearchParams } from 'react-router';
 import Icon from 'components/AppIcon';
 import PurchasedProfileCard from './components/PurchasedProfileCard';
@@ -271,11 +270,6 @@ const PurchasedProfiles = () => {
     }
   };
 
-  useEffect(() => {
-    // Set page title based on current language
-    document.title = 'Purchased Profiles - Talentmon';
-  }, []);
-
   // The push layout (drawer squeezes the page instead of overlaying it) only
   // makes sense for the card grid — a table has no comfortable narrower form,
   // so table view always stays overlay+scrim instead (see forceOverlay below).
@@ -383,10 +377,8 @@ const PurchasedProfiles = () => {
 
   return (
     <>
-      <Helmet>
-        <title>Purchased Profiles - Talentmon</title>
-        <meta name="description" content="Access all your unlocked candidates and manage the recruitment process" />
-      </Helmet>
+      <title>Purchased Profiles - Talentmon</title>
+      <meta name="description" content="Access all your unlocked candidates and manage the recruitment process" />
       <div className={`${styles.page} ${isCardsPreviewOpen ? styles.previewOpen : ''}`}>
 
         <main className={cn(shell.wide, isCompact && cf.cvMain)}>

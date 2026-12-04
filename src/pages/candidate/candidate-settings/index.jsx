@@ -1,5 +1,4 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { Helmet } from 'react-helmet';
 import { useLocation, useNavigate } from 'react-router';
 import { useClerk } from '@clerk/clerk-react';
 import Select from 'components/ui/Select';
@@ -919,7 +918,7 @@ const CandidateSettings = () => {
 
   return (
     <div className={s.page}>
-      <Helmet><title>Settings · Talentmon</title></Helmet>
+      <title>Settings · Talentmon</title>
       <div className={s.wrap}>
         <div className={s.phead}>
           <div>

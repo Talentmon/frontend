@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Helmet } from 'react-helmet';
 import { useNavigate } from 'react-router';
 import AppLayout from 'components/ui/AppLayout';
 import { scrollPageToTop } from 'components/ui/appScroll';
@@ -575,9 +574,7 @@ const CandidateProfileEdit = () => {
 
   return (
     <div className={`cpe-page${mobilePane === 'preview' ? ' show-preview' : ''}`}>
-      <Helmet>
-        <title>Edit profile · Talentmon</title>
-      </Helmet>
+      <title>Edit profile · Talentmon</title>
 
       <AppLayout header={topbar}>
         <main className="page">

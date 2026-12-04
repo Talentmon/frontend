@@ -2148,12 +2148,13 @@ $t-quiet: #5b6573;
 }
 
 // Icon tiles and chips share these tones.
+// Quoted keys: unquoted green/blue/gold/red are colours to Sass, not names.
 $kpi-tones: (
-  green: (#e7f4ec, #1c6b45),
-  blue: (#e8effc, #2f5bb7),
-  gold: (#fdf3e1, #9a6410),
-  red: (#fdecec, #b42318),
-  neutral: (#f1f3f6, #475569)
+  "green": (#e7f4ec, #1c6b45),
+  "blue": (#e8effc, #2f5bb7),
+  "gold": (#fdf3e1, #9a6410),
+  "red": (#fdecec, #b42318),
+  "neutral": (#f1f3f6, #475569)
 );
 
 .kpiIcon,

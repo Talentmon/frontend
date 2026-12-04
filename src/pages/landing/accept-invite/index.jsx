@@ -265,6 +265,7 @@ const AcceptInvite = () => {
   return (
     <div className="auth-page" data-role="hr">
       <title>Join your team · Talentmon</title>
+      <meta name="robots" content="noindex" />
       <div className="auth">
         <aside className="auth-aside">
           <div className="aside-brand">

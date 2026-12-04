@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import Icon from 'components/AppIcon';
+import PageMeta from 'components/PageMeta';
 import PublicScroll, { PUBLIC_SHELL } from 'components/ui/PublicScroll';
 import { scrollToSection } from 'components/ui/appScroll';
 import { COMPANY_LINE, LEGAL_DOCS as DOCS, SiteFooter, SiteNav, SUPPORT_EMAIL } from './SiteChrome';
@@ -83,7 +84,7 @@ const LegalLayout = ({ title, subtitle, updated, keyPoints = [], children }) => 
 
   return (
     <div className={`${styles.page} ${PUBLIC_SHELL}`}>
-      <title>{`${title} - Talentmon`}</title>
+      <PageMeta path={location.pathname} title={`${title} - Talentmon`} description={subtitle} />
 
       <SiteNav />
 

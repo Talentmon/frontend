@@ -16,6 +16,8 @@ const NotFound = () => {
   return (
     <div className={styles.page}>
       <title>Page not found · Talentmon</title>
+      {/* Any unknown URL answers 200 with the app, so tell search engines not to index this page. */}
+      <meta name="robots" content="noindex" />
 
       <header className={styles.bar}>
         <Link to="/" className={styles.brand}>

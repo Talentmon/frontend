@@ -45,7 +45,8 @@ import MyRatingsPage from './pages/candidate/my-ratings';
 
 const Routes = () => {
   return (
-    <BrowserRouter>
+    // React Router 7's behaviour, switched on ahead of the upgrade (6.x warns without them).
+    <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <ErrorBoundary>
       <ScrollToTop />
       <RouterRoutes>

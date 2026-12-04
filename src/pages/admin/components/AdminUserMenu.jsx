@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
-import { useClerk } from '@clerk/clerk-react';
+import { useClerk } from '@clerk/react';
 import './adminUserMenu.scss';
 
 const DashboardIcon = () => (

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { useClerk } from '@clerk/clerk-react';
+import { useClerk } from '@clerk/react';
 import { formatDistanceToNow } from 'date-fns';
 import Icon from 'components/AppIcon';
 import SectionHead from './SectionHead';

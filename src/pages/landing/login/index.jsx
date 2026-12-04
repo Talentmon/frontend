@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { useSignIn, useSignUp } from '@clerk/clerk-react';
+import { useSignIn, useSignUp } from '@clerk/react/legacy';
 import apiClient from '../../../lib/apiClient';
 import { homePathFor, useCurrentUser } from '../../../lib/CurrentUserContext';
 import { setRememberLogin } from '../../../lib/rememberMe';
@@ -108,8 +108,14 @@ const Login = () => {
   }
 
   // Clerk's Client Trust: a password login from a browser it hasn't seen
-  // before also needs a code emailed to the account. Sends that code and
-  // opens the code step; false if the account needs a factor we don't offer.
+  // before also needs a code emailed to the account. Core 3 reports that as
+  // needs_client_trust (Core 2 said needs_second_factor); both take the code
+  // through the second-factor calls below.
+  const needsSecondFactor = (attempt) =>
+    attempt.status === 'needs_second_factor' || attempt.status === 'needs_client_trust';
+
+  // Sends that code and opens the code step; false if the account needs a
+  // factor we don't offer.
   const startEmailSecondFactor = async (attempt) => {
     const factor = attempt.supportedSecondFactors?.find((f) => f.strategy === 'email_code');
     if (!factor) return false;
@@ -127,7 +133,7 @@ const Login = () => {
     setRememberLogin(remember);
     try {
       const result = await signIn.create({ identifier: email, password });
-      if (result.status === 'needs_second_factor' && (await startEmailSecondFactor(result))) return;
+      if (needsSecondFactor(result) && (await startEmailSecondFactor(result))) return;
       if (result.status !== 'complete') {
         setNote('Additional verification is required for this account.');
         return;
@@ -378,7 +384,7 @@ const Login = () => {
       if (result.status === 'needs_new_password') {
         result = await signIn.resetPassword({ password, signOutOfOtherSessions: true });
       }
-      if (result.status === 'needs_second_factor') {
+      if (needsSecondFactor(result)) {
         setRememberLogin(!!els.remember?.checked);
         if (await startEmailSecondFactor(result)) return;
       }

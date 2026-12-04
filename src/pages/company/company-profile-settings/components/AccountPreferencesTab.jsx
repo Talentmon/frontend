@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { useClerk } from '@clerk/clerk-react';
+import { useClerk } from '@clerk/react';
 import Icon from 'components/AppIcon';
 import Select from 'components/ui/Select';
 import { getTimezoneOptions } from 'utils/timezones';

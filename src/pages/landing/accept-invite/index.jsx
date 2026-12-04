@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { useClerk, useSignUp } from '@clerk/clerk-react';
+import { useClerk } from '@clerk/react';
+import { useSignUp } from '@clerk/react/legacy';
 import apiClient from '../../../lib/apiClient';
 import { homePathFor, useCurrentUser } from '../../../lib/CurrentUserContext';
 import { setRememberLogin } from '../../../lib/rememberMe';

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router';
-import { useClerk } from '@clerk/clerk-react';
+import { useClerk } from '@clerk/react';
 import Icon from 'components/AppIcon';
 import Select from 'components/ui/Select';
 import { useCurrentUser } from 'lib/CurrentUserContext';

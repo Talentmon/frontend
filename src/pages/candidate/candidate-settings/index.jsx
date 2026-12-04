@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import { useClerk } from '@clerk/clerk-react';
+import { useClerk } from '@clerk/react';
 import Select from 'components/ui/Select';
 import { scrollPageToTop } from 'components/ui/appScroll';
 import apiClient from 'lib/apiClient';

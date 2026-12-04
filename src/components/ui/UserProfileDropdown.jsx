@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import { useClerk } from '@clerk/clerk-react';
+import { useClerk } from '@clerk/react';
 import Icon from '../AppIcon';
 import { useCurrentUser } from '../../lib/CurrentUserContext';
 import { HEADER_FOCUS, headerTray } from './headerStyles';

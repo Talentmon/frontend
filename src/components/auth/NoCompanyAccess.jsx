@@ -1,5 +1,5 @@
 import React from 'react';
-import { useClerk } from '@clerk/clerk-react';
+import { useClerk } from '@clerk/react';
 import '../../pages/landing/login/styles.scss';
 
 /**

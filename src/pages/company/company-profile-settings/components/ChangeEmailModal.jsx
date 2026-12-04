@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useReverification, useUser } from '@clerk/clerk-react';
-import { isReverificationCancelledError } from '@clerk/clerk-react/errors';
+import { useReverification, useUser } from '@clerk/react';
+import { isReverificationCancelledError } from '@clerk/react/errors';
 import Icon from 'components/AppIcon';
 import { changeLoginEmail } from '../companyApi';
 import styles from '../styles/company.module.scss';

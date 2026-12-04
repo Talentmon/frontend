@@ -1,10 +1,27 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import Icon from 'components/AppIcon';
 import { creditWord } from 'utils/formatCredits';
 import { formatPrice, getUsageAnalytics } from '../creditsApi';
 import styles from '../styles/credits.module.scss';
+
+// Recharts 3 draws its layers into <g> elements through portals. React gives every portal
+// container focus listeners, and Chrome lets Tab stop on an SVG element that has them, so each
+// layer became an invisible tab stop. The chart is aria-hidden (the table below reads it out),
+// so its layers get tabindex="-1": out of the Tab order, while the mouse tooltip keeps working.
+const useNoChartTabStops = () => {
+  const observer = useRef(null);
+  return useCallback((el) => {
+    observer.current?.disconnect();
+    observer.current = null;
+    if (!el) return;
+    const mark = () => el.querySelectorAll('g[class^="recharts-zIndex-layer"]:not([tabindex])').forEach((g) => g.setAttribute('tabindex', '-1'));
+    mark();
+    observer.current = new MutationObserver(mark);
+    observer.current.observe(el, { childList: true, subtree: true });
+  }, []);
+};
 
 // months: 0 = all time.
 const PERIODS = [
@@ -69,6 +86,7 @@ const Kpi = ({ label, value, unit, hint, dark }) => (
 );
 
 const UsageAnalytics = () => {
+  const chartRef = useNoChartTabStops();
   const [months, setMonths] = useState(6);
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -149,13 +167,16 @@ const UsageAnalytics = () => {
               </ul>
             </div>
 
-            <div className={styles.anChart} aria-hidden="true">
+            <div className={styles.anChart} aria-hidden="true" ref={chartRef}>
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={monthly} barGap={2} barCategoryGap="22%" margin={{ top: 6, right: 4, bottom: 0, left: -14 }}>
+                {/* No accessibility layer (on by default since Recharts 3): the chart is aria-hidden and
+                    the table below speaks for it, so it must not take keyboard focus either. */}
+                <BarChart accessibilityLayer={false} data={monthly} barGap={2} barCategoryGap="22%" margin={{ top: 6, right: 4, bottom: 0, left: -14 }}>
                   <CartesianGrid vertical={false} stroke="#E4E7EA" />
                   <XAxis dataKey="month" tickLine={false} axisLine={{ stroke: '#D5DAE0' }} tick={AXIS} tickMargin={8} />
                   <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={AXIS} width={44} />
-                  <Tooltip content={<ChartTooltip />} cursor={{ fill: 'rgba(11, 26, 44, 0.04)' }} />
+                  {/* stroke: Recharts 3 outlines the hover band by default; it stays a plain tint. */}
+                  <Tooltip content={<ChartTooltip />} cursor={{ fill: 'rgba(11, 26, 44, 0.04)', stroke: 'none' }} />
                   <Bar dataKey="unlocked" name="Unlocked" fill={UNLOCKED_COLOR} radius={[4, 4, 0, 0]} maxBarSize={20} />
                   <Bar dataKey="hired" name="Hired so far" fill={HIRED_COLOR} radius={[4, 4, 0, 0]} maxBarSize={20} />
                 </BarChart>

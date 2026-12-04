@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router';
 import Icon from '../AppIcon';
 import { useCurrentUser } from '../../lib/CurrentUserContext';
 import CreditCounter from './CreditCounter';

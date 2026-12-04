@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router';
 import { useClerk } from '@clerk/clerk-react';
 import Icon from '../AppIcon';
 import { useCurrentUser } from '../../lib/CurrentUserContext';

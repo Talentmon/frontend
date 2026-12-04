@@ -1,7 +1,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { formatLocation } from 'utils/countries';
 import { Helmet } from 'react-helmet';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import Icon from 'components/AppIcon';
 import { loadProfile } from './profileStore';
 import { EMPTY_PREFERENCES, createEmptyState, initials, srPlural, salaryRow, DEFAULT_PHONE_CODE } from './edit/data';

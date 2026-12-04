@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import Icon from 'components/AppIcon';
 import Image from 'components/AppImage';
 import { formatCredits } from 'utils/formatCredits';

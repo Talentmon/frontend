@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router';
 import Icon from 'components/AppIcon';
 import PurchasedProfileCard from './components/PurchasedProfileCard';
 import PurchasedProfilesTable from './components/PurchasedProfilesTable';

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import BookmarkedCandidatesHeader from './components/BookmarkedCandidatesHeader';
 import BookmarkedCandidatesFilters from './components/BookmarkedCandidatesFilters';
 import BookmarkedFilterSidebar from './components/BookmarkedFilterSidebar';

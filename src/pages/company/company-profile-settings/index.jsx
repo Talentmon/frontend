@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { useClerk } from '@clerk/clerk-react';
 import Icon from 'components/AppIcon';
 import Select from 'components/ui/Select';

@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "react-router";
 import { getAppScroller } from "./ui/appScroll";
 
 // A new page opens at its top. The signed-in pages scroll inside the area under

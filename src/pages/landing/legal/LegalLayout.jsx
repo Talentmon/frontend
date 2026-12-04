@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router';
 import Icon from 'components/AppIcon';
 import PublicScroll, { PUBLIC_SHELL } from 'components/ui/PublicScroll';
 import { scrollToSection } from 'components/ui/appScroll';

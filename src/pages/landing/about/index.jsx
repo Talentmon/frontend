@@ -1,6 +1,6 @@
 import React from 'react';
 import { Helmet } from 'react-helmet';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import Icon from 'components/AppIcon';
 import { LEGAL_DOCS, SiteFooter, SiteNav, SUPPORT_EMAIL } from '../legal/SiteChrome';
 import PublicScroll, { PUBLIC_SHELL } from 'components/ui/PublicScroll';

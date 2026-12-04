@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router';
 import CreditBalance from './components/CreditBalance';
 import CreditPackages from './components/CreditPackages';
 import TransactionHistory from './components/TransactionHistory';

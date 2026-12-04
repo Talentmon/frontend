@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import Select from 'components/ui/Select';
 import { useAdminBar } from '../components/AdminLayout';
 import {

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import Select from 'components/ui/Select';
 import { listCompanies, getCompanyFilterOptions, companyToListCard } from '../companiesApi';
 import './styles.scss';

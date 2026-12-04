@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router';
 import Icon from '../AppIcon';
 import apiClient from '../../lib/apiClient';
 import CreditsIcon from './CreditsIcon';

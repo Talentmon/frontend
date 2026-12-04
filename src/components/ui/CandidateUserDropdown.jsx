@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { useClerk } from '@clerk/clerk-react';
 import { useCurrentUser } from '../../lib/CurrentUserContext';
 

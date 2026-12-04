@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Helmet } from 'react-helmet';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router';
 import { useClerk } from '@clerk/clerk-react';
 import Select from 'components/ui/Select';
 import { scrollPageToTop } from 'components/ui/appScroll';

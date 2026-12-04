@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router';
 import Icon from 'components/AppIcon';
 import { relativeTime } from 'utils/formatDate';
 import {

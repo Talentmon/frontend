@@ -1,6 +1,8 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import tsconfigPaths from "vite-tsconfig-paths";
+
+const src = fileURLToPath(new URL("./src", import.meta.url));
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -13,7 +15,11 @@ export default defineConfig({
     // This is Vite 6's default, so iOS/Safari 14-15 keep working.
     target: ["es2020", "edge88", "firefox78", "chrome87", "safari14"],
   },
-  plugins: [tsconfigPaths(), react()],
+  resolve: {
+    // Imports like "components/AppIcon" start at src/ (jsconfig.json's baseUrl, for the editor).
+    alias: [{ find: /^(components|hooks|lib|pages|styles|utils)\//, replacement: `${src}/$1/` }],
+  },
+  plugins: [react()],
   server: {
     port: "4028",
     host: "0.0.0.0",

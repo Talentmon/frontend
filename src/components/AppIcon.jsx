@@ -2,10 +2,13 @@ import React from 'react';
 import * as LucideIcons from 'lucide-react';
 import { HelpCircle } from 'lucide-react';
 import CartIcon from './ui/CartIcon';
+import LinkedinIcon from './ui/LinkedinIcon';
 
-// Our own drawings that stand in for a lucide name everywhere in the app.
+// Our own drawings that stand in for a lucide name everywhere in the app
+// (Linkedin: lucide 1 has no brand icons).
 const CUSTOM_ICONS = {
     ShoppingCart: CartIcon,
+    Linkedin: LinkedinIcon,
 };
 
 function Icon({

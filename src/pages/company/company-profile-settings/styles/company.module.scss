@@ -1054,7 +1054,7 @@ $sticky-from: 921px;  // the two-column layout; below it everything scrolls
     background: #fff;
     top: 3px;
     left: 3px;
-    transition: transform .2s ease;
+    transition: transform .2s ease, box-shadow .2s ease;
     box-shadow: 0 1px 3px rgba(11, 26, 44, .25);
   }
 }
@@ -1063,6 +1063,17 @@ $sticky-from: 921px;  // the two-column layout; below it everything scrolls
   background: $gold;
 
   &::before { transform: translateX(20px); }
+}
+
+// Hover: the track a shade darker (on and off), the knob a little lifted.
+.toggle:hover input:not(:disabled) + .toggleTrack {
+  background: #B6BFC9;
+
+  &::before { box-shadow: 0 1px 5px rgba(11, 26, 44, .32); }
+}
+
+.toggle:hover input:checked:not(:disabled) + .toggleTrack {
+  background: #D89A2E;
 }
 
 // A setting with its switch on the right (Flexible working hours, 2FA).
@@ -1343,11 +1354,12 @@ $sticky-from: 921px;  // the two-column layout; below it everything scrolls
   align-items: center;
   gap: 6px;
   white-space: nowrap;
-  transition: border-color .15s ease, background-color .15s ease;
+  transition: border-color .2s ease, background-color .2s ease;
 
+  // Same hover as Search's Salaries / Sort: a darker edge on a light grey tint.
   &:hover:not(:disabled) {
-    border-color: #C9D0D8;
-    background: #F8FAFC;
+    border-color: #B8C0CA;
+    background: #F1F3F6;
   }
 
   &:disabled { opacity: .5; cursor: not-allowed; }
@@ -2275,9 +2287,15 @@ $red-deep: #b53e3e;
   border-radius: 14px;
   background: $white;
   text-align: left;
-  transition: border-color .15s ease, background-color .15s ease;
+  transition: border-color .2s ease, background-color .2s ease;
 
-  &:hover:not(:disabled):not(.modeCardOn) { border-color: #C5CBD3; }
+  // A hint of the picked look (gold edge, warm tint, gold icon), lighter than the picked card itself.
+  &:hover:not(:disabled):not(.modeCardOn) {
+    border-color: rgba(230, 169, 60, .55);
+    background: #FFFDF8;
+
+    .modeIcon { background: #FDF3E1; color: #9A6410; }
+  }
 }
 
 .modeCardOn {
@@ -2294,6 +2312,7 @@ $red-deep: #b53e3e;
   color: #5B6573;
   display: grid;
   place-items: center;
+  transition: background-color .2s ease, color .2s ease;
 
   .modeCardOn & { background: #FDF3E1; color: #9A6410; }
 }
@@ -2840,11 +2859,14 @@ $red-deep: #b53e3e;
   font: inherit;
   color: inherit;
   cursor: pointer;
-  transition: border-color .15s ease, background-color .15s ease;
+  transition: border-color .2s ease, background-color .2s ease;
 
+  // As the work mode cards: a hint of the picked look, the radio ring gold.
   &:hover:not(:disabled):not(.fsOptOn) {
-    border-color: #C5CBD3;
-    background: #FAFBFC;
+    border-color: rgba(230, 169, 60, .55);
+    background: #FFFDF8;
+
+    .fsRadio { border-color: $gold; }
   }
 
   &:focus-visible { outline: 2px solid $gold; outline-offset: 2px; }
@@ -2871,6 +2893,7 @@ $red-deep: #b53e3e;
   border: 1.5px solid #C5CBD3;
   display: grid;
   place-items: center;
+  transition: border-color .2s ease;
 
   &::after {
     content: '';

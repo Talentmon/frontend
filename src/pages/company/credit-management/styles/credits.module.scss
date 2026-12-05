@@ -2169,6 +2169,19 @@ $pkg-gap: 14px;
   }
 }
 
+// Hover: the track a shade darker (on and off), the knob a little lifted.
+.toggle:hover input:not(:disabled) + .toggleTrack {
+  background: #d3d9e0;
+
+  &::before {
+    box-shadow: 0 1px 5px rgba(11, 26, 44, 0.3);
+  }
+}
+
+.toggle:hover input:checked:not(:disabled) + .toggleTrack {
+  background: #d89a2e;
+}
+
 .toggleTxt {
   b {
     display: block;

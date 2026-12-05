@@ -5,11 +5,18 @@ $ink: #0b1a2c;
 $white: #ffffff;
 $gold: #e6a93c;
 $slate-2: #8693a0;
+$gold-deep: #c98a1f;
 
 // The button with the notes open but no notes yet: held in its hover look.
 // Once there are notes it takes the gold .on look instead (dashboard scss).
 button.notesOpen {
   border-color: $gold;
+}
+
+// With notes (gold .on look) the hover turns the sheet icon gold; without notes the
+// button keeps the grey-to-gold edge of the bookmark button.
+button.notesHas:hover {
+  color: $gold-deep;
 }
 
 // Purchased list: the sheet with the count beside it.

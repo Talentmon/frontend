@@ -13,3 +13,7 @@ nul
 /backend
 tmp/
 /build-ssr
+
+# Local tooling and notes, not part of the app
+/.claude/
+/memory/

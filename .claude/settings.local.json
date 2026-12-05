@@ -1,7 +1,0 @@
-{
-  "permissions": {
-    "allow": [
-      "Bash(node scratch_inspect2.js)"
-    ]
-  }
-}

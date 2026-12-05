@@ -47,6 +47,7 @@ const CompanyProfileSettings = () => {
   const [toastMsg, setToastMsg] = useState('');
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleteBusy, setDeleteBusy] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
   const toastTimer = useRef(null);
   const headRef = useRef(null);
 
@@ -216,17 +217,26 @@ const CompanyProfileSettings = () => {
     refetchCurrentUser({ silent: true }).catch(() => {});
   };
 
-  const handleDeleteAccount = async ({ reason, comment }) => {
+  // A wrong password (or the 15-minute lock after five) is shown in the modal, which stays open.
+  const handleDeleteAccount = async ({ password, reason, comment }) => {
     setDeleteBusy(true);
+    setDeleteError('');
     try {
-      await deleteCompanyAccount({ reason, comment });
+      await deleteCompanyAccount({ password, reason, comment });
       await clerk.signOut();
       navigate('/');
-    } catch {
+    } catch (err) {
       setDeleteBusy(false);
-      fireToast('Could not delete account — please try again.');
+      const { status, data } = err?.response || {};
+      const known = (status === 400 || status === 429) && typeof data?.message === 'string';
+      setDeleteError(known ? data.message : 'Could not delete account — please try again.');
     }
   };
+
+  const closeDeleteModal = useCallback(() => {
+    setShowDeleteModal(false);
+    setDeleteError('');
+  }, []);
 
   const renderTabContent = () => {
     switch (activeTab) {
@@ -436,9 +446,11 @@ const CompanyProfileSettings = () => {
       <DeleteAccountModal
         isVisible={showDeleteModal}
         companyName={companyData?.name}
-        onClose={() => setShowDeleteModal(false)}
+        onClose={closeDeleteModal}
         onConfirm={handleDeleteAccount}
         busy={deleteBusy}
+        error={deleteError}
+        onEdit={() => setDeleteError('')}
       />
     </div>
   );

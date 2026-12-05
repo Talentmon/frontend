@@ -303,8 +303,9 @@ export function getCreditBalance() {
   return apiClient.get('/companies/me/credits/balance').then((r) => r.data?.balance ?? 0);
 }
 
-export function deleteCompanyAccount({ reason, comment }) {
+/** Owner only. Needs the owner's password (checked by the backend). */
+export function deleteCompanyAccount({ password, reason, comment }) {
   return apiClient
-    .delete('/companies/me', { data: { confirm: 'DELETE', reason, comment: comment || undefined } })
+    .delete('/companies/me', { data: { confirm: 'DELETE', password, reason, comment: comment || undefined } })
     .then((r) => r.data);
 }

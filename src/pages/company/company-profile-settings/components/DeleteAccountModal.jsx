@@ -3,8 +3,10 @@ import Icon from 'components/AppIcon';
 import { DELETION_REASONS, getCreditBalance } from '../companyApi';
 import styles from '../styles/company.module.scss';
 
-const DeleteAccountModal = ({ isVisible, companyName, onClose, onConfirm, busy }) => {
+/** Owner only. The company name typed back, a reason and the owner's password (checked by the backend; `error` is its answer). */
+const DeleteAccountModal = ({ isVisible, companyName, onClose, onConfirm, busy, error, onEdit }) => {
   const [confirmText, setConfirmText] = useState('');
+  const [password, setPassword] = useState('');
   const [reason, setReason] = useState('');
   const [comment, setComment] = useState('');
   // undefined while loading, null if it couldn't be loaded.
@@ -14,6 +16,7 @@ const DeleteAccountModal = ({ isVisible, companyName, onClose, onConfirm, busy }
   useEffect(() => {
     if (!isVisible) {
       setConfirmText('');
+      setPassword('');
       setReason('');
       setComment('');
       setCredits(undefined);
@@ -36,11 +39,12 @@ const DeleteAccountModal = ({ isVisible, companyName, onClose, onConfirm, busy }
   if (!isVisible) return null;
 
   const isMatch = confirmText?.trim() === companyName;
-  const canDelete = isMatch && !!reason && !isDeleting;
+  const canDelete = isMatch && !!reason && !!password && !isDeleting;
 
-  const handleConfirm = () => {
+  const handleConfirm = (e) => {
+    e.preventDefault();
     if (!canDelete) return;
-    onConfirm?.({ reason, comment: reason === 'OTHER' ? comment.trim() : undefined });
+    onConfirm?.({ password, reason, comment: reason === 'OTHER' ? comment.trim() : undefined });
   };
 
   return (
@@ -65,7 +69,7 @@ const DeleteAccountModal = ({ isVisible, companyName, onClose, onConfirm, busy }
           <div className={styles.mSub}>This action is permanent and cannot be undone.</div>
         </div>
 
-        <div className={styles.mBody}>
+        <form className={styles.mBody} onSubmit={handleConfirm} noValidate>
           <ul className={styles.cons}>
             <li className={styles.consItem}>
               <span className={styles.consX}><Icon name="X" size={12} /></span>
@@ -129,20 +133,33 @@ const DeleteAccountModal = ({ isVisible, companyName, onClose, onConfirm, busy }
             <span className={styles.tick}><Icon name="Check" size={18} /></span>
           </div>
 
+          <label className={styles.confirmLab} htmlFor="deletePasswordInput">Enter your password</label>
+          <div className={styles.confirmField}>
+            <input
+              id="deletePasswordInput"
+              type="password"
+              value={password}
+              onChange={(e) => { setPassword(e.target.value); onEdit?.(); }}
+              placeholder="••••••••"
+              autoComplete="current-password"
+            />
+          </div>
+          {error && <div className={styles.mError} role="alert">{error}</div>}
+
           <div className={styles.mActions}>
             <button
+              type="submit"
               className={styles.btnDel}
-              onClick={handleConfirm}
               disabled={!canDelete}
             >
               <Icon name="Trash2" size={16} />
               {isDeleting ? 'Deleting...' : 'Permanently delete account'}
             </button>
-            <button className={styles.btnCancel} onClick={onClose} disabled={isDeleting}>
+            <button type="button" className={styles.btnCancel} onClick={onClose} disabled={isDeleting}>
               Cancel
             </button>
           </div>
-        </div>
+        </form>
       </div>
     </div>
   );

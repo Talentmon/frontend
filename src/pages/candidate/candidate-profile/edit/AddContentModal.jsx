@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { SecIcon, I } from './icons';
 import { CATALOG } from './data';
 

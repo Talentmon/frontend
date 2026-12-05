@@ -1,4 +1,4 @@
-import React, { useMemo, useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import SectionShell from './SectionShell';
 import { I } from './icons';
 import { initials, PHONE_CODES, DEFAULT_PHONE_CODE } from './data';

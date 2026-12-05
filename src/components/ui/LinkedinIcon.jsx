@@ -1,4 +1,3 @@
-import React from 'react';
 
 /**
  * The LinkedIn mark, sized and coloured like a lucide icon. AppIcon draws it for

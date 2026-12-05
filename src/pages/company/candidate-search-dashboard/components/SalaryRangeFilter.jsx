@@ -1,4 +1,4 @@
-import React, { useId } from 'react';
+import { useId } from 'react';
 import Input from 'components/ui/Input';
 import Select from 'components/ui/Select';
 import RatesSourceLink from 'components/RatesSourceLink';

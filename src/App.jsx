@@ -1,4 +1,3 @@
-import React from "react";
 import { ClerkProvider } from "@clerk/react";
 import { CurrentUserProvider } from "./lib/CurrentUserContext";
 import Routes from "./Routes";

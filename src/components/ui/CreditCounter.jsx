@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import Icon from '../AppIcon';
 import CreditCoin from './CreditCoin';
 import { HEADER_FOCUS } from './headerStyles';

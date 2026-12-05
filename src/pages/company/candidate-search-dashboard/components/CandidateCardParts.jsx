@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import Icon from 'components/AppIcon';
 import Image from 'components/AppImage';
 import { formatSalaryAmount, salaryForView, useSalaryView } from 'lib/salaryView';

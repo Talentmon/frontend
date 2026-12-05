@@ -1,4 +1,3 @@
-import React from 'react';
 import Icon from 'components/AppIcon';
 import Select from 'components/ui/Select';
 import { LANGUAGE_NAMES, LEVELS } from 'utils/languages';

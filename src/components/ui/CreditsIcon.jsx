@@ -1,4 +1,3 @@
-import React from 'react';
 import { cn } from '../../utils/cn';
 
 // Two coins, the front one with a rim (the 2026-11-28 "Two coins" navbar

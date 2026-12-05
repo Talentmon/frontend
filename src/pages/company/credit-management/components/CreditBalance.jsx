@@ -1,4 +1,3 @@
-import React from 'react';
 import Icon from 'components/AppIcon';
 import { creditWord } from 'utils/formatCredits';
 import styles from '../styles/credits.module.scss';

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Icon from 'components/AppIcon';
 import { useCurrentUser } from 'lib/CurrentUserContext';
 import { creditWord, formatCredits, LOW_BALANCE_EVENT } from 'utils/formatCredits';

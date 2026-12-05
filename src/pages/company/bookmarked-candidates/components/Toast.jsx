@@ -1,4 +1,3 @@
-import React from 'react';
 import Icon from 'components/AppIcon';
 import styles from '../styles/bookmarked.module.scss';
 

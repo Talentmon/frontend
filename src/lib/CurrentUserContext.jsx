@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { useAuth, useClerk } from '@clerk/react';
 import apiClient from './apiClient';
 import { setTokenGetter } from './authToken';

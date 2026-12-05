@@ -1,7 +1,6 @@
 // Server entry for the build's prerender (scripts/prerender.mjs): the public pages rendered to HTML,
 // so crawlers and link previews get real content and tags without running JavaScript. Built with
 // `vite build --ssr`; the browser never loads this file.
-import React from 'react';
 import { renderToString } from 'react-dom/server';
 import { StaticRouter } from 'react-router';
 import { ClerkProvider } from '@clerk/react';

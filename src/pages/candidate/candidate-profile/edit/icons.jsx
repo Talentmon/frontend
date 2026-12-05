@@ -1,4 +1,3 @@
-import React from 'react';
 
 export function Icon({ paths, strokeWidth = 2, className }) {
   return (

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import Select from 'components/ui/Select';
 import { listCompanies, getCompanyFilterOptions, companyToListCard } from '../companiesApi';

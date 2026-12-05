@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import Icon from 'components/AppIcon';
 import { SALARY_BASIS_OPTIONS, SALARY_PERIOD_OPTIONS, useSalaryView } from 'lib/salaryView';
 import styles from '../styles/dashboard.module.scss';

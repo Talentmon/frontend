@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { useSignIn, useSignUp } from '@clerk/react/legacy';
 import apiClient from '../../../lib/apiClient';

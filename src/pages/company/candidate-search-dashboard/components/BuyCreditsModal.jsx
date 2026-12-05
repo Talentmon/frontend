@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Icon from 'components/AppIcon';
 import CreditCoin from 'components/ui/CreditCoin';
 import { usePaddleCheckout } from 'lib/usePaddleCheckout';

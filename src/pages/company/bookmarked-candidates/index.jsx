@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router';
 import BookmarkedCandidatesHeader from './components/BookmarkedCandidatesHeader';
 import BookmarkedCandidatesFilters from './components/BookmarkedCandidatesFilters';

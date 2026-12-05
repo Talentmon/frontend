@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import SectionShell from './SectionShell';
 import { MODE_OPTS, TYPE_OPTS, SALARY_PERIODS, SALARIES_PER_YEAR, NOTICE_UNITS, fmtNum, salaryCheck, salaryOtherPeriod } from './data';
 import { MOST_USED_CURRENCIES, OTHER_CURRENCIES } from 'utils/currencies';

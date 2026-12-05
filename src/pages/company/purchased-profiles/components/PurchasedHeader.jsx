@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router';
 import Icon from 'components/AppIcon';
 import BuyCreditsModal from '../../candidate-search-dashboard/components/BuyCreditsModal';

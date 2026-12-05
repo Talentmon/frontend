@@ -1,4 +1,4 @@
-import React, { useId } from 'react';
+import { useId } from 'react';
 import Select from 'components/ui/Select';
 import { experienceFromOptions, experienceToOptions } from 'utils/experienceRange';
 import styles from '../styles/dashboard.module.scss';

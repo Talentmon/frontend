@@ -1,4 +1,3 @@
-import React from 'react';
 import styles from '../styles/dashboard.module.scss';
 
 // The wording for languages and certificates (Search, Bookmarked, Purchased); skills use the defaults below.

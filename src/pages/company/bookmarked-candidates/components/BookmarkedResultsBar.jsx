@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import { useCallback, useState } from 'react';
 import Icon from 'components/AppIcon';
 import ResultsCount from '../../candidate-filters/ResultsCount';
 import TeamFilterMenu from '../../candidate-filters/TeamFilterMenu';

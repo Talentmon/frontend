@@ -1,4 +1,3 @@
-import React from 'react';
 import { Link } from 'react-router';
 import Icon from 'components/AppIcon';
 import PageMeta from 'components/PageMeta';

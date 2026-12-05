@@ -1,4 +1,3 @@
-import React from 'react';
 import CandidateFilterBar from '../../candidate-filters/CandidateFilterBar';
 import BookmarkedFilterSidebar from './BookmarkedFilterSidebar';
 

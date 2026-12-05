@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { I } from './icons';
 
 const TagEditor = ({ tags, onChange }) => {

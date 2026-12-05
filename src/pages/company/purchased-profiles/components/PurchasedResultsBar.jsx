@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import { useCallback, useState } from 'react';
 import Icon from 'components/AppIcon';
 import Popover from '../../bookmarked-candidates/components/Popover';
 import bm from '../../bookmarked-candidates/styles/bookmarked.module.scss';

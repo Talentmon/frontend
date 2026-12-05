@@ -1,4 +1,4 @@
-import React, { useId } from 'react';
+import { useId } from 'react';
 
 /**
  * The Credit coin ("Flat glint", picked 2026-11-28): a flat gold disc with a

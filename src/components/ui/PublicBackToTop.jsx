@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Icon from 'components/AppIcon';
 import { getAppScroller, scrollBehavior, scrollPageToTop } from './appScroll';
 

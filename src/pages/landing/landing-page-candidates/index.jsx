@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import PublicScroll, { PUBLIC_SHELL } from 'components/ui/PublicScroll';
 import PublicNavMenu from 'components/ui/PublicNavMenu';
 import PageMeta from 'components/PageMeta';

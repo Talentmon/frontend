@@ -1,4 +1,3 @@
-import React from 'react';
 import CandidateFilterBar, { FilterChip } from '../../candidate-filters/CandidateFilterBar';
 import { RadioList } from '../../candidate-filters/commonFields';
 import { optionLabel, toggleIn } from '../../candidate-filters/commonFilters';

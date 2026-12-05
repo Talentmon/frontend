@@ -1,4 +1,4 @@
-import React, { forwardRef, useEffect, useRef } from 'react';
+import { forwardRef, useEffect, useRef } from 'react';
 import Icon from 'components/AppIcon';
 import { CardAvatar, CardIdentity, CardStats, MatchRing, RingAvatar, SkillsRow, StatusBadge } from './CandidateCardParts';
 import styles from '../styles/dashboard.module.scss';

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useClerk } from '@clerk/react';
 import { formatDistanceToNow } from 'date-fns';
 import Icon from 'components/AppIcon';

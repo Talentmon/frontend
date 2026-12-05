@@ -1,4 +1,3 @@
-import React from 'react';
 import { shortDate } from 'utils/formatDate';
 
 // The rates' source, named wherever its rates are used. ExchangeRate-API's

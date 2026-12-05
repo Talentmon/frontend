@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import { useRef } from 'react';
 import CandidateCard from './CandidateCard';
 import Icon from 'components/AppIcon';
 import styles from '../styles/dashboard.module.scss';

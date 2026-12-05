@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Icon from 'components/AppIcon';
 import StarInput from './StarInput';
 import Stars from './Stars';

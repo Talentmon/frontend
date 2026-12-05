@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import SalaryViewMenu from '../candidate-search-dashboard/components/SalaryViewMenu';
 import ds from '../candidate-search-dashboard/styles/dashboard.module.scss';
 import bm from '../bookmarked-candidates/styles/bookmarked.module.scss';

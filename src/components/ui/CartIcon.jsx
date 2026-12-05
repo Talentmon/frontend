@@ -1,4 +1,3 @@
-import React from 'react';
 
 /**
  * Talentmon's shopping cart, sized and coloured like a lucide icon. AppIcon

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Icon from 'components/AppIcon';
 import BookmarkedCandidateCard from './BookmarkedCandidateCard';
 import styles from '../styles/bookmarked.module.scss';

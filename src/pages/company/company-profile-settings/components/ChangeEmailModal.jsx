@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useReverification, useUser } from '@clerk/react';
 import { isReverificationCancelledError } from '@clerk/react/errors';
 import Icon from 'components/AppIcon';

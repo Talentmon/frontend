@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Icon from 'components/AppIcon';
 import Popover, { CheckBox } from '../bookmarked-candidates/components/Popover';

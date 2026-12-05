@@ -1,4 +1,3 @@
-import React from 'react';
 import SectionShell from './SectionShell';
 import RichTextEditor from './RichTextEditor';
 import { I } from './icons';

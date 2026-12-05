@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback, useEffect } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import Icon from 'components/AppIcon';
 import Select from 'components/ui/Select';
 import Stars from './components/Stars';

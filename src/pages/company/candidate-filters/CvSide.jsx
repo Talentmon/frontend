@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import cf from './candidateFilters.module.scss';
 import { getAppScroller } from 'components/ui/appScroll';
 

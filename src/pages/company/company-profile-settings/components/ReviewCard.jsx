@@ -1,4 +1,3 @@
-import React from 'react';
 import Icon from 'components/AppIcon';
 import Stars from '../../../candidate/company-details/Stars';
 import styles from '../styles/company.module.scss';

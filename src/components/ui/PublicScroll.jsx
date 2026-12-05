@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { APP_SCROLL_ID, getAppScroller, scrollBehavior, scrollPageToTop, scrollToSection } from './appScroll';
 import PublicBackToTop from './PublicBackToTop';
 import '../../styles/publicScroll.scss';

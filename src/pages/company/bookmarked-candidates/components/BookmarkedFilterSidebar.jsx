@@ -1,4 +1,3 @@
-import React from 'react';
 import CandidateFilterSidebar from '../../candidate-filters/CandidateFilterSidebar';
 
 /**

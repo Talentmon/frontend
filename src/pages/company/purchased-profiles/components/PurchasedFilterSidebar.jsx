@@ -1,4 +1,3 @@
-import React from 'react';
 import Select from 'components/ui/Select';
 import { Checkbox } from 'components/ui/Checkbox';
 import CandidateFilterSidebar from '../../candidate-filters/CandidateFilterSidebar';

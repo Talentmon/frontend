@@ -1,4 +1,3 @@
-import React from 'react';
 import { Link } from 'react-router';
 import { homePathFor, useCurrentUser } from 'lib/CurrentUserContext';
 import PublicNavMenu from 'components/ui/PublicNavMenu';

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from 'components/AppIcon';
 import { catalogSkillName, skillSuggestions } from 'utils/skillMatch';
 import SectionShell from './SectionShell';

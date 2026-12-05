@@ -1,4 +1,3 @@
-import React from 'react';
 import Icon from 'components/AppIcon';
 import Select from 'components/ui/Select';
 import { SALARY_BASIS_OPTIONS, SALARY_PERIOD_OPTIONS, basisWord, periodWord } from 'lib/salaryView';

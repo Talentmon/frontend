@@ -1,4 +1,3 @@
-import React from 'react';
 import { OG_IMAGE, SITE_NAME, SITE_URL } from 'utils/seo';
 
 /**

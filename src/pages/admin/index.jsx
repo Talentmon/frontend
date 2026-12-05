@@ -127,7 +127,7 @@ const AdminPanel = () => {
   const maxPackageRevenue = Math.max(...salesByPackage.map((p) => p.revenueCents), 1);
   const topPackage = salesByPackage[0];
   const topPackageSharePercent = topPackage && purchases
-    ? Math.round((topPackage.revenueCents / salesByPackage.reduce((a, p) => a + p.revenueCents, 0 || 1)) * 100)
+    ? Math.round((topPackage.revenueCents / (salesByPackage.reduce((a, p) => a + p.revenueCents, 0) || 1)) * 100)
     : 0;
 
   const runway = burn?.runwayDistribution;

@@ -9,6 +9,7 @@ const KEY_POINTS = [
   'Anyone on a company’s team can buy credits for it, and the company is responsible for those purchases.',
   'Payments are handled by Paddle, our Merchant of Record, including invoices and VAT.',
   'Unlocked candidate data is for your own recruiting only: no scraping, reselling or sharing outside your organization.',
+  'By unlocking a candidate, a company agrees that this candidate may rate and review it.',
   "Candidates own their profiles and their reviews of companies. A company can't edit or remove reviews.",
   'You can delete your account at any time. Unused credits are forfeited when a company account is deleted.',
 ];
@@ -17,7 +18,7 @@ const TermsOfService = () => (
   <LegalLayout
     title="Terms of Service"
     subtitle="The rules for using Talentmon, for companies and candidates alike."
-    updated="November 2026"
+    updated="December 2026"
     keyPoints={KEY_POINTS}
   >
     <p>
@@ -129,10 +130,12 @@ const TermsOfService = () => (
 
     <h2>9. Company reviews</h2>
     <p>
-      Candidates can rate and review the companies they've been in contact with through the Service. Reviews
-      belong to the candidates who wrote them: a company can't edit or remove them, and they are not removed
-      when a company deletes its account. If the same company registers again, its earlier reviews may be
-      linked to the new account.
+      By unlocking a candidate's profile, a company agrees that this candidate may rate and review it on
+      the Service: the hiring process, communication, culture, benefits, whether the salary minimum was
+      respected, and whether they would recommend the company. Ratings and reviews appear on the company's
+      profile on the Service. Reviews belong to the candidates who wrote them: a company can't edit or
+      remove them, and they are not removed when a company deletes its account. If the same company
+      registers again, its earlier reviews may be linked to the new account.
     </p>
 
     <h2>10. Suggestions</h2>

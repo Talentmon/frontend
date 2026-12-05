@@ -194,8 +194,7 @@
   padding: 0.5rem;
 }
 
-// No hover background: it was hover:bg-destructive/10, which Tailwind never generated
-// (the colour is a CSS variable, so it couldn't take the /10).
+// Hover = a light tint of its red (--color-destructive #EF4444), like the candidate menu's Sign out.
 .ui-profile__signout {
   display: flex;
   width: 100%;
@@ -212,6 +211,10 @@
   & > :not([hidden]) ~ :not([hidden]) {
     margin-right: 0;
     margin-left: 0.75rem;
+  }
+
+  &:hover {
+    background-color: rgba(239, 68, 68, 0.08);
   }
 }
 

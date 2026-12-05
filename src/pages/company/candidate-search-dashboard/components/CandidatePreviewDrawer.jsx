@@ -182,7 +182,7 @@ const CandidatePreviewDrawer = ({
                 </div>
                 <div className={styles.role}>
                   {/* "9 yrs" never splits over two lines (a no-break space). */}
-                  {[candidate?.position, candidate?.experience && `${candidate?.experience} yrs`]?.filter(Boolean)?.join(' · ')}
+                  {[candidate?.position, candidate?.experience && `${candidate?.experience}\u00A0yrs`]?.filter(Boolean)?.join(' · ')}
                 </div>
                 <div className={styles.loc}>
                   <Icon name="MapPin" size={14} />

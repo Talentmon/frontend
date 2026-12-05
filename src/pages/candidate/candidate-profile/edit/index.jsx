@@ -117,6 +117,7 @@ const CandidateProfileEdit = () => {
       return;
     }
     saveProfile(user?.id, state);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- saves on every change of the CV; the user stays the same
   }, [state]);
 
   // ---------- TOAST / UNDO ----------

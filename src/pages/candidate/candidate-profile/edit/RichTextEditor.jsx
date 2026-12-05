@@ -44,7 +44,6 @@ const RichTextEditor = ({ html, placeholder, onChange }) => {
     ed.focus();
     try {
       if (cmd === 'createLink') {
-        // eslint-disable-next-line no-alert
         const url = window.prompt('Enter URL:', 'https://');
         if (url) document.execCommand('createLink', false, url);
       } else {

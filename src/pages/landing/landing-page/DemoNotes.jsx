@@ -118,6 +118,7 @@ const DemoNotes = ({ notes, setNotes, isOpen, onClose }) => {
     setEditingId(null);
     setConfirmingId(null);
     reset();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the notes open or close; reset is new every render
   }, [isOpen]);
 
   const handleAdd = () => {

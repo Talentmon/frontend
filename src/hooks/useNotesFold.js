@@ -136,6 +136,7 @@ const useNotesFold = ({ listRef, count, visible = 2, windowCount = 0 }) => {
     el.style.overflow = 'hidden';
     el.scrollTop = el.scrollHeight;
     open(el);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the list opens or its length changes, not on every render
   }, [allShown, count]);
 
   const toggle = () => {

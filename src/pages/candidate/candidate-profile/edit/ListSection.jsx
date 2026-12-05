@@ -103,7 +103,7 @@ const TabbedTextGroup = ({ tabs, entry, activeKey, onTabChange, onChange }) => {
   );
 };
 
-const EntryRow = ({ sec, schema, entry, editingId, setEditingId, onUpdateEntry, onToggleVisible, onDeleteEntry, dragHandlers, dragClassName }) => {
+const EntryRow = ({ schema, entry, editingId, setEditingId, onUpdateEntry, onToggleVisible, onDeleteEntry, dragHandlers, dragClassName }) => {
   const isEditing = editingId === entry.id;
   const sm = schema.summary(entry);
   const firstFieldRef = useRef(null);

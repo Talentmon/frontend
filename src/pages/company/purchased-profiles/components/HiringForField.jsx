@@ -76,6 +76,7 @@ const HiringForField = ({ id, value = '', suggestions = [], onSave, size = 'card
       window.removeEventListener('scroll', follow, true);
       window.removeEventListener('resize', follow);
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- listeners for the open panel; placement is new every render
   }, [isOpen]);
 
   const open = () => {

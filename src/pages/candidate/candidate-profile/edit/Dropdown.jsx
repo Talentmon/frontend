@@ -55,7 +55,6 @@ const Dropdown = forwardRef(({
   useEffect(() => {
     if (isOpen) setActiveValue(value || null);
     else setQuery('');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, value]);
 
   // The search box takes the cursor as soon as the list is on screen.

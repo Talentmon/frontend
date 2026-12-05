@@ -31,7 +31,7 @@ const CHANGE_EVENT = 'salary-view:change';
 let cachedRaw;
 let cachedValue = null;
 const readStored = () => {
-  let raw = null;
+  let raw;
   try {
     raw = window.sessionStorage.getItem(STORAGE_KEY);
   } catch {

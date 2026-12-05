@@ -128,7 +128,7 @@ const CandidateFilterBar = ({
   const [salaryView] = useSalaryView();
   const fields = [
     ...leadFields({ onRadioPicked }),
-    ...commonFields({ filters, onFiltersChange, opts, idPrefix, onRadioPicked, salaryView })
+    ...commonFields({ filters, onFiltersChange, opts, idPrefix, salaryView })
   ].filter((field) => field.pill);
   const shown = fields.slice(0, visibleCount);
   const more = fields.slice(visibleCount);

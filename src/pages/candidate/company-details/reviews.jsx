@@ -91,7 +91,6 @@ const CompanyDetailsReviews = () => {
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [companyId, company, dept, minRating, wage, page]);
 
   const updateFilter = (setter) => (value) => {

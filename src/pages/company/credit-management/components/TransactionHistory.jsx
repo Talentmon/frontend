@@ -96,6 +96,7 @@ const TransactionHistory = ({ balance }) => {
       .catch(() => {})
       .finally(() => { if (!stale) setLoading(false); });
     return () => { stale = true; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- query is built from filterType and sortBy
   }, [filterType, sortBy]);
 
   const loadMore = () => {

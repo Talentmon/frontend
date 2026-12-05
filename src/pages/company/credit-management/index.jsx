@@ -107,6 +107,7 @@ const CreditManagement = () => {
     const onKeyDown = (e) => { if (e.key === 'Escape') handleCloseModal(); };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- handleCloseModal only reads busy, which is listed
   }, [showPurchaseModal, busy]);
 
   const renderTabContent = () => {

@@ -180,6 +180,7 @@ const Select = React.forwardRef(({
             document.removeEventListener("mousedown", handleOutsideClick);
             window.removeEventListener("ui-select-open", handleOtherSelectOpen);
         };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- re-subscribes when the menu opens; closeDropdown is new every render
     }, [isOpen, instanceId]);
 
     // A searchable list takes the cursor as soon as it's on screen.

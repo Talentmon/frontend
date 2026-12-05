@@ -2,7 +2,6 @@ import React, { useState, useRef, useCallback, useEffect } from 'react';
 import Icon from 'components/AppIcon';
 import Select from 'components/ui/Select';
 import Stars from './components/Stars';
-import StarInput from './components/StarInput';
 import RatingModal from './components/RatingModal';
 import Toast from './components/Toast';
 import { CATS, calcOverall, fmtDate } from './utils';

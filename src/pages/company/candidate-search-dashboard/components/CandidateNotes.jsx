@@ -242,6 +242,7 @@ const CardNotes = ({
     setEditingId(null);
     setConfirmingId(null);
     foldNotes();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the notes open or close; foldNotes is new every render
   }, [isOpen]);
 
   const handleAdd = async () => {

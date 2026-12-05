@@ -376,8 +376,8 @@ const BookmarkedCandidatesPage = () => {
       const fromIndex = list?.findIndex((c) => c?.id === draggedId);
       const toIndex = list?.findIndex((c) => c?.id === targetId);
       if (fromIndex === -1 || toIndex === -1) return prev;
-      const [moved] = list?.splice(fromIndex, 1);
-      list?.splice(toIndex, 0, moved);
+      const [moved] = list.splice(fromIndex, 1);
+      list.splice(toIndex, 0, moved);
       return list.map((c, index) => ({ ...c, sortIndex: index }));
     });
     setHasReordered(true);

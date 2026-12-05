@@ -87,10 +87,9 @@ const namesWithPicked = (names, picked) => [...names, ...picked.filter((name) =>
  * or a small form, as Bookmarked has always had) and a sidebar body (Search's
  * fields), plus its chips, count, summary and what clearing it sets. A filter
  * no candidate has data for is left out (`available`).
- * `onRadioPicked(key)` closes the pill after a one-pick list. `salaryView` is
- * the net/gross, month/year view the salary range is typed in.
+ * `salaryView` is the net/gross, month/year view the salary range is typed in.
  */
-export function commonFields({ filters: f, onFiltersChange, opts, idPrefix, onRadioPicked = () => {}, salaryView }) {
+export function commonFields({ filters: f, onFiltersChange, opts, idPrefix, salaryView }) {
   const set = (key, value) => onFiltersChange({ ...f, [key]: value });
   const fid = (name) => `${idPrefix}-${name}`;
   const chip = (key, label, onRemove) => ({ key, label, onRemove });
@@ -286,7 +285,7 @@ export function commonFields({ filters: f, onFiltersChange, opts, idPrefix, onRa
   const languagesToggle = f.languages.length >= 2 && (
     <SkillsMatchToggle value={f.languagesMatch} onChange={(value) => set('languagesMatch', value)} {...LANGUAGE_MATCH} />
   );
-  const languageField = (hideLabel) => (
+  const languageField = () => (
     <LanguageLevelFilter
       id={fid('languages')}
       names={namesWithPicked(opts.languages, f.languages.map((entry) => entry.name))}
@@ -319,7 +318,7 @@ export function commonFields({ filters: f, onFiltersChange, opts, idPrefix, onRa
     side: (hideLabel) => (
       <>
         <SideField id={fid('languages')} label="Languages" hideLabel={hideLabel}>
-          {languageField(hideLabel)}
+          {languageField()}
         </SideField>
         {languagesToggle}
       </>

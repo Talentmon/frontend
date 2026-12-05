@@ -1,6 +1,5 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router';
-import { loadProfile } from '../../pages/candidate/candidate-profile/profileStore';
 import CandidateUserDropdown from './CandidateUserDropdown';
 import CandidateNotifications from './CandidateNotifications';
 import '../../styles/candidateHeader.scss';

@@ -12,6 +12,7 @@ const Toast = ({ msg, actionLabel, onAction, onDismiss }) => {
       setTimeout(() => onDismiss?.(), 300);
     }, 4500);
     return () => clearTimeout(t);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- one timer per message; onDismiss is new every render
   }, [msg]);
 
   const handleAction = () => {

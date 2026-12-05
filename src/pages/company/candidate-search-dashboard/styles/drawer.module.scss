@@ -743,6 +743,7 @@ $phone-max: 767px;
 }
 
 .bookmarkBtn {
+  position: relative; // the saved state's red X (UnsaveMark) sits on its corner
   width: 44px;
   height: 44px;
   border-radius: $r-sm;

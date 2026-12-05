@@ -48,6 +48,16 @@ const MatchDial = ({ score }) => (
   </div>
 );
 
+/**
+ * On a saved candidate's bookmark button: the small round red X its hover shows
+ * (a click removes the bookmark; the button's own label says so). Card and CV preview.
+ */
+export const UnsaveMark = () => (
+  <span className={styles.scUnsave} aria-hidden="true">
+    <Icon name="X" size={11} strokeWidth={3} />
+  </span>
+);
+
 /** Grid card's match score: the ring with "MATCH" under it. */
 export const MatchRing = ({ score }) => (
   <div className={styles.scRing}>

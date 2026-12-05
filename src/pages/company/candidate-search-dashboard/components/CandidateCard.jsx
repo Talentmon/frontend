@@ -1,6 +1,6 @@
 import { forwardRef, useEffect, useRef } from 'react';
 import Icon from 'components/AppIcon';
-import { CardAvatar, CardIdentity, CardStats, MatchRing, RingAvatar, SkillsRow, StatusBadge } from './CandidateCardParts';
+import { CardAvatar, CardIdentity, CardStats, MatchRing, RingAvatar, SkillsRow, StatusBadge, UnsaveMark } from './CandidateCardParts';
 import styles from '../styles/dashboard.module.scss';
 
 // Resting the pointer this long on a card starts loading its CV, so Preview opens on it at once.
@@ -104,6 +104,7 @@ const CandidateCard = forwardRef(({
             <button onClick={handleBookmarkClick} className={`${styles.scTextBtn} ${styles.scSaveBtn} ${isBookmarked ? styles.on : ''}`} title={bookmarkLabel}>
               <Icon name="Bookmark" size={19} style={isBookmarked ? { fill: 'currentColor' } : undefined} />
               {isBookmarked ? 'Saved' : 'Save'}
+              {isBookmarked && <UnsaveMark />}
             </button>
             {renderPrimaryButton()}
           </div>
@@ -148,6 +149,7 @@ const CandidateCard = forwardRef(({
           title={bookmarkLabel}
         >
           <Icon name="Bookmark" size={18} style={isBookmarked ? { fill: 'currentColor' } : undefined} />
+          {isBookmarked && <UnsaveMark />}
         </button>
       </div>
     </div>

@@ -9,6 +9,7 @@ import {
 } from '../utils/cvHelpers';
 import { basisWord, formatSalaryAmount, periodWord, salaryForView, useSalaryView } from 'lib/salaryView';
 import styles from '../styles/drawer.module.scss';
+import { UnsaveMark } from './CandidateCardParts';
 
 // "Apr 2021" — dates are stored as the 1st of the month at UTC midnight.
 const monthYear = (iso) =>
@@ -366,8 +367,10 @@ const CandidatePreviewDrawer = ({
                 className={`${styles.bookmarkBtn} ${isBookmarked ? styles.on : ''}`}
                 onClick={() => onBookmark(candidate?.id)}
                 aria-label={isBookmarked ? 'Remove from bookmarks' : 'Bookmark candidate'}
+                title={isBookmarked ? 'Remove from bookmarks' : 'Bookmark candidate'}
               >
                 <Icon name="Bookmark" size={18} style={isBookmarked ? { fill: 'currentColor' } : undefined} />
+                {isBookmarked && <UnsaveMark />}
               </button>
             )}
             {isRevealed ? (

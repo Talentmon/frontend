@@ -53,6 +53,16 @@ const FILTER_GROUPS = [
   { name: 'Status & preferences', text: 'Actively searching or open to offers, job type, work mode, notice period, relocation and business travel' },
 ];
 
+// What counts toward Match (backend candidate-search/match-score.ts), in the order the Filter settings card lists them.
+const MATCH_PARTS = [
+  { name: 'Position', text: '100% when it is the candidate’s headline or current job. If only an earlier job had it, 50%, and more of their jobs with it raise that: 2 of 3 jobs make 75%.' },
+  { name: 'Skills', text: 'The share of the skills you picked that the candidate has: 2 of 3 make 67%. Up to 10 picks count, so with a whole category selected, 8 of them already make 80%. With Match all, everyone found has them all.' },
+  { name: 'Languages', text: 'The share of the languages you picked that the candidate speaks at one of the levels you ticked.' },
+  { name: 'Certifications', text: 'The share of the certificates you picked that the candidate has. Family and issuer only narrow the list, so they don’t count.' },
+  { name: 'Salary', text: 'Only when Filter settings says which end of your range ranks higher: that end counts 100%, the other 50%, and in between in proportion. Otherwise salary only filters.' },
+  { name: 'Years of experience', text: 'The same as salary, with More is better or Fewer is better.' },
+];
+
 const PIPELINE = [
   { label: 'New', tone: 'sNew' },
   { label: 'Contacted', tone: 'sContacted' },
@@ -470,19 +480,101 @@ const CompanyHelp = () => {
                 ))}
               </div>
 
+              <div className={styles.subTitle}>How the filters work</div>
+              <div className={styles.prose}>
+                <ul className={styles.bullets}>
+                  <li>
+                    Nothing is searched until you click <b>Apply filters</b> at the bottom of the filters (or press
+                    Enter in Position, City or a salary field), so you can set several at once. <b>Clear all</b>, a
+                    saved filter and taking off the last filter search straight away.
+                  </li>
+                  <li>Everyone in the results passes every filter you set. An empty filter doesn't narrow anything.</li>
+                  <li>
+                    With two or more skills, languages or certificates picked, choose <b>Match any</b> (at least one of
+                    them) or <b>Match all</b> (every one).
+                  </li>
+                  <li>
+                    <b>Skill category</b>, <b>certification family</b> and <b>issuing organization</b> don't filter on
+                    their own: they narrow the list you pick from, and <b>Select all</b> then picks everything in it. If
+                    you apply one of them with nothing picked, the list is marked: pick something, use Select all, or
+                    clear it.
+                  </li>
+                  <li>
+                    <b>City</b> takes several cities, any of them. It suggests the cities where candidates live, in the
+                    countries you picked.
+                  </li>
+                  <li>
+                    Position and skills match whole words, so "Java" doesn't find "JavaScript". The position is looked
+                    for in the candidate's headline and job titles, skills in their skills, their jobs and the
+                    descriptions. Anything a candidate hides from their CV doesn't count.
+                  </li>
+                </ul>
+              </div>
+
               <Callout tone="tip" icon="Save" title="Save your filters">
                 Found a combination that works? Click <b>Save filter</b> at the bottom of the filters and give it a
                 name. It appears under <b>Your filters</b> at the top, and one click runs it again. Adjust it and click{' '}
                 <b>Update filter</b>, or remove it with the bin icon.
               </Callout>
+              <div className={styles.subTitle}>Match: the best fits first</div>
               <div className={styles.prose}>
                 <p>
-                  Results come <b>best match first</b>: how much of what you filtered for each candidate has (whether
-                  a lower or a higher salary and more or fewer years rank higher is set in <b>Filter settings</b>).
-                  Use <b>Sort</b> to order them by newest,
-                  experience or salary instead, and switch between grid and list view with the buttons next to it.
+                  Filters decide <b>who</b> you see, Match decides the <b>order</b>. Results come <b>best match
+                  first</b>, and the ring on each card shows the candidate's Match: how much of what you searched for
+                  they have. 100% means everything you asked for. With the same Match, the newest come first.
                 </p>
               </div>
+              <Figure
+                src="/help/search-match.webp"
+                alt="Search for Frontend Developer with React, TypeScript and Jest: three cards with 100%, 83% and 75% Match"
+                caption="Frontend Developer with React, TypeScript and Jest. The first candidate has it all, the second 2 of the 3 skills, the third the position only from an earlier job."
+                onZoom={setZoomed}
+              />
+              <div className={styles.filterGrid}>
+                {MATCH_PARTS.map((part) => (
+                  <div key={part.name} className={styles.filterRow}>
+                    <b>{part.name}</b>
+                    <span>{part.text}</span>
+                  </div>
+                ))}
+              </div>
+              <div className={styles.prose}>
+                <p>
+                  Each part your search uses counts the same, and Match is their average: all your skills (100%) and 1
+                  of 2 languages (50%) make 75%. Industry, location, education, status and preferences don't count
+                  toward Match, they only decide who is shown. When a search uses nothing that counts, there is no ring
+                  and the newest come first.
+                </p>
+                <p>
+                  Use <b>Sort</b> to order the results by newest, experience or salary instead, and switch between grid
+                  and list view with the buttons next to it. <b>Bookmarked</b> shows the Match a candidate had when you
+                  saved them; Purchased doesn't show Match.
+                </p>
+              </div>
+
+              <div className={styles.subTitle}>Which salaries and years rank higher</div>
+              <div className={styles.prose}>
+                <p>
+                  Whether a lower or a higher salary, and more or fewer years of experience, should come first depends
+                  on the role, so your company chooses it in <b>Company profile settings → Filter settings</b>, in the{' '}
+                  <b>Match</b> card:
+                </p>
+                <ul className={styles.bullets}>
+                  <li><b>Salary</b>: Lower is better, Higher is better, or No preference.</li>
+                  <li><b>Years of experience</b>: More is better, Fewer is better, or No preference.</li>
+                  <li>With No preference, that range only filters and doesn't change Match.</li>
+                  <li>
+                    The choice holds for everyone's searches in your company. Only the account owner can change it, with
+                    Save at the bottom of the page.
+                  </li>
+                </ul>
+              </div>
+              <Figure
+                src="/help/filter-settings-match.webp"
+                alt="The Match card in Filter settings: what counts toward Match and the salary and years choices"
+                caption="Filter settings → Match. Here a lower salary and more years rank higher."
+                onZoom={setZoomed}
+              />
 
               <div className={styles.subTitle}>Salaries</div>
               <div className={styles.prose}>

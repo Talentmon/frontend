@@ -8,7 +8,7 @@
 // It logs in as a test company and replaces the candidate, bookmark, purchase
 // and balance responses with the made-up people below, so every picture shows
 // the same fake data. All non-GET requests are blocked, so nothing is saved to
-// the database. "Match" (facts and the cards' ring) is hidden until real matching exists.
+// the database. A search with skills picked answers with MATCH_SEARCH, whose cards show a Match ring.
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -243,7 +243,42 @@ const SEARCH = [
   }),
 ];
 
+// What Search finds for the saved filter "Frontend · React" (Frontend Developer; React, TypeScript, Jest),
+// best match first, with the Match the backend would give (position and skills, equal parts):
+// a1 has the position as headline and all 3 skills → 100%; m1 has it as headline and 2 of 3 skills → 83%;
+// m2 had it only as an older job (50%) and has all 3 skills → 75%.
+const MATCH_SEARCH = [
+  { ...SEARCH[0], match: 100 },
+  {
+    ...candidate({
+      key: 'm1', role: 'Frontend Developer', years: 4, city: 'Leeds', status: 'OPEN', mode: 'REMOTE', salary: 2700, notice: '2w',
+      skills: ['React', 'TypeScript', 'Vue', 'Tailwind CSS', 'Figma'],
+      summary: 'Frontend developer who enjoys turning designs into fast, tidy interfaces. Maintains a React component library and the checkout flow of a busy online shop.',
+      jobs: [
+        { role: 'Frontend Developer', company: 'Cartwheel', from: 2022, text: 'Checkout flow and the shared React components.' },
+        { role: 'Junior Web Developer', company: 'Studio Nine', from: 2020, to: 2022, text: 'Landing pages and email templates.' },
+      ],
+      degree: 'BSc Computer Science', school: 'University of Novi Sad', gradYear: 2020,
+    }),
+    match: 83,
+  },
+  {
+    ...candidate({
+      key: 'm2', role: 'Full-stack Developer', years: 6, city: 'Manchester', status: 'ACTIVE', mode: 'HYBRID', salary: 3400, notice: '1m',
+      skills: ['React', 'TypeScript', 'Jest', 'Node.js', 'PostgreSQL'],
+      summary: 'Full-stack developer with a frontend start: four years building React apps before moving on to APIs and databases. Writes tests first.',
+      jobs: [
+        { role: 'Full-stack Developer', company: 'Ledgerly', from: 2022, text: 'Billing APIs and the React dashboard on top of them.' },
+        { role: 'Frontend Developer', company: 'Brightline Agency', from: 2018, to: 2022, text: 'React dashboards for fintech clients.' },
+      ],
+      degree: 'BSc Software Engineering', school: 'University of Belgrade', gradYear: 2018,
+    }),
+    match: 75,
+  },
+];
+
 const SAVED_FILTERS = [
+  { id: 'help-sf-0', name: 'Frontend · React', filters: { position: 'Frontend Developer', skills: ['React', 'TypeScript', 'Jest'] }, createdAt: daysAgo(30), updatedAt: daysAgo(30) },
   { id: 'help-sf-1', name: 'Senior React · London', filters: { position: 'Frontend Developer', location: 'London', experience: '5-10' }, createdAt: daysAgo(20), updatedAt: daysAgo(20) },
   { id: 'help-sf-2', name: 'Remote designers', filters: { position: 'Designer', status: 'OPEN' }, createdAt: daysAgo(9), updatedAt: daysAgo(9) },
 ];
@@ -416,7 +451,11 @@ const NEW_COMPANY = {
 };
 
 const BASE_OVERRIDES = {
-  'candidates/search': () => ({ items: SEARCH, total: SEARCH.length, page: 1, limit: 20, totalPages: 1 }),
+  // A search with skills picked is the saved filter "Frontend · React"; anything else, the plain list.
+  'candidates/search': (real, url) => {
+    const items = JSON.parse(url.searchParams.get('filters') || '{}').skills?.length ? MATCH_SEARCH : SEARCH;
+    return { items, total: items.length, page: 1, limit: 20, totalPages: 1 };
+  },
   'companies/me/bookmarks': () => BOOKMARKS,
   'companies/me/bookmarks/limit': () => ({ limit: 10, count: BOOKMARKS.length, personalLimit: 0, personalUsed: 0, overflowDeadline: null }),
   'companies/me/purchases': () => PURCHASES,
@@ -468,23 +507,7 @@ async function installApiMock(page) {
     if (!override) return route.continue();
     const response = await route.fetch();
     const real = await response.json().catch(() => null);
-    return route.fulfill({ response, json: override(real) });
-  });
-}
-
-// "Match" is a placeholder score for now, so it stays out of the guide.
-async function hideMatch(page) {
-  await page.addInitScript(() => {
-    const hide = () => {
-      // The grid cards' match ring.
-      document.querySelectorAll('[class*="_scRing_"]').forEach((el) => { el.style.display = 'none'; });
-      document.querySelectorAll('[class*="factK"]').forEach((el) => {
-        if (el.textContent.trim().toLowerCase() !== 'match') return;
-        const fact = el.closest('[class*="_fact_"]') || el.parentElement;
-        if (fact) fact.style.display = 'none';
-      });
-    };
-    new MutationObserver(hide).observe(document, { subtree: true, childList: true });
+    return route.fulfill({ response, json: override(real, new URL(req.url())) });
   });
 }
 
@@ -651,6 +674,55 @@ async function shotSearch(page) {
   await modal.locator('button', { hasText: 'Cancel' }).click();
 }
 
+async function shotSearchMatch(page) {
+  console.log('search-match');
+  await open(page, '/candidate-search-dashboard', 'text=Senior Frontend Developer');
+  await page.locator('button', { hasText: 'Frontend · React' }).first().click();
+  await page.waitForSelector('[class*="_scRing_"]');
+  // Basic search (folded, it still shows its Position), Salary and Experience & education folded,
+  // so the picked skills show.
+  for (const id of ['basic', 'salary', 'experience']) {
+    const toggle = page.locator(`#filter-group-toggle-${id}[aria-expanded="true"]`);
+    if (await toggle.count()) await toggle.click();
+  }
+  // The clicks scroll the page (it scrolls in #app-scroll, not the window); back to the results bar.
+  await page.evaluate(() => {
+    document.getElementById('app-scroll')?.scrollTo(0, 0);
+    // The filters' own scroll: start at Basic search, whose summary shows the position.
+    const head = document.getElementById('filter-group-toggle-basic');
+    const body = head?.closest('[class*="filtersBody"]');
+    if (body) body.scrollTop += head.getBoundingClientRect().top - body.getBoundingClientRect().top - 12;
+  });
+  await page.mouse.move(0, 0);
+  await settle(page, 900);
+  await save(await page.screenshot(), 'search-match');
+}
+
+// Filter settings → Match, with a direction picked for salary (lower is better) and years (more is better).
+async function shotFilterSettings(page) {
+  console.log('filter-settings-match');
+  activeOverrides = {
+    ...BASE_OVERRIDES,
+    'companies/me': (real) => ({ ...real, matchSalaryPreference: 'LOWER', matchExperiencePreference: 'HIGHER' }),
+  };
+  await open(page, '/company-profile-settings', 'text=Company profile settings');
+  await page.locator('nav[class*="sidenav"] button', { hasText: 'Filter settings' }).click();
+  await page.waitForSelector('text=How Search ranks the candidates your filters find.');
+  await settle(page, 1200);
+  const card = page.locator('main [class*="_card_"]').filter({ hasText: 'How Search ranks the candidates your filters find.' }).last();
+  // The page head stays on top while the page scrolls: put the card just under it, all of it in view.
+  await withTallWindow(page, async () => {
+    await card.evaluate((el) => {
+      const head = document.querySelector('main h1')?.closest('div[class*="_head_"]');
+      const below = head ? head.getBoundingClientRect().bottom : 0;
+      document.getElementById('app-scroll').scrollTop += el.getBoundingClientRect().top - below - 16;
+    });
+    await settle(page, 400);
+    await save(await card.screenshot(), 'filter-settings-match');
+  });
+  activeOverrides = BASE_OVERRIDES;
+}
+
 async function shotBookmarks(page) {
   console.log('bookmarks');
   await open(page, '/bookmarked-candidates', 'text=Senior Frontend Developer');
@@ -735,7 +807,6 @@ const errors = [];
 page.on('pageerror', (err) => errors.push(String(err)));
 
 await login(page);
-await hideMatch(page);
 await installApiMock(page);
 
 const SHOTS = {
@@ -744,6 +815,8 @@ const SHOTS = {
   payment: shotPaymentMethods,
   alert: shotLowBalanceAlert,
   search: shotSearch,
+  match: shotSearchMatch,
+  filters: shotFilterSettings,
   bookmarks: shotBookmarks,
   purchased: shotPurchased,
   team: (p) => shotSettingsTab(p, 'Team', 'Invite a teammate', 'team'),

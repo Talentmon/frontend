@@ -13,42 +13,23 @@ export function createReview(payload) {
 export function updateReview(id, payload) {
   return apiClient.put(`/candidates/me/reviews/${id}`, payload).then((r) => r.data);
 }
+/** Deletes the review; `availableAgainFrom` says when it can be posted again. */
 export function deleteReview(id) {
   return apiClient.delete(`/candidates/me/reviews/${id}`).then((r) => r.data);
 }
-
-const isoDate = (d) => (d ? new Date(d)?.toISOString()?.slice(0, 10) : '');
-
-export function ratedToFrontend(row) {
-  return {
-    id: row.id,
-    companyId: row.companyId,
-    company: row.company,
-    industry: row.industry,
-    city: row.city,
-    color: companyVisual(row.companyId, row.company)?.color,
-    role: row.role,
-    date: isoDate(row.date),
-    recommend: row.recommend,
-    minPay: row.minPay,
-    review: row.review,
-    cats: row.cats,
-    pub: row.pub,
-  };
+/** "Did <company> contact you?" — No. Returns the updated "To rate" entry. */
+export function markNotContacted(companyId) {
+  return apiClient.post('/candidates/me/reviews/not-contacted', { companyId }).then((r) => r.data);
+}
+/** The one answer to the company's reply. */
+export function addRejoinder(id, text) {
+  return apiClient.post(`/candidates/me/reviews/${id}/rejoinder`, { text }).then((r) => r.data);
 }
 
-export function pendingToFrontend(row) {
-  return {
-    id: row.id,
-    companyId: row.companyId,
-    company: row.company,
-    industry: row.industry,
-    city: row.city,
-    color: companyVisual(row.companyId, row.company)?.color,
-    role: row.role,
-    pub: row.pub,
-  };
-}
+const withVisual = (row) => ({ ...row, color: companyVisual(row.companyId, row.company)?.color });
+
+export const ratedToFrontend = withVisual;
+export const pendingToFrontend = withVisual;
 
 export function ratingFormToPayload({ companyId, cats, minPay, recommend, review }) {
   return {
@@ -56,9 +37,16 @@ export function ratingFormToPayload({ companyId, cats, minPay, recommend, review
     ratingProcess: cats.process,
     ratingComms: cats.comms,
     ratingCulture: cats.culture,
-    ratingBenefits: cats.benefits,
+    // Optional: left out (null) when they never told the candidate about benefits.
+    ratingBenefits: cats.benefits || null,
     minWageRespected: minPay,
     recommend,
-    comment: review || undefined,
+    comment: review?.trim() || null,
   };
 }
+
+/** The backend's message, or a fallback. */
+export const errorText = (err, fallback) => {
+  const message = err?.response?.data?.message;
+  return (Array.isArray(message) ? message[0] : message) || fallback;
+};

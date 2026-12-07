@@ -2,38 +2,18 @@ import { useState, useRef, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { useClerk } from '@clerk/react';
 import Icon from '../AppIcon';
-import { useCurrentUser } from '../../lib/CurrentUserContext';
 import { HEADER_FOCUS, headerTray } from './headerStyles';
 
-const UserProfileDropdown = () => {
+/**
+ * The profile button at the right of the bar and its menu (company and candidate).
+ * `items`: [{ name, path, icon, description }]; a path may carry a query (?tab=help).
+ */
+const UserProfileDropdown = ({ initials = '', name = '', email, items = [] }) => {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
   const location = useLocation();
   const navigate = useNavigate();
   const { signOut } = useClerk();
-  const { company } = useCurrentUser();
-  const companyName = company?.name || '';
-
-  const menuItems = [
-    {
-      name: 'Company Profile',
-      path: '/company-profile-settings',
-      icon: 'Building2',
-      description: 'Manage company settings'
-    },
-    {
-      name: 'Help & Support',
-      path: '/help',
-      icon: 'HelpCircle',
-      description: 'Get assistance'
-    },
-    {
-      name: 'Your suggestions',
-      path: '/suggestions',
-      icon: 'Lightbulb',
-      description: 'Bring Talentmon closer to your needs'
-    }
-  ];
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -48,7 +28,7 @@ const UserProfileDropdown = () => {
     };
   }, []);
 
-  // The header stays mounted between company pages, so a page change closes the menu.
+  // The header stays mounted between the section's pages, so a page change closes the menu.
   useEffect(() => { setIsOpen(false); }, [location.pathname]);
 
   const handleToggle = () => {
@@ -66,9 +46,11 @@ const UserProfileDropdown = () => {
     navigate(path);
   };
 
-  const isActivePath = (path) => {
-    return location.pathname === path;
-  };
+  // An item whose path and query both match wins (Help on /candidate-settings?tab=help);
+  // otherwise the item for the page itself, whatever its query.
+  const here = location.pathname + location.search;
+  const exact = items.find((item) => item?.path === here);
+  const isActivePath = (path) => (exact ? exact.path === path : location.pathname === path);
 
   return (
     <div className="ui-profile" ref={dropdownRef}>
@@ -81,14 +63,14 @@ const UserProfileDropdown = () => {
         aria-expanded={isOpen}
       >
         <span aria-hidden="true" className="ui-profile__initial">
-          {companyName.charAt(0).toUpperCase()}
+          {initials}
         </span>
         {/* From 1280px (below that the nav needs the room); a long name is cut at 200px and shown in full on hover. */}
         <span
-          title={companyName}
+          title={name}
           className="ui-profile__name"
         >
-          {companyName}
+          {name}
         </span>
         <Icon
           name="ChevronDown"
@@ -101,20 +83,20 @@ const UserProfileDropdown = () => {
           since the menu button to the right leaves too little room for 320px. */}
       {isOpen && (
         <div className="ui-profile__menu">
-          {/* Company Info Header */}
+          {/* Who is signed in */}
           <div className="ui-profile__head">
             <div className="ui-profile__head-row">
               <div className="ui-profile__avatar">
                 <span className="ui-profile__avatar-letter">
-                  {companyName.charAt(0).toUpperCase()}
+                  {initials}
                 </span>
               </div>
               <div className="ui-profile__who">
                 <div className="ui-profile__company">
-                  {companyName}
+                  {name}
                 </div>
                 <div className="ui-profile__email">
-                  {company?.email}
+                  {email}
                 </div>
               </div>
             </div>
@@ -122,7 +104,7 @@ const UserProfileDropdown = () => {
 
           {/* Menu Items */}
           <div className="ui-profile__items">
-            {menuItems?.map((item) => (
+            {items.map((item) => (
               <button
                 key={item?.path}
                 onClick={() => handleNavigate(item?.path)}

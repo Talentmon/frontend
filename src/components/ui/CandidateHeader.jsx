@@ -1,49 +1,50 @@
-import { Link, useLocation } from 'react-router';
-import CandidateUserDropdown from './CandidateUserDropdown';
+import { useCurrentUser } from '../../lib/CurrentUserContext';
+import AppHeader from './AppHeader';
 import CandidateNotifications from './CandidateNotifications';
-import '../../styles/candidateHeader.scss';
+import UserProfileDropdown from './UserProfileDropdown';
 
 const NAV_ITEMS = [
-  { label: 'My CV',       path: '/candidate-profile' },
-  { label: 'Companies',   path: '/company-list' },
-  { label: 'My Ratings',  path: '/my-ratings' },
+  { name: 'My CV', path: '/candidate-profile', icon: 'FileText' },
+  { name: 'Companies', path: '/company-list', icon: 'Building2' },
+  { name: 'My Ratings', path: '/my-ratings', icon: 'Star' },
 ];
 
-const CandidateHeader = () => {
-  const location = useLocation();
+const PROFILE_MENU = [
+  { name: 'Settings', path: '/candidate-settings', icon: 'Settings', description: 'Account, privacy, security' },
+  { name: 'Help & Support', path: '/candidate-settings?tab=help', icon: 'HelpCircle', description: 'Documentation and contact' },
+];
 
-  const isActive = (path) =>
-    path === '/candidate-profile'
-      ? location.pathname.startsWith('/candidate-profile')
-      : location.pathname === path;
+const MENU_LINKS = [
+  { name: 'Settings', path: '/candidate-settings', icon: 'Settings' },
+];
+
+// My CV also covers its sub-pages, Companies a company's own pages.
+const isActive = (pathname, path) => {
+  if (path === '/candidate-profile') return pathname.startsWith('/candidate-profile');
+  if (path === '/company-list') return pathname === path || pathname.startsWith('/company-details/');
+  return pathname === path;
+};
+
+/** The candidate top bar: the company bar with the candidate's links. */
+const CandidateHeader = () => {
+  // The real name from /auth/me, not a local copy of the CV.
+  const { user, candidate } = useCurrentUser();
+  const name = candidate?.name || 'Candidate';
+  const initials = name.split(/\s+/).filter(Boolean).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
 
   return (
-    <header className="appbar">
-      <div className="appbar-in">
-        <Link to="/candidate-profile" className="brand">
-          <span className="mk"><img src="/assets/images/talentmon.png" alt="Talentmon" /></span>
-          <span>Talent<b>mon</b></span>
-        </Link>
-
-        <nav className="appnav" aria-label="Candidate navigation">
-          {NAV_ITEMS.map(item => (
-            <Link
-              key={item.path}
-              to={item.path}
-              className={isActive(item.path) ? 'on' : undefined}
-              aria-current={isActive(item.path) ? 'page' : undefined}
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-
-        <div className="appbar-right">
+    <AppHeader
+      homePath="/candidate-profile"
+      navItems={NAV_ITEMS}
+      isActive={isActive}
+      menuLinks={MENU_LINKS}
+      controls={(
+        <>
           <CandidateNotifications />
-          <CandidateUserDropdown />
-        </div>
-      </div>
-    </header>
+          <UserProfileDropdown initials={initials} name={name} email={user?.email} items={PROFILE_MENU} />
+        </>
+      )}
+    />
   );
 };
 

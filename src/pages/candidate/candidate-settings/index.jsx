@@ -892,6 +892,13 @@ const CandidateSettings = () => {
 
   const [activeTab, setActiveTab] = useState(getInitialTab);
 
+  // The bar's Settings and Help & Support links can open a tab while this page is
+  // already open (a new location.key on every click, even to the same address).
+  useEffect(() => {
+    setActiveTab(getInitialTab());
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only on navigation
+  }, [location.key]);
+
   useEffect(() => {
     const handler = (e) => {
       if (e.key === 'Escape') setShowDelete(false);

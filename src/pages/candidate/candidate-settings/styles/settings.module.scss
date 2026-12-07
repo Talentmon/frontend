@@ -1146,7 +1146,8 @@ $sh-card-h:
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  z-index: 400;
+  // Above the top bar (z-index 1000), like the company side's modals.
+  z-index: 1200;
   padding: 44px 20px;
   overflow-y: auto;
   animation: fadeIn 0.3s $ease;

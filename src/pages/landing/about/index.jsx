@@ -25,7 +25,7 @@ const CANDIDATE_STEPS = [
   { icon: 'FileText', title: 'Create your profile', text: 'Build your CV and state your salary minimum, net and gross. It costs you nothing.' },
   { icon: 'EyeOff', title: 'Stay anonymous', text: 'Companies see your experience and skills, never your name, photo, contacts or employers until they unlock you.' },
   { icon: 'SlidersHorizontal', title: 'Choose who sees you', text: 'Show your profile to every company, hide it from the ones you worked for, or hide it completely.' },
-  { icon: 'Handshake', title: 'Get contacted', text: 'A company that unlocks you has already accepted your salary minimum. After you are hired, you rate them.' },
+  { icon: 'Handshake', title: 'Get contacted', text: 'A company that unlocks you has already accepted your salary minimum. A month later, or as soon as it hires you, you can rate it.' },
 ];
 
 const VALUES = [
@@ -42,7 +42,7 @@ const VALUES = [
   {
     icon: 'Star',
     title: 'Fair both ways',
-    text: "Only candidates a company actually hired can rate it, anonymously. Companies can't edit or remove ratings, and an ignored salary minimum caps the score.",
+    text: "Every candidate a company unlocks can rate it, anonymously, and the ones it hired are marked as such. Companies can't edit or remove ratings, only reply once, and an ignored salary minimum caps the score.",
   },
   {
     icon: 'Coins',

@@ -10,7 +10,8 @@ const KEY_POINTS = [
   'Payments are handled by Paddle, our Merchant of Record, including invoices and VAT.',
   'Unlocked candidate data is for your own recruiting only: no scraping, reselling or sharing outside your organization.',
   'By unlocking a candidate, a company agrees that this candidate may rate and review it.',
-  "Candidates own their profiles and their reviews of companies. A company can't edit or remove reviews.",
+  "Candidates own their profiles and their reviews of companies. A company can't edit or remove reviews, but it can reply once to each one.",
+  'Talentmon removes a review only when it breaks the review rules, never because a company disagrees with it.',
   'You can delete your account at any time. Unused credits are forfeited when a company account is deleted.',
 ];
 
@@ -131,11 +132,26 @@ const TermsOfService = () => (
     <h2>9. Company reviews</h2>
     <p>
       By unlocking a candidate's profile, a company agrees that this candidate may rate and review it on
-      the Service: the hiring process, communication, culture, benefits, whether the salary minimum was
-      respected, and whether they would recommend the company. Ratings and reviews appear on the company's
-      profile on the Service. Reviews belong to the candidates who wrote them: a company can't edit or
-      remove them, and they are not removed when a company deletes its account. If the same company
-      registers again, its earlier reviews may be linked to the new account.
+      the Service, from 30 days after the unlock or as soon as the company marks them as hired: the hiring
+      process, communication, work culture, benefits (if the company told them about them), whether the salary
+      minimum was respected, and whether they would recommend the company. Ratings and reviews appear on the
+      company's profile on the Service, with the stars as the candidate gave them, and show whether the company
+      hired the candidate. Reviews belong to the candidates who wrote them: a company
+      can't edit or remove them, and they are not removed when a company deletes its account. If the same
+      company registers again, its earlier reviews may be linked to the new account.
+    </p>
+    <p>
+      A company can publish one reply to each review, and the candidate can answer that reply once. Neither
+      the reply nor the answer can be edited or deleted. A candidate can correct a review within 48 hours of
+      posting it, as long as the company hasn't replied, and can update it once a year, or at once after the
+      company hires them; an update hides the earlier reply and answer, and the company can reply again.
+    </p>
+    <p>
+      Reviews must not contain insults or threats, discrimination, personal data of anyone (names, contact
+      details or similar), spam or advertising, or content that isn't about the company. A company can report a
+      review that breaks one of these rules. Talentmon checks the text of the review against these rules, not
+      who is right, and removes a review only when it breaks one of them. The candidate is told why and can
+      write the review again.
     </p>
 
     <h2>10. Suggestions</h2>

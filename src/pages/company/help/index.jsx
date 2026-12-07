@@ -78,11 +78,12 @@ const SEATS = [
   { size: '1000+ employees', seats: 'Unlimited' },
 ];
 
+// What a review rates (backend review-rules.ts).
 const RATING_CATEGORIES = [
   { name: 'Hiring process', text: 'Speed, clarity, fairness' },
   { name: 'Communication', text: 'Feedback and tone' },
-  { name: 'Work culture', text: 'Team, values, atmosphere' },
-  { name: 'Benefits', text: 'Health coverage, days off, equipment, flexibility' },
+  { name: 'Work culture', text: 'Team, values, atmosphere, as they saw them' },
+  { name: 'Benefits', text: 'Anything on top of the salary; only if you told them about it' },
 ];
 
 const scrollToSection = (id) => {
@@ -901,19 +902,23 @@ const CompanyHelp = () => {
                 icon="Star"
                 eyebrow="Good to know"
                 title="Your reputation"
-                subtitle="Candidates you hire rate you back, anonymously."
+                subtitle="Candidates you unlock rate you back, anonymously."
               />
               <div className={styles.prose}>
                 <p className={styles.leadP}>
                   Talentmon works both ways. Once you unlock a candidate, everything becomes transparent for them too:
-                  they see who you are, and once you hire them, they get to hold you accountable.
+                  they see who you are, and they get to hold you accountable.
                 </p>
               </div>
               <div className={styles.repGrid}>
                 <div className={styles.repCard}>
                   <span className={styles.repIcon}><Icon name="UserCheck" size={18} /></span>
                   <b>Who can rate you</b>
-                  <p>Only candidates you've marked as <b>Hired</b>, so every rating comes from a real hiring experience.</p>
+                  <p>
+                    Every candidate you unlock, from <b>30 days after the unlock</b>, or at once when you mark them
+                    <b> Hired</b>. The bell tells you the date when you unlock them, and reminds you a week before if they
+                    are still New.
+                  </p>
                 </div>
                 <div className={styles.repCard}>
                   <span className={styles.repIcon}><Icon name="Star" size={18} /></span>
@@ -923,7 +928,7 @@ const CompanyHelp = () => {
                       <li key={cat.name}><b>{cat.name}</b><span>{cat.text}</span></li>
                     ))}
                   </ul>
-                  <p>Plus whether they'd recommend you, and an optional comment.</p>
+                  <p>Plus whether they'd recommend you, and an optional comment. A review from someone you hired is marked Hired.</p>
                 </div>
                 <div className={`${styles.repCard} ${styles.repCardGold}`}>
                   <span className={styles.repIcon}><Icon name="ShieldCheck" size={18} /></span>
@@ -938,14 +943,30 @@ const CompanyHelp = () => {
                   <b>Completely anonymous</b>
                   <p>You see the score and the comment, never who left it.</p>
                 </div>
+                <div className={styles.repCard}>
+                  <span className={styles.repIcon}><Icon name="Reply" size={18} /></span>
+                  <b>One reply each</b>
+                  <p>
+                    Reply once to each review, signed as your company; the candidate can answer once. Neither can be
+                    edited or deleted. If they update the review, you can reply again.
+                  </p>
+                </div>
+                <div className={styles.repCard}>
+                  <span className={styles.repIcon}><Icon name="Flag" size={18} /></span>
+                  <b>Report only rule breaks</b>
+                  <p>
+                    Insults, discrimination, personal data, spam or text not about you. Talentmon checks the text against
+                    these rules, not who is right.
+                  </p>
+                </div>
               </div>
               <div className={styles.split}>
                 <div className={styles.prose}>
                   <Path>Company Profile → Reputation</Path>
                   <p>
-                    Here you'll find your overall score, the star breakdown, how many candidates recommend you, and
-                    every comment. The same ratings appear on your public company profile, which candidates look at
-                    before they reply.
+                    Here you'll find your overall score, the star breakdown, your average per category, how many
+                    candidates recommend you, and every comment, with Reply and Report under each. The same ratings appear
+                    on your public company profile, which candidates look at before they reply.
                   </p>
                   <Callout tone="tip" icon="Lightbulb" title="How to keep a good score">
                     Reply quickly, give candidates clear feedback, and always offer at least the salary from their

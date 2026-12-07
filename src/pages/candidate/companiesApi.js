@@ -83,8 +83,12 @@ export function companyToDetails(c) {
     benefits: c.benefits || [],
     rating: c.rating || 0,
     totalReviews: c.totalReviews || 0,
+    // Average per category; benefits null until a review rates them (they are optional).
+    categoryRatings: c.categoryRatings || { process: 0, comms: 0, culture: 0, benefits: null },
+    benefitsCount: c.benefitsCount || 0,
     hires: c.hires || 0,
-    recommendRate: c.recommendRate || 0,
+    // null until an employee review answers it (shown as "—").
+    recommendRate: c.recommendRate ?? null,
     minWageRate: c.minWageRate,
     hiring: c.hiring,
     mine: c.mine,
@@ -94,17 +98,28 @@ export function companyToDetails(c) {
   };
 }
 
-/** Maps one row of `GET /companies/:id/reviews` onto the review-card shape used by company-details + reviews.jsx. */
+/**
+ * Maps one row of `GET /companies/:id/reviews` onto the review-card shape used
+ * by company-details + reviews.jsx. `rating` is the stars the candidate saw
+ * when saving; nothing is recomputed here.
+ */
 export function reviewToFrontend(r) {
+  const exchange = (x) => (x ? { text: x.text, date: shortDate(x.createdAt) } : null);
   return {
-    role: r.roleTitle || 'Position not specified',
+    id: r.id,
+    // "Hired" comes from the unlock's hire; the position too (older reviews kept their own).
+    hired: !!r.hired,
+    role: r.roleTitle || '',
     dept: r.department || '',
-    rating: (r.ratingProcess + r.ratingComms + r.ratingCulture + r.ratingBenefits) / 4,
+    rating: r.stars,
     cats: { process: r.ratingProcess, comms: r.ratingComms, culture: r.ratingCulture, benefits: r.ratingBenefits },
     text: r.comment || '',
     minWageRespected: r.minWageRespected,
     // Same as the company's own Reputation tab and preview.
     date: shortDate(r.createdAt),
+    updated: r.revisedAt ? shortDate(r.revisedAt) : '',
     recommend: r.recommend,
+    reply: exchange(r.reply),
+    rejoinder: exchange(r.rejoinder),
   };
 }

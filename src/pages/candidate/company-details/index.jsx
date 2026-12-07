@@ -2,25 +2,11 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { getCompanyById, getCompanyReviews, companyToDetails, reviewToFrontend } from '../companiesApi';
 import Stars from './Stars';
+import PublicReviewCard, { CategoryAverages } from './PublicReviewCard';
 import './styles.scss';
 
 // green on a high percentage, amber in the middle, red at 60% and below
 const wageRateClass = (pct) => (pct <= 60 ? 'red' : pct < 85 ? 'amber' : 'green');
-
-const CATS = [
-  { key: 'process', label: 'Hiring process' },
-  { key: 'comms', label: 'Communication' },
-  { key: 'culture', label: 'Work culture' },
-  { key: 'benefits', label: 'Benefits' },
-];
-
-const ThumbsUpIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 10v12M15 5.88 14 10h6.29a2 2 0 0 1 1.94 2.5l-2.34 9A2 2 0 0 1 18 23H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L13 2a3.13 3.13 0 0 1 3 3.88Z" /></svg>
-);
-
-const ThumbsDownIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 14V2M9 18.12 10 14H3.71a2 2 0 0 1-1.94-2.5l2.34-9A2 2 0 0 1 6 1h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L11 22a3.13 3.13 0 0 1-3-3.88Z" /></svg>
-);
 
 const CompanyDetails = () => {
   const { companyId } = useParams();
@@ -205,11 +191,16 @@ const CompanyDetails = () => {
                   <div className="co-stat"><div className="n gold">{company.rating.toFixed(1)}</div><span className="l">Average rating</span></div>
                   <div className="co-stat"><div className="n">{company.totalReviews}</div><span className="l">Reviews</span></div>
                   <div className="co-stat"><div className="n green">{company.hires}</div><span className="l">Hires</span></div>
-                  <div className="co-stat"><div className="n gold">{company.recommendRate}%</div><span className="l">Recommends</span></div>
+                  <div className="co-stat"><div className="n gold">{company.recommendRate == null ? '—' : `${company.recommendRate}%`}</div><span className="l">Recommends</span></div>
                   {typeof company.minWageRate === 'number' && (
                     <div className="co-stat"><div className={`n ${wageRateClass(company.minWageRate)}`}>{company.minWageRate}%</div><span className="l">Profile salary</span></div>
                   )}
                 </div>
+
+                {/* average per category */}
+                {company.totalReviews > 0 && (
+                  <CategoryAverages ratings={company.categoryRatings} benefitsCount={company.benefitsCount} />
+                )}
 
                 {/* reviews */}
                 <div className="cpf-revhead">
@@ -220,49 +211,8 @@ const CompanyDetails = () => {
                   <p className="about">No reviews yet.</p>
                 ) : (
                   <div className="rev">
-                    {reviews.map((review, idx) => (
-                      <div key={idx} className="rev-card">
-                        <div className="rev-top">
-                          <div>
-                            <div className="rev-role">{review.role}</div>
-                            <div className="rev-dept">{review.dept}</div>
-                          </div>
-                          <div className="rev-overall">
-                            <span className="rev-overall-num">{review.rating.toFixed(1)}</span>
-                            <span className="rev-stars" aria-label={`${review.rating} out of 5`}>
-                              <Stars rating={review.rating} />
-                            </span>
-                          </div>
-                        </div>
-
-                        {review.cats && (
-                          <div className="rev-cats">
-                            {CATS.map((cat) => (
-                              <div key={cat.key} className="rev-cat">
-                                <span className="rev-cat-label">{cat.label}</span>
-                                <span className="rev-stars" aria-label={`${cat.label}: ${review.cats[cat.key]} out of 5`}>
-                                  <Stars rating={review.cats[cat.key]} />
-                                </span>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-
-                        <p className="rev-text">{review.text}</p>
-                        <div className={`rev-wage ${review.minWageRespected ? 'ok' : 'bad'}`}>
-                          {review.minWageRespected ? '✓ Salary minimum from profile: honored' : '✗ Salary minimum from profile: not honored'}
-                        </div>
-
-                        <div className="rev-foot">
-                          <div className="rev-date">{review.date}</div>
-                          {review.recommend === true && (
-                            <span className="rev-rec yes"><ThumbsUpIcon />Recommend</span>
-                          )}
-                          {review.recommend === false && (
-                            <span className="rev-rec no"><ThumbsDownIcon />Don't recommend</span>
-                          )}
-                        </div>
-                      </div>
+                    {reviews.map((review) => (
+                      <PublicReviewCard key={review.id} review={review} companyName={company.name} />
                     ))}
                   </div>
                 )}

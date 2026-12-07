@@ -550,6 +550,7 @@
     color: #33424f;
     margin: 10px 0 8px;
     line-height: 1.55;
+    white-space: pre-line;
   }
   .rev-wage {
     display: inline-flex;
@@ -601,6 +602,68 @@
       color: var(--cf-red);
       background: rgba(192, 70, 61, 0.1);
     }
+  }
+
+  /* the candidate was hired by the company */
+  .rev-hired {
+    display: inline-block;
+    margin-right: 6px;
+    padding: 1px 7px;
+    border-radius: 99px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--cf-green);
+    background: rgba(47, 158, 105, 0.1);
+  }
+  /* the company's average per category, above its reviews */
+  .rev-cats-avg {
+    margin: 0 0 26px;
+    padding: 14px 6px;
+  }
+  .rev-cat-num {
+    font-family: "Bricolage Grotesque";
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: var(--cf-ink);
+    line-height: 1;
+  }
+
+  /* the company's one reply, then the candidate's one answer */
+  .rev-reply {
+    margin: 8px 0 0;
+    padding: 8px 12px;
+    background: var(--cf-paper);
+    border-radius: 0 var(--cf-r-sm) var(--cf-r-sm) 0;
+    border-left: 2px solid var(--cf-gold-deep);
+    p {
+      font-size: 0.85rem;
+      color: #33424f;
+      line-height: 1.5;
+      margin-top: 3px;
+      white-space: pre-line;
+    }
+    &.own {
+      margin-left: 16px;
+      border-left-color: var(--cf-slate-2);
+    }
+  }
+  .rev-reply-head {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--cf-ink);
+    span {
+      margin-left: auto;
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 400;
+      font-size: 0.7rem;
+      color: var(--cf-slate-2);
+    }
+  }
+  .rev-foot + .rev-reply {
+    margin-top: 12px;
   }
 
   /* ===== REVIEWS PAGE ===== */

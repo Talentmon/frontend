@@ -151,3 +151,16 @@ export function updateSuggestionAdmin(id, dto) {
 export function deleteSuggestionAdmin(id) {
   return apiClient.delete(`/admin/suggestions/${id}`).then((r) => r.data);
 }
+
+// ---- Reported reviews (companies' reports of reviews that break the rules) ----
+/** status: OPEN (to decide) or RESOLVED (the last 50 decided). */
+export function getReviewReports(status = 'OPEN') {
+  return apiClient.get('/admin/review-reports', { params: { status } }).then((r) => r.data);
+}
+export function getOpenReportCount() {
+  return apiClient.get('/admin/review-reports/open-count').then((r) => r.data?.open ?? 0);
+}
+/** decision: REMOVE (takes the review off the company's profile) or KEEP. */
+export function resolveReviewReport(id, decision) {
+  return apiClient.patch(`/admin/review-reports/${id}`, { decision }).then((r) => r.data);
+}

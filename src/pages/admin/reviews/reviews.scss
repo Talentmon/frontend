@@ -1,0 +1,55 @@
+// Admin → Reviews. Builds on ../styles.scss, ../companies/companies.scss and
+// ../suggestions/suggestions.scss (cards, tabs, match-actions buttons).
+.admin-panel {
+  .rr-reason {
+    font-size: .72rem;
+    font-weight: 700;
+    padding: .3em .7em;
+    border-radius: 99px;
+    background: var(--adp-red-bg);
+    color: var(--adp-red);
+  }
+
+  .rr-details {
+    margin: 12px 0 0;
+    font-size: .86rem;
+    color: var(--adp-slate);
+  }
+
+  .rr-review {
+    margin-top: 14px;
+    padding: 14px 16px;
+    border: 1px solid var(--adp-line);
+    border-radius: var(--adp-r-sm);
+    background: var(--adp-paper, #f6f7f8);
+
+    .sg-text { margin: 10px 0; }
+  }
+
+  .rr-review-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: .82rem;
+    font-weight: 700;
+    b { color: var(--adp-gold-deep); }
+  }
+
+  .rr-answers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin-top: 6px;
+    font-size: .8rem;
+    color: var(--adp-slate);
+  }
+
+  .rr-reply {
+    margin: 0 0 10px;
+    padding: 8px 12px;
+    border-left: 2px solid var(--adp-gold-deep);
+    background: #fff;
+    font-size: .84rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+  }
+}

@@ -23,6 +23,7 @@ import AdminPanel from './pages/admin';
 import AdminSettings from './pages/admin/settings';
 import AdminCompanies from './pages/admin/companies';
 import AdminSuggestions from './pages/admin/suggestions';
+import AdminReviews from './pages/admin/reviews';
 
 // Company-facing
 import BookmarkedCandidatesPage from './pages/company/bookmarked-candidates';
@@ -69,6 +70,7 @@ const Routes = () => {
           <Route path="/admin/settings" element={<AdminSettings />} />
           <Route path="/admin/companies" element={<AdminCompanies />} />
           <Route path="/admin/suggestions" element={<AdminSuggestions />} />
+          <Route path="/admin/reviews" element={<AdminReviews />} />
         </Route>
 
         {/* Company-facing */}

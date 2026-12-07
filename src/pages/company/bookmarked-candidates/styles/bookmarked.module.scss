@@ -764,8 +764,11 @@ $push-bp: 1400px;
   }
 }
 
-.toolBtnOpen {
+// Open: gold, and it stays so under the mouse.
+.toolBtnOpen,
+.toolBtnOpen:hover:not(:disabled) {
   border-color: $gold;
+  background: $white;
   box-shadow: 0 0 0 3px rgba(230, 169, 60, 0.18);
 }
 
@@ -779,9 +782,10 @@ $push-bp: 1400px;
     color: $gold;
   }
 
+  // Already on: no hover.
   &:hover:not(:disabled) {
-    background: $ink-2;
-    border-color: $ink-2;
+    background: $ink;
+    border-color: $ink;
   }
 }
 

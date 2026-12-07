@@ -2378,7 +2378,8 @@ $pkg-gap: 14px;
   color: $slate;
   transition: 0.18s;
 
-  &:hover:not(:disabled) {
+  // Not the picked one: it stays as it is under the mouse.
+  &:hover:not(:disabled):not(.on) {
     border-color: $gold;
     color: $ink;
   }

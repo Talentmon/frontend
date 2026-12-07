@@ -296,7 +296,8 @@ $two-col-from: 981px;
     text-align: left;
     transition: background .2s, color .2s;
 
-    &:hover {
+    // Not the current section: it stays as it is under the mouse.
+    &:hover:not(.tocOn) {
       background: $paper-2;
       color: $ink;
     }

@@ -457,7 +457,8 @@ $sticky-from: 921px;  // the two-column layout; below it everything scrolls
   font-family: inherit;
   transition: border-color .15s ease, box-shadow .15s ease;
 
-  &:hover:not(:disabled) { border-color: #C5CBD3; }
+  // Not while focused: a field being typed in keeps its gold look under the mouse.
+  &:hover:not(:disabled):not(:focus) { border-color: #C5CBD3; }
 
   &:focus {
     outline: none;
@@ -3236,8 +3237,10 @@ $red-deep: #b53e3e;
   border-color: #DDE1E6;
   font-size: 14px;
 
-  &:hover:enabled { border-color: #C5CBD3; box-shadow: none; }
-  &:focus { border-color: $gold; box-shadow: 0 0 0 3px rgba(230, 169, 60, .18); }
+  // Focused or open, it stays gold under the mouse; the grey hover is only for a resting field.
+  &:hover:enabled:not(:focus):not([aria-expanded="true"]) { border-color: #C5CBD3; box-shadow: none; }
+  &:focus,
+  &[aria-expanded="true"] { border-color: $gold; box-shadow: 0 0 0 3px rgba(230, 169, 60, .18); }
 }
 
 // Checkbox box (used by "Sign out of all other devices").

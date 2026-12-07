@@ -51,6 +51,9 @@
     outline-offset: 2px;
   }
 
+  // Open (focus has moved into the list's search field): gold as when focused, so the mouse
+  // leaving or coming back changes nothing.
+  &[aria-expanded="true"],
   &:hover:enabled {
     border-color: rgb(230 169 60 / 1);
     box-shadow: 0 0 #0000, 0 0 #0000, 0 0 0 3px rgba(230, 169, 60, 0.18);

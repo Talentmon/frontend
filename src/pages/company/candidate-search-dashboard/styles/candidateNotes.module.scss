@@ -14,8 +14,10 @@ button.notesOpen {
 }
 
 // With notes (gold .on look) the hover turns the sheet icon gold; without notes the
-// button keeps the grey-to-gold edge of the bookmark button.
-button.notesHas:hover {
+// button keeps the grey-to-gold edge of the bookmark button. Open, it is held in that
+// hover look too, so the mouse changes nothing.
+button.notesHas:hover,
+button.notesHas[aria-expanded="true"] {
   color: $gold-deep;
 }
 

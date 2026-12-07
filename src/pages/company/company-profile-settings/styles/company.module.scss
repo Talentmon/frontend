@@ -1065,15 +1065,12 @@ $sticky-from: 921px;  // the two-column layout; below it everything scrolls
   &::before { transform: translateX(20px); }
 }
 
-// Hover: the track a shade darker (on and off), the knob a little lifted.
-.toggle:hover input:not(:disabled) + .toggleTrack {
+// Hover only on a switch that is off (track a shade darker, knob a little lifted); one that is on
+// is already active and stays as it is.
+.toggle:hover input:not(:checked):not(:disabled) + .toggleTrack {
   background: #B6BFC9;
 
   &::before { box-shadow: 0 1px 5px rgba(11, 26, 44, .32); }
-}
-
-.toggle:hover input:checked:not(:disabled) + .toggleTrack {
-  background: #D89A2E;
 }
 
 // A setting with its switch on the right (Flexible working hours, 2FA).

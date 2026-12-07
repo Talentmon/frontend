@@ -192,36 +192,66 @@ export async function uploadCompanyLogo(file) {
 export function getMyReviews() {
   return apiClient.get('/companies/me/reviews').then((r) => r.data);
 }
+/** The company's one public reply to a review (final). Returns the whole Reputation data again. */
+export function replyToReview(id, text) {
+  return apiClient.post(`/companies/me/reviews/${id}/reply`, { text }).then((r) => r.data);
+}
+/** Report a review that breaks a rule. Returns the whole Reputation data again. */
+export function reportReview(id, reason, details) {
+  return apiClient.post(`/companies/me/reviews/${id}/report`, { reason, details: details || undefined }).then((r) => r.data);
+}
+
+// The only grounds for reporting a review (backend ReviewReportReason).
+export const REPORT_REASONS = [
+  { value: 'INSULTS', label: 'Insults or threats' },
+  { value: 'DISCRIMINATION', label: 'Discrimination' },
+  { value: 'PERSONAL_DATA', label: 'Personal data' },
+  { value: 'SPAM', label: 'Spam or advertising' },
+  { value: 'UNRELATED', label: 'Not about this company' },
+];
 
 /**
  * Maps `GET /companies/me/reviews` onto the shape ReputationManagementTab and
- * the preview expect. Only real, computable fields — no fabricated stats
- * (hiring time, candidate satisfaction, retention rate are not tracked
- * anywhere and were dropped from the tab rather than faked).
+ * the preview expect. Every number comes from the stars candidates saw when
+ * saving (the same ones the public page shows); nothing is recomputed here.
+ * No hire date: a company knows when it hired whom, so it would reveal the
+ * anonymous author.
  */
 export function reviewsToReputationData(data) {
   const reviews = data.reviews || [];
+  const exchange = (x) => (x ? { text: x.text, date: shortDate(x.createdAt) } : null);
 
   return {
     overallRating: data.averageRating,
     totalReviews: data.totalReviews,
     ratingBreakdown: data.ratingBreakdown,
-    recommendationRate: data.recommendRate ?? 0,
+    // Average per category; benefits null until a review rates them (they are optional).
+    categoryRatings: data.categories ?? { process: 0, comms: 0, culture: 0, benefits: null },
+    benefitsCount: data.benefitsCount ?? 0,
+    // null until a review answers it.
+    recommendationRate: data.recommendRate ?? null,
     // null until the first review — the preview then hides "Profile salary", like the public page.
     minWageRate: data.minWageRate ?? null,
     successfulHires: data.hires ?? 0,
     // All of them, newest first — the tab shows two and expands to the rest.
-    // Same fields and values as the candidate-side card (companiesApi.reviewToFrontend).
-    // No hire date: a company knows when it hired whom, so it would reveal the anonymous author.
     reviews: reviews.map((r) => ({
-      position: r.roleTitle || 'Position not specified',
+      id: r.id,
+      // "Hired" comes from the unlock's hire, like on the public page.
+      hired: !!r.hired,
+      position: r.roleTitle || '',
       department: r.department || '',
-      rating: (r.ratingProcess + r.ratingComms + r.ratingCulture + r.ratingBenefits) / 4,
+      rating: r.stars,
       cats: { process: r.ratingProcess, comms: r.ratingComms, culture: r.ratingCulture, benefits: r.ratingBenefits },
       comment: r.comment || '',
       minWageRespected: r.minWageRespected,
       recommend: r.recommend,
       reviewDate: shortDate(r.createdAt),
+      updatedDate: r.revisedAt ? shortDate(r.revisedAt) : '',
+      reply: exchange(r.reply),
+      rejoinder: exchange(r.rejoinder),
+      canReply: !!r.canReply,
+      // OPEN: Talentmon is checking it; KEPT: checked, no rule broken.
+      reportStatus: r.reportStatus || null,
     })),
   };
 }

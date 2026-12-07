@@ -4,6 +4,7 @@ import Image from 'components/AppImage';
 import Stars from '../../../candidate/company-details/Stars';
 import { COMPANY_SIZE_OPTIONS } from '../companyApi';
 import ReviewCard from './ReviewCard';
+import { shownCats } from '../../../candidate/company-details/PublicReviewCard';
 import styles from '../styles/company.module.scss';
 import './previewStars.css';
 
@@ -123,7 +124,7 @@ const PublicProfilePreview = ({ companyData, reputationData, isVisible, onClose 
                   <span className={styles.dStatL}>Hires</span>
                 </div>
                 <div className={styles.dStat}>
-                  <div className={`${styles.dStatN} ${styles.gold}`}>{reputationData?.recommendationRate ?? 0}%</div>
+                  <div className={`${styles.dStatN} ${styles.gold}`}>{reputationData?.recommendationRate == null ? '—' : `${reputationData.recommendationRate}%`}</div>
                   <span className={styles.dStatL}>Recommends</span>
                 </div>
                 {typeof reputationData?.minWageRate === 'number' && (
@@ -215,13 +216,29 @@ const PublicProfilePreview = ({ companyData, reputationData, isVisible, onClose 
                 )}
               </div>
 
+              {/* Average per category, as on the public page */}
+              {reputationData?.totalReviews > 0 && (
+                <div className={`${styles.dRevCats} ${styles.dRevCatsAvg}`}>
+                  {shownCats(reputationData.categoryRatings).map((cat) => (
+                    <div key={cat.key} className={styles.dRevCat}>
+                      <span className={styles.dRevCatLabel}>
+                        {cat.label}
+                        {cat.optional ? ` (${reputationData.benefitsCount})` : ''}
+                      </span>
+                      <span className={styles.dRevCatNum}>{(reputationData.categoryRatings[cat.key] ?? 0).toFixed(1)}</span>
+                      <span className="ppStars xs"><Stars rating={reputationData.categoryRatings[cat.key] ?? 0} /></span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
               {/* Reviews — two examples are enough for a preview */}
               <div className={styles.dRevHead}>
                 <span className={styles.dRevLine} />
               </div>
               <div className={styles.dRevGrid}>
-                {reputationData?.reviews?.slice(0, 2)?.map((review, index) => (
-                  <ReviewCard key={index} review={review} />
+                {reputationData?.reviews?.slice(0, 2)?.map((review) => (
+                  <ReviewCard key={review.id} review={review} companyName={companyData?.name} />
                 ))}
               </div>
             </>

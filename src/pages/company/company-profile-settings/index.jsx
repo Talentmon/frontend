@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { useNavigate } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { useClerk } from '@clerk/react';
 import Icon from 'components/AppIcon';
 import Select from 'components/ui/Select';
@@ -38,6 +38,9 @@ const CompanyProfileSettings = () => {
   const navigate = useNavigate();
   const clerk = useClerk();
   const { refetch: refetchCurrentUser, isCompanyOwner, company: currentCompany } = useCurrentUser();
+  // A bell link can open a tab directly (?tab=reputation for review notifications).
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tabParam = searchParams.get('tab');
   const [activeTab, setActiveTab] = useState('company');
   const [fieldErrors, setFieldErrors] = useState({});
   const [loading, setLoading] = useState(true);
@@ -80,6 +83,16 @@ const CompanyProfileSettings = () => {
       cancelled = true;
     };
   }, [fireToast]);
+
+  useEffect(() => {
+    if (!tabParam) return;
+    if (['company', 'team', 'reputation', 'preferences', 'filters'].includes(tabParam)) setActiveTab(tabParam);
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete('tab');
+      return next;
+    }, { replace: true });
+  }, [tabParam, setSearchParams]);
 
   const tabs = [
     {
@@ -262,7 +275,13 @@ const CompanyProfileSettings = () => {
           />
         );
       case 'reputation':
-        return <ReputationManagementTab reputationData={reputationData} />;
+        return (
+          <ReputationManagementTab
+            reputationData={reputationData}
+            companyName={companyData?.name}
+            onChange={(data) => setReputationData(reviewsToReputationData(data))}
+          />
+        );
       case 'filters':
         return (
           <FilterSettingsTab

@@ -11,6 +11,11 @@ const TYPE_LOOK = {
   team: { icon: 'Users', bg: '#EEF1F5', fg: '#3E4C5E' },
   suggestion: { icon: 'Lightbulb', bg: '#EFEBFE', fg: '#5B3FD1' },
   'suggestion-status': { icon: 'Lightbulb', bg: '#EFEBFE', fg: '#5B3FD1' },
+  review: { icon: 'Star', bg: '#FDF3E1', fg: '#9A6410' },
+  'review-updated': { icon: 'Star', bg: '#FDF3E1', fg: '#9A6410' },
+  'review-rejoinder': { icon: 'MessageSquareReply', bg: '#FDF3E1', fg: '#9A6410' },
+  'review-report': { icon: 'Flag', bg: '#EEF1F5', fg: '#3E4C5E' },
+  'review-reminder': { icon: 'CalendarClock', bg: '#EAF2FE', fg: '#2C5FA8' },
 };
 
 // The link under each notification, named after where it goes.
@@ -23,6 +28,11 @@ const ACTION_LABEL = {
   'first-credits': 'Get credits',
   suggestion: 'View suggestion',
   'suggestion-status': 'View suggestion',
+  review: 'Open Reputation',
+  'review-updated': 'Open Reputation',
+  'review-rejoinder': 'Open Reputation',
+  'review-report': 'Open Reputation',
+  'review-reminder': 'Open in Purchased',
 };
 
 // The part of the title shown in bold (the backend titles follow these shapes).

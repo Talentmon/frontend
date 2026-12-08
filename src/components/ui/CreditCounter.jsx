@@ -6,10 +6,11 @@ import BuyCreditsModal from 'pages/company/candidate-search-dashboard/components
 import { useCreditBalance } from 'lib/creditBalance';
 
 const CreditCounter = () => {
-  const { balance: creditBalance, lowBalanceThreshold } = useCreditBalance();
+  const { balance: creditBalance, lowBalanceThreshold, loaded } = useCreditBalance();
   const [showPurchaseModal, setShowPurchaseModal] = useState(false);
 
-  const isLowBalance = creditBalance <= lowBalanceThreshold;
+  // Until the balance arrives it shows a dash, not 0 with the low-balance warning.
+  const isLowBalance = loaded && creditBalance <= lowBalanceThreshold;
 
   const handlePurchaseClick = () => setShowPurchaseModal(true);
 
@@ -25,10 +26,10 @@ const CreditCounter = () => {
         <CreditCoin size={20} />
         <span className="ui-credits__amount">
           <span
-            aria-label={`${creditBalance} credits left`}
+            aria-label={loaded ? `${creditBalance} credits left` : 'Credits loading'}
             className={`ui-credits__number ${isLowBalance ? 'ui-credits__number--low' : ''}`}
           >
-            {creditBalance}
+            {loaded ? creditBalance : '–'}
           </span>
           {isLowBalance && (
             <Icon name="AlertTriangle" size={14} color="var(--color-warning)" aria-label="Low balance" />

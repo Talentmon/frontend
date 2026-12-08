@@ -14,6 +14,10 @@ let state = {
   lowBalanceThreshold: LOW_CREDIT_BALANCE,
   // null until the balance loads, false for a new company that has never had Credits.
   hasCreditHistory: null,
+  // false until the first answer: nothing shows 0 (or the low-balance warning) before the real balance is known.
+  loaded: false,
+  // The balance couldn't be read (and never was this visit): the Credits page says so instead of 0.
+  failed: false,
 };
 let inFlight = null;
 
@@ -30,16 +34,32 @@ export function refreshCreditBalance() {
         balance: d.balance,
         hasCreditHistory: d.hasCreditHistory,
         lowBalanceThreshold: d.lowBalanceThreshold ?? LOW_CREDIT_BALANCE,
+        loaded: true,
+        failed: false,
       }))
-      .catch(() => {})
+      .catch(() => {
+        if (!state.loaded) publish({ failed: true });
+      })
       .finally(() => { inFlight = null; });
   }
   return inFlight;
 }
 
+/** The balance right now, outside React (e.g. in a click handler, after `await refreshCreditBalance()`). */
+export const creditBalanceNow = () => state;
+
+/**
+ * Whether `cost` Credits are there. Reads the balance first when it hasn't arrived yet; when it can't be
+ * read at all it answers true, and the backend has the last word (400 "Insufficient credit balance").
+ */
+export async function hasCredits(cost) {
+  if (!state.loaded) await refreshCreditBalance();
+  return !state.loaded || state.balance >= cost;
+}
+
 /** After an unlock: the new balance, or a function of the current one. */
 export function setCreditBalance(next) {
-  publish({ balance: typeof next === 'function' ? next(state.balance) : next });
+  publish({ balance: typeof next === 'function' ? next(state.balance) : next, loaded: true, failed: false });
 }
 
 // The alert level is set on the Credits page's Settings tab.
@@ -62,7 +82,7 @@ const stopWatching = () => {
   window.removeEventListener('focus', refreshIfVisible);
 };
 
-/** `{ balance, lowBalanceThreshold, hasCreditHistory }`, re-read from the server whenever a component using it mounts. */
+/** `{ balance, lowBalanceThreshold, hasCreditHistory, loaded, failed }`, re-read from the server whenever a component using it mounts. */
 export function useCreditBalance() {
   const [snapshot, setSnapshot] = useState(state);
   useEffect(() => {

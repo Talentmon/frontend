@@ -1,0 +1,83 @@
+import { useEffect, useState } from 'react';
+import { format, isToday, isYesterday } from 'date-fns';
+import Icon from 'components/AppIcon';
+import SectionHead from 'pages/company/company-profile-settings/components/SectionHead';
+import styles from 'pages/company/company-profile-settings/styles/company.module.scss';
+import { getSignInHistory } from '../settingsApi';
+import s from '../styles/settings.module.scss';
+
+const FIRST = 3;
+
+const when = (iso) => {
+  const d = new Date(iso);
+  if (isToday(d)) return `Today, ${format(d, 'HH:mm')}`;
+  if (isYesterday(d)) return `Yesterday, ${format(d, 'HH:mm')}`;
+  return format(d, 'd MMM yyyy, HH:mm');
+};
+
+const isPhone = (device) => /iphone|ipad|android|mobile/i.test(device || '');
+
+/**
+ * The account's sign-ins, newest first (the backend keeps one row per sign-in:
+ * browser, device, city and IP as Clerk saw them). The first three show, the
+ * rest behind "Show all". `refreshKey` reloads it.
+ */
+const SignInHistoryCard = ({ refreshKey }) => {
+  const [rows, setRows] = useState(null);
+  const [error, setError] = useState('');
+  const [all, setAll] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    setError('');
+    getSignInHistory()
+      .then((data) => { if (!cancelled) setRows(Array.isArray(data) ? data : []); })
+      .catch(() => { if (!cancelled) setError('Could not load your sign-ins — please refresh.'); });
+    return () => { cancelled = true; };
+  }, [refreshKey]);
+
+  const shown = rows ? (all ? rows : rows.slice(0, FIRST)) : [];
+
+  return (
+    <div className={styles.card}>
+      <SectionHead
+        icon="History"
+        title="Sign-in history"
+        subtitle="Your last sign-ins, newest first — only you see this list. Don't recognize one? Change your password and sign out of the other devices."
+      />
+
+      {error && <p className={styles.devNote}>{error}</p>}
+      {!error && rows === null && <p className={styles.devNote}>Loading…</p>}
+      {!error && rows?.length === 0 && <p className={styles.devNote}>No sign-ins recorded yet.</p>}
+
+      {shown.length > 0 && (
+        <ul className={styles.devList}>
+          {shown.map((row) => (
+            <li key={row.id} className={styles.devRow}>
+              <span className={styles.devIcon}>
+                <Icon name={isPhone(row.deviceInfo) ? 'Smartphone' : 'LogIn'} size={18} />
+              </span>
+              <div className={styles.devMain}>
+                <div className={styles.devTitle}>{row.deviceInfo || 'Unknown device'}</div>
+                <div className={styles.devMeta}>
+                  {[row.location, row.ipAddress].filter(Boolean).join(' · ') || 'Location unknown'}
+                  <span className={s.historyTimeInline}>{` · ${when(row.createdAt)}`}</span>
+                </div>
+              </div>
+              <time className={s.historyTime} dateTime={row.createdAt}>{when(row.createdAt)}</time>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {rows && rows.length > FIRST && (
+        <button type="button" className={`${styles.btnSm} ${s.historyMore}`} onClick={() => setAll((v) => !v)}>
+          <Icon name={all ? 'ChevronUp' : 'ChevronDown'} size={14} />
+          {all ? 'Show fewer' : `Show all (${rows.length})`}
+        </button>
+      )}
+    </div>
+  );
+};
+
+export default SignInHistoryCard;

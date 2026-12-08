@@ -1,6 +1,6 @@
 import apiClient from 'lib/apiClient';
 
-// ---- Account preferences (language, timezone, theme, reduce motion, text size) ----
+// ---- Account preferences (the time zone; the rest of the row is unused) ----
 export function getAccountPreferences() {
   return apiClient.get('/candidates/me/account-preferences').then((r) => r.data);
 }
@@ -8,27 +8,20 @@ export function updateAccountPreferences(patch) {
   return apiClient.patch('/candidates/me/account-preferences', patch).then((r) => r.data);
 }
 
-// ---- Privacy (visibility + unlock toggles) ----
-export function getPrivacy() {
-  return apiClient.get('/candidates/me/privacy').then((r) => r.data);
-}
-export function updatePrivacy(patch) {
-  return apiClient.patch('/candidates/me/privacy', patch).then((r) => r.data);
-}
-
 // ---- Blocked companies ----
 export function listBlockedCompanies() {
   return apiClient.get('/candidates/me/blocked-companies').then((r) => r.data);
 }
-export function addBlockedCompany(payload) {
-  return apiClient.post('/candidates/me/blocked-companies', payload).then((r) => r.data);
+/** Every company on the platform, by name: what the Blocked companies list offers. */
+export function listBlockOptions() {
+  return apiClient.get('/candidates/me/blocked-companies/options').then((r) => r.data);
+}
+/** Also takes the candidate off that company's bookmarks. */
+export function blockCompany(companyId) {
+  return apiClient.post('/candidates/me/blocked-companies', { companyId }).then((r) => r.data);
 }
 export function removeBlockedCompany(id) {
   return apiClient.delete(`/candidates/me/blocked-companies/${id}`).then((r) => r.data);
-}
-/** Used to resolve a typed company name/email/tax ID to a real companyId before blocking. */
-export function searchCompanies(query) {
-  return apiClient.get('/companies', { params: { search: query, limit: 5 } }).then((r) => r.data);
 }
 
 // ---- Hidden employers (plain free-text, no backend lookup) ----
@@ -42,12 +35,9 @@ export function removeHiddenEmployer(id) {
   return apiClient.delete(`/candidates/me/hidden-employers/${id}`).then((r) => r.data);
 }
 
-// ---- Notification preferences (also carries the Data tab's 3 consent booleans) ----
-export function getNotificationPrefs() {
-  return apiClient.get('/candidates/me/notification-prefs').then((r) => r.data);
-}
-export function updateNotificationPrefs(patch) {
-  return apiClient.patch('/candidates/me/notification-prefs', patch).then((r) => r.data);
+// ---- Unlock log: every company that unlocked the candidate, newest first ----
+export function listMyUnlocks() {
+  return apiClient.get('/candidates/me/unlocks').then((r) => r.data);
 }
 
 // ---- Account status / deletion ----
@@ -55,6 +45,24 @@ export function updateNotificationPrefs(patch) {
 export function pauseAccount() {
   return apiClient.patch('/candidates/me', { status: 'OFF' }).then((r) => r.data);
 }
-export function deleteAccount() {
-  return apiClient.delete('/candidates/me', { data: { confirm: 'DELETE' } }).then((r) => r.data);
+/** Asked in the Delete account dialog (stored as Candidate.deletionReason). */
+export const DELETION_REASONS = [
+  { value: 'FOUND_JOB', label: 'I found a job' },
+  { value: 'NOT_LOOKING', label: "I'm not looking for a job anymore" },
+  { value: 'FEW_COMPANIES', label: 'Not enough companies reached out' },
+  { value: 'PRIVACY', label: "I'm worried about my privacy" },
+  { value: 'NEW_ACCOUNT', label: 'I want to start a new account' },
+  { value: 'OTHER', label: 'Other' },
+];
+
+/** The password is checked by the backend (wrong one: 400; five wrong in a row: 429 for 15 minutes). */
+export function deleteAccount({ password, reason, comment }) {
+  return apiClient
+    .delete('/candidates/me', { data: { confirm: 'DELETE', password, reason, ...(comment ? { comment } : {}) } })
+    .then((r) => r.data);
+}
+
+// ---- Sign-in history (one row per sign-in, newest first) ----
+export function getSignInHistory() {
+  return apiClient.get('/candidates/me/login-history').then((r) => r.data);
 }

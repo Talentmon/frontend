@@ -398,6 +398,9 @@
   /* entries */
   .entries {
     display: grid;
+    // minmax(0, …): a long title or subtitle shortens with "…" instead of widening
+    // the row past the card and hiding the eye / edit / delete buttons.
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
     padding-top: 14px;
   }

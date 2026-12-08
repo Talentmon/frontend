@@ -72,7 +72,7 @@ const CvSec = ({ title, children }) => (
   </section>
 );
 
-const CvPreview = ({ state, mode = 'self' }) => {
+const CvPreview = ({ state, mode = 'self', anonCode }) => {
   const { basics: b, sections } = state;
   const isSelf = mode === 'self';
   const photoHidden = isSelf && !!b.photoHidden;
@@ -140,7 +140,7 @@ const CvPreview = ({ state, mode = 'self' }) => {
             </span>
           </div>
           <div>
-            <div className="cv-name">Candidate · TC-7741</div>
+            <div className="cv-name">{anonCode ? `Candidate · ${anonCode}` : 'Candidate'}</div>
             <div className="cv-role">{roleLine}</div>
             <div className="cv-loc">
               <I name="pin" />

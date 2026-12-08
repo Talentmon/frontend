@@ -654,7 +654,7 @@ const CandidateProfileEdit = () => {
                     </div>
                     <div className="pv-scroll">
                       <div className="cv">
-                        <CvPreview state={state} mode={previewMode} />
+                        <CvPreview state={state} mode={previewMode} anonCode={candidate?.anonCode} />
                       </div>
                     </div>
                   </div>

@@ -1,10 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import useDialogFocus from 'hooks/useDialogFocus';
 import Icon from 'components/AppIcon';
 import { DELETION_REASONS, getCreditBalance } from '../companyApi';
 import styles from '../styles/company.module.scss';
 
 /** Owner only. The company name typed back, a reason and the owner's password (checked by the backend; `error` is its answer). */
 const DeleteAccountModal = ({ isVisible, companyName, onClose, onConfirm, busy, error, onEdit }) => {
+  // Focus moves into the dialog and stays there (Escape is handled below).
+  const dialogRef = useRef(null);
+  useDialogFocus(dialogRef, { active: !!isVisible });
   const [confirmText, setConfirmText] = useState('');
   const [password, setPassword] = useState('');
   const [reason, setReason] = useState('');
@@ -52,7 +56,7 @@ const DeleteAccountModal = ({ isVisible, companyName, onClose, onConfirm, busy, 
       className={styles.overlay}
       onClick={(e) => { if (e?.target === e?.currentTarget) onClose?.(); }}
     >
-      <div className={styles.dmodal} role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+      <div ref={dialogRef} className={styles.dmodal} role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
         <div className={styles.mHead}>
           <div className={styles.mHeadTop}>
             <div className={styles.mIcon}>
@@ -79,8 +83,8 @@ const DeleteAccountModal = ({ isVisible, companyName, onClose, onConfirm, busy, 
               <li className={styles.consItem}>
                 <span className={styles.consX}><Icon name="X" size={12} /></span>
                 {credits > 0
-                  ? <span>You have <b>{credits} {credits === 1 ? 'credit' : 'credits'}</b> — they will be lost and are not refunded.</span>
-                  : 'Any remaining credits will be lost and are not refunded.'}
+                  ? <span>You have <b>{credits} {credits === 1 ? 'Credit' : 'Credits'}</b> — they will be lost and are not refunded.</span>
+                  : 'Any remaining Credits will be lost and are not refunded.'}
               </li>
             )}
             <li className={styles.consItem}>

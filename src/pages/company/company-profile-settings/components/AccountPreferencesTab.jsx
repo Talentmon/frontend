@@ -258,7 +258,7 @@ const AccountPreferencesTab = ({
                 Passwords match.
               </span>
             )}
-            <Hint>Type it again. Pasting is turned off here.</Hint>
+            <Hint>Type it again — pasting is disabled here.</Hint>
           </div>
 
           <div className={styles.pwFoot}>
@@ -299,7 +299,7 @@ const AccountPreferencesTab = ({
               <span className={styles.dangerIcon} aria-hidden="true"><Icon name="Trash2" size={18} /></span>
               <div className={styles.dangerText}>
                 <b>Delete company account</b>
-                <span>Removes the company profile and any remaining credits. Everyone on your team loses access.</span>
+                <span>Removes the company profile and any remaining Credits. Everyone on your team loses access.</span>
               </div>
               <button type="button" className={styles.btnRedGhost} onClick={onDeleteAccount}>Delete account…</button>
             </div>
@@ -310,7 +310,7 @@ const AccountPreferencesTab = ({
       {/* Phones/tablets only — on desktop the page header's Save is always in view */}
       <div className={styles.saveBottom}>
         <button className={styles.btnPrimary} onClick={onSave} disabled={isSaving}>
-          <Icon name="Save" size={16} />{isSaving ? 'Saving...' : 'Save settings'}
+          <Icon name="Save" size={16} />{isSaving ? 'Saving…' : 'Save changes'}
         </button>
       </div>
     </div>

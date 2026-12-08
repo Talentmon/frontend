@@ -2,6 +2,8 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { useClerk } from '@clerk/react';
 import Icon from 'components/AppIcon';
+import { scrollPageToTop } from 'components/ui/appScroll';
+import { useConfirmDialog } from 'components/ui/ConfirmDialog';
 import Select from 'components/ui/Select';
 import { useCurrentUser } from 'lib/CurrentUserContext';
 import { clearSalaryView } from 'lib/salaryView';
@@ -38,12 +40,25 @@ const CompanyProfileSettings = () => {
   const navigate = useNavigate();
   const clerk = useClerk();
   const { refetch: refetchCurrentUser, isCompanyOwner, company: currentCompany } = useCurrentUser();
+  const [confirmDialog, askConfirm] = useConfirmDialog();
   // A bell link can open a tab directly (?tab=reputation for review notifications).
   const [searchParams, setSearchParams] = useSearchParams();
   const tabParam = searchParams.get('tab');
   const [activeTab, setActiveTab] = useState('company');
+  // Another tab starts at its top, not at the scroll position the last one was left at.
+  const firstTab = useRef(true);
+  useEffect(() => {
+    if (firstTab.current) {
+      firstTab.current = false;
+      return;
+    }
+    scrollPageToTop();
+  }, [activeTab]);
   const [fieldErrors, setFieldErrors] = useState({});
   const [loading, setLoading] = useState(true);
+  // The profile couldn't be loaded: a message with Try again, never an empty form that Save would write.
+  const [loadError, setLoadError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [isSaving, setIsSaving] = useState(false);
   const [isSavingPrefs, setIsSavingPrefs] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
@@ -66,6 +81,8 @@ const CompanyProfileSettings = () => {
 
   useEffect(() => {
     let cancelled = false;
+    setLoading(true);
+    setLoadError(false);
     Promise.all([getCompany(), getMyReviews(), getCompanyPreferences()])
       .then(([company, reviews, prefs]) => {
         if (cancelled) return;
@@ -74,7 +91,7 @@ const CompanyProfileSettings = () => {
         setPreferences(companyPreferencesToFrontend(prefs));
       })
       .catch(() => {
-        if (!cancelled) fireToast('Could not load your company profile — please refresh.');
+        if (!cancelled) setLoadError(true);
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -82,7 +99,7 @@ const CompanyProfileSettings = () => {
     return () => {
       cancelled = true;
     };
-  }, [fireToast]);
+  }, [reloadKey]);
 
   useEffect(() => {
     if (!tabParam) return;
@@ -144,9 +161,12 @@ const CompanyProfileSettings = () => {
     if (companyData.savedSize && companyData.size !== companyData.savedSize) {
       const nextChange = new Date();
       nextChange.setFullYear(nextChange.getFullYear() + 1);
-      const confirmed = window.confirm(
-        `Company size can only be changed once a year. After this change, the next one is possible on ${nextChange.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}.\n\nSave the new size?`,
-      );
+      const confirmed = await askConfirm({
+        title: 'Save the new company size?',
+        message: `Company size can only be changed once a year. After this change, the next one is possible on ${nextChange.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}.`,
+        confirmLabel: 'Save new size',
+        icon: 'Users',
+      });
       if (!confirmed) return;
     }
 
@@ -333,6 +353,25 @@ const CompanyProfileSettings = () => {
     );
   }
 
+  if (loadError) {
+    return (
+      <div className={styles.page}>
+        <main className={shell.narrow} style={{ paddingBottom: '70px' }}>
+          <div className={styles.loadError} role="alert">
+            <Icon name="CloudOff" size={22} />
+            <div>
+              <h2>Couldn’t load your company profile</h2>
+              <p>Nothing was changed. Check your connection and try again.</p>
+            </div>
+            <button type="button" className={styles.btnPrimary} onClick={() => setReloadKey((k) => k + 1)}>
+              Try again
+            </button>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div className={styles.page}>
       <main className={shell.narrow} style={{ paddingBottom: '70px' }}>
@@ -411,6 +450,7 @@ const CompanyProfileSettings = () => {
             <Select
               id="settings-section"
               aria-label="Settings section"
+              listClassName={styles.tabPickerMenu}
               options={tabs.map((tab) => ({ value: tab.id, label: tab.name, icon: tab.icon, sub: tab.description }))}
               value={activeTab}
               onChange={setActiveTab}
@@ -471,6 +511,7 @@ const CompanyProfileSettings = () => {
         error={deleteError}
         onEdit={() => setDeleteError('')}
       />
+      {confirmDialog}
     </div>
   );
 };

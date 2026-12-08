@@ -2,7 +2,9 @@ import { useState } from 'react';
 import Icon from 'components/AppIcon';
 import SectionHead from './SectionHead';
 import { shownCats } from '../../../candidate/company-details/PublicReviewCard';
+import Stars from '../../../candidate/company-details/Stars';
 import ReviewCard from './ReviewCard';
+import './previewStars.css';
 import styles from '../styles/company.module.scss';
 
 // Newest ratings shown before "Show all ratings".
@@ -14,23 +16,6 @@ const ReputationManagementTab = ({ reputationData, companyName, onChange }) => {
   const [showAll, setShowAll] = useState(false);
   const reviews = reputationData?.reviews || [];
   const total = reputationData?.totalReviews || 0;
-
-  const renderStars = (rating, size = 16) => {
-    const stars = [];
-    const fullStars = Math.round(rating);
-
-    for (let i = 0; i < 5; i++) {
-      stars?.push(
-        <Icon
-          key={i}
-          name="Star"
-          size={size}
-          className={i < fullStars ? styles.starOn : styles.starOff}
-        />
-      );
-    }
-    return stars;
-  };
 
   // Average per category: 3 tiles, 4 once a review rates benefits (they are optional).
   const CAT_ICONS = { process: 'ListChecks', comms: 'MessagesSquare', culture: 'Users', benefits: 'Gift' };
@@ -53,7 +38,12 @@ const ReputationManagementTab = ({ reputationData, companyName, onChange }) => {
         <div className={styles.repTop}>
           <div className={styles.repScore}>
             <div className={styles.repBig}>{(reputationData?.overallRating ?? 0).toFixed(1)}</div>
-            <div className={styles.repStars}>{renderStars(reputationData?.overallRating ?? 0, 20)}</div>
+            {/* Same stars as the ratings below (and the public page): exact fill, e.g. 3.8 = 3 full + 80%. */}
+            <div className={styles.repStars}>
+              <span className="ppStars" aria-label={`${(reputationData?.overallRating ?? 0).toFixed(1)} out of 5`}>
+                <Stars rating={reputationData?.overallRating ?? 0} />
+              </span>
+            </div>
             <p className={styles.repBased}>Based on {total} {total === 1 ? 'rating' : 'ratings'}</p>
           </div>
 

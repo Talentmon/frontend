@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import useDialogFocus from 'hooks/useDialogFocus';
 import Icon from 'components/AppIcon';
 import styles from '../styles/company.module.scss';
 
@@ -22,6 +23,9 @@ const bookmarkPoint = (name, fit) => {
 };
 
 const TransferOwnershipModal = ({ member, fit, onClose, onConfirm, busy, error }) => {
+  // Focus moves into the dialog and stays there (Escape is handled below).
+  const dialogRef = useRef(null);
+  useDialogFocus(dialogRef, { active: !!member });
   const [password, setPassword] = useState('');
 
   useEffect(() => {
@@ -56,7 +60,7 @@ const TransferOwnershipModal = ({ member, fit, onClose, onConfirm, busy, error }
 
   return (
     <div className={styles.overlay} onClick={(e) => { if (e?.target === e?.currentTarget && !busy) onClose?.(); }}>
-      <div className={styles.dmodal} role="dialog" aria-modal="true" aria-labelledby="transferOwnerTitle">
+      <div ref={dialogRef} className={styles.dmodal} role="dialog" aria-modal="true" aria-labelledby="transferOwnerTitle">
         <div className={styles.mHead}>
           <div className={styles.mHeadTop}>
             <div className={`${styles.mIcon} ${styles.mIconGold}`}>

@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import useDialogFocus from 'hooks/useDialogFocus';
 import Icon from 'components/AppIcon';
 import Image from 'components/AppImage';
 import Stars from '../../../candidate/company-details/Stars';
@@ -12,6 +13,9 @@ import './previewStars.css';
 const wageRateClass = (pct) => (pct <= 60 ? 'red' : pct < 85 ? 'amber' : 'green');
 
 const PublicProfilePreview = ({ companyData, reputationData, isVisible, onClose }) => {
+  // Focus moves into the preview and stays there (Escape is handled below).
+  const dialogRef = useRef(null);
+  useDialogFocus(dialogRef, { active: !!isVisible });
   const [tab, setTab] = useState('about');
 
   useEffect(() => {
@@ -37,7 +41,7 @@ const PublicProfilePreview = ({ companyData, reputationData, isVisible, onClose 
       className={styles.overlay}
       onClick={(e) => { if (e?.target === e?.currentTarget) onClose?.(); }}
     >
-      <div className={styles.pmodal} role="dialog" aria-modal="true" aria-labelledby="ppModalTitle">
+      <div ref={dialogRef} className={styles.pmodal} role="dialog" aria-modal="true" aria-labelledby="ppModalTitle">
         <div className={styles.pmodalHead}>
           <div>
             <p className={styles.pmodalEyebrow}>Preview</p>

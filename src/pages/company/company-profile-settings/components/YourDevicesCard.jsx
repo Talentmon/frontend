@@ -77,7 +77,7 @@ const YourDevicesCard = ({ fireToast, refreshKey }) => {
       <SectionHead
         icon="MonitorSmartphone"
         title="Your devices"
-        subtitle="Where you're signed in with this login — only you see this list. Sign out anything you don't recognise."
+        subtitle="Where you're signed in with this login — only you see this list. Sign out anything you don't recognize."
       />
 
       {error && <p className={styles.devNote}>{error}</p>}

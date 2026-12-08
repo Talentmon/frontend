@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import Icon from 'components/AppIcon';
+import { useConfirmDialog } from 'components/ui/ConfirmDialog';
 import { useCurrentUser } from 'lib/CurrentUserContext';
 import {
   listTeam,
@@ -54,6 +55,7 @@ const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 // `onOpenAccount`: switches to Account settings, where you add your own name.
 const TeamManagementTab = ({ fireToast, onOwnershipTransferred, onOpenAccount }) => {
   const { isCompanyOwner, company } = useCurrentUser();
+  const [confirmDialog, askConfirm] = useConfirmDialog();
   // undefined until loaded; null = no cap (1000+ employees). Used seats = the list itself (active + pending).
   const [seatLimit, setSeatLimit] = useState(undefined);
   const [team, setTeam] = useState([]);
@@ -88,7 +90,7 @@ const TeamManagementTab = ({ fireToast, onOwnershipTransferred, onOpenAccount })
     e?.preventDefault();
     const email = inviteEmail.trim().toLowerCase();
 
-    if (!email || !email.includes('@')) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       setInviteError('Enter a valid email address.');
       return;
     }
@@ -127,10 +129,23 @@ const TeamManagementTab = ({ fireToast, onOwnershipTransferred, onOpenAccount })
 
   const handleRemove = async (member) => {
     const isInvite = member.status !== 'active';
-    const confirmed = window.confirm(
+    const confirmed = await askConfirm(
       isInvite
-        ? `Cancel the invite for ${member.email}? The link in their email stops working.`
-        : `Remove ${member.name || member.email} from the team?\n\nThey lose access right away and their login is deleted. Everything they unlocked stays with the company. Their personal bookmarks move to the company list — any that don't fit are removed, oldest first.`,
+        ? {
+            title: 'Cancel this invite?',
+            message: `The link sent to ${member.email} stops working.`,
+            confirmLabel: 'Cancel invite',
+            cancelLabel: 'Keep invite',
+            tone: 'danger',
+            icon: 'MailX',
+          }
+        : {
+            title: `Remove ${member.name || member.email} from the team?`,
+            message: "They lose access right away and their login is deleted.\n\nEverything they unlocked stays with the company. Their personal bookmarks move to the company list — any that don't fit are removed, oldest first.",
+            confirmLabel: 'Remove',
+            tone: 'danger',
+            icon: 'UserMinus',
+          },
     );
     if (!confirmed) return;
 
@@ -216,7 +231,7 @@ const TeamManagementTab = ({ fireToast, onOwnershipTransferred, onOpenAccount })
         <SectionHead icon="Users" title="Team members" subtitle="People who work in this company account." aside={seatMeter} />
 
         <p className={styles.teamIntro}>
-          Everyone shares this company profile and credit balance, but signs in with their own account. Every unlock,
+          Everyone shares this company profile and Credit balance, but signs in with their own account. Every unlock,
           bookmark and purchase shows who made it.
         </p>
 
@@ -305,7 +320,8 @@ const TeamManagementTab = ({ fireToast, onOwnershipTransferred, onOpenAccount })
         <div className={styles.card}>
           <SectionHead icon="UserPlus" title="Invite a teammate" subtitle={inviteSubtitle} />
 
-          <form className={styles.inviteRow} onSubmit={handleInvite}>
+          {/* noValidate: our own message under the field, not the browser's bubble (as every other form). */}
+          <form className={styles.inviteRow} onSubmit={handleInvite} noValidate>
             <div className={styles.field}>
               <label className={styles.flabel} htmlFor="inviteEmail">Email</label>
               <div className={styles.inputIcon}>
@@ -356,7 +372,7 @@ const TeamManagementTab = ({ fireToast, onOwnershipTransferred, onOpenAccount })
           )}
 
           <ul className={styles.bullets}>
-            <li>They get an email with a link to set their name and password. The link works for 7 days.</li>
+            <li>They get an email with a link to set their name and password. The link is valid for 7 days.</li>
             <li>Each person can belong to only one company.</li>
             {typeof seatLimit === 'number' && <li>Pending invites count toward your {seatLimit} seats.</li>}
           </ul>
@@ -376,6 +392,7 @@ const TeamManagementTab = ({ fireToast, onOwnershipTransferred, onOpenAccount })
         onClose={() => setTransferTo(null)}
         onConfirm={handleTransfer}
       />
+      {confirmDialog}
     </div>
   );
 };

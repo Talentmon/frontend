@@ -186,6 +186,47 @@ $sticky-from: 921px;  // the two-column layout; below it everything scrolls
   }
 }
 
+// Company profile couldn't be loaded: no form (Save would write empty fields), just this.
+// Phones/tablets: the section list shows all five sections (each has a second line),
+// instead of cutting the last one at the usual 240px.
+.tabPickerMenu :global(.ui-select__list) {
+  max-height: min(24rem, calc(100dvh - 160px));
+}
+
+.loadError {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 16px;
+  margin-top: 40px;
+  padding: 22px 24px;
+  background: $white;
+  border: 1px solid $line;
+  border-radius: 20px;
+
+  > svg {
+    flex: none;
+    color: $red;
+  }
+
+  > div {
+    flex: 1 1 240px;
+  }
+
+  h2 {
+    margin: 0 0 4px;
+    color: $ink;
+    font-family: 'Bricolage Grotesque', Inter, sans-serif;
+    font-size: 1.15rem;
+  }
+
+  p {
+    margin: 0;
+    color: $slate;
+    font-size: 14px;
+  }
+}
+
 .btnPrimary {
   display: inline-flex;
   align-items: center;
@@ -807,9 +848,6 @@ $sticky-from: 921px;  // the two-column layout; below it everything scrolls
   gap: 2px;
 }
 
-.starOn { color: $gold; }
-.starOff { color: $mist; }
-
 .repBased {
   font-size: .8rem;
   color: $slate;
@@ -1363,18 +1401,20 @@ $sticky-from: 921px;  // the two-column layout; below it everything scrolls
   &:disabled { opacity: .5; cursor: not-allowed; }
 }
 
-// ===== Public profile preview modal =====
+// ===== Settings modals (Preview profile, Delete account, Change email, Make owner) =====
+// Always in the middle of the screen; one taller than the screen scrolls inside its body.
 .overlay {
   position: fixed;
   inset: 0;
   background: rgba(8, 17, 28, .62);
   backdrop-filter: blur(6px);
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
   z-index: 1200;
-  padding: 44px 20px;
-  overflow-y: auto;
+  padding: 24px 20px;
+
+  @media (max-width: 560px) { padding: 12px; }
 }
 
 .pmodal {
@@ -1384,6 +1424,9 @@ $sticky-from: 921px;  // the two-column layout; below it everything scrolls
   border-radius: $r-lg;
   width: 100%;
   max-width: 1036px;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
   box-shadow: 0 50px 110px -34px rgba(0, 0, 0, .6);
   animation: pop .35s $ease;
   overflow: hidden;
@@ -1395,6 +1438,7 @@ $sticky-from: 921px;  // the two-column layout; below it everything scrolls
 }
 
 .pmodalHead {
+  flex: none;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -1430,6 +1474,10 @@ $sticky-from: 921px;  // the two-column layout; below it everything scrolls
 }
 
 .pmodalBody {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 26px 28px 28px;
 }
 
@@ -1485,6 +1533,13 @@ $sticky-from: 921px;  // the two-column layout; below it everything scrolls
 .dCoRating {
   text-align: right;
   flex: none;
+
+  // Phones: the rating gets its own line under the name, so the name and the
+  // industry/location keep the width beside the logo.
+  @media (max-width: 560px) {
+    flex-basis: 100%;
+    text-align: left;
+  }
 }
 
 .dCoStars {
@@ -1493,6 +1548,8 @@ $sticky-from: 921px;  // the two-column layout; below it everything scrolls
   gap: .4em;
   justify-content: flex-end;
   color: $gold;
+
+  @media (max-width: 560px) { justify-content: flex-start; }
 }
 
 .dNum {
@@ -1547,9 +1604,12 @@ $sticky-from: 921px;  // the two-column layout; below it everything scrolls
 
   &.five { grid-template-columns: repeat(5, 1fr); }
 
+  // Phones: four in 2 + 2, five in 3 + 2.
   @media (max-width: 560px) {
     grid-template-columns: 1fr 1fr;
     gap: 18px 0;
+
+    &.five { grid-template-columns: repeat(3, 1fr); }
   }
 }
 
@@ -1569,8 +1629,10 @@ $sticky-from: 921px;  // the two-column layout; below it everything scrolls
     }
   }
 
+  // No divider before the first stat of the second row.
   @media (max-width: 560px) {
-    &:nth-child(3)::before { display: none; }
+    .dStats:not(.five) > &:nth-child(3)::before,
+    .dStats.five > &:nth-child(4)::before { display: none; }
   }
 }
 
@@ -2078,7 +2140,9 @@ $red-deep: #b53e3e;
   position: relative;
   width: 100%;
   max-width: 480px;
-  margin: auto;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
   background: $white;
   border: 1px solid $line;
   border-radius: $r-lg;
@@ -2088,6 +2152,7 @@ $red-deep: #b53e3e;
 }
 
 .mHead {
+  flex: none;
   padding: 22px 26px;
   border-bottom: 1px solid $line;
 }
@@ -2157,6 +2222,10 @@ $red-deep: #b53e3e;
 }
 
 .mBody {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 24px 26px 26px;
 }
 
@@ -2307,6 +2376,7 @@ $red-deep: #b53e3e;
 }
 
 .mFoot {
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3871,7 +3941,11 @@ $red-deep: #b53e3e;
   border-radius: 14px;
   background: #FFF7F7;
 
-  @media (max-width: 560px) { flex-wrap: wrap; }
+  // Narrow: the icon sits by the title, not halfway down the text and the button under it.
+  @media (max-width: 560px) {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
 }
 
 .dangerIcon {
@@ -3888,6 +3962,16 @@ $red-deep: #b53e3e;
 .dangerText {
   flex: 1;
   min-width: 0;
+
+  // Narrow: the text keeps the row beside the icon and the button drops under it
+  // (it used to squeeze the text into a one-word column at 360-390px).
+  @media (max-width: 560px) {
+    flex: 1 1 calc(100% - 52px);
+
+    + button {
+      margin-left: 52px;
+    }
+  }
 
   b {
     display: block;

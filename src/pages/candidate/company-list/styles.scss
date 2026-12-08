@@ -21,7 +21,7 @@
   --cl-ease: cubic-bezier(.2, .7, .2, 1);
 }
 
-.cl-page {
+.clist-page {
   font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   background: var(--cl-paper);
   color: var(--cl-ink);
@@ -115,7 +115,7 @@
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 }
 
-/* Rating filter dropdown is portaled to document.body, outside .cl-page; Select marks each option's text [data-select-label] */
+/* Rating filter dropdown is portaled to document.body, outside .clist-page; Select marks each option's text [data-select-label] */
 .rating-list [data-select-label] {
   text-align: center;
 }

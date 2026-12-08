@@ -100,7 +100,7 @@ const CompanyList = () => {
   const hasActiveFilters = search || location || industry || size || minRating || salaryRange || sortOrder;
 
   return (
-    <div className="cl-page">
+    <div className="clist-page">
       <title>Companies · Talentmon</title>
 
       <main className="page">

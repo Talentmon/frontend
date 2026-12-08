@@ -1,0 +1,130 @@
+@use '../../styles/mixins' as *;
+
+// RequireAuth while /auth/me loads, or when it couldn't be loaded.
+$ink: #0b1a2c;
+$gold: #e6a93c;
+$gold-2: #f2c871;
+$slate: #5b6b7f;
+
+@include spin-keyframes;
+
+.wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  padding: 24px 16px;
+  font-family: Inter, system-ui, sans-serif;
+}
+
+// Shown only after a short wait, so a quick load never flashes it.
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: $slate;
+  font-size: 0.9rem;
+  opacity: 0;
+  animation: appear 0.2s ease 0.6s forwards;
+}
+
+.spinner {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 3px solid #e7eaee;
+  border-top-color: $gold;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes appear {
+  to {
+    opacity: 1;
+  }
+}
+
+.card {
+  width: 100%;
+  max-width: 420px;
+  text-align: center;
+  background: #fff;
+  border: 1px solid #e6e9ed;
+  border-radius: 20px;
+  padding: 28px 24px;
+  box-shadow: 0 12px 32px -14px rgba(11, 26, 44, 0.22);
+
+  h2 {
+    margin: 12px 0 6px;
+    color: $ink;
+    font-family: 'Bricolage Grotesque', Inter, sans-serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0 0 20px;
+    color: $slate;
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #fdf3e1;
+  color: #c98a1f;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.retry,
+.signOut {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 44px;
+  padding: 0 1.2em;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.retry {
+  background: $gold;
+  color: #241704;
+  border: 0;
+
+  &:hover {
+    background: $gold-2;
+  }
+}
+
+.signOut {
+  background: #fff;
+  color: $ink;
+  border: 1px solid #dde2e8;
+
+  &:hover {
+    background: #f1f3f6;
+    border-color: #b8c0ca;
+  }
+}
+
+.retry:focus-visible,
+.signOut:focus-visible {
+  outline: 2px solid $gold;
+  outline-offset: 2px;
+}

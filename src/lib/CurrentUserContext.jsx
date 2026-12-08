@@ -55,10 +55,19 @@ export function CurrentUserProvider({ children }) {
       setState({ loading: false, user: null, candidate: null, company: null, membership: null, adminProfile: null });
       return;
     }
-    if (!silent) setState((prev) => ({ ...prev, loading: true }));
-    const { data } = await apiClient.get('/auth/me');
+    if (!silent) setState((prev) => ({ ...prev, loading: true, error: false }));
+    let data;
+    try {
+      ({ data } = await apiClient.get('/auth/me'));
+    } catch (err) {
+      // Pages behind RequireAuth show "Couldn't load your account" with Try again
+      // instead of staying blank. Callers that await refetch still get the error.
+      if (!silent) setState((prev) => ({ ...prev, loading: false, error: true }));
+      throw err;
+    }
     setState({
       loading: false,
+      error: false,
       user: data.user,
       candidate: data.candidate,
       company: data.company,
@@ -77,7 +86,8 @@ export function CurrentUserProvider({ children }) {
       clerk.signOut();
       return;
     }
-    refetch();
+    // A failed load is shown by RequireAuth (loadError), not thrown at nobody.
+    refetch().catch(() => {});
   }, [isLoaded, isSignedIn, refetch, clerk]);
 
   const role = state.user?.role ?? null;
@@ -88,6 +98,8 @@ export function CurrentUserProvider({ children }) {
         clerkLoaded: isLoaded,
         isSignedIn: !!isSignedIn,
         loading: !isLoaded || state.loading,
+        // /auth/me failed (offline, server down or waking up): RequireAuth offers Try again.
+        loadError: !!state.error,
         user: state.user,
         candidate: state.candidate,
         company: state.company,

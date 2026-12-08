@@ -1,6 +1,7 @@
 import { Navigate, useLocation } from 'react-router';
 import { useCurrentUser } from '../../lib/CurrentUserContext';
 import NoCompanyAccess from './NoCompanyAccess';
+import { AuthLoadError, AuthLoading } from './AuthStatus';
 
 /**
  * Wrap a route element to require a signed-in Clerk session and (optionally)
@@ -9,11 +10,16 @@ import NoCompanyAccess from './NoCompanyAccess';
  * same gate on the APIs these pages call).
  */
 const RequireAuth = ({ roles, requireCompleteProfile = false, children }) => {
-  const { clerkLoaded, isSignedIn, loading, role, company, companyProfileComplete } = useCurrentUser();
+  const { clerkLoaded, isSignedIn, loading, loadError, role, company, companyProfileComplete, refetch } = useCurrentUser();
   const location = useLocation();
 
   if (!clerkLoaded || loading) {
-    return null;
+    return <AuthLoading />;
+  }
+
+  // Signed in, but /auth/me didn't answer: say so instead of a blank page.
+  if (isSignedIn && loadError) {
+    return <AuthLoadError onRetry={() => refetch()} />;
   }
 
   if (!isSignedIn) {

@@ -398,6 +398,24 @@ $ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   }
 }
 
+// "Couldn't load your balance. Try again" on the dark balance card.
+.balRetry {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: $gold;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: color 0.2s ease;
+
+  &:hover {
+    color: #f2c871;
+  }
+}
+
 @keyframes balPulse {
   from {
     box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.5);

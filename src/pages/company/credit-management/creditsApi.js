@@ -68,14 +68,29 @@ export function getTransactions(query) {
   return apiClient.get('/companies/me/credits/transactions', { params: query }).then((r) => r.data);
 }
 
+// Adjustment: Credits Talentmon adds or takes off by hand. Refund: Credits given back for a billing error.
+const TX_TYPES = { PURCHASE: 'purchase', UNLOCK: 'unlock', ADJUSTMENT: 'adjustment', REFUND: 'refund' };
+
+const describeTransaction = (t) => {
+  switch (t.type) {
+    case 'PURCHASE':
+      return t.packageName ? `${t.packageName} package` : 'Credits purchase';
+    case 'UNLOCK':
+      // The unlocked candidate's name (from the unlock's copy of the CV).
+      return t.candidateName || 'Profile unlock';
+    case 'REFUND':
+      return 'Refund';
+    default:
+      return 'Credit adjustment';
+  }
+};
+
 export function transactionToFrontend(t) {
   const isPurchase = t.type === 'PURCHASE';
   return {
     id: t.id,
-    type: isPurchase ? 'purchase' : 'unlock',
-    description: isPurchase
-      ? (t.packageName ? `${t.packageName} package` : 'Credits purchase')
-      : 'Profile unlock',
+    type: TX_TYPES[t.type] || 'adjustment',
+    description: describeTransaction(t),
     amount: t.amount,
     // A multi-Credit package (Starter and up) — tinted gold in the history, a single Credit green.
     bundle: isPurchase && t.amount > 1,

@@ -39,22 +39,40 @@ const PackagesHead = () => (
 const CreditPackages = ({ onPurchase }) => {
   const [packages, setPackages] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   // Paying in another currency than the EUR prices: one note under the packages says how it's charged.
   const { company } = useCurrentUser();
   const currencyNote = checkoutCurrencyNote(company?.paymentCurrency);
 
-  useEffect(() => {
+  const load = () => {
+    setLoading(true);
+    setLoadError(false);
     listPackagesWithBonuses()
       .then(setPackages)
-      .catch(() => {})
+      .catch(() => setLoadError(true))
       .finally(() => setLoading(false));
-  }, []);
+  };
+
+  useEffect(load, []);
 
   if (loading) {
     return (
       <div>
         <PackagesHead />
         <p style={{ color: '#8693A0' }}>Loading packages…</p>
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div>
+        <PackagesHead />
+        <div className={styles.lbaLoadError} role="alert">
+          <Icon name="CloudOff" size={20} />
+          <span>Couldn’t load the packages.</span>
+          <button type="button" className={styles.btnGhost} onClick={load}>Try again</button>
+        </div>
       </div>
     );
   }

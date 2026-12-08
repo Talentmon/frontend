@@ -10,7 +10,9 @@ import Icon from 'components/AppIcon';
 import CreditCoin from 'components/ui/CreditCoin';
 import Select from 'components/ui/Select';
 import { usePaddleCheckout } from 'lib/usePaddleCheckout';
-import { useCreditBalance } from 'lib/creditBalance';
+import { refreshCreditBalance, useCreditBalance } from 'lib/creditBalance';
+import useDialogFocus from 'hooks/useDialogFocus';
+import { scrollPageToTop } from 'components/ui/appScroll';
 import { useCurrentUser } from 'lib/CurrentUserContext';
 import { creditWord, formatCredits } from 'utils/formatCredits';
 import { checkoutCurrencyNote, formatPrice, getUsageAnalytics } from './creditsApi';
@@ -34,7 +36,7 @@ const SparkleIcon = () => (
 const CreditManagement = () => {
   // Shared with the top bar, so a purchase from either one shows on both.
   // hasCreditHistory is null until the balance loads, false for a company that has never had Credits.
-  const { balance: currentBalance, lowBalanceThreshold: lowThreshold, hasCreditHistory } = useCreditBalance();
+  const { balance: currentBalance, lowBalanceThreshold: lowThreshold, hasCreditHistory, loaded: balanceLoaded, failed: balanceFailed } = useCreditBalance();
   // Prices are EUR; a company paying in another currency is told how checkout charges it.
   const { company } = useCurrentUser();
   const currencyNote = checkoutCurrencyNote(company?.paymentCurrency);
@@ -44,13 +46,25 @@ const CreditManagement = () => {
   const [activeTab, setActiveTab] = useState(() => (
     ['overview', 'purchase', 'history', 'analytics', 'settings', 'payment'].includes(searchParams.get('tab')) ? searchParams.get('tab') : 'overview'
   ));
+  // Another tab starts at its top, not where the last one was left (as on Company profile settings).
+  const firstTab = useRef(true);
+  useEffect(() => {
+    if (firstTab.current) {
+      firstTab.current = false;
+      return;
+    }
+    scrollPageToTop();
+  }, [activeTab]);
   const [showPurchaseModal, setShowPurchaseModal] = useState(false);
+  // Focus moves into the purchase confirmation and stays there (Escape is handled below).
+  const purchaseDialogRef = useRef(null);
+  useDialogFocus(purchaseDialogRef, { active: showPurchaseModal });
   const [selectedPackage, setSelectedPackage] = useState(null);
   const [purchaseResult, setPurchaseResult] = useState(null);
   const [toastMsg, setToastMsg] = useState('');
   const toastTimer = useRef(null);
 
-  const isLowBalance = currentBalance <= lowThreshold;
+  const isLowBalance = balanceLoaded && currentBalance <= lowThreshold;
 
   const showToast = (message) => {
     setToastMsg(message);
@@ -117,6 +131,9 @@ const CreditManagement = () => {
           <div>
             <CreditBalance
               balance={currentBalance}
+              loaded={balanceLoaded}
+              failed={balanceFailed}
+              onRetry={refreshCreditBalance}
               isLowBalance={hasCreditHistory !== null && isLowBalance}
               isNewCompany={hasCreditHistory === false}
               onBuy={() => setActiveTab('purchase')}
@@ -220,7 +237,7 @@ const CreditManagement = () => {
       case 'purchase':
         return <CreditPackages onPurchase={handlePurchase} />;
       case 'history':
-        return <TransactionHistory balance={currentBalance} />;
+        return <TransactionHistory balance={currentBalance} balanceLoaded={balanceLoaded} />;
       case 'analytics':
         return <UsageAnalytics />;
       case 'settings':
@@ -252,8 +269,8 @@ const CreditManagement = () => {
           <div className={styles.headR}>
             <div className={`${styles.balChip} ${isLowBalance ? styles.low : ''}`}>
               <CreditCoin size={20} tone="light" />
-              <span>{currentBalance?.toLocaleString('sr-RS')}</span>
-              <span className={styles.balChipUnit}>{creditWord(currentBalance)}</span>
+              <span>{balanceLoaded ? currentBalance?.toLocaleString('sr-RS') : '–'}</span>
+              <span className={styles.balChipUnit}>{creditWord(balanceLoaded ? currentBalance : 2)}</span>
             </div>
 
             {/* It only leads to the Purchase tab, so it's left out while that tab is open. */}
@@ -305,6 +322,7 @@ const CreditManagement = () => {
       {showPurchaseModal && selectedPackage && (
         <div className={styles.modalOverlay} onClick={handleCloseModal}>
           <div
+            ref={purchaseDialogRef}
             className={styles.modal}
             role="dialog"
             aria-modal="true"
@@ -337,7 +355,8 @@ const CreditManagement = () => {
             ) : (
               <>
                 <p className={styles.modalEyebrow}>Purchase confirmation</p>
-                <h2 className={styles.modalTitle} id="purchase-modal-title">{selectedPackage?.name} package</h2>
+                {/* "Buy 30 Credits": the package name ("Buy 1", "Growth"…) is in the badge below; "Buy 1 package" read oddly. */}
+                <h2 className={styles.modalTitle} id="purchase-modal-title">Buy {selectedPackage?.credits} {creditWord(selectedPackage?.credits)}</h2>
                 <p className={styles.modalSub}>
                   Credits are added right after payment and <b>never expire</b>. You only spend them when you unlock a candidate.
                 </p>

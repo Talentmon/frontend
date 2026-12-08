@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Icon from 'components/AppIcon';
+import { useConfirmDialog } from 'components/ui/ConfirmDialog';
 import { useCurrentUser } from 'lib/CurrentUserContext';
 import {
   listPaymentMethods,
@@ -78,6 +79,7 @@ const SECURITY_POINTS = [
 // Paddle saves a card only when it's paid with at checkout (its portal can't add one), so "add a card" means "buy Credits".
 const PaymentMethods = ({ onNotify = () => {}, onBuy }) => {
   const { isCompanyOwner } = useCurrentUser();
+  const [confirmDialog, askConfirm] = useConfirmDialog();
   const [paymentMethods, setPaymentMethods] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -95,7 +97,14 @@ const PaymentMethods = ({ onNotify = () => {}, onBuy }) => {
   useEffect(load, []);
 
   const handleRemoveMethod = async (method) => {
-    if (!window.confirm(`Remove ${cardLabel(method)}?`)) return;
+    const confirmed = await askConfirm({
+      title: `Remove ${cardLabel(method)}?`,
+      message: 'It is taken off the company’s saved cards.',
+      confirmLabel: 'Remove card',
+      tone: 'danger',
+      icon: 'CreditCard',
+    });
+    if (!confirmed) return;
 
     const rest = paymentMethods.filter((m) => m.id !== method.id);
     setPaymentMethods(rest);
@@ -239,6 +248,7 @@ const PaymentMethods = ({ onNotify = () => {}, onBuy }) => {
           </a>
         </aside>
       </div>
+      {confirmDialog}
     </div>
   );
 };

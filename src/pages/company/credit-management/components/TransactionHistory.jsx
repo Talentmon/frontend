@@ -7,6 +7,14 @@ import styles from '../styles/credits.module.scss';
 
 const TYPE_TO_BACKEND = { purchase: 'PURCHASE', unlock: 'UNLOCK' };
 const PAGE_SIZE = 20;
+// Badge and icon per type (see transactionToFrontend).
+const TYPE_LOOK = {
+  purchase: { badge: 'Purchase', icon: 'Plus' },
+  unlock: { badge: 'Unlock', icon: 'Unlock' },
+  adjustment: { badge: 'Adjustment', icon: 'SlidersHorizontal' },
+  refund: { badge: 'Refund', icon: 'Undo2' },
+};
+const lookOf = (t) => TYPE_LOOK[t.type] || TYPE_LOOK.adjustment;
 // The backend's max page size — the CSV export walks every page at this size.
 const EXPORT_PAGE_SIZE = 100;
 
@@ -51,7 +59,7 @@ const downloadCsv = (rows) => {
   const lines = rows.map((t) => [
     isoDay(t.date),
     timeFormat.format(t.date),
-    t.type === 'purchase' ? 'Purchase' : 'Unlock',
+    lookOf(t).badge,
     t.description,
     t.amount,
     t.cost ?? '',
@@ -69,7 +77,7 @@ const downloadCsv = (rows) => {
   URL.revokeObjectURL(url);
 };
 
-const TransactionHistory = ({ balance }) => {
+const TransactionHistory = ({ balance, balanceLoaded = true }) => {
   const [filterType, setFilterType] = useState('all');
   const [sortBy, setSortBy] = useState('date-desc');
   const [transactions, setTransactions] = useState([]);
@@ -77,6 +85,8 @@ const TransactionHistory = ({ balance }) => {
   const [page, setPage] = useState(1);
   const [summary, setSummary] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [loadingMore, setLoadingMore] = useState(false);
   const [exporting, setExporting] = useState(false);
 
@@ -85,6 +95,7 @@ const TransactionHistory = ({ balance }) => {
   useEffect(() => {
     let stale = false;
     setLoading(true);
+    setLoadError(false);
     getTransactions({ ...query, page: 1, limit: PAGE_SIZE })
       .then((data) => {
         if (stale) return;
@@ -93,11 +104,11 @@ const TransactionHistory = ({ balance }) => {
         setPage(1);
         setSummary(data.summary);
       })
-      .catch(() => {})
+      .catch(() => { if (!stale) setLoadError(true); })
       .finally(() => { if (!stale) setLoading(false); });
     return () => { stale = true; };
   // eslint-disable-next-line react-hooks/exhaustive-deps -- query is built from filterType and sortBy
-  }, [filterType, sortBy]);
+  }, [filterType, sortBy, reloadKey]);
 
   const loadMore = () => {
     setLoadingMore(true);
@@ -132,8 +143,10 @@ const TransactionHistory = ({ balance }) => {
   const groups = byDate ? groupByDay(transactions) : [{ day: null, items: transactions }];
 
   const renderRow = (t) => {
-    const isPurchase = t.type === 'purchase';
-    const tone = isPurchase ? (t.bundle ? styles.gold : styles.buy) : styles.spend;
+    const look = lookOf(t);
+    // Credits in (purchase, refund, adjustment up) green, a package gold; Credits out red.
+    const sign = t.amount > 0 ? styles.buy : styles.spend;
+    const tone = t.bundle ? styles.gold : sign;
     const when = byDate ? timeFormat.format(t.date) : `${dayFormat.format(t.date)}, ${timeFormat.format(t.date)}`;
 
     return (
@@ -141,14 +154,12 @@ const TransactionHistory = ({ balance }) => {
         <td className={styles.htMainCell}>
           <div className={styles.htMain}>
             <span className={`${styles.hi} ${tone}`} aria-hidden="true">
-              <Icon name={isPurchase ? 'Plus' : 'Unlock'} size={18} />
+              <Icon name={look.icon} size={18} />
             </span>
             <span className={styles.htText}>
               <span className={styles.htName}>
                 <b>{t.description}</b>
-                <span className={`${styles.htBadge} ${isPurchase ? styles.buy : styles.spend}`}>
-                  {isPurchase ? 'Purchase' : 'Unlock'}
-                </span>
+                <span className={`${styles.htBadge} ${sign}`}>{look.badge}</span>
               </span>
               <span className={styles.htMeta}>
                 {[when, actorLabel(t.actor)].filter(Boolean).join(' · ')}
@@ -156,7 +167,7 @@ const TransactionHistory = ({ balance }) => {
             </span>
           </div>
         </td>
-        <td className={`${styles.htNum} ${styles.htCredits} ${isPurchase ? styles.buy : styles.spend}`}>
+        <td className={`${styles.htNum} ${styles.htCredits} ${sign}`}>
           {t.amount > 0 ? '+' : '−'}{Math.abs(t.amount)}
         </td>
         <td className={`${styles.htNum} ${styles.htAmount} ${t.cost ? '' : styles.htNoAmount}`}>
@@ -180,8 +191,8 @@ const TransactionHistory = ({ balance }) => {
         <div className={`${styles.histStat} ${styles.histStatDark}`}>
           <span className={styles.histStatLabel}>Current balance</span>
           <span className={styles.histStatValue}>
-            {balance ?? 0}
-            <span className={styles.histStatUnit}>{creditWord(balance ?? 0)}</span>
+            {balanceLoaded ? balance ?? 0 : '—'}
+            <span className={styles.histStatUnit}>{creditWord(balanceLoaded ? balance ?? 0 : 2)}</span>
           </span>
         </div>
         <div className={styles.histStat}>
@@ -260,6 +271,14 @@ const TransactionHistory = ({ balance }) => {
         {loading ? (
           <div className={styles.histEmpty}>
             <p>Loading…</p>
+          </div>
+        ) : loadError ? (
+          <div className={styles.histEmpty}>
+            <div className={styles.lbaLoadError} role="alert">
+              <Icon name="CloudOff" size={20} />
+              <span>Couldn’t load your transactions.</span>
+              <button type="button" className={styles.btnGhost} onClick={() => setReloadKey((k) => k + 1)}>Try again</button>
+            </div>
           </div>
         ) : transactions.length === 0 ? (
           <div className={styles.histEmpty}>

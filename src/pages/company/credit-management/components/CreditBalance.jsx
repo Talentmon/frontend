@@ -24,7 +24,7 @@ const BalanceArt = () => (
   </svg>
 );
 
-const CreditBalance = ({ balance, isLowBalance, isNewCompany, onBuy }) => {
+const CreditBalance = ({ balance, loaded = true, failed = false, onRetry, isLowBalance, isNewCompany, onBuy }) => {
   const isEmpty = !(balance > 0);
   const isWelcome = isEmpty && isNewCompany;
 
@@ -37,8 +37,8 @@ const CreditBalance = ({ balance, isLowBalance, isNewCompany, onBuy }) => {
           <h2 className={styles.balTitle} id="credit-balance-title">Current Credits balance</h2>
           <p className={styles.balSub}>Available Credits for unlocking profiles</p>
           <p className={styles.balAmount}>
-            <span className={styles.balValue}>{balance?.toLocaleString('sr-RS')}</span>
-            <span className={styles.balUnit}>{creditWord(balance)}</span>
+            <span className={styles.balValue}>{loaded ? balance?.toLocaleString('sr-RS') : '–'}</span>
+            <span className={styles.balUnit}>{creditWord(loaded ? balance : 2)}</span>
           </p>
           <div className={styles.balActions}>
             <button type="button" className={styles.balBuy} onClick={onBuy}>
@@ -53,7 +53,19 @@ const CreditBalance = ({ balance, isLowBalance, isNewCompany, onBuy }) => {
         </div>
       </div>
 
-      {isLowBalance && (
+      {failed && !loaded && (
+        <div className={styles.balAlert} role="alert">
+          <span className={styles.balAlertIcon} aria-hidden="true">
+            <Icon name="CloudOff" size={16} />
+          </span>
+          <p className={styles.balAlertText}>
+            <strong>Couldn’t load your balance.</strong>{' '}
+            <button type="button" className={styles.balRetry} onClick={onRetry}>Try again</button>
+          </p>
+        </div>
+      )}
+
+      {loaded && isLowBalance && (
         <div className={styles.balAlert} role="status">
           <span className={`${styles.balAlertIcon} ${isWelcome ? styles.welcome : ''}`} aria-hidden="true">
             <Icon name={isWelcome ? 'Sparkles' : 'AlertTriangle'} size={16} />

@@ -5,7 +5,7 @@ const KEY_POINTS = [
   'Candidate profiles stay anonymous (no name, photo, contact details or employers, and no address) until a company unlocks them.',
   "We never see or store your full card number. Payments are handled by Paddle; your team only sees a saved card's type, last four digits and expiry date.",
   "We don't sell your data. We share it only with the providers that run the service, listed in section 6.",
-  'We use only the cookies needed to keep you signed in. No advertising or tracking cookies.',
+  'We use only the cookies needed to keep you signed in. No advertising or tracking cookies; visits are counted without cookies.',
   'You can access, correct or delete your data at any time.',
 ];
 
@@ -13,7 +13,7 @@ const PrivacyPolicy = () => (
   <LegalLayout
     title="Privacy Policy"
     subtitle="What we collect, why we need it, and what happens to it."
-    updated="November 2026"
+    updated="December 2026"
     keyPoints={KEY_POINTS}
   >
     <p>
@@ -33,6 +33,7 @@ const PrivacyPolicy = () => (
       <li><b>Reviews</b> — the ratings and comments candidates leave about companies</li>
       <li><b>Suggestions</b> — ideas companies post on the Your suggestions page and their votes. Other companies see a suggestion without the name of the company that posted it</li>
       <li><b>Usage data</b> — actions like searches, bookmarks, and profile unlocks, needed to operate the Service</li>
+      <li><b>Visit statistics</b> — counted anonymously by Vercel Web Analytics: the page visited, the site you came from, your approximate location (country, region, city), and your browser, device and operating system</li>
     </ul>
 
     {/* The "Learn more about security" link on the Payment methods tab points here (#payments-and-card-security). */}
@@ -86,7 +87,7 @@ const PrivacyPolicy = () => (
       <li>Paddle — payment processing</li>
       <li>Neon — database hosting, where account, profile and company data is stored</li>
       <li>Cloudflare — file storage</li>
-      <li>Render and Vercel — application hosting</li>
+      <li>Render and Vercel — application hosting; Vercel also counts visits (Web Analytics)</li>
     </ul>
     <p>We don't sell your data, and we don't share candidate data with companies beyond what unlocking a profile is meant to reveal.</p>
 
@@ -116,6 +117,10 @@ const PrivacyPolicy = () => (
     <p>
       We use only the cookies necessary to keep you signed in and to operate the Service — no advertising or
       third-party tracking cookies.
+    </p>
+    <p>
+      To see how many people visit Talentmon and where they come from, we use Vercel Web Analytics. It uses no
+      cookies: it counts visits anonymously and keeps nothing that identifies you or follows you to other websites.
     </p>
 
     <h2>9. Your rights</h2>

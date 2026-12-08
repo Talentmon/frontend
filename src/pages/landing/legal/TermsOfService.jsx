@@ -175,7 +175,15 @@ const TermsOfService = () => (
       <a href="/privacy-policy">Privacy Policy</a>.
     </p>
 
-    <h2>12. Disclaimer and limitation of liability</h2>
+    <h2>12. Cookies</h2>
+    <p>
+      Talentmon uses only the cookies needed to sign you in and to keep the Service working. We don't use
+      advertising or tracking cookies. We count visits with Vercel Web Analytics, which works without cookies and
+      doesn't identify you. If we ever add a cookie the Service doesn't need, we'll ask for your consent first.
+      See our <a href="/privacy-policy#cookies">Privacy Policy</a>.
+    </p>
+
+    <h2>13. Disclaimer and limitation of liability</h2>
     <p>
       The Service is provided "as is." Talentmon doesn't guarantee that a company will find a candidate, that a
       candidate will find a job, or that any contact will lead to an interview or a hire, and isn't responsible
@@ -184,14 +192,14 @@ const TermsOfService = () => (
       months.
     </p>
 
-    <h2>13. Governing law</h2>
+    <h2>14. Governing law</h2>
     <p>
       These Terms are governed by the laws of the Republic of Serbia. Any dispute arising from them will be
       resolved by the competent courts of the Republic of Serbia, unless mandatory consumer protection law
       where you live gives you the right to bring it elsewhere.
     </p>
 
-    <h2>14. Changes to these Terms</h2>
+    <h2>15. Changes to these Terms</h2>
     <p>
       We may update these Terms from time to time. Continued use of the Service after a change means you
       accept the updated Terms.

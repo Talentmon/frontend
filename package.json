@@ -8,6 +8,7 @@
   "dependencies": {
     "@clerk/react": "^6.19.4",
     "@paddle/paddle-js": "^1.6.6",
+    "@vercel/analytics": "^2.0.1",
     "axios": "^1.8.4",
     "clsx": "^2.1.1",
     "date-fns": "^4.4.0",

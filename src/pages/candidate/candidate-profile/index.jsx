@@ -14,6 +14,7 @@ import {
 } from './candidateApi';
 import { useCurrentUser } from '../../../lib/CurrentUserContext';
 import { useMyCandidateProfile } from '../../../hooks/useMyCandidateProfile';
+import SearchGateNotice from './SearchGateNotice';
 import './styles.scss';
 
 const STATUS_OPTIONS = [
@@ -182,6 +183,9 @@ const CandidateProfile = () => {
               {preview ? 'Showing the anonymous view companies get before unlocking' : "You're viewing your full profile"}
             </span>
           </div>
+
+          {/* Until the CV has what Search needs, companies can't find it: say what's missing. */}
+          <SearchGateNotice missing={candidate?.searchMissing} status={status} />
 
           {/* DASH */}
           <div className="dash">

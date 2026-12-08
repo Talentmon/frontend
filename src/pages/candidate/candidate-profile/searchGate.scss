@@ -1,0 +1,152 @@
+// "Companies can't find you yet" on My CV (SearchGateNotice.jsx), in the page's own look
+// (candidate-profile/styles.scss: cards, the gold button, the Profile strength checklist).
+.cp-page {
+  .search-gate {
+    margin-bottom: 18px;
+    padding: 20px 22px;
+    border-color: var(--cp-amber-bd);
+    background: linear-gradient(180deg, #fffaf0, var(--cp-white) 70%);
+  }
+
+  .sg-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .sg-icon {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: var(--cp-amber-bg);
+    color: var(--cp-gold-deep);
+
+    svg {
+      width: 22px;
+      height: 22px;
+    }
+  }
+
+  .sg-text {
+    flex: 1;
+    min-width: 0;
+
+    h2 {
+      font-family: "Bricolage Grotesque", sans-serif;
+      font-size: 1.12rem;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--cp-ink);
+    }
+
+    p {
+      margin-top: 2px;
+      font-size: 0.88rem;
+      color: var(--cp-slate);
+    }
+  }
+
+  .sg-cta {
+    flex: none;
+  }
+
+  .sg-list {
+    list-style: none;
+    margin: 16px 0 0;
+    padding: 14px 0 0;
+    border-top: 1px solid var(--cp-line);
+    display: grid;
+    // All five in one row on a wide page, one under the other on a phone.
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px 18px;
+  }
+
+  .sg-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    font-size: 0.86rem;
+    line-height: 1.4;
+
+    .ic {
+      flex: none;
+      width: 18px;
+      height: 18px;
+      margin-top: 1px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+
+      svg {
+        width: 11px;
+        height: 11px;
+      }
+    }
+
+    b {
+      display: block;
+      font-weight: 600;
+    }
+
+    .sg-detail {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--cp-slate-2);
+    }
+
+    &.done {
+      color: var(--cp-slate);
+
+      b {
+        font-weight: 500;
+      }
+
+      .ic {
+        background: var(--cp-green-bg);
+        color: var(--cp-green);
+      }
+    }
+
+    &.todo {
+      color: var(--cp-ink);
+
+      .ic {
+        background: var(--cp-amber-bg);
+        color: var(--cp-gold-deep);
+      }
+    }
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  // Phones: the button goes under the text, full width.
+  @media (max-width: 680px) {
+    .search-gate {
+      padding: 18px 16px;
+    }
+
+    .sg-head {
+      flex-wrap: wrap;
+      align-items: flex-start;
+    }
+
+    .sg-text {
+      flex-basis: calc(100% - 58px);
+    }
+
+    .sg-cta {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+}

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import Icon from 'components/AppIcon';
 import Image from 'components/AppImage';
+import { hasPhoto, initialsOf } from 'utils/personInitials';
 import { formatCredits } from 'utils/formatCredits';
 import { salaryClauseAmounts, useSalaryView } from 'lib/salaryView';
 import { BalanceAfter, UnlockCandidate, UnlockHead, UnlockNote, UnlockReveals, UnlockShell } from './UnlockModalParts';
@@ -47,7 +48,9 @@ const UnlockConfirmModal = ({ candidate, creditCost, balance, onConfirm, onClose
       <UnlockShell labelledBy="unlockModalTitle" onClose={onClose}>
         <div className={styles.doneHead}>
           <div className={styles.doneAvatar}>
-            <Image src={candidate?.avatar} alt={candidate?.name} />
+            {hasPhoto(candidate?.avatar)
+              ? <Image src={candidate?.avatar} alt={candidate?.name} />
+              : <span className={styles.doneInitials} aria-hidden="true">{initialsOf(candidate?.name)}</span>}
           </div>
           <div>
             <span className={styles.doneName} id="unlockModalTitle">{candidate?.name}</span>

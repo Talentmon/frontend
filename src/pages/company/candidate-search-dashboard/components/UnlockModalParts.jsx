@@ -1,4 +1,6 @@
+import { useRef } from 'react';
 import Icon from 'components/AppIcon';
+import useDialogFocus from 'hooks/useDialogFocus';
 import { creditWord } from 'utils/formatCredits';
 import { basisWord, formatSalaryAmount, periodWord, salaryForView } from 'lib/salaryView';
 import styles from '../styles/unlockModal.module.scss';
@@ -7,17 +9,24 @@ import styles from '../styles/unlockModal.module.scss';
 // (UnlockConfirmModal, Search + Bookmarked) and several at once
 // (BulkActionsToolbar, Bookmarked). Styles: unlockModal.module.scss.
 
-/** Overlay + dialog + Close. A click on the dimmed page closes it, unless `busy`. */
-export const UnlockShell = ({ labelledBy, describedBy, onClose, busy = false, children }) => (
+/**
+ * Overlay + dialog + Close. A click on the dimmed page or Escape closes it, unless `busy`; focus moves
+ * in and stays in while it's open (useDialogFocus).
+ */
+export const UnlockShell = ({ labelledBy, describedBy, onClose, busy = false, children }) => {
+  const dialogRef = useRef(null);
+  useDialogFocus(dialogRef, { onClose, disabled: busy });
+  return (
   <div className={styles.overlay} onClick={(e) => e.target === e.currentTarget && !busy && onClose()}>
-    <section className={styles.modal} role="dialog" aria-modal="true" aria-labelledby={labelledBy} aria-describedby={describedBy}>
+    <section ref={dialogRef} className={styles.modal} role="dialog" aria-modal="true" aria-labelledby={labelledBy} aria-describedby={describedBy}>
       <button type="button" className={styles.close} onClick={onClose} disabled={busy} aria-label="Close">
         <Icon name="X" size={18} strokeWidth={2.2} />
       </button>
       {children}
     </section>
   </div>
-);
+  );
+};
 
 // The header's open padlock (ink on the gold tile), as drawn in the design.
 const HeadPadlock = () => (

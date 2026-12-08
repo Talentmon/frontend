@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Icon from 'components/AppIcon';
 import Image from 'components/AppImage';
+import { hasPhoto, initialsOf } from 'utils/personInitials';
 import {
   educationLabels,
   availabilityLabels,
@@ -171,7 +172,11 @@ const CandidatePreviewDrawer = ({
 
             <div className={styles.identity}>
               <div className={styles.photo}>
-                <Image src={candidate?.avatar} alt="" className={styles.photoImg} />
+                {isRevealed && !hasPhoto(candidate?.avatar) ? (
+                  <span className={styles.photoInitials} aria-hidden="true">{initialsOf(candidate?.name)}</span>
+                ) : (
+                  <Image src={candidate?.avatar} alt="" className={styles.photoImg} />
+                )}
                 <span className={styles.photoLock}>
                   <Icon name="Lock" size={22} color="#fff" />
                 </span>
@@ -185,13 +190,16 @@ const CandidatePreviewDrawer = ({
                   {/* "9 yrs" never splits over two lines (a no-break space). */}
                   {[candidate?.position, candidate?.experience && `${candidate?.experience}\u00A0yrs`]?.filter(Boolean)?.join(' · ')}
                 </div>
-                <div className={styles.loc}>
-                  <Icon name="MapPin" size={14} />
-                  <span>{candidate?.locationFull || candidate?.location}</span>
-                </div>
+                {/* A profile without a city shows no pin with nothing next to it. */}
+                {(candidate?.locationFull || candidate?.location) && (
+                  <div className={styles.loc}>
+                    <Icon name="MapPin" size={14} />
+                    <span>{candidate?.locationFull || candidate?.location}</span>
+                  </div>
+                )}
                 <span className={styles.lockPill}>
                   <Icon name="Lock" size={13} />
-                  Name and contact info unlock for {unlockCost} {unlockCost === 1 ? 'credit' : 'credits'}
+                  Name and contact info unlock for {unlockCost} {unlockCost === 1 ? 'Credit' : 'Credits'}
                 </span>
               </div>
             </div>
@@ -214,7 +222,7 @@ const CandidatePreviewDrawer = ({
             <div className={styles.sec}>
               <div className={styles.prefs}>
                 <div className={styles.pref}>
-                  <span className={styles.pl}>Work Mode</span>
+                  <span className={styles.pl}>Work mode</span>
                   <span className={styles.pv}>{workMode}</span>
                 </div>
                 <div className={styles.pref}>
@@ -351,7 +359,7 @@ const CandidatePreviewDrawer = ({
               aria-disabled={!contact.email}
               className={styles.mailBtn}
             >
-              Send Email
+              Send email
               <Icon name="Mail" size={18} />
             </a>
             <button type="button" className={styles.printBtn} onClick={() => onPrint(candidate)}>

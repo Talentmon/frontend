@@ -3,6 +3,7 @@ import Icon from 'components/AppIcon';
 import CreditCoin from 'components/ui/CreditCoin';
 import { usePaddleCheckout } from 'lib/usePaddleCheckout';
 import { useCreditBalance } from 'lib/creditBalance';
+import useDialogFocus from 'hooks/useDialogFocus';
 import { formatCredits } from 'utils/formatCredits';
 import { useCurrentUser } from 'lib/CurrentUserContext';
 import {
@@ -25,7 +26,7 @@ const loadPackages = () => {
   return packagesRequest;
 };
 
-const unitWord = (n) => (n === 1 ? 'credit' : 'credits');
+const unitWord = (n) => (n === 1 ? 'Credit' : 'Credits');
 const count = (n) => Number(n).toLocaleString('en-US');
 
 // The small line icons of the "Top up credits" design (the pay button keeps our CreditCard icon).
@@ -51,8 +52,12 @@ const Line = ({ size = 14, strokeWidth = 2.2, children }) => (
  * leaves, then Paddle's checkout takes the payment — the button only opens it, hence "Continue to
  * payment". The balance is the shared one (lib/creditBalance), so it is the number in the top bar.
  */
-const BuyCreditsModal = ({ onClose, onPurchased = () => {} }) => {
-  const { balance } = useCreditBalance();
+/** `notice`: why it opened, shown inside the modal (e.g. not enough Credits for an unlock). */
+const BuyCreditsModal = ({ onClose, onPurchased = () => {}, notice = '' }) => {
+  const { balance, loaded: balanceLoaded } = useCreditBalance();
+  // Focus moves into the modal and stays there (Escape is handled below).
+  const dialogRef = useRef(null);
+  useDialogFocus(dialogRef);
   const [packages, setPackages] = useState([]);
   const [pickedId, setPickedId] = useState(null);
   const [result, setResult] = useState(null);
@@ -118,24 +123,33 @@ const BuyCreditsModal = ({ onClose, onPurchased = () => {} }) => {
 
   return (
     <div className={styles.qbOverlay} onClick={(e) => e.target === e.currentTarget && !busy && onClose()}>
-      <section className={`${styles.qbModal} ${done ? styles.flashing : ''}`} role="dialog" aria-modal="true" aria-labelledby="qb-title">
+      <section ref={dialogRef} className={`${styles.qbModal} ${done ? styles.flashing : ''}`} role="dialog" aria-modal="true" aria-labelledby="qb-title">
         <span className={styles.qbFlash} aria-hidden="true" />
 
         <header className={styles.qbHead}>
           <div className={styles.qbHeadText}>
-            <p className={styles.qbEyebrow}>Top up credits</p>
+            <p className={styles.qbEyebrow}>Top up Credits</p>
             <h2 className={styles.qbTitle} id="qb-title">Choose a package</h2>
-            <p className={styles.qbSub}>1 credit unlocks one candidate.</p>
+            <p className={styles.qbSub}>1 Credit unlocks one candidate.</p>
           </div>
           <span className={styles.qbHave}>
             <CreditCoin size={18} />
-            You have <strong>{count(balance)} {unitWord(balance)}</strong>
+            You have <strong>{balanceLoaded ? count(balance) : '–'} {unitWord(balanceLoaded ? balance : 2)}</strong>
           </span>
           <button type="button" className={styles.qbClose} onClick={onClose} disabled={busy} aria-label="Close">
             <Line size={18}><path d="M6 6l12 12M18 6L6 18" /></Line>
           </button>
         </header>
 
+        {notice && (
+          <p className={styles.qbNotice} role="status">
+            <Icon name="Info" size={16} />
+            {notice}
+          </p>
+        )}
+
+        {/* Only this middle part scrolls, so the title, Close and the pay button stay in view on short screens. */}
+        <div className={styles.qbBody}>
         {packages.length === 0 ? (
           <p className={styles.qbLoading}>Loading packages…</p>
         ) : (
@@ -166,7 +180,7 @@ const BuyCreditsModal = ({ onClose, onPurchased = () => {} }) => {
                       {pkg.popular && <span className={styles.qbTag}>Most popular</span>}
                     </span>
                     <span className={styles.qbPackSub}>
-                      {formatPrice(pkg.pricePerCredit, pkg.currency, { cents: true })} per credit
+                      {formatPrice(pkg.pricePerCredit, pkg.currency, { cents: true })} per Credit
                       {save > 0 && <> · <b>save {save}%</b></>}
                     </span>
                   </span>
@@ -182,12 +196,12 @@ const BuyCreditsModal = ({ onClose, onPurchased = () => {} }) => {
             <div className={styles.qbRow}>
               <span className={styles.qbRowLabel}>After this purchase</span>
               <span className={styles.qbRowValue} role="status">
-                {count(now)}
+                {balanceLoaded ? count(now) : '–'}
                 <span className={styles.qbArrow}>
                   <Line><path d="M5 12h14" /><path d="M13 6l6 6-6 6" /></Line>
                 </span>
                 <CreditCoin size={18} />
-                <strong>{count(after)}</strong> {unitWord(after)}
+                <strong>{balanceLoaded ? count(after) : `+${count(selected.credits)}`}</strong> {unitWord(balanceLoaded ? after : selected.credits)}
               </span>
             </div>
             {selected.bookmarkBonus > 0 && (
@@ -202,6 +216,7 @@ const BuyCreditsModal = ({ onClose, onPurchased = () => {} }) => {
             )}
           </div>
         )}
+        </div>
 
         <div className={styles.qbFooter}>
           {error && <p className={styles.qbError}>{error}</p>}

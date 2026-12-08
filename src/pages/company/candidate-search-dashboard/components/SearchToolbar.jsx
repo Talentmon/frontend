@@ -138,6 +138,9 @@ const SearchToolbar = ({
   viewMode = 'grid',
   onViewModeChange = () => {},
   resultsCount = 0,
+  // false while a search runs or after one failed: no count then ("Searching…" while it runs).
+  countKnown = true,
+  searching = false,
   isFilterCollapsed = false,
   activeFiltersCount = 0,
   onToggleFilters = () => {}
@@ -167,8 +170,14 @@ const SearchToolbar = ({
 
         <div className={styles.resultsInfo}>
           <p role="status" className={styles.resultsCount}>
-            <strong>{resultsCount}</strong>
-            {resultsCount === 1 ? 'candidate found' : 'candidates found'}
+            {countKnown ? (
+              <>
+                <strong>{resultsCount}</strong>
+                {resultsCount === 1 ? 'candidate found' : 'candidates found'}
+              </>
+            ) : searching ? (
+              <span className={styles.resultsCountPending}>Searching…</span>
+            ) : null}
           </p>
           <span className={styles.resultsDivider} aria-hidden="true" />
           <SalaryViewMenu />

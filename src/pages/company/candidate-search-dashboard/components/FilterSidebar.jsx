@@ -201,7 +201,7 @@ const FILTER_GROUPS = [
         key: 'certFamily',
         type: 'multiSelect',
         helper: true,
-        label: 'Certification Family',
+        label: 'Certification family',
         placeholder: 'All families',
         hint: 'Narrows the issuers and certificates below',
         options: certFamilyOptions,
@@ -211,7 +211,7 @@ const FILTER_GROUPS = [
         key: 'certIssuer',
         type: 'multiSelect',
         helper: true,
-        label: 'Issuing Organization',
+        label: 'Issuing organization',
         placeholder: 'All issuers',
         hint: 'Narrows the certificates below',
         searchable: true,
@@ -221,7 +221,7 @@ const FILTER_GROUPS = [
       {
         key: 'certName',
         type: 'comboMulti',
-        label: 'Certification Name',
+        label: 'Certification name',
         placeholder: 'Type or choose from list',
         countNoun: ['certificate', 'certificates'],
         maxRows: 5,
@@ -235,12 +235,12 @@ const FILTER_GROUPS = [
     id: 'status',
     title: 'Status & Preferences',
     fields: [
-      { key: 'status', type: 'select', label: 'Candidate Status', placeholder: 'Any status', options: statusOptions },
-      { key: 'jobType', type: 'multiSelect', label: 'Job Type', placeholder: 'Select job type', options: jobTypeOptions },
-      { key: 'workMode', type: 'multiSelect', label: 'Work Mode', placeholder: 'Select work mode', options: workModeOptions },
+      { key: 'status', type: 'select', label: 'Candidate status', placeholder: 'Any status', options: statusOptions },
+      { key: 'jobType', type: 'multiSelect', label: 'Job type', placeholder: 'Select job type', options: jobTypeOptions },
+      { key: 'workMode', type: 'multiSelect', label: 'Work mode', placeholder: 'Select work mode', options: workModeOptions },
       { key: 'availability', type: 'select', label: 'Availability', placeholder: 'Select availability', options: availabilityOptions },
-      { key: 'relocationReady', type: 'checkbox', label: 'Open to Relocation' },
-      { key: 'travelReady', type: 'checkbox', label: 'Open to Business Travel' }
+      { key: 'relocationReady', type: 'checkbox', label: 'Open to relocation' },
+      { key: 'travelReady', type: 'checkbox', label: 'Open to business travel' }
     ]
   }
 ];

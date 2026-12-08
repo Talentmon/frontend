@@ -9,7 +9,7 @@ import BuyCreditsModal from './components/BuyCreditsModal';
 import Toast from './components/Toast';
 import styles from './styles/dashboard.module.scss';
 import { formatCredits } from 'utils/formatCredits';
-import { setCreditBalance, useCreditBalance } from 'lib/creditBalance';
+import { hasCredits, setCreditBalance, useCreditBalance } from 'lib/creditBalance';
 import { useSalaryView } from 'lib/salaryView';
 import { getAppScroller } from 'components/ui/appScroll';
 import { useMinWidth } from '../candidate-filters/cvLayout';
@@ -91,6 +91,8 @@ const CandidateSearchDashboard = () => {
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
+  // The last search failed (server or network): an error with Try again, not "No candidates match these filters".
+  const [searchError, setSearchError] = useState(false);
 
   // Best match first; with nothing Match counts that's newest first.
   const [sortBy, setSortBy] = useState('match');
@@ -123,7 +125,8 @@ const CandidateSearchDashboard = () => {
   const { balance: credits } = useCreditBalance();
 
   const [unlockTarget, setUnlockTarget] = useState(null);
-  const [isBuyOpen, setIsBuyOpen] = useState(false);
+  // The Top up modal: null = closed, otherwise the note it shows (empty when opened from a Buy button).
+  const [buyNotice, setBuyNotice] = useState(null);
   const [toastMsg, setToastMsg] = useState('');
   const toastTimer = useRef(null);
   // Bumped by every new search; see runSearch.
@@ -190,7 +193,11 @@ const CandidateSearchDashboard = () => {
     const generation = searchGeneration.current;
     const isLatest = () => generation === searchGeneration.current;
 
-    append ? setLoadingMore(true) : setLoading(true);
+    if (append) setLoadingMore(true);
+    else {
+      setLoading(true);
+      setSearchError(false);
+    }
     return searchCandidates({
       filters: applied.filters,
       sort: sortBy,
@@ -212,6 +219,7 @@ const CandidateSearchDashboard = () => {
           setCandidates([]);
           setTotal(0);
           setHasMore(false);
+          setSearchError(true);
         }
       })
       .finally(() => {
@@ -226,6 +234,15 @@ const CandidateSearchDashboard = () => {
     runSearch();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [applied, sortBy, salarySort ? salaryView.basis : '', salarySort ? salaryView.period : '']);
+
+  // List view up to 1300px puts the filters in a slide-in over the rows: switching to it shows the
+  // list with that panel closed (the Filters button opens it), not the panel over the rows.
+  const handleViewModeChange = (mode) => {
+    if (mode === 'list' && !window.matchMedia(`(min-width: ${LIST_FILTERS_BESIDE_MIN}px)`).matches) {
+      setIsFilterCollapsed(true);
+    }
+    setViewMode(mode);
+  };
 
   const handleLoadMore = () => {
     if (loadingMore || !hasMore) return;
@@ -291,10 +308,10 @@ const CandidateSearchDashboard = () => {
   };
 
   // Step 1: clicking "Unlock" opens a confirmation modal instead of unlocking immediately
-  const handleRequestUnlock = (candidateId) => {
-    if (credits < UNLOCK_COST) {
-      showToast('Not enough Credits — buy more to unlock this profile');
-      handleOpenBuyCredits();
+  const handleRequestUnlock = async (candidateId) => {
+    if (!(await hasCredits(UNLOCK_COST))) {
+      // Said inside the Top up modal: a toast here sat over its pay button on phones.
+      setBuyNotice('Not enough Credits to unlock this profile. One unlock is 1 Credit.');
       return;
     }
     const candidate = candidates?.find((c) => c?.id === candidateId);
@@ -328,7 +345,6 @@ const CandidateSearchDashboard = () => {
     }
   };
 
-  const handleOpenBuyCredits = () => setIsBuyOpen(true);
 
   // Clear all in the sidebar searches right away, with no filters.
   const handleClearFilters = () => {
@@ -424,7 +440,6 @@ const CandidateSearchDashboard = () => {
 
   return (
     <>
-      <title>Candidate Search - Talentmon</title>
       <meta name="description" content="Find the ideal candidates for your positions using advanced search filters" />
       <div className={`${styles.page} ${viewMode === 'list' ? styles.listMode : ''} ${previewId !== null ? styles.previewOpen : ''}`}>
 
@@ -456,8 +471,11 @@ const CandidateSearchDashboard = () => {
               sortBy={sortBy}
               onSortChange={setSortBy}
               viewMode={viewMode}
-              onViewModeChange={setViewMode}
+              onViewModeChange={handleViewModeChange}
               resultsCount={total}
+              // While a search runs (or after one failed) the count isn't known: no "0 candidates found".
+              countKnown={!loading && !searchError}
+              searching={loading}
               isFilterCollapsed={filtersCollapsed}
               activeFiltersCount={activeFiltersCount}
               onToggleFilters={toggleFilters}
@@ -476,6 +494,8 @@ const CandidateSearchDashboard = () => {
                 activePreviewId={previewId}
                 isPreviewOpen={previewId !== null}
                 loading={loading}
+                error={searchError}
+                onRetry={() => runSearch()}
                 isFilterCollapsed={filtersCollapsed}
                 hasMore={hasMore}
                 loadingMore={loadingMore}
@@ -512,11 +532,12 @@ const CandidateSearchDashboard = () => {
         )}
 
         {/* Buy credits modal */}
-        {isBuyOpen && (
+        {buyNotice !== null && (
           <BuyCreditsModal
-            onClose={() => setIsBuyOpen(false)}
+            notice={buyNotice}
+            onClose={() => setBuyNotice(null)}
             onPurchased={({ credited }) => {
-              showToast(credited ? 'Credits added to your balance!' : 'Payment confirmed — credits are on their way.');
+              showToast(credited ? 'Credits added to your balance!' : 'Payment confirmed — Credits are on their way.');
             }}
           />
         )}

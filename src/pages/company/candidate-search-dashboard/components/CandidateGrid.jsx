@@ -20,6 +20,9 @@ const CandidateGrid = ({
   activePreviewId = null,
   isPreviewOpen = false,
   loading = false,
+  // The search failed: an error with Try again instead of the "no candidates match" state.
+  error = false,
+  onRetry,
   isFilterCollapsed = false,
   hasMore = false,
   loadingMore = false,
@@ -62,6 +65,25 @@ const CandidateGrid = ({
     );
   }
 
+  if (error) {
+    return (
+      <div className={styles.emptyState} role="alert">
+        <div>
+          <div className={styles.emptyStateIcon}>
+            <Icon name="CloudOff" size={32} color="var(--color-muted-foreground)" />
+          </div>
+          <h3>Couldn’t load candidates</h3>
+          <p>Check your connection and try again.</p>
+          {onRetry && (
+            <button type="button" className={styles.loadMoreBtn} onClick={onRetry}>
+              Try again
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   if (candidates?.length === 0) {
     return (
       <div className={styles.emptyState}>
@@ -69,12 +91,12 @@ const CandidateGrid = ({
           <div className={styles.emptyStateIcon}>
             <Icon name="Search" size={32} color="var(--color-muted-foreground)" />
           </div>
-          <h3>No search results</h3>
-          <p>Try different keywords or adjust your search filters.</p>
+          <h3>No candidates match these filters</h3>
+          <p>Widen the search a little:</p>
           <ul>
-            <li>• Check that your keywords are spelled correctly</li>
-            <li>• Use more general terms</li>
-            <li>• Reduce the number of filters</li>
+            <li>• Remove a filter or two</li>
+            <li>• Pick more cities, skills or languages, or choose Match any</li>
+            <li>• Widen the salary or experience range</li>
           </ul>
         </div>
       </div>

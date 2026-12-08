@@ -1533,6 +1533,13 @@ $pop-shadow: 0 18px 40px -16px rgba(11, 26, 44, 0.3);
 }
 
 // "9 candidates found": the number large, the words quieter.
+// "Searching…" in place of the count while a search runs.
+.resultsCountPending {
+  font-size: 15px;
+  line-height: 24px;
+  color: $label;
+}
+
 .resultsCount {
   margin: 0;
   display: flex;
@@ -2591,6 +2598,24 @@ $sc-gold: #f0ae2e;
   @media (max-width: 480px) {
     grid-template-columns: 46px minmax(0, 1fr) auto;
     gap: 10px;
+  }
+}
+
+// An unlocked candidate without a photo: initials in the avatar circle (as in the Purchased table).
+.scAvatarInitials {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #fdf3e1;
+  color: #c98a1f;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+
+  @media (max-width: 480px) {
+    font-size: 15px;
   }
 }
 
@@ -3675,7 +3700,8 @@ $qb-phone: 560px; // below it the rows tighten and the balance chip goes under t
   width: 100%;
   max-width: 530px;
   max-height: calc(100dvh - 48px);
-  overflow-y: auto;
+  // The middle (.qbBody) scrolls; the title with Close and the pay button stay put on short screens.
+  overflow: hidden;
   padding: 24px;
   border-radius: 22px;
   background: linear-gradient(180deg, #13263d 0%, #0e1e31 100%);
@@ -3740,6 +3766,7 @@ $qb-phone: 560px; // below it the rows tighten and the balance chip goes under t
 
 // Title on the left; the balance chip and Close on the right (the chip under the title on phones).
 .qbHead {
+  flex: none;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: start;
@@ -3837,6 +3864,43 @@ $qb-phone: 560px; // below it the rows tighten and the balance chip goes under t
   @media (max-width: $qb-phone) {
     grid-row: 1;
     grid-column: 2;
+  }
+}
+
+// Packages and the summary: the only part that scrolls when the screen is short.
+.qbBody {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  // Room for the focus ring of the first/last package inside the clipped area.
+  margin: -4px;
+  padding: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+
+// Why the modal opened (e.g. not enough Credits for an unlock), instead of a toast over it.
+.qbNotice {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(230, 169, 60, 0.12);
+  border: 1px solid rgba(230, 169, 60, 0.35);
+  color: #f6d899;
+  font-size: 13.5px;
+  line-height: 19px;
+
+  svg {
+    flex: none;
+    color: #e6a93c;
   }
 }
 
@@ -4109,6 +4173,7 @@ $qb-phone: 560px; // below it the rows tighten and the balance chip goes under t
 }
 
 .qbFooter {
+  flex: none;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -4187,6 +4252,7 @@ $qb-phone: 560px; // below it the rows tighten and the balance chip goes under t
   color: #7c8898;
 
   a {
+    white-space: nowrap;
     color: #f2c26a;
     text-decoration: underline;
     text-underline-offset: 2px;

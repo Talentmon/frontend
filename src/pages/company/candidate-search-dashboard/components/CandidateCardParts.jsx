@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import Icon from 'components/AppIcon';
 import Image from 'components/AppImage';
+import { hasPhoto, initialsOf } from 'utils/personInitials';
 import { formatSalaryAmount, salaryForView, useSalaryView } from 'lib/salaryView';
 import styles from '../styles/dashboard.module.scss';
 
@@ -128,7 +129,9 @@ export const SkillsRow = ({ skills }) => {
 export const CardAvatar = ({ candidate, unlocked }) => (
   <div className={styles.scAvatar}>
     {unlocked ? (
-      <Image src={candidate?.avatar} alt={candidate?.name} />
+      hasPhoto(candidate?.avatar)
+        ? <Image src={candidate?.avatar} alt={candidate?.name} />
+        : <span className={styles.scAvatarInitials} aria-hidden="true">{initialsOf(candidate?.name)}</span>
     ) : (
       <>
         <Icon name="User" size={32} strokeWidth={1.6} />

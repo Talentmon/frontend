@@ -84,7 +84,7 @@ const ForCandidates = () => {
     <div className={`fc ${PUBLIC_SHELL}`} ref={rootRef}>
       <PageMeta
         path="/landing-page-candidates"
-        title="For candidates — Talentmon"
+        title="For candidates | Talentmon"
         description="Build one profile, name the salary you want, and let pre-screened companies reach out. No job boards, no endless applying."
       />
 

@@ -111,6 +111,18 @@ const AcceptInvite = () => {
     }
   };
 
+  // A dead invite still leads somewhere: Log in (for someone who already has an account) or the site.
+  const exits = (
+    <>
+      <button type="button" className="btn-submit" onClick={() => navigate('/login')}>
+        <span>Log in</span>
+      </button>
+      <div className="card-foot">
+        <button type="button" className="link-btn" onClick={() => navigate('/')}>Back to Talentmon</button>
+      </div>
+    </>
+  );
+
   const renderBody = () => {
     if (!preview || currentUserLoading) {
       return <p className="form-note show">Loading your invite…</p>;
@@ -149,23 +161,29 @@ const AcceptInvite = () => {
 
     if (preview.status === 'expired') {
       return (
-        <div className="card-head">
-          <h2>This invite has expired</h2>
-          <p>Invite links are valid for 7 days. Ask the {preview.companyName} account owner to send you a new one.</p>
-        </div>
+        <>
+          <div className="card-head">
+            <h2>This invite has expired</h2>
+            <p>Invite links are valid for 7 days. Ask the {preview.companyName} account owner to send you a new one.</p>
+          </div>
+          {exits}
+        </>
       );
     }
 
     if (preview.status !== 'pending' || !ticket || clerkStatus === 'sign_in') {
       return (
-        <div className="card-head">
-          <h2>This invite link isn&apos;t valid</h2>
-          <p>
-            {clerkStatus === 'sign_in'
-              ? 'This email already has a Talentmon account, and each person can belong to only one company.'
-              : 'Open the link straight from your invite email, or ask the account owner to send a new one.'}
-          </p>
-        </div>
+        <>
+          <div className="card-head">
+            <h2>This invite link isn&apos;t valid</h2>
+            <p>
+              {clerkStatus === 'sign_in'
+                ? 'This email already has a Talentmon account, and each person can belong to only one company.'
+                : 'Open the link straight from your invite email, or ask the account owner to send a new one.'}
+            </p>
+          </div>
+          {exits}
+        </>
       );
     }
 
@@ -264,7 +282,7 @@ const AcceptInvite = () => {
 
   return (
     <div className="auth-page" data-role="hr">
-      <title>Join your team · Talentmon</title>
+      <title>Talentmon</title>
       <meta name="robots" content="noindex" />
       <div className="auth">
         <aside className="auth-aside">
@@ -280,11 +298,11 @@ const AcceptInvite = () => {
             <div className="role-block on">
               <span className="aside-eyebrow">Team invite</span>
               <h1>Hire <span className="u">together</span>.</h1>
-              <p>One company profile, one shared credit balance — and everyone on the team signs in with their own account.</p>
+              <p>One company profile, one shared Credit balance — and everyone on the team signs in with their own account.</p>
               <ul className="aside-list">
                 <li><span className="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M20 6 9 17l-5-5" /></svg></span>Search and unlock candidates</li>
                 <li><span className="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M20 6 9 17l-5-5" /></svg></span>See what your teammates already unlocked</li>
-                <li><span className="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M20 6 9 17l-5-5" /></svg></span>Buy credits on the company card</li>
+                <li><span className="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M20 6 9 17l-5-5" /></svg></span>Buy Credits on the company card</li>
               </ul>
             </div>
           </div>

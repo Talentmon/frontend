@@ -79,7 +79,7 @@ const About = () => (
   <div className={`${legal.page} ${PUBLIC_SHELL}`}>
     <PageMeta
       path="/about"
-      title="About Talentmon"
+      title="About | Talentmon"
       description="Talentmon connects companies with candidates directly: anonymous profiles with the salary up front, free to search, and paid only when a company unlocks a contact."
     />
 

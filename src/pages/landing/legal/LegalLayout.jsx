@@ -84,7 +84,7 @@ const LegalLayout = ({ title, subtitle, updated, keyPoints = [], children }) => 
 
   return (
     <div className={`${styles.page} ${PUBLIC_SHELL}`}>
-      <PageMeta path={location.pathname} title={`${title} - Talentmon`} description={subtitle} />
+      <PageMeta path={location.pathname} title={`${title} | Talentmon`} description={subtitle} />
 
       <SiteNav />
 

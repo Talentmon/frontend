@@ -238,7 +238,7 @@ const LandingPage = () => {
     <div className={`lp ${PUBLIC_SHELL}`} ref={rootRef}>
       <PageMeta
         path="/"
-        title="Talentmon — Find top talent without posting a job"
+        title="Talentmon | Find top talent without posting a job"
         description="Browse a pool of vetted candidates anonymously. Spend a credit only when unlocking the contact details of someone genuinely worth reaching out to."
       />
 

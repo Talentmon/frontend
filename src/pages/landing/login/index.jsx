@@ -6,9 +6,20 @@ import { homePathFor, useCurrentUser } from '../../../lib/CurrentUserContext';
 import { setRememberLogin } from '../../../lib/rememberMe';
 import './styles.scss';
 
+// Clerk's own wording where it doesn't fit Talentmon: there is no "other method" to sign in with.
+const CLERK_MESSAGES = {
+  form_password_incorrect: 'Password is incorrect. Try again.',
+  form_identifier_not_found: 'No Talentmon account uses this email.',
+  form_param_format_invalid: 'Enter a valid email address.',
+};
+
 function firstClerkError(err, fallback) {
-  return err?.errors?.[0]?.longMessage || err?.errors?.[0]?.message || fallback;
+  const first = err?.errors?.[0];
+  return CLERK_MESSAGES[first?.code] || first?.longMessage || first?.message || fallback;
 }
+
+/** name@domain.tld, checked before anything goes to Clerk (it answered "Identifier is invalid."). */
+const looksLikeEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
 const PwToggle = ({ on, onClick }) => (
   <button
@@ -182,6 +193,7 @@ const Login = () => {
     if (mode === 'login') {
       const nextErrors = {};
       if (!email) nextErrors.email = 'This field is required.';
+      else if (!looksLikeEmail(email)) nextErrors.email = 'Enter a valid email address.';
       if (!password) nextErrors.password = 'This field is required.';
       setErrors(nextErrors);
       if (Object.keys(nextErrors).length > 0) return;
@@ -206,12 +218,12 @@ const Login = () => {
     const nextErrors = {};
     if (!name) nextErrors[nameField] = 'This field is required.';
     if (!email) nextErrors.email = 'This field is required.';
-    else if (!email.includes('@')) nextErrors.email = 'Enter a valid email.';
+    else if (!looksLikeEmail(email)) nextErrors.email = 'Enter a valid email address.';
     if (!password) nextErrors.password = 'This field is required.';
     else if (password.length < 8) nextErrors.password = 'Use at least 8 characters.';
     if (!confirmPassword) nextErrors.confirmPassword = 'Please confirm your password.';
     else if (confirmPassword !== password) nextErrors.confirmPassword = 'Passwords do not match.';
-    if (!termsAccepted) nextErrors.terms = 'You must accept the Terms and Conditions.';
+    if (!termsAccepted) nextErrors.terms = 'You must accept the Terms of Service and Privacy Policy.';
 
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
@@ -338,8 +350,8 @@ const Login = () => {
     e?.preventDefault();
     if (!signInLoaded) return;
     const email = resetEmail.trim().toLowerCase();
-    if (!email || !email.includes('@')) {
-      setErrors({ resetEmail: email ? 'Enter a valid email.' : 'This field is required.' });
+    if (!looksLikeEmail(email)) {
+      setErrors({ resetEmail: email ? 'Enter a valid email address.' : 'This field is required.' });
       return;
     }
     setErrors({});
@@ -484,7 +496,7 @@ const Login = () => {
 
   return (
     <div className="auth-page" data-role={uiRole}>
-      <title>Log in · Talentmon</title>
+      <title>Talentmon</title>
 
       <div className="auth">
         {/* ===== ASIDE ===== */}

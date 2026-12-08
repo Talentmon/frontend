@@ -1,7 +1,9 @@
 // The floating option list Select and Combobox share (portaled into <body>).
 
+// Select and Combobox lists are portaled to <body>: they must sit above every modal (the highest is 1400),
+// or a dropdown inside one (Hiring feedback) opens behind it.
 @mixin menu-panel {
-  z-index: 50;
+  z-index: 1500;
   overflow: hidden;
   border-radius: 10px;
   border-width: 1px;

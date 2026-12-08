@@ -1,0 +1,146 @@
+// ConfirmDialog: the app's yes/no question, always in the middle of the screen
+// (the look of the Remove confirmation on Bookmarked).
+$ink: #0b1a2c;
+$white: #ffffff;
+$gold: #e6a93c;
+$gold-2: #f2c871;
+$gold-deep: #c98a1f;
+$amber-bg: rgba(230, 169, 60, 0.14);
+$slate: #566776;
+$line: #e4e7ea;
+$red: #cf4b4b;
+$red-bg: rgba(207, 75, 75, 0.1);
+$ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(11, 26, 44, 0.55);
+  backdrop-filter: blur(3px);
+
+  @media (max-width: 560px) {
+    padding: 12px;
+  }
+}
+
+.dialog {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 28px;
+  background: $white;
+  border-radius: 18px;
+  box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.5);
+  animation: confirmPop 0.25s $ease;
+
+  @media (max-width: 560px) {
+    padding: 22px 20px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes confirmPop {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.icon {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: $amber-bg;
+  color: $gold-deep;
+
+  &.danger {
+    background: $red-bg;
+    color: $red;
+  }
+}
+
+.title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: $ink;
+}
+
+.text {
+  display: grid;
+  gap: 0.7em;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: $slate;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.confirm,
+.cancel {
+  flex: 1;
+  border-radius: 9px;
+  padding: 0.8em 1em;
+  font-size: 0.92rem;
+  font-weight: 700;
+  transition: background-color 0.2s, border-color 0.18s, color 0.18s;
+}
+
+.confirm {
+  background: $gold;
+  color: #241704;
+
+  &:hover {
+    background: $gold-2;
+  }
+
+  &.danger {
+    background: $red;
+    color: $white;
+
+    &:hover {
+      background: #b53f3f;
+    }
+  }
+}
+
+.cancel {
+  border: 1.5px solid $line;
+  color: $slate;
+  font-weight: 600;
+
+  &:hover {
+    border-color: $ink;
+    color: $ink;
+  }
+}

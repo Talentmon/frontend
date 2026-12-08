@@ -16,8 +16,8 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
  * company's low-balance level, with Buy.
  * (Beside an open CV the page shows just the title instead.)
  */
-const PurchasedHeader = ({ analytics }) => {
-  const { balance, lowBalanceThreshold } = useCreditBalance();
+const PurchasedHeader = ({ analytics, showStats = true }) => {
+  const { balance, lowBalanceThreshold, loaded: balanceLoaded } = useCreditBalance();
   const [buyOpen, setBuyOpen] = useState(false);
 
   const openBuy = () => setBuyOpen(true);
@@ -34,7 +34,7 @@ const PurchasedHeader = ({ analytics }) => {
     totalSpent
   } = analytics;
   const weekDiff = unlockedThisWeek - unlockedPreviousWeek;
-  const lowCredits = typeof balance === 'number' && balance <= lowBalanceThreshold;
+  const lowCredits = balanceLoaded && balance <= lowBalanceThreshold;
 
   // tone: the icon tile's colours; chipTone: the chip's.
   const stats = [
@@ -84,7 +84,7 @@ const PurchasedHeader = ({ analytics }) => {
       icon: 'Coins',
       tone: 'neutral',
       value: String(totalSpent),
-      chip: typeof balance === 'number' ? `${balance} left` : '',
+      chip: balanceLoaded ? `${balance} left` : '',
       chipTone: lowCredits ? 'red' : 'neutral',
       buy: lowCredits
     }
@@ -97,6 +97,7 @@ const PurchasedHeader = ({ analytics }) => {
         <p>Manage your unlocked candidates and track the recruitment process</p>
       </div>
 
+      {showStats && (
       <div className={styles.kpiCard}>
         <dl className={styles.kpis} aria-label="Key numbers">
           {stats.map((stat) => (
@@ -130,6 +131,7 @@ const PurchasedHeader = ({ analytics }) => {
           </span>
         </Link>
       </div>
+      )}
 
       {buyOpen && <BuyCreditsModal onClose={() => setBuyOpen(false)} />}
     </header>

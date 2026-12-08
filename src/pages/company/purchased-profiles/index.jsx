@@ -64,13 +64,19 @@ const PurchasedProfiles = () => {
 
   const [purchasedProfiles, setPurchasedProfiles] = useState([]);
   const [loading, setLoading] = useState(true);
+  // The list couldn't be loaded: an error with Try again, not "No unlocked profiles".
+  const [loadError, setLoadError] = useState(false);
 
-  useEffect(() => {
+  const loadPurchases = () => {
+    setLoading(true);
+    setLoadError(false);
     listPurchases()
       .then((rows) => setPurchasedProfiles(rows.map(purchaseToFrontend)))
-      .catch(() => {})
+      .catch(() => setLoadError(true))
       .finally(() => setLoading(false));
-  }, []);
+  };
+
+  useEffect(loadPurchases, []);
 
   // Net or gross, per month or per year, and the salary filter's currency (shared with Search and Bookmarked).
   const [salaryView] = useSalaryView();
@@ -349,8 +355,24 @@ const PurchasedProfiles = () => {
         />
       )}
 
+      {loading && (
+        <div className={styles.emptyState} role="status">
+          <p>Loading unlocked candidates…</p>
+        </div>
+      )}
+      {!loading && loadError && (
+        <div className={styles.emptyState} role="alert">
+          <Icon name="CloudOff" size={48} />
+          <h3>Couldn’t load your unlocked candidates</h3>
+          <p>Check your connection and try again.</p>
+          <button className={styles.textBtn} onClick={loadPurchases}>
+            <Icon name="RotateCcw" size={14} />Try again
+          </button>
+        </div>
+      )}
+
       {/* Empty states: nothing unlocked yet, or nothing left after the filters */}
-      {!loading && !hasProfiles && (
+      {!loading && !loadError && !hasProfiles && (
         <div className={styles.emptyState}>
           <Icon name="Search" size={48} />
           <h3>No unlocked profiles</h3>
@@ -377,7 +399,6 @@ const PurchasedProfiles = () => {
 
   return (
     <>
-      <title>Purchased Profiles - Talentmon</title>
       <meta name="description" content="Access all your unlocked candidates and manage the recruitment process" />
       <div className={`${styles.page} ${isCardsPreviewOpen ? styles.previewOpen : ''}`}>
 
@@ -387,7 +408,8 @@ const PurchasedProfiles = () => {
               <h1>Purchased Profiles</h1>
             </header>
           ) : (
-            <PurchasedHeader analytics={analytics} />
+            // The numbers only once the list is in (they read 0% / 0 of 0 while loading).
+            <PurchasedHeader analytics={analytics} showStats={!loading && !loadError} />
           )}
 
           {/* Pipeline — folds away while the CV drawer pushes the page aside. */}

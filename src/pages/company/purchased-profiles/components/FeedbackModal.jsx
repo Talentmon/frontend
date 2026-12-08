@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import useDialogFocus from 'hooks/useDialogFocus';
 import Select from 'components/ui/Select';
 import styles from '../styles/purchased.module.scss';
 
@@ -20,6 +21,9 @@ const FeedbackModal = ({
 
   const [feedback, setFeedback] = useState(emptyFeedback);
   const [hoverRating, setHoverRating] = useState(0);
+  // Focus moves into the form and stays there; Escape closes it.
+  const dialogRef = useRef(null);
+  useDialogFocus(dialogRef, { onClose, active: isOpen });
 
   // Each opening starts clean for this candidate; "Position hired for" from their "Hiring for", if set.
   useEffect(() => {
@@ -51,7 +55,7 @@ const FeedbackModal = ({
 
   return (
     <div className={styles.overlay} onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className={styles.modal} role="dialog" aria-label="Hiring feedback">
+      <div ref={dialogRef} className={styles.modal} role="dialog" aria-modal="true" aria-label="Hiring feedback">
         <div className={styles.mHead}>
           <span className={styles.mIc}>
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 6 6 .8-4.5 4.2 1.2 6L12 16l-5.7 3 1.2-6L3 8.8 9 8z" /></svg>

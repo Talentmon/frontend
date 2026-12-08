@@ -135,17 +135,20 @@ export const SORT_OPTIONS = [
   { value: 'waiting-desc', label: 'Longest waiting' },
   { value: 'updated-desc', label: 'Recently updated' },
   { value: 'name-asc', label: 'Name A–Z' },
-  { value: 'experience-desc', label: 'Most experience' },
-  { value: 'salary-desc', label: 'Highest salary' },
-  { value: 'salary-asc', label: 'Lowest salary' },
+  // The menu words them as Search's Sort does ("… first"); the button shows `short`.
+  { value: 'experience-desc', label: 'Most experience first', short: 'Most experience' },
+  { value: 'salary-desc', label: 'Highest salary first', short: 'Highest salary' },
+  { value: 'salary-asc', label: 'Lowest salary first', short: 'Lowest salary' },
   { value: 'available-asc', label: 'Available soonest' }
 ];
 
 // Orders only a table header click gives, for the Sort button's label.
 const HEADER_ONLY_LABELS = { 'name-desc': 'Name Z–A', 'experience-asc': 'Least experience' };
 
-export const sortLabel = (sortBy) =>
-  SORT_OPTIONS.find((option) => option.value === sortBy)?.label || HEADER_ONLY_LABELS[sortBy] || SORT_OPTIONS[0].label;
+export const sortLabel = (sortBy) => {
+  const option = SORT_OPTIONS.find((o) => o.value === sortBy);
+  return option?.short || option?.label || HEADER_ONLY_LABELS[sortBy] || SORT_OPTIONS[0].label;
+};
 
 export const DEFAULT_SORT = 'unlocked-desc';
 

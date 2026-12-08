@@ -221,7 +221,6 @@ const CompanyHelp = () => {
 
   return (
     <div className={styles.page}>
-      <title>Help & Support · Talentmon</title>
       <main className={shell.narrow} style={{ paddingBottom: '80px' }}>
         {/* ===== Hero ===== */}
         <section className={styles.hero}>

@@ -254,6 +254,24 @@
   color: rgb(91 101 115 / 1);
 }
 
+// "Couldn't load notifications. Check your connection and try again."
+.ui-notif__retry {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: #9a6410;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  transition: color 0.2s ease;
+
+  &:hover {
+    color: #c98a1f;
+  }
+}
+
 .ui-notif__month {
   margin: 0.5rem 0.75rem 0.25rem;
   font-family: JetBrains Mono, monospace;

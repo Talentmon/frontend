@@ -13,13 +13,13 @@ const NAV_ITEMS = [
 ];
 
 const PROFILE_MENU = [
-  { name: 'Company Profile', path: '/company-profile-settings', icon: 'Building2', description: 'Manage company settings' },
-  { name: 'Help & Support', path: '/help', icon: 'HelpCircle', description: 'Get assistance' },
+  { name: 'Company profile', path: '/company-profile-settings', icon: 'Building2', description: 'Manage company settings' },
+  { name: 'Help & support', path: '/help', icon: 'HelpCircle', description: 'Get assistance' },
   { name: 'Your suggestions', path: '/suggestions', icon: 'Lightbulb', description: 'Bring Talentmon closer to your needs' },
 ];
 
 const MENU_LINKS = [
-  { name: 'Company Profile', path: '/company-profile-settings', icon: 'Building2' },
+  { name: 'Company profile', path: '/company-profile-settings', icon: 'Building2' },
 ];
 
 /** The company top bar. */
@@ -31,26 +31,30 @@ const Header = () => {
   const navLocked = !companyProfileComplete;
   const companyName = company?.name || '';
 
+  // Every company page's browser tab says just "Talentmon" (user, 2026-12-08); the pages set no title of their own.
   return (
-    <AppHeader
-      homePath={navLocked ? '/company-profile-settings' : '/candidate-search-dashboard'}
-      navItems={NAV_ITEMS}
-      locked={navLocked}
-      lockedTitle="Complete your company profile to unlock"
-      menuLinks={MENU_LINKS}
-      controls={(
-        <>
-          {!navLocked && <CreditCounter />}
-          <CompanyNotifications />
-          <UserProfileDropdown
-            initials={companyName.charAt(0).toUpperCase()}
-            name={companyName}
-            email={company?.email}
-            items={PROFILE_MENU}
-          />
-        </>
-      )}
-    />
+    <>
+      <title>Talentmon</title>
+      <AppHeader
+        homePath={navLocked ? '/company-profile-settings' : '/candidate-search-dashboard'}
+        navItems={NAV_ITEMS}
+        locked={navLocked}
+        lockedTitle="Complete your company profile to unlock"
+        menuLinks={MENU_LINKS}
+        controls={(
+          <>
+            {!navLocked && <CreditCounter />}
+            <CompanyNotifications />
+            <UserProfileDropdown
+              initials={companyName.charAt(0).toUpperCase()}
+              name={companyName}
+              email={company?.email}
+              items={PROFILE_MENU}
+            />
+          </>
+        )}
+      />
+    </>
   );
 };
 

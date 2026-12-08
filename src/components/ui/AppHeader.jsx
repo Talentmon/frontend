@@ -40,8 +40,18 @@ const AppHeader = ({
         setIsMobileMenuOpen(false);
       }
     };
+    // Escape closes it too, with focus back on the menu button.
+    const onKeyDown = (e) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      setIsMobileMenuOpen(false);
+      menuButtonRef.current?.focus();
+    };
     document.addEventListener('mousedown', onOutside);
-    return () => document.removeEventListener('mousedown', onOutside);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onOutside);
+      document.removeEventListener('keydown', onKeyDown);
+    };
   }, [isMobileMenuOpen]);
 
   // The header stays mounted between the section's pages (AppLayout), so a page

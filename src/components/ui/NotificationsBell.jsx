@@ -65,6 +65,9 @@ const NotificationsBell = ({ looks = {}, actions = {}, emphasis = {}, linkOf = o
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState('all');
   const [notifs, setNotifs] = useState([]);
+  // 'loading' until the first answer, 'error' while nothing could be loaded: the panel says so
+  // instead of "You're all caught up".
+  const [status, setStatus] = useState('loading');
   const [place, setPlace] = useState(null);
   const ref = useRef(null);
   const bellRef = useRef(null);
@@ -82,9 +85,17 @@ const NotificationsBell = ({ looks = {}, actions = {}, emphasis = {}, linkOf = o
   const load = useCallback(() => {
     apiClient
       .get('/notifications')
-      .then(({ data }) => setNotifs(Array.isArray(data) ? data : []))
-      .catch(() => {});
+      .then(({ data }) => {
+        setNotifs(Array.isArray(data) ? data : []);
+        setStatus('ok');
+      })
+      .catch(() => setStatus((prev) => (prev === 'ok' ? 'ok' : 'error')));
   }, []);
+
+  const retry = () => {
+    setStatus('loading');
+    load();
+  };
 
   useEffect(() => {
     const onOutside = (e) => {
@@ -237,7 +248,21 @@ const NotificationsBell = ({ looks = {}, actions = {}, emphasis = {}, linkOf = o
           </div>
 
           <div className="ui-notif__list">
-            {shown.length === 0 ? (
+            {status !== 'ok' && notifs.length === 0 ? (
+              <div className="ui-notif__empty" role="status">
+                {status === 'loading' ? (
+                  <p className="ui-notif__empty-text">Loading notifications…</p>
+                ) : (
+                  <>
+                    <p className="ui-notif__empty-title">Couldn’t load notifications</p>
+                    <p className="ui-notif__empty-text">
+                      Check your connection and{' '}
+                      <button type="button" className="ui-notif__retry" onClick={retry}>try again</button>.
+                    </p>
+                  </>
+                )}
+              </div>
+            ) : shown.length === 0 ? (
               <div className="ui-notif__empty">
                 <span aria-hidden="true" className="ui-notif__empty-icon">
                   <Icon name="Check" size={20} strokeWidth={2.6} />

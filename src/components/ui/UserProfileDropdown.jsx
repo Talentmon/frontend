@@ -11,6 +11,7 @@ import { HEADER_FOCUS, headerTray } from './headerStyles';
 const UserProfileDropdown = ({ initials = '', name = '', email, items = [] }) => {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
+  const buttonRef = useRef(null);
   const location = useLocation();
   const navigate = useNavigate();
   const { signOut } = useClerk();
@@ -27,6 +28,18 @@ const UserProfileDropdown = ({ initials = '', name = '', email, items = [] }) =>
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, []);
+
+  // Escape closes the menu and puts focus back on the profile button.
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      setIsOpen(false);
+      buttonRef.current?.focus();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [isOpen]);
 
   // The header stays mounted between the section's pages, so a page change closes the menu.
   useEffect(() => { setIsOpen(false); }, [location.pathname]);
@@ -56,6 +69,7 @@ const UserProfileDropdown = ({ initials = '', name = '', email, items = [] }) =>
     <div className="ui-profile" ref={dropdownRef}>
       {/* Profile Button */}
       <button
+        ref={buttonRef}
         type="button"
         onClick={handleToggle}
         className={`ui-profile__btn ${headerTray(isOpen)} ${HEADER_FOCUS}`}
@@ -127,7 +141,7 @@ const UserProfileDropdown = ({ initials = '', name = '', email, items = [] }) =>
             >
               <Icon name="LogOut" size={18} color="var(--color-destructive)" />
               <div className="ui-profile__item-text">
-                <div className="ui-profile__signout-name">Sign Out</div>
+                <div className="ui-profile__signout-name">Sign out</div>
                 <div className="ui-profile__item-desc">End current session</div>
               </div>
             </button>

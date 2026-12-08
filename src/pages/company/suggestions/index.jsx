@@ -476,7 +476,6 @@ const Suggestions = () => {
 
   return (
     <div className={styles.page}>
-      <title>Your suggestions · Talentmon</title>
       <main className={shell.narrow} style={{ paddingBottom: '80px' }}>
         {/* ===== Hero ===== */}
         <section className={styles.hero}>

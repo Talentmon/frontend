@@ -10,6 +10,7 @@ import BookmarkedCandidatesGrid from './components/BookmarkedCandidatesGrid';
 import EmptyBookmarksState from './components/EmptyBookmarksState';
 import Toast from './components/Toast';
 import UnlockConfirmModal from '../candidate-search-dashboard/components/UnlockConfirmModal';
+import BuyCreditsModal from '../candidate-search-dashboard/components/BuyCreditsModal';
 import CandidatePreviewDrawer from '../candidate-search-dashboard/components/CandidatePreviewDrawer';
 import Icon from 'components/AppIcon';
 import { ListSearch } from '../candidate-filters/CandidateFilterBar';
@@ -17,7 +18,7 @@ import { COMMON_EMPTY, applyCommonFilters, commonOptions } from '../candidate-fi
 import { makeTextMatcher } from 'utils/skillMatch';
 import { CV_PUSH_BREAKPOINT, useMinWidth } from '../candidate-filters/cvLayout';
 import cf from '../candidate-filters/candidateFilters.module.scss';
-import { setCreditBalance, useCreditBalance } from 'lib/creditBalance';
+import { hasCredits, setCreditBalance, useCreditBalance } from 'lib/creditBalance';
 import { salaryBase, useSalaryView } from 'lib/salaryView';
 import { useExchangeRates } from 'utils/exchangeRateService';
 import {
@@ -46,6 +47,8 @@ const BookmarkedCandidatesPage = () => {
 
   const [allBookmarkedCandidates, setAllBookmarkedCandidates] = useState([]);
   const [loading, setLoading] = useState(true);
+  // The list couldn't be loaded: an error with Try again, not the empty-list welcome.
+  const [loadError, setLoadError] = useState(false);
   const [filteredCandidates, setFilteredCandidates] = useState([]);
   const [selectedCandidates, setSelectedCandidates] = useState([]);
   const [selectionMode, setSelectionMode] = useState(false);
@@ -72,11 +75,17 @@ const BookmarkedCandidatesPage = () => {
   const isPushWide = useMinWidth(CV_PUSH_BREAKPOINT);
   const roomyBar = useMinWidth(768);
 
-  useEffect(() => {
+  const loadBookmarks = () => {
+    setLoading(true);
+    setLoadError(false);
     listBookmarks()
       .then((rows) => setAllBookmarkedCandidates(rows.map(bookmarkToFrontend)))
-      .catch(() => {})
+      .catch(() => setLoadError(true))
       .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    loadBookmarks();
     getBookmarkLimit()
       .then(({ limit, personalLimit: personal, overflowDeadline: deadline }) => {
         setBookmarkLimit(limit);
@@ -161,6 +170,8 @@ const BookmarkedCandidatesPage = () => {
     setFilteredCandidates(filtered);
   }, [allBookmarkedCandidates, filters, sortBy, salaryView, exchangeRates]);
 
+  // Top up modal: null = closed, otherwise the note it shows.
+  const [buyNotice, setBuyNotice] = useState(null);
   const showToast = (message) => {
     setToastMsg(message);
     clearTimeout(toastTimer?.current);
@@ -187,11 +198,12 @@ const BookmarkedCandidatesPage = () => {
   };
 
   // Step 1: clicking "Unlock" opens a confirmation modal instead of unlocking immediately
-  const handleRequestUnlock = (candidateId) => {
+  const handleRequestUnlock = async (candidateId) => {
     const candidate = allBookmarkedCandidates?.find(c => c?.id === candidateId);
     if (!candidate) return;
-    if (creditBalance < candidate?.unlockCost) {
-      showToast("You don't have enough Credits to unlock this profile.");
+    if (!(await hasCredits(candidate?.unlockCost ?? UNLOCK_COST))) {
+      // As on Search: the Top up modal opens and says why.
+      setBuyNotice('Not enough Credits to unlock this profile. One unlock is 1 Credit.');
       return;
     }
     setUnlockTarget(candidate);
@@ -280,7 +292,7 @@ const BookmarkedCandidatesPage = () => {
   // running out of balance mid-batch doesn't roll back the ones already unlocked).
   const handleBulkUnlock = async (candidateIds) => {
     const totalCost = candidateIds?.length * UNLOCK_COST;
-    if (creditBalance < totalCost) {
+    if (!(await hasCredits(totalCost))) {
       showToast('Not enough Credits for all selected candidates.');
       return { unlocked: [], failed: candidateIds.map((candidateId) => ({ candidateId, reason: 'Insufficient balance' })) };
     }
@@ -475,7 +487,6 @@ const BookmarkedCandidatesPage = () => {
           onDeleteNote={handleDeleteNote}
           onPreviewCandidate={handlePreviewCandidate}
           activePreviewId={previewId}
-          creditBalance={creditBalance}
           selectionMode={selectionMode}
           reorderMode={reorderMode}
           onReorderCandidates={handleReorderCandidates}
@@ -503,7 +514,8 @@ const BookmarkedCandidatesPage = () => {
           </header>
         ) : (
           <BookmarkedCandidatesHeader
-            slots={{
+            // No slot counts until the list is in (it said 0/10 while loading or after a failed load).
+            slots={loading || loadError ? null : {
               used: sharedCount,
               limit: bookmarkLimit,
               personalUsed: allBookmarkedCandidates?.filter((c) => c?.pocket === 'PERSONAL' && c?.canRemove)?.length,
@@ -515,7 +527,20 @@ const BookmarkedCandidatesPage = () => {
           />
         )}
 
-        {!loading && allBookmarkedCandidates?.length === 0 ? (
+        {loading ? (
+          <div className={styles.noResults} role="status">
+            <p>Loading bookmarked candidates…</p>
+          </div>
+        ) : loadError ? (
+          <div className={styles.noResults} role="alert">
+            <Icon name="CloudOff" size={48} />
+            <h3>Couldn’t load your bookmarks</h3>
+            <p>Check your connection and try again.</p>
+            <button className={styles.btnGhost} onClick={loadBookmarks}>
+              <Icon name="RotateCcw" size={16} />Try again
+            </button>
+          </div>
+        ) : allBookmarkedCandidates?.length === 0 ? (
           <EmptyBookmarksState onSearchCandidates={handleSearchCandidates} />
         ) : isCompact ? (
           <div className={cf.cvLayout}>
@@ -550,6 +575,16 @@ const BookmarkedCandidatesPage = () => {
           </>
         )}
       </main>
+
+      {buyNotice !== null && (
+        <BuyCreditsModal
+          notice={buyNotice}
+          onClose={() => setBuyNotice(null)}
+          onPurchased={({ credited }) => {
+            showToast(credited ? 'Credits added to your balance!' : 'Payment confirmed — Credits are on their way.');
+          }}
+        />
+      )}
 
       <Toast message={toastMsg} />
 

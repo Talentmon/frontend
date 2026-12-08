@@ -8,11 +8,12 @@ import styles from '../styles/bookmarked.module.scss';
 const SORT_OPTIONS = [
   { value: 'bookmarked-date-desc', label: 'Recently saved' },
   { value: 'bookmarked-date-asc', label: 'Oldest saved' },
-  { value: 'experience-desc', label: 'Most experience' },
-  { value: 'experience-asc', label: 'Least experience' },
-  { value: 'salary-desc', label: 'Highest salary' },
-  { value: 'salary-asc', label: 'Lowest salary' },
-  { value: 'match-score-desc', label: 'Best match' },
+  // The menu words them as Search's Sort does ("… first"); the button shows `short`.
+  { value: 'experience-desc', label: 'Most experience first', short: 'Most experience' },
+  { value: 'experience-asc', label: 'Least experience first', short: 'Least experience' },
+  { value: 'salary-desc', label: 'Highest salary first', short: 'Highest salary' },
+  { value: 'salary-asc', label: 'Lowest salary first', short: 'Lowest salary' },
+  { value: 'match-score-desc', label: 'Best match first', short: 'Best match' },
   { value: 'custom', label: 'Custom order' }
 ];
 
@@ -40,7 +41,8 @@ const BookmarkedResultsBar = ({
 }) => {
   const [sortOpen, setSortOpen] = useState(false);
   const closeSort = useCallback(() => setSortOpen(false), []);
-  const sortLabel = SORT_OPTIONS.find((option) => option.value === sortBy)?.label || SORT_OPTIONS[0].label;
+  const picked = SORT_OPTIONS.find((option) => option.value === sortBy) || SORT_OPTIONS[0];
+  const sortLabel = picked.short || picked.label;
 
   const reorderLabel = !reorderMode ? 'Reorder' : hasReordered ? 'Save order' : 'Cancel reorder';
   const reorderIcon = !reorderMode ? 'GripVertical' : hasReordered ? 'Check' : 'X';

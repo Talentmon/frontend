@@ -14,7 +14,6 @@ const BookmarkedCandidatesGrid = ({
   onDeleteNote,
   onPreviewCandidate,
   activePreviewId = null,
-  creditBalance,
   selectionMode = false,
   reorderMode = false,
   onReorderCandidates
@@ -177,7 +176,6 @@ const BookmarkedCandidatesGrid = ({
               onDeleteNote={onDeleteNote}
               onPreviewCandidate={onPreviewCandidate}
               isActive={activePreviewId === candidate?.id}
-              creditBalance={creditBalance}
               isNotesOpen={expandedNotesId === candidate?.id}
               onToggleNotes={() => handleToggleNotes(candidate?.id)}
               reorderMode={reorderMode}

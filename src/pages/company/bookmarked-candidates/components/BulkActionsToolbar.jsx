@@ -1,9 +1,12 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import Icon from 'components/AppIcon';
 import Image from 'components/AppImage';
+import { hasPhoto, initialsOf } from 'utils/personInitials';
 import { creditWord, formatCredits } from 'utils/formatCredits';
 import { salaryClauseParts, useSalaryView } from 'lib/salaryView';
+import { hasCredits } from 'lib/creditBalance';
+import useDialogFocus from 'hooks/useDialogFocus';
 import {
   BalanceAfter,
   UnlockCandidate,
@@ -34,7 +37,9 @@ export const BulkUnlockedModal = ({ candidates, onClose }) => {
         {candidates.map((candidate) => (
           <li key={candidate?.id}>
             <div className={unlockStyles.donePhoto}>
-              <Image src={candidate?.avatar} alt={candidate?.name} />
+              {hasPhoto(candidate?.avatar)
+                ? <Image src={candidate?.avatar} alt={candidate?.name} />
+                : <span className={unlockStyles.doneInitials} aria-hidden="true">{initialsOf(candidate?.name)}</span>}
             </div>
             <div className={unlockStyles.doneInfo}>
               <span className={unlockStyles.doneRowName}>
@@ -99,12 +104,13 @@ const BulkActionsToolbar = ({
     }
   };
 
-  const handleBulkAction = (type) => {
+  const handleBulkAction = async (type) => {
     // Deciding which candidates to unlock and which to skip when Credits run
     // short isn't ours to make - if the balance can't cover the whole
     // selection, point the company at buying more or unlocking one by one
     // instead of letting the backend pick winners.
-    if (type === 'unlock' && !canAffordUnlock) {
+    // hasCredits waits for the balance when it hasn't loaded yet.
+    if (type === 'unlock' && !(await hasCredits(unlockCost))) {
       setActionType('insufficientCredits');
       setShowConfirmModal(true);
       return;
@@ -142,7 +148,6 @@ const BulkActionsToolbar = ({
   };
 
   const unlockCost = calculateUnlockCost();
-  const canAffordUnlock = creditBalance >= unlockCost;
   // "2 × 1 Credit" next to the total, when every profile costs the same.
   const eachCost = selected.length > 1 && selected.every((c) => c?.unlockCost === selected[0]?.unlockCost)
     ? selected[0]?.unlockCost
@@ -293,7 +298,7 @@ const BulkActionsToolbar = ({
               type="button"
               className={unlockStyles.go}
               onClick={confirmBulkAction}
-              disabled={!canAffordUnlock || bulkBusy}
+              disabled={bulkBusy}
             >
               <Icon name="Unlock" size={18} strokeWidth={2.1} />
               {bulkBusy ? 'Unlocking…' : 'Confirm unlock'}
@@ -306,37 +311,56 @@ const BulkActionsToolbar = ({
       )}
 
       {showConfirmModal && actionType === 'remove' && (
-        <div className={styles.overlay} onClick={cancelBulkAction}>
-          <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
-            <div className={styles.modalHead}>
-              <div className={`${styles.modalIc} ${styles.danger}`}>
-                <Icon name="Trash2" size={22} />
-              </div>
-              <div>
-                <h3>Remove candidates</h3>
-                <p className={styles.modalSub}>
-                  {selectedCount} selected candidate{selectedCount === 1 ? '' : 's'}
-                </p>
-              </div>
-            </div>
-
-            <div className={styles.modalWarning}>
-              <Icon name="AlertTriangle" size={16} />
-              <span>
-                Are you sure you want to remove {selectedCount} candidate{selectedCount === 1 ? '' : 's'} from your bookmarks? This action cannot be undone.
-              </span>
-            </div>
-
-            <div className={styles.modalActions}>
-              <button className={`${styles.btnGo} ${styles.danger}`} onClick={confirmBulkAction}>
-                Remove
-              </button>
-              <button className={styles.btnX} onClick={cancelBulkAction}>Cancel</button>
-            </div>
-          </div>
-        </div>
+        <RemoveConfirm count={selectedCount} onConfirm={confirmBulkAction} onCancel={cancelBulkAction} />
       )}
     </>
+  );
+};
+
+// "Remove selected": a dialog like the others (focus stays inside, Escape closes). It can't be
+// undone, so focus starts on Cancel.
+const RemoveConfirm = ({ count, onConfirm, onCancel }) => {
+  const ref = useRef(null);
+  useDialogFocus(ref, { onClose: onCancel, initialFocus: '[data-dialog-cancel]' });
+  const plural = count === 1 ? '' : 's';
+
+  return (
+    <div className={styles.overlay} onClick={onCancel}>
+      <div
+        ref={ref}
+        className={styles.modal}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="bulkRemoveTitle"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className={styles.modalHead}>
+          <div className={`${styles.modalIc} ${styles.danger}`}>
+            <Icon name="Trash2" size={22} />
+          </div>
+          <div>
+            <h3 id="bulkRemoveTitle">Remove candidates</h3>
+            <p className={styles.modalSub}>
+              {count} selected candidate{plural}
+            </p>
+          </div>
+        </div>
+
+        <div className={styles.modalWarning}>
+          <Icon name="AlertTriangle" size={16} />
+          <span>
+            Are you sure you want to remove {count} candidate{plural} from your bookmarks? This action cannot be undone.
+          </span>
+        </div>
+
+        <div className={styles.modalActions}>
+          <button type="button" className={`${styles.btnGo} ${styles.danger}`} onClick={onConfirm}>
+            Remove
+          </button>
+          <button type="button" className={styles.btnX} onClick={onCancel} data-dialog-cancel>Cancel</button>
+        </div>
+      </div>
+    </div>
   );
 };
 

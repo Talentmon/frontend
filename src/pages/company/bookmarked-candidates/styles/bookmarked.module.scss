@@ -316,6 +316,8 @@ $push-bp: 1400px;
     font-family: inherit;
     font-size: 14px;
     color: $ink;
+    // A long placeholder ("Search by position, skills, location…") ends in … where the field is narrow.
+    text-overflow: ellipsis;
     transition:
       border-color 0.15s,
       box-shadow 0.15s;

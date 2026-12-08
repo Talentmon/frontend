@@ -10,7 +10,7 @@ const BookmarkedCandidatesHeader = ({ slots, onSearchCandidates, onRemoveSome })
         <Icon name="Bookmark" size={24} color="#C98A1F" />
         Bookmarked candidates
       </h1>
-      <BookmarkSlotsStrip {...slots} onAddMore={onSearchCandidates} onRemoveSome={onRemoveSome} />
+      {slots && <BookmarkSlotsStrip {...slots} onAddMore={onSearchCandidates} onRemoveSome={onRemoveSome} />}
     </div>
 
     <button className={`${styles.btnPrimary} ${styles.btnSearch}`} onClick={onSearchCandidates}>

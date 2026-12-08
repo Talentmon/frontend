@@ -41,7 +41,7 @@ const EmptyBookmarksState = ({ onSearchCandidates }) => {
             <Icon name="Unlock" size={22} />
           </div>
           <h3 className={styles.featureTitle}>Unlock profiles</h3>
-          <p className={styles.featureText}>Use tokens to access detailed candidate information</p>
+          <p className={styles.featureText}>One Credit reveals a candidate's name and contact details</p>
         </div>
       </div>
     </div>

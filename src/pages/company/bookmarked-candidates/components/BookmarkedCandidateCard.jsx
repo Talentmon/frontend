@@ -22,7 +22,6 @@ const BookmarkedCandidateCard = ({
   onDeleteNote,
   onPreviewCandidate,
   isActive = false,
-  creditBalance,
   isNotesOpen = false,
   onToggleNotes,
   reorderMode = false,
@@ -100,8 +99,8 @@ const BookmarkedCandidateCard = ({
           <>
             <button
               className={`${dashboardStyles.scPrimary} ${dashboardStyles.scPrimaryFixed} ${styles.primaryBtn}`}
+              // Not disabled without Credits: as on Search, it opens Top up saying why.
               onClick={() => onUnlockProfile(candidate?.id)}
-              disabled={creditBalance < candidate?.unlockCost}
               tabIndex={skipTab}
             >
               <Icon name="Unlock" size={18} />

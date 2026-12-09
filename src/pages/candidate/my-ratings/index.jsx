@@ -1,10 +1,11 @@
-import { useState, useRef, useCallback, useEffect } from 'react';
+import { Fragment, useState, useRef, useCallback, useEffect } from 'react';
 import Icon from 'components/AppIcon';
 import Select from 'components/ui/Select';
-import Stars from './components/Stars';
+import { scrollBehavior } from 'components/ui/appScroll';
+import RatingStars, { StarDot, StarOutline } from './components/RatingStars';
 import RatingModal from './components/RatingModal';
 import Toast from './components/Toast';
-import { ratedCats, fmtDate, fmtDateTime, REJOINDER_MAX } from './utils';
+import { CATS, fmtDate, fmtDateTime, REJOINDER_MAX } from './utils';
 import {
   getRated,
   getPending,
@@ -20,42 +21,92 @@ import {
 } from './ratingsApi';
 import styles from './styles/myRatings.module.scss';
 
+// My ratings, per the 2026-12-09 "My ratings" design (CandMyRatings): the
+// three counts, the rules note, "To rate", "Coming up" and the candidate's own
+// reviews, each with its company's reply and the candidate's one answer.
+
 // Undo window for delete: matches the toast's own visible+fade duration
 // (Toast.jsx: 4500ms visible + 300ms fade) - the real DELETE call is
 // scheduled for after this window, not fired immediately, so "Undo" is a
 // genuine cancel rather than a decorative re-insert of already-deleted data.
 const DELETE_GRACE_MS = 4800;
 
-// Small filled star for the pub-chip (Lucide Star is outline, we use a custom one)
-const StarFill = () => (
-  <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true">
-    <path d="M12 2.4l2.9 6 6.5.6-4.9 4.3 1.5 6.4L12 16.9 6 20.7l1.5-6.4L2.6 9l6.5-.6z" />
+const SORT_OPTIONS = [
+  { value: 'new', label: 'Newest' },
+  { value: 'old', label: 'Oldest' },
+  { value: 'high', label: 'Highest rated' },
+  { value: 'low', label: 'Lowest rated' },
+];
+
+const SHOW_OPTIONS = [
+  { value: 'all', label: 'All' },
+  { value: 'rec', label: 'Recommended' },
+  { value: 'norec', label: 'Not recommended' },
+];
+
+// The trigger reads "Sort: Newest"; the list shows the plain options.
+const toolLabel = (prefix) => (option, where) =>
+  where === 'trigger' ? <>{prefix}: <strong>{option.label}</strong></> : option.label;
+
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+const Logo = ({ row }) => (
+  <span className={styles.logo} style={{ background: row.color }} aria-hidden="true">
+    {row.company[0]}
+  </span>
+);
+
+// The company hired the candidate: their review speaks from inside the company too.
+const HiredTag = () => <span className={styles.hiredTag}>Hired</span>;
+
+/** Industry · City · Role, with whatever follows them on the same line. */
+const MetaLine = ({ row, children }) => (
+  <p className={styles.meta}>
+    {[row.industry, row.city, row.role].filter(Boolean).map((part, i) => (
+      <Fragment key={i}>
+        {i > 0 && <span className={styles.dot} aria-hidden="true">·</span>}
+        {part}
+      </Fragment>
+    ))}
+    {children}
+  </p>
+);
+
+const PubChip = ({ pub }) => (
+  <span className={styles.pubChip}>
+    <StarDot />
+    <strong>{pub.avg.toFixed(1)}</strong>
+    company average
+    <span className={styles.dot} aria-hidden="true">·</span>
+    {plural(pub.count, 'rating', 'ratings')}
+  </span>
+);
+
+const hasPub = (row) => row.pub?.count > 0;
+
+// The design's filled circles beside "Salary minimum honored / not honored".
+const CircleMark = ({ ok }) => (
+  <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="12" r="10" className={ok ? styles.markOk : styles.markBad} />
+    {ok ? (
+      <path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+    ) : (
+      <path d="M8.5 8.5l7 7M15.5 8.5l-7 7" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" />
+    )}
   </svg>
 );
 
-const PubChip = ({ pub }) => {
-  if (!pub) return null;
-  return (
-    <span className={styles.pubChip}>
-      <StarFill />
-      Company average <b>{pub.avg.toFixed(1)}</b> · {pub.count} {pub.count === 1 ? 'rating' : 'ratings'}
-    </span>
-  );
-};
-
-// The company hired the candidate: their review speaks from inside the company too.
-const HiredTag = () => <span className={`${styles.kindTag} ${styles.hiredTag}`}>Hired</span>;
-
-const metaLine = (row, rolePrefix = '') =>
-  [row.industry, row.city].filter(Boolean).join(' · ') + (row.role ? ` · ${rolePrefix}${row.role}` : '');
-
-// The company's reply and the candidate's one answer to it.
-const Exchange = ({ rating, onRejoin }) => {
+// The company's reply and the candidate's one answer, behind "Show comments".
+// Open from the start while the reply still waits for that answer.
+const Thread = ({ rating, onRejoin }) => {
+  const [open, setOpen] = useState(!!rating.canRejoin);
   const [text, setText] = useState('');
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   if (!rating.reply) return null;
+
+  const count = rating.rejoinder ? 2 : 1;
 
   const send = async () => {
     setBusy(true);
@@ -71,95 +122,128 @@ const Exchange = ({ rating, onRejoin }) => {
   };
 
   return (
-    <div className={styles.exchange}>
-      <div className={styles.replyBox}>
-        <div className={styles.replyHead}>
-          <Icon name="Building2" size={14} />
-          Reply from {rating.company}
-          <span>{fmtDate(rating.reply.createdAt)}</span>
-        </div>
-        <p>{rating.reply.text}</p>
-      </div>
-      {rating.rejoinder && (
-        <div className={`${styles.replyBox} ${styles.replyBoxOwn}`}>
-          <div className={styles.replyHead}>
-            <Icon name="User" size={14} />
-            Your answer
-            <span>{fmtDate(rating.rejoinder.createdAt)}</span>
-          </div>
-          <p>{rating.rejoinder.text}</p>
-        </div>
-      )}
-      {rating.canRejoin && (
-        <div className={styles.rejoinForm}>
-          <label htmlFor={`rejoin-${rating.id}`}>Answer the company</label>
-          <textarea
-            id={`rejoin-${rating.id}`}
-            value={text}
-            maxLength={REJOINDER_MAX}
-            onChange={(e) => { setText(e.target.value); setConfirming(false); }}
-            placeholder="Your answer is public, like your review."
-            disabled={busy}
-          />
-          <div className={styles.rejoinFoot}>
-            <span>You can answer once. It can’t be edited or deleted.</span>
-            {confirming ? (
-              <span className={styles.rejoinConfirm}>
-                <button type="button" className={styles.btnGhost} onClick={() => setConfirming(false)} disabled={busy}>Back</button>
-                <button type="button" className={styles.btnGold} onClick={send} disabled={busy}>
-                  {busy ? 'Sending…' : 'Yes, send it'}
-                </button>
+    <>
+      <button
+        type="button"
+        className={styles.threadToggle}
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+      >
+        <Icon name="MessageSquare" size={15} />
+        {open ? 'Hide comments' : 'Show comments'}
+        <span className={styles.threadCount}>{count}</span>
+        <Icon name="ChevronDown" size={13} strokeWidth={2.4} className={`${styles.threadChev} ${open ? styles.threadChevOpen : ''}`} />
+      </button>
+
+      {open && (
+        <div className={styles.thread}>
+          <div className={styles.msg}>
+            <div className={styles.msgHead}>
+              <span className={styles.msgWho}>
+                <Icon name="Building2" size={14} />
+                Reply from {rating.company}
               </span>
-            ) : (
-              <button
-                type="button"
-                className={`${styles.btnGold} ${styles.btnSm}`}
-                onClick={() => setConfirming(true)}
-                disabled={!text.trim()}
-              >
-                <Icon name="Send" size={14} />
-                Send answer
-              </button>
-            )}
+              <span className={styles.msgDate}>{fmtDate(rating.reply.createdAt)}</span>
+            </div>
+            <p>{rating.reply.text}</p>
           </div>
-          {error && <p className={styles.formError}>{error}</p>}
+
+          {rating.rejoinder && (
+            <div className={`${styles.msg} ${styles.msgOwn}`}>
+              <div className={styles.msgHead}>
+                <span className={styles.msgWho}>
+                  <Icon name="User" size={14} />
+                  Your answer
+                </span>
+                <span className={styles.msgDate}>{fmtDate(rating.rejoinder.createdAt)}</span>
+              </div>
+              <p>{rating.rejoinder.text}</p>
+            </div>
+          )}
+
+          {rating.canRejoin && (
+            <div className={styles.rejoinForm}>
+              <label htmlFor={`rejoin-${rating.id}`}>Answer the company</label>
+              <textarea
+                id={`rejoin-${rating.id}`}
+                value={text}
+                maxLength={REJOINDER_MAX}
+                onChange={(e) => { setText(e.target.value); setConfirming(false); }}
+                placeholder="Your answer is public, like your review."
+                disabled={busy}
+              />
+              <div className={styles.rejoinFoot}>
+                <span>You can answer once. It can’t be edited or deleted.</span>
+                {confirming ? (
+                  <span className={styles.rejoinConfirm}>
+                    <button type="button" className={`${styles.btnGhost} ${styles.btnSm}`} onClick={() => setConfirming(false)} disabled={busy}>Back</button>
+                    <button type="button" className={`${styles.btnGold} ${styles.btnSm}`} onClick={send} disabled={busy}>
+                      {busy ? 'Sending…' : 'Yes, send it'}
+                    </button>
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    className={`${styles.btnGold} ${styles.btnSm}`}
+                    onClick={() => setConfirming(true)}
+                    disabled={!text.trim()}
+                  >
+                    <Icon name="Send" size={14} />
+                    Send answer
+                  </button>
+                )}
+              </div>
+              {error && <p className={styles.formError}>{error}</p>}
+            </div>
+          )}
         </div>
       )}
-    </div>
+    </>
   );
+};
+
+// When the review can be changed, under the "Edit rating" button's left.
+const editHint = (rating) => {
+  if (rating.removed) return { icon: 'Info', text: 'You can rewrite it' };
+  if (rating.fixUntil) return { icon: 'Clock', text: <>You can edit until <strong>{fmtDateTime(rating.fixUntil)}</strong></> };
+  if (rating.hiredUpdate) return { icon: 'Info', text: 'You were hired: you can update it now' };
+  if (rating.canEdit) return { icon: 'Info', text: 'You can update it now, once a year' };
+  return { icon: 'Lock', text: <>You can update it from <strong>{fmtDate(rating.updateFrom)}</strong></>, locked: true };
 };
 
 // Card for one review the candidate wrote
 const RatedCard = ({ rating, onEdit, onDelete, onRejoin }) => {
-  const editHint = rating.removed
-    ? 'Rewrite this review'
-    : rating.fixUntil
-      ? `Correct it until ${fmtDateTime(rating.fixUntil)}`
-      : rating.hiredUpdate
-        ? 'You were hired: you can update it now'
-        : rating.canEdit
-          ? 'Update this review (once a year)'
-          : `You can update it from ${fmtDate(rating.updateFrom)}`;
+  const hint = editHint(rating);
+  const paragraphs = (rating.review || '').split('\n').map((p) => p.trim()).filter(Boolean);
+  const hasPills = rating.minPay !== null || rating.recommend !== null;
+  const hasBody = hasPills || paragraphs.length > 0 || !!rating.reply;
 
   return (
     <article className={`${styles.ratedCard} ${rating.removed ? styles.ratedCardRemoved : ''}`}>
-      {/* Top row: logo + info + rating */}
       <div className={styles.rcTop}>
-        <span className={styles.logo} style={{ background: rating.color }}>
-          {rating.company[0]}
-        </span>
         <div className={styles.rcId}>
-          <div className={styles.rcName}>{rating.company}</div>
-          <div className={styles.rcMeta}>{metaLine(rating)}</div>
-          <div className={styles.rcPubRow}>
-            {rating.hired && <HiredTag />}
-            <PubChip pub={rating.pub} />
+          <Logo row={rating} />
+          <div className={styles.rcIdText}>
+            <div className={styles.nameRow}>
+              <h3 className={styles.rcName}>{rating.company}</h3>
+              {rating.hired && <HiredTag />}
+            </div>
+            <MetaLine row={rating} />
+            <div className={styles.rcPub}>
+              {hasPub(rating) ? <PubChip pub={rating.pub} /> : <span className={styles.noRatings}>No ratings yet</span>}
+            </div>
           </div>
         </div>
-        <div className={styles.rcOverall}>
-          <span className={styles.rcOverallLabel}>Your rating</span>
-          <span className={styles.rcOverallScore}>{rating.stars.toFixed(1)}</span>
-          <Stars value={rating.stars} size="md" />
+
+        <div className={styles.yourRating}>
+          <div className={styles.yourRatingText}>
+            <span className={`${styles.eyebrow} ${styles.eyebrowGold}`}>Your rating</span>
+            <span className={styles.score}>
+              <span className={styles.scoreNum}>{rating.stars.toFixed(1)}</span>
+              <span className={styles.scoreOf}>/5</span>
+            </span>
+          </div>
+          <RatingStars value={rating.stars} size={19} />
         </div>
       </div>
 
@@ -167,89 +251,106 @@ const RatedCard = ({ rating, onEdit, onDelete, onRejoin }) => {
         <div className={styles.removedBanner} role="note">
           <Icon name="ShieldAlert" size={16} />
           <span>
-            <b>Removed by Talentmon</b> — it broke a review rule ({rating.removed.label}). It isn’t shown on the company’s
+            <b>Removed by Talentmon</b>: it broke a review rule ({rating.removed.label}). It isn’t shown on the company’s
             profile. You can rewrite it.
           </span>
         </div>
       )}
 
-      {/* Categories */}
       <div className={styles.rcCats}>
-        {ratedCats(rating.cats).map((cat) => (
-          <div key={cat.key} className={styles.rcCat}>
-            <span className={styles.rcCatLabel}>{cat.label}</span>
-            <Stars value={rating.cats[cat.key] ?? 0} size="sm" />
-          </div>
-        ))}
+        {CATS.map((cat) => {
+          const val = rating.cats[cat.key];
+          return val ? (
+            <div key={cat.key} className={styles.rcCat}>
+              <div className={styles.rcCatHead}>
+                <span className={styles.rcCatLabel}>{cat.label}</span>
+                <span className={styles.rcCatScore}>{val.toFixed(1)}</span>
+              </div>
+              <RatingStars value={val} size={15} />
+            </div>
+          ) : (
+            <div key={cat.key} className={`${styles.rcCat} ${styles.rcCatEmpty}`}>
+              <span className={styles.rcCatLabel}>{cat.label}</span>
+              <span className={styles.rcCatNone}>Not rated</span>
+            </div>
+          );
+        })}
       </div>
 
-      {/* Salary minimum */}
-      {rating.minPay !== null && (
-        <div className={styles.minPayRow}>
-          <span
-            className={`${styles.minPayIcon} ${rating.minPay ? styles.minPayIconOk : styles.minPayIconBad}`}
-            aria-hidden="true"
-          >
-            <Icon name={rating.minPay ? 'Check' : 'X'} size={10} />
-          </span>
-          <span>
-            Salary minimum from profile:{' '}
-            <strong>{rating.minPay ? 'honored' : 'not honored'}</strong>
-          </span>
-          {rating.minPay === false && (
-            <em className={styles.minPayCap}>rating capped at max 3.0</em>
+      {hasBody && (
+        <div className={styles.rcBody}>
+          {hasPills && (
+            <div className={styles.pills}>
+              {rating.minPay === true && (
+                <span className={`${styles.pill} ${styles.pillGreen}`}>
+                  <CircleMark ok />
+                  Salary minimum honored
+                </span>
+              )}
+              {rating.minPay === false && (
+                <>
+                  <span className={`${styles.pill} ${styles.pillRed}`}>
+                    <CircleMark ok={false} />
+                    Salary minimum not honored
+                  </span>
+                  <span className={styles.capPill}>Rating capped at 3.0</span>
+                </>
+              )}
+              {rating.recommend === true && (
+                <span className={`${styles.pill} ${styles.pillGreen} ${styles.pillRec}`}>
+                  <Icon name="ThumbsUp" size={14} />
+                  Recommends
+                </span>
+              )}
+              {rating.recommend === false && (
+                <span className={`${styles.pill} ${styles.pillRed} ${styles.pillRec}`}>
+                  <Icon name="ThumbsDown" size={14} />
+                  Doesn’t recommend
+                </span>
+              )}
+            </div>
           )}
+
+          {paragraphs.map((p, i) => (
+            <p key={i} className={styles.rcText}>{p}</p>
+          ))}
+
+          <Thread rating={rating} onRejoin={onRejoin} />
         </div>
       )}
 
-      {/* Comment */}
-      {rating.review && (
-        <div className={styles.rcReview}>{rating.review}</div>
-      )}
-
-      <Exchange rating={rating} onRejoin={onRejoin} />
-
-      {/* Footer: dates + recommendation + buttons */}
-      <div className={styles.rcFoot}>
-        <span className={styles.rcDate}>
+      <footer className={styles.rcFoot}>
+        <span className={styles.footDate}>
+          <Icon name="Calendar" size={14} />
           Rated {fmtDate(rating.createdAt)}
           {rating.revisedAt && ` · Updated ${fmtDate(rating.revisedAt)}`}
         </span>
-
-        {rating.recommend === true && (
-          <span className={`${styles.rec} ${styles.recYes}`}>
-            <Icon name="ThumbsUp" size={14} />
-            Recommend
+        <div className={styles.footActions}>
+          <span className={`${styles.footHint} ${hint.locked ? styles.footHintLocked : ''}`}>
+            <Icon name={hint.icon} size={14} />
+            <span>{hint.text}</span>
           </span>
-        )}
-        {rating.recommend === false && (
-          <span className={`${styles.rec} ${styles.recNo}`}>
-            <Icon name="ThumbsDown" size={14} />
-            Don’t recommend
-          </span>
-        )}
-
-        <div className={styles.rcActions}>
-          <span className={styles.rcEditHint}>{editHint}</span>
           <button
-            className={styles.iconBtn}
+            type="button"
+            className={styles.btnEdit}
             onClick={onEdit}
             disabled={!rating.canEdit}
-            aria-label={`Edit rating for ${rating.company}`}
-            title={editHint}
+            aria-label={rating.canEdit ? `Edit rating for ${rating.company}` : `Edit rating for ${rating.company} (available later)`}
           >
-            <Icon name="Pencil" size={17} />
+            <Icon name="Pencil" size={15} />
+            Edit rating
           </button>
           <button
-            className={`${styles.iconBtn} ${styles.iconBtnDanger}`}
+            type="button"
+            className={styles.btnDelete}
             onClick={onDelete}
             aria-label={`Delete rating for ${rating.company}`}
-            title="Delete"
+            title="Delete rating"
           >
-            <Icon name="Trash2" size={17} />
+            <Icon name="Trash2" size={16} strokeWidth={1.9} />
           </button>
         </div>
-      </div>
+      </footer>
     </article>
   );
 };
@@ -258,62 +359,88 @@ const RatedCard = ({ rating, onEdit, onDelete, onRejoin }) => {
 const PendingCard = ({ entry, onRate }) => {
   const notContacted = entry.state === 'notContacted';
   return (
-    <div className={styles.pendingCard}>
-      <span className={styles.logo} style={{ background: entry.color }}>
-        {entry.company[0]}
-      </span>
-      <div className={styles.pendingMain}>
-        <div className={styles.pendingName}>{entry.company}</div>
-        <div className={styles.pendingMeta}>{metaLine(entry, 'position: ')}</div>
-        <div className={styles.pendingBottom}>
+    <div className={`${styles.coCard} ${styles.coCardOpen}`}>
+      <Logo row={entry} />
+      <div className={styles.coMain}>
+        <div className={styles.nameRow}>
+          <h3 className={styles.coName}>{entry.company}</h3>
           {entry.hired && <HiredTag />}
-          <PubChip pub={entry.pub} />
         </div>
+        <MetaLine row={entry}>
+          {!hasPub(entry) && <span className={styles.noRatingsInline}>No ratings yet</span>}
+        </MetaLine>
+        {hasPub(entry) && (
+          <div className={styles.coPub}>
+            <PubChip pub={entry.pub} />
+          </div>
+        )}
       </div>
       {notContacted ? (
-        <span className={`${styles.chip} ${styles.chipGrey}`}>
-          <Icon name="PhoneOff" size={13} />
+        <span className={`${styles.statusPill} ${styles.statusGrey}`}>
+          <Icon name="PhoneOff" size={14} />
           Not contacted yet
         </span>
       ) : (
-        <span className={`${styles.chip} ${styles.chipGreen}`} title={entry.closesAt ? `You can rate them until ${fmtDate(entry.closesAt)}` : undefined}>
-          <Icon name="CheckCircle2" size={13} />
+        <span className={`${styles.statusPill} ${styles.statusGreen}`}>
+          <Icon name="Clock" size={14} />
           {entry.closesAt ? `Open until ${fmtDate(entry.closesAt)}` : 'Open'}
         </span>
       )}
       <button
-        className={`${styles.btnGold} ${styles.btnSm}`}
+        type="button"
+        className={`${styles.btnGold} ${styles.btnRate}`}
         onClick={() => onRate(entry)}
         aria-label={`Rate ${entry.company}`}
       >
-        <Icon name="Star" size={15} />
-        {notContacted ? 'Rate now' : 'Rate'}
+        <StarOutline />
+        Rate company
       </button>
     </div>
   );
 };
 
-// A company the candidate can rate later: "You can rate … from <date>"
+// A company the candidate can rate later: "You can rate it from <date>"
 const UpcomingCard = ({ entry }) => (
-  <div className={`${styles.pendingCard} ${styles.pendingCardLater}`}>
-    <span className={styles.logo} style={{ background: entry.color }}>
-      {entry.company[0]}
+  <div className={`${styles.coCard} ${styles.coCardLater}`}>
+    <span className={styles.logoDim}>
+      <Logo row={entry} />
     </span>
-    <div className={styles.pendingMain}>
-      <div className={styles.pendingName}>{entry.company}</div>
-      <div className={styles.pendingMeta}>{metaLine(entry, 'position: ')}</div>
-      {entry.hired && (
-        <div className={styles.pendingBottom}>
-          <HiredTag />
-        </div>
-      )}
+    <div className={styles.coMain}>
+      <div className={styles.nameRow}>
+        <h3 className={styles.coName}>{entry.company}</h3>
+        {entry.hired && <HiredTag />}
+      </div>
+      <MetaLine row={entry} />
     </div>
-    <span className={styles.laterText}>
-      <Icon name="CalendarClock" size={15} />
+    <span className={styles.laterBox}>
+      <Icon name="Calendar" size={14} />
       <span>
-        You can {entry.again ? 'rate them again' : `rate ${entry.company}`} from <b>{fmtDate(entry.availableFrom)}</b>
+        You can rate it {entry.again ? 'again ' : ''}from <strong>{fmtDate(entry.availableFrom)}</strong>
       </span>
     </span>
+  </div>
+);
+
+const Stat = ({ label, value, of, children }) => (
+  <div className={styles.stat}>
+    <span className={styles.eyebrow}>{label}</span>
+    <div className={styles.statRow}>
+      <span className={styles.score}>
+        <span className={styles.statNum}>{value}</span>
+        {of && <span className={styles.scoreOf}>{of}</span>}
+      </span>
+      {children}
+    </div>
+  </div>
+);
+
+const SectionHead = ({ id, title, count, children }) => (
+  <div className={styles.secHead}>
+    <div className={styles.secTitleRow}>
+      <h2 id={id} className={styles.secTitle}>{title}</h2>
+      {count && <span className={styles.secCount}>{count}</span>}
+    </div>
+    {children}
   </div>
 );
 
@@ -328,6 +455,7 @@ const MyRatingsPage = () => {
   const [toast,   setToast]   = useState({ msg: '', actionLabel: '', onAction: null });
   const toastTimer = useRef(null);
   const pendingDeletesRef = useRef(new Map());
+  const toRateRef = useRef(null);
 
   const loadPending = useCallback(
     () => getPending().then((rows) => setPending(rows.map(pendingToFrontend))).catch(() => {}),
@@ -359,7 +487,7 @@ const MyRatingsPage = () => {
       mode: 'new',
       ratingId: null,
       initialData: null,
-      rulesNote: 'After saving, you can correct it for 48 hours (until the company replies). Then you can update it once a year.',
+      rulesNote: <>After saving, you can correct it for <strong>48 hours</strong> or until the company replies. After that, you can update it once a year.</>,
     });
   };
 
@@ -367,7 +495,7 @@ const MyRatingsPage = () => {
     const rulesNote = rating.removed
       ? 'Your rewritten review goes back on the company’s profile, and the company can reply to it.'
       : rating.fixUntil
-        ? `Free correction until ${fmtDateTime(rating.fixUntil)}. It doesn’t count as your yearly update.`
+        ? <>Free correction until <strong>{fmtDateTime(rating.fixUntil)}</strong>. It doesn’t count as your yearly update.</>
         : rating.hiredUpdate
           ? 'They hired you, so you can update your review now: add what you know from inside. The company’s reply and your answer will be hidden, and the company can reply again.'
         : 'This is your yearly update. The company’s reply and your answer will be hidden, the review shows “Updated”, and the company can reply again. Your next update is possible in a year.';
@@ -476,160 +604,117 @@ const MyRatingsPage = () => {
     return list;
   })();
 
+  const goToRate = () => toRateRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
+
   return (
     <div className={styles.page}>
       <main className={styles.main}>
-        <div className={styles.inner}>
+        <header className={styles.pageHead}>
+          <h1 className={styles.pageTitle}>My ratings</h1>
+          <p className={styles.pageSub}>
+            Rate the companies that unlocked your profile. Your ratings help other candidates.
+          </p>
+        </header>
 
-          {/* Title */}
-          <div className={styles.pageHead}>
-            <h1 className={styles.pageTitle}>My Ratings</h1>
-            <p className={styles.pageSub}>
-              Rate the companies that unlocked your profile. Your ratings help other candidates.
-            </p>
-          </div>
-
-          {/* Stats */}
-          <div className={styles.stats}>
-            <div className={styles.stat}>
-              <div className={styles.statNum}>{visibleRated.length}</div>
-              <div className={styles.statLabel}>Reviews written</div>
-            </div>
-            <div className={styles.stat}>
-              <div className={styles.statNum}>
-                {avgRating ? avgRating.toFixed(1) : '—'}
-                {avgRating > 0 && <span className={styles.statNumSmall}>/ 5</span>}
-              </div>
-              <div className={styles.statLabel}>Average rating given</div>
-            </div>
-            <div className={styles.stat}>
-              <div className={styles.statNum}>{toRate.length}</div>
-              <div className={styles.statLabel}>Awaiting your rating</div>
-            </div>
-          </div>
-
-          {/* Info note */}
-          <div className={styles.note} role="note">
-            <span className={styles.noteIcon} aria-hidden="true">
-              <Icon name="Lock" size={18} />
-            </span>
-            <span>
-              You can rate a company that unlocked your profile <b>30 days after the unlock</b>, or as soon as it marks
-              you as hired. Your ratings are <b>anonymous</b> — the company can’t see who rated them, but it can reply
-              once, and you can answer once.
-            </span>
-          </div>
-
-          {/* Section: To rate */}
-          {toRate.length > 0 && (
-            <section aria-labelledby="sec-pending">
-              <div className={styles.secHead}>
-                <h2 id="sec-pending" className={styles.secTitle}>To rate</h2>
-                <span className={styles.secCount}>
-                  {toRate.length} {toRate.length === 1 ? 'company' : 'companies'}
-                </span>
-              </div>
-              <div className={styles.pendingList}>
-                {toRate.map(entry => (
-                  <PendingCard key={entry.key} entry={entry} onRate={openNewRating} />
-                ))}
-              </div>
-            </section>
-          )}
-
-          {/* Section: Coming up */}
-          {upcoming.length > 0 && (
-            <section aria-labelledby="sec-upcoming">
-              <div className={styles.secHead}>
-                <h2 id="sec-upcoming" className={styles.secTitle}>Coming up</h2>
-                <span className={styles.secCount}>
-                  {upcoming.length} {upcoming.length === 1 ? 'company' : 'companies'}
-                </span>
-              </div>
-              <div className={styles.pendingList}>
-                {upcoming.map(entry => <UpcomingCard key={entry.key} entry={entry} />)}
-              </div>
-            </section>
-          )}
-
-          {/* Section: Your reviews */}
-          <section aria-labelledby="sec-rated">
-            <div className={styles.secHead}>
-              <h2 id="sec-rated" className={styles.secTitle}>Your reviews</h2>
-              {rated.length > 0 && (
-                <span className={styles.secCount}>
-                  {rated.length} {rated.length === 1 ? 'review' : 'reviews'}
-                </span>
-              )}
-
-              {/* Toolbar — sort + filter */}
-              {rated.length > 0 && (
-                <div className={styles.secTools}>
-                  <label className={styles.toolLabel}>
-                    Sort
-                    <Select
-                      value={sortBy}
-                      onChange={setSortBy}
-                      aria-label="Sort ratings"
-                      options={[
-                        { value: 'new', label: 'Newest' },
-                        { value: 'old', label: 'Oldest' },
-                        { value: 'high', label: 'Highest rated' },
-                        { value: 'low', label: 'Lowest rated' },
-                      ]}
-                    />
-                  </label>
-                  <label className={styles.toolLabel}>
-                    Show
-                    <Select
-                      value={filterBy}
-                      onChange={setFilterBy}
-                      aria-label="Filter ratings"
-                      options={[
-                        { value: 'all', label: 'All' },
-                        { value: 'rec', label: 'Recommended' },
-                        { value: 'norec', label: 'Not recommended' },
-                      ]}
-                    />
-                  </label>
-                </div>
-              )}
-            </div>
-
-            <div className={styles.ratedList}>
-              {loading ? null : rated.length === 0 ? (
-                <div className={styles.empty}>
-                  <div className={styles.emptyIcon}>
-                    <Icon name="Star" size={28} />
-                  </div>
-                  <h3 className={styles.emptyTitle}>No ratings yet</h3>
-                  <p className={styles.emptyText}>
-                    When a company unlocks your profile, it shows up here with the date from which you can rate it.
-                  </p>
-                </div>
-              ) : displayedRated.length === 0 ? (
-                <div className={styles.empty}>
-                  <h3 className={styles.emptyTitle}>No results for this filter</h3>
-                  <p className={styles.emptyText}>Change the filter to see other ratings.</p>
-                  <button className={styles.btnGhost} onClick={() => setFilterBy('all')}>
-                    Show all
-                  </button>
-                </div>
-              ) : (
-                displayedRated.map(rating => (
-                  <RatedCard
-                    key={rating.id}
-                    rating={rating}
-                    onEdit={() => openEditRating(rating)}
-                    onDelete={() => handleDelete(rating)}
-                    onRejoin={(text) => handleRejoin(rating.id, text)}
-                  />
-                ))
-              )}
-            </div>
-          </section>
-
+        <div className={styles.stats}>
+          <Stat label="Reviews written" value={visibleRated.length} />
+          <Stat label="Average rating given" value={avgRating ? avgRating.toFixed(1) : '—'} of={avgRating ? '/5' : null}>
+            {avgRating > 0 && <RatingStars value={avgRating} size={18} />}
+          </Stat>
+          <Stat label="Awaiting your rating" value={toRate.length}>
+            {toRate.length > 0 && (
+              <button type="button" className={styles.ratePill} onClick={goToRate}>Rate now</button>
+            )}
+          </Stat>
         </div>
+
+        <div className={styles.note} role="note">
+          <span className={styles.noteIcon} aria-hidden="true">
+            <Icon name="Lock" size={17} />
+          </span>
+          <p>
+            You can rate a company <strong>30 days after it unlocks your profile</strong>, or as soon as it marks you
+            as hired. Ratings are <strong>anonymous</strong>: the company never sees who wrote them. It can reply once,
+            and you can answer once.
+          </p>
+        </div>
+
+        {toRate.length > 0 && (
+          <section ref={toRateRef} className={styles.section} aria-labelledby="sec-pending">
+            <SectionHead id="sec-pending" title="To rate" count={plural(toRate.length, 'company', 'companies')} />
+            {toRate.map(entry => (
+              <PendingCard key={entry.key} entry={entry} onRate={openNewRating} />
+            ))}
+          </section>
+        )}
+
+        {upcoming.length > 0 && (
+          <section className={styles.section} aria-labelledby="sec-upcoming">
+            <SectionHead id="sec-upcoming" title="Coming up" count={plural(upcoming.length, 'company', 'companies')} />
+            {upcoming.map(entry => <UpcomingCard key={entry.key} entry={entry} />)}
+          </section>
+        )}
+
+        <section className={styles.section} aria-labelledby="sec-rated">
+          <SectionHead
+            id="sec-rated"
+            title="Your reviews"
+            count={rated.length > 0 ? plural(rated.length, 'review', 'reviews') : null}
+          >
+            {rated.length > 0 && (
+              <div className={styles.secTools}>
+                <Select
+                  className={styles.toolSelect}
+                  value={sortBy}
+                  onChange={setSortBy}
+                  aria-label="Sort ratings"
+                  options={SORT_OPTIONS}
+                  renderLabel={toolLabel('Sort')}
+                  fitOptions
+                />
+                <Select
+                  className={styles.toolSelect}
+                  value={filterBy}
+                  onChange={setFilterBy}
+                  aria-label="Filter ratings"
+                  options={SHOW_OPTIONS}
+                  renderLabel={toolLabel('Show')}
+                  fitOptions
+                />
+              </div>
+            )}
+          </SectionHead>
+
+          {loading ? null : rated.length === 0 ? (
+            <div className={styles.empty}>
+              <div className={styles.emptyIcon}>
+                <Icon name="Star" size={26} />
+              </div>
+              <h3 className={styles.emptyTitle}>No ratings yet</h3>
+              <p className={styles.emptyText}>
+                When a company unlocks your profile, it shows up here with the date from which you can rate it.
+              </p>
+            </div>
+          ) : displayedRated.length === 0 ? (
+            <div className={styles.empty}>
+              <h3 className={styles.emptyTitle}>No results for this filter</h3>
+              <p className={styles.emptyText}>Change the filter to see other ratings.</p>
+              <button type="button" className={styles.btnGhost} onClick={() => setFilterBy('all')}>
+                Show all
+              </button>
+            </div>
+          ) : (
+            displayedRated.map(rating => (
+              <RatedCard
+                key={rating.id}
+                rating={rating}
+                onEdit={() => openEditRating(rating)}
+                onDelete={() => handleDelete(rating)}
+                onRejoin={(text) => handleRejoin(rating.id, text)}
+              />
+            ))
+          )}
+        </section>
       </main>
 
       {/* Rating / edit modal */}

@@ -1,592 +1,1192 @@
-// Design tokens — isti kao u ostatku app-a
+// My ratings and its rating modal, per the 2026-12-09 designs (CandMyRatings,
+// CandRateStart, CandRateForm), in the app's fonts. The modal's star input and
+// its small Overall stars (StarInput, Stars) keep their own look.
+
 $ink: #0b1a2c;
-$ink-2: #10243a;
-$paper: #eef0f2;
-$white: #ffffff;
-$gold: #e6a93c;
-$gold-2: #f2c871;
-$gold-deep: #c98a1f;
-$slate: #566776;
-$slate-2: #8693a0;
+$text: #3d4652;
+$slate: #5b6573;
+$slate-2: #6b7482;
+$muted: #8693a0;
+$faint: #a0a8b3;
+$dot: #c5cdd6;
 $line: #e4e7ea;
-$mist: #e8ecf0;
-$green: #2f9e69;
-$green-bg: rgba(60, 200, 130, 0.12);
-$green-bd: rgba(60, 200, 130, 0.32);
-$amber-bg: rgba(230, 169, 60, 0.14);
-$amber-bd: rgba(230, 169, 60, 0.4);
-$red: #c4453f;
-$red-bg: rgba(196, 69, 63, 0.1);
-$red-bd: rgba(196, 69, 63, 0.3);
-$star: #e6a93c;
-$star-off: #d7dce1;
-$r-lg: 18px;
-$r-md: 13px;
-$r-sm: 9px;
+$line-2: #dde1e6;
+$line-3: #eef0f3;
+$paper: #eef0f3;
+$soft: #f6f7f9;
+$soft-2: #f8f9fa;
+$white: #ffffff;
+$gold: #f0ae2e;
+$gold-focus: #e6a93c;
+$gold-text: #9a6410;
+$gold-tint: #fdf3e1;
+$gold-tint-bd: #f0d49a;
+$cream: #fffbf3;
+$cream-bd: #f3e6c8;
+$green: #1c6b45;
+$green-mark: #2e9e63;
+$green-tint: #f1faf5;
+$green-tint-bd: #cdebdc;
+$red: #b42318;
+$red-mark: #d14343;
+$red-tint: #fdf1f0;
+$red-tint-bd: #f3c9c6;
+// The app's hover for neutral white controls (company hover pass, 2026-12-05).
+$hover-bg: #f1f3f6;
+$hover-bd: #b8c0ca;
+$star: #f0ae2e;
+$star-off: #e1e5ea;
+$mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 $ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+$phone: 680px;
+
+@mixin focus-ring {
+  &:focus-visible {
+    outline: 2px solid $gold-focus;
+    outline-offset: 2px;
+  }
+}
+
+@mixin neutral-hover {
+  &:hover:not(:disabled) {
+    background: $hover-bg;
+    border-color: $hover-bd;
+  }
+}
 
 // ===== Page shell =====
 .page {
-  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
   background: $paper;
   min-height: 100%; // fills the scroll area under the candidate bar (AppLayout)
+  color: $ink;
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
 }
 
 .main {
-  padding-bottom: 80px;
-}
-
-.inner {
-  max-width: 1080px;
+  box-sizing: content-box;
+  max-width: 1160px;
   margin: 0 auto;
-  padding: 30px 22px 0;
+  padding: 48px 40px 72px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 // ===== Page header =====
 .pageHead {
-  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 6px;
 }
 
 .pageTitle {
-  font-size: 1.7rem;
-  font-weight: 700;
+  font-size: 34px;
+  line-height: 40px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
   color: $ink;
-  line-height: 1.1;
 }
 
 .pageSub {
+  font-size: 15px;
+  line-height: 22px;
   color: $slate;
-  font-size: 0.96rem;
-  margin-top: 3px;
+}
+
+// Small uppercase label: the stat cards, "Your rating", "Your experience", "Overall".
+.eyebrow {
+  font-family: $mono;
+  font-size: 10px;
+  line-height: 14px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: $slate-2;
+  white-space: nowrap;
+}
+
+.eyebrowGold {
+  color: $gold-text;
+}
+
+// A big number with its "/5".
+.score {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+}
+
+.scoreOf {
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+  color: #a08a5c;
 }
 
 // ===== Stats =====
 .stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
-  margin-bottom: 18px;
 }
 
 .stat {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 20px;
+  border-radius: 18px;
   background: $white;
   border: 1px solid $line;
-  border-radius: $r-md;
-  padding: 16px 18px;
-  box-shadow: 0 18px 40px -34px rgba(11, 26, 44, 0.4);
+  box-shadow: 0 1px 2px rgba(11, 26, 44, 0.04);
+
+  .scoreOf {
+    color: $muted;
+  }
+}
+
+.statRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 38px;
 }
 
 .statNum {
-  font-weight: 700;
-  font-size: 1.7rem;
+  font-size: 32px;
+  line-height: 38px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
   color: $ink;
-  line-height: 1;
-  display: flex;
+}
+
+// "Rate now" on Awaiting your rating: goes down to "To rate".
+.ratePill {
+  height: 26px;
+  display: inline-flex;
   align-items: center;
-  gap: 0.3em;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: $gold-tint;
+  border: 1px solid $gold-tint-bd;
+  color: $gold-text;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+
+  &:hover {
+    background: #fbe8c4;
+    border-color: #e8c27a;
+  }
+  @include focus-ring;
 }
 
-.statNumSmall {
-  font-size: 0.9rem;
-  color: $slate-2;
-  font-weight: 600;
-}
-
-.statLabel {
-  font-size: 0.74rem;
-  color: $slate;
-  font-family: "JetBrains Mono", monospace;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  margin-top: 8px;
-}
-
-// ===== Info note =====
+// ===== Rules note =====
 .note {
   display: flex;
-  gap: 0.7em;
   align-items: flex-start;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 16px;
   background: $white;
   border: 1px solid $line;
-  border-left: 3px solid $gold;
-  border-radius: $r-md;
-  padding: 13px 16px;
-  font-size: 0.88rem;
-  color: #33424f;
-  margin-bottom: 26px;
 
-  b {
+  p {
+    font-size: 14px;
+    line-height: 22px;
+    color: $text;
+  }
+
+  strong {
     color: $ink;
+    font-weight: 700;
   }
 }
 
 .noteIcon {
   flex: none;
-  margin-top: 1px;
-  color: $gold-deep;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: $gold-tint;
+  color: $gold-text;
   display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-// ===== Section head =====
+// ===== Sections =====
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 8px;
+  scroll-margin-top: 16px;
+}
+
 .secHead {
   display: flex;
-  align-items: baseline;
-  gap: 0.6em;
-  margin: 26px 0 14px;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
   flex-wrap: wrap;
 }
 
+.secTitleRow {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
 .secTitle {
-  font-size: 1.18rem;
-  font-weight: 700;
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
   color: $ink;
-  line-height: 1.1;
 }
 
 .secCount {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 0.76rem;
-  color: $slate-2;
+  font-size: 13px;
+  line-height: 18px;
+  color: $muted;
+  white-space: nowrap;
 }
 
 .secTools {
-  margin-left: auto;
   display: flex;
-  gap: 10px;
   align-items: center;
+  gap: 8px;
 }
 
-.toolLabel {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5em;
-  font-size: 0.78rem;
-  color: $slate;
-  font-weight: 600;
-}
-
+// "Sort: Newest ▾" / "Show: All ▾": the shared Select, sized as the design's
+// buttons. The list grows to its longest option (fitOptions).
 .toolSelect {
-  border: 1.5px solid $line;
-  border-radius: $r-sm;
-  padding: 0.44em 0.7em;
-  font-size: 0.84rem;
-  font-weight: 600;
-  color: $ink;
-  background: $white;
-  cursor: pointer;
-  font-family: inherit;
-  appearance: none;
-  transition: border-color 0.18s;
+  :global(.ui-select__trigger) {
+    width: auto;
+    height: 38px;
+    gap: 8px;
+    padding: 0 11px 0 13px;
+    border: 1px solid $line-2;
+    border-radius: 11px;
+    color: $text;
+    font-size: 13px;
+    line-height: 16px;
+    white-space: nowrap;
 
-  &:hover,
-  &:focus {
-    outline: none;
-    border-color: $gold;
-    box-shadow: 0 0 0 3px rgba(230, 169, 60, 0.16);
+    strong {
+      font-weight: 600;
+      color: $ink;
+    }
+  }
+
+  :global(.ui-select__chevron) {
+    width: 13px;
+    height: 13px;
+    color: $muted;
   }
 }
 
-// ===== Company logo badge =====
+// ===== Company logo tile =====
 .logo {
-  width: 44px;
-  height: 44px;
-  border-radius: 11px;
-  display: grid;
-  place-items: center;
-  color: #fff;
-  font-weight: 700;
-  font-size: 1.15rem;
   flex: none;
-  font-family: "Inter", sans-serif;
+  width: 52px;
+  height: 52px;
+  border-radius: 15px;
+  color: $white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 21px;
+  line-height: 1;
+  font-weight: 800;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 8px 16px -10px rgba(11, 26, 44, 0.5);
   user-select: none;
 }
 
-.logoLg {
+.logoModal {
   width: 50px;
   height: 50px;
-  border-radius: 13px;
-  font-size: 1.3rem;
 }
 
-// ===== Chips =====
-.chip {
+.logoDim {
+  flex: none;
+  display: flex;
+  opacity: 0.8;
+}
+
+// ===== Name, Hired, meta, company average =====
+.nameRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  min-width: 0;
+}
+
+.hiredTag {
+  height: 24px;
   display: inline-flex;
   align-items: center;
-  gap: 0.4em;
-  font-size: 0.74rem;
-  font-weight: 600;
-  padding: 0.32em 0.7em;
-  border-radius: 99px;
-}
-
-.chipGreen {
+  padding: 0 9px;
+  border-radius: 999px;
+  background: #e7f4ec;
+  border: 1px solid #b9e0c8;
   color: $green;
-  background: $green-bg;
-  border: 1px solid $green-bd;
+  font-family: $mono;
+  font-size: 10px;
+  line-height: 14px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
-// ===== Public score chip =====
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 13.5px;
+  line-height: 20px;
+  color: $slate;
+}
+
+.dot {
+  color: $dot;
+}
+
+.noRatingsInline {
+  margin-left: 6px;
+  font-size: 12.5px;
+  color: $muted;
+}
+
+.noRatings {
+  font-size: 12.5px;
+  line-height: 26px;
+  color: $muted;
+}
+
 .pubChip {
+  height: 26px;
   display: inline-flex;
   align-items: center;
-  gap: 0.4em;
-  font-size: 0.78rem;
+  gap: 6px;
+  padding: 0 10px 0 8px;
+  border-radius: 999px;
+  background: $soft;
+  border: 1px solid #e9ecf0;
+  font-size: 12.5px;
+  line-height: 16px;
   color: $slate;
-  background: $mist;
-  border: 1px solid $line;
-  border-radius: 99px;
-  padding: 0.3em 0.7em;
+  white-space: nowrap;
 
   svg {
-    width: 13px;
-    height: 13px;
-    fill: $star;
-    color: $star;
     flex: none;
   }
 
-  b {
+  strong {
+    font-weight: 800;
     color: $ink;
-    font-weight: 700;
   }
+}
+
+// ===== The page's stars (RatingStars) =====
+.rStars {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+
+  svg {
+    display: block;
+    flex: none;
+  }
+}
+
+.rStarOn {
+  fill: $star;
+}
+
+.rStarOff {
+  fill: $star-off;
 }
 
 // ===== Buttons =====
 .btnGold {
   display: inline-flex;
   align-items: center;
-  gap: 0.5em;
-  font-weight: 600;
-  font-size: 0.88rem;
-  border-radius: $r-sm;
-  padding: 0.62em 1.05em;
+  justify-content: center;
+  gap: 7px;
+  height: 44px;
+  padding: 0 20px 0 17px;
+  border: 0;
+  border-radius: 12px;
   background: $gold;
-  color: #241704;
-  border: none;
+  color: $ink;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 700;
+  white-space: nowrap;
   cursor: pointer;
   transition:
-    background 0.2s,
-    transform 0.2s $ease;
-  box-shadow: 0 8px 20px -12px rgba(230, 169, 60, 0.7);
-  white-space: nowrap;
-  font-family: inherit;
+    filter 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease;
 
-  &:hover {
-    background: $gold-2;
-    transform: translateY(-1px);
+  svg {
+    flex: none;
+  }
+  &:hover:not(:disabled) {
+    filter: brightness(1.05);
   }
   &:disabled {
-    opacity: 0.55;
+    background: #f6e3bd;
+    color: #b08a4e;
     cursor: not-allowed;
-    transform: none;
   }
-  &:focus-visible {
-    outline: 3px solid $gold;
-    outline-offset: 2px;
-  }
+  @include focus-ring;
 }
 
 .btnGhost {
   display: inline-flex;
   align-items: center;
-  gap: 0.5em;
-  font-weight: 600;
-  font-size: 0.88rem;
-  border-radius: $r-sm;
-  padding: 0.62em 1.05em;
+  justify-content: center;
+  gap: 7px;
+  height: 44px;
+  padding: 0 18px;
+  border: 1px solid $line-2;
+  border-radius: 12px;
   background: $white;
   color: $ink;
-  border: 1.5px solid $line;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   transition:
-    border-color 0.2s,
-    transform 0.2s $ease;
-  font-family: inherit;
+    background-color 0.2s ease,
+    border-color 0.2s ease;
 
-  &:hover {
-    border-color: #cdd3d8;
-    transform: translateY(-1px);
+  @include neutral-hover;
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
   }
-  &:focus-visible {
-    outline: 3px solid $gold;
-    outline-offset: 2px;
-  }
+  @include focus-ring;
 }
 
 .btnSm {
-  font-size: 0.84rem;
-  padding: 0.5em 0.9em;
+  height: 36px;
+  gap: 6px;
+  padding: 0 13px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 16px;
 }
 
-// ===== Icon buttons =====
-.iconBtn {
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
-  display: grid;
-  place-items: center;
-  color: $slate;
-  cursor: pointer;
-  background: none;
-  border: none;
-  transition:
-    background 0.18s,
-    color 0.18s;
-  font-family: inherit;
-
-  &:hover {
-    background: $mist;
-    color: $ink;
-  }
-  &:focus-visible {
-    outline: 3px solid $gold;
-    outline-offset: 2px;
-  }
+.btnRate {
+  flex: none;
+  height: 42px;
+  padding: 0 18px 0 15px;
 }
 
-.iconBtnDanger {
-  &:hover {
-    background: $red-bg;
-    color: $red;
-  }
-}
-
-// ===== Pending cards =====
-.pendingList {
-  display: grid;
-  gap: 10px;
-}
-
-.pendingCard {
+// ===== "To rate" and "Coming up" cards =====
+.coCard {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
+  padding: 18px 20px;
+  border-radius: 18px;
+}
+
+.coCardOpen {
   background: $white;
-  border: 1px solid $line;
-  border-radius: $r-md;
-  padding: 14px 16px;
-  box-shadow: 0 18px 40px -36px rgba(11, 26, 44, 0.4);
+  border: 1.5px solid $gold-tint-bd;
+  box-shadow:
+    0 0 0 4px rgba(240, 174, 46, 0.1),
+    0 16px 32px -24px rgba(11, 26, 44, 0.3);
 }
 
-.pendingMain {
-  min-width: 0;
+.coCardLater {
+  padding: 16px 20px;
+  background: $soft;
+  border: 1px dashed #d5dbe3;
+
+  .coName {
+    color: $text;
+  }
+  .meta {
+    color: $slate-2;
+  }
+}
+
+.coMain {
   flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
 }
 
-.pendingName {
-  font-weight: 700;
-  font-size: 1.02rem;
+.coName {
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 800;
   color: $ink;
 }
 
-.pendingMeta {
-  font-size: 0.82rem;
-  color: $slate;
-  margin-top: 2px;
+.coPub {
+  margin-top: 1px;
 }
 
-.pendingBottom {
-  display: flex;
+.statusPill {
+  flex: none;
+  height: 30px;
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 6px;
-}
+  gap: 6px;
+  padding: 0 11px 0 9px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  line-height: 16px;
+  font-weight: 600;
+  white-space: nowrap;
 
-// ===== Rated list =====
-.ratedList {
-  display: grid;
-  gap: 14px;
-}
-
-.ratedCard {
-  background: $white;
-  border: 1px solid $line;
-  border-radius: $r-lg;
-  padding: 20px;
-  box-shadow: 0 18px 44px -34px rgba(11, 26, 44, 0.42);
-  transition:
-    box-shadow 0.2s $ease,
-    transform 0.2s $ease;
-
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 24px 50px -32px rgba(11, 26, 44, 0.5);
+  svg {
+    flex: none;
   }
 }
 
+.statusGreen {
+  background: $green-tint;
+  border: 1px solid $green-tint-bd;
+  color: $green;
+}
+
+.statusGrey {
+  background: $soft;
+  border: 1px solid $line;
+  color: $slate;
+}
+
+.laterBox {
+  flex: none;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 13px 0 11px;
+  border-radius: 10px;
+  background: $white;
+  border: 1px solid $line;
+  color: $text;
+  font-size: 13px;
+  line-height: 16px;
+  white-space: nowrap;
+
+  svg {
+    flex: none;
+    color: $muted;
+  }
+
+  strong {
+    font-weight: 700;
+    color: $ink;
+  }
+}
+
+// ===== Review card =====
+.ratedCard {
+  background: $white;
+  border: 1px solid $line;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow:
+    0 1px 2px rgba(11, 26, 44, 0.04),
+    0 16px 36px -26px rgba(11, 26, 44, 0.3);
+}
+
+.ratedCardRemoved {
+  border-color: $red-tint-bd;
+}
+
 .rcTop {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 24px;
+  align-items: start;
+  padding: 22px 24px 18px;
 }
 
 .rcId {
   min-width: 0;
-  flex: 1;
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.rcIdText {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .rcName {
-  font-weight: 700;
-  font-size: 1.12rem;
+  font-size: 19px;
+  line-height: 24px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
   color: $ink;
-  display: flex;
-  align-items: center;
-  gap: 0.5em;
-  flex-wrap: wrap;
+  overflow-wrap: anywhere;
 }
 
-.rcMeta {
-  font-size: 0.84rem;
-  color: $slate;
+.rcPub {
   margin-top: 2px;
 }
 
-.rcPubRow {
-  margin-top: 7px;
-}
-
-.rcOverall {
+.yourRating {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 3px;
-  flex: none;
-}
-
-.rcOverallLabel {
-  font-size: 0.68rem;
-  font-family: "JetBrains Mono", monospace;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: $slate-2;
-}
-
-.rcOverallScore {
-  font-weight: 700;
-  font-size: 1.5rem;
-  color: $ink;
-  line-height: 1;
-}
-
-// ===== Category grid on rated card =====
-.rcCats {
-  display: flex;
-  align-items: stretch;
-  margin: 16px 0;
-  padding: 14px 6px;
-  background: $paper;
-  border-radius: $r-sm;
-}
-
-.rcCat {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
-  text-align: center;
-  padding: 0 10px;
-  font-size: 0.86rem;
-  border-left: 1px dashed rgba($ink, 0.1);
+  gap: 18px;
+  padding: 13px 17px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #fffaf0 0%, #fff3dd 100%);
+  border: 1px solid #f3e1b8;
+}
 
-  &:first-child {
-    border-left: none;
+.yourRatingText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.scoreNum {
+  font-size: 34px;
+  line-height: 38px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: $ink;
+}
+
+.removedBanner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 24px 16px;
+  padding: 12px 14px;
+  border-radius: 13px;
+  background: $red-tint;
+  border: 1px solid $red-tint-bd;
+  color: $red;
+  font-size: 13.5px;
+  line-height: 20px;
+
+  svg {
+    flex: none;
+    margin-top: 2px;
+  }
+  b {
+    font-weight: 700;
   }
 }
 
-.rcCatLabel {
-  color: $slate;
-  font-size: 0.78rem;
-  line-height: 1.25;
-}
-
-// ===== Min pay row on card =====
-.minPayRow {
-  display: flex;
-  align-items: center;
-  gap: 0.5em;
-  font-size: 0.86rem;
-  margin: 14px 0 2px;
-  flex-wrap: wrap;
-  color: #2c3a47;
-}
-
-.minPayIcon {
-  width: 16px;
-  height: 16px;
-  flex: none;
-  border-radius: 50%;
-  padding: 2px;
-  color: #fff;
+.rcCats {
   display: grid;
-  place-items: center;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  padding: 0 24px;
 }
 
-.minPayIconOk {
-  background: $green;
-}
-.minPayIconBad {
-  background: $red;
-}
-
-.minPayCap {
-  font-style: normal;
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: $gold-deep;
-  background: $amber-bg;
-  border: 1px solid $amber-bd;
-  border-radius: 99px;
-  padding: 0.15em 0.6em;
+.rcCat {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 13px 15px;
+  border-radius: 13px;
+  background: $soft-2;
+  border: 1px solid $line-3;
 }
 
-// ===== Review text =====
-.rcReview {
-  font-size: 0.92rem;
-  color: #33424f;
-  white-space: pre-line;
-  margin-top: 10px;
-}
-
-// ===== Card footer =====
-.rcFoot {
+.rcCatHead {
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin-top: 14px;
-  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
 }
 
-.rcDate {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 0.76rem;
-  color: $slate-2;
+.rcCatLabel {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  color: $slate;
 }
 
-.rcActions {
+.rcCatScore {
+  font-size: 14.5px;
+  line-height: 18px;
+  font-weight: 800;
+  color: $ink;
+}
+
+// Benefits the candidate didn't rate (they're optional).
+.rcCatEmpty {
+  background: #fafbfc;
+  border: 1px dashed $line-2;
+
+  .rcCatLabel {
+    color: $muted;
+  }
+}
+
+.rcCatNone {
+  font-size: 12.5px;
+  line-height: 16px;
+  color: $muted;
+}
+
+.rcBody {
   display: flex;
-  gap: 6px;
-  margin-left: auto;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 24px 0;
 }
 
-.rec {
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.pill {
+  height: 30px;
   display: inline-flex;
   align-items: center;
-  gap: 0.45em;
-  font-size: 0.82rem;
+  gap: 7px;
+  padding: 0 12px 0 9px;
+  border-radius: 999px;
+  font-size: 13px;
+  line-height: 16px;
   font-weight: 600;
+  white-space: nowrap;
+
+  svg {
+    flex: none;
+  }
 }
-.recYes {
+
+.pillGreen {
+  background: $green-tint;
+  border: 1px solid $green-tint-bd;
   color: $green;
 }
-.recNo {
+
+.pillRed {
+  background: $red-tint;
+  border: 1px solid $red-tint-bd;
+  color: $red;
+}
+
+.pillRec {
+  gap: 6px;
+  padding: 0 12px 0 10px;
+}
+
+.markOk {
+  fill: $green-mark;
+}
+
+.markBad {
+  fill: $red-mark;
+}
+
+.capPill {
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: $gold-tint;
+  border: 1px solid $gold-tint-bd;
+  color: $gold-text;
+  font-size: 12px;
+  line-height: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.rcText {
+  font-size: 14.5px;
+  line-height: 22px;
+  color: $ink;
+  overflow-wrap: anywhere;
+}
+
+// ===== Reply thread =====
+.threadToggle {
+  align-self: flex-start;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 2px;
+  padding: 0 11px 0 10px;
+  border: 1px solid $line-2;
+  border-radius: 10px;
+  background: $white;
+  color: $text;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+
+  svg {
+    flex: none;
+  }
+  @include neutral-hover;
+  @include focus-ring;
+}
+
+.threadCount {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: $hover-bg;
+  color: $text;
+  font-size: 11px;
+  line-height: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.threadChev {
+  color: $muted;
+  transition: transform 0.2s ease;
+}
+
+.threadChevOpen {
+  transform: rotate(180deg);
+}
+
+.thread {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.msg {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 13px 15px;
+  border-radius: 13px;
+  background: $soft;
+  border: 1px solid $line-3;
+
+  p {
+    font-size: 14px;
+    line-height: 21px;
+    color: $text;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+}
+
+.msgOwn {
+  margin-left: 28px;
+  background: $cream;
+  border-color: $cream-bd;
+
+  .msgWho svg {
+    color: $gold-text;
+  }
+}
+
+.msgHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.msgWho {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 700;
+  color: $ink;
+
+  svg {
+    flex: none;
+    color: $slate;
+  }
+}
+
+.msgDate {
+  font-size: 12px;
+  line-height: 16px;
+  color: $muted;
+  white-space: nowrap;
+}
+
+.rejoinForm {
+  margin-left: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  label {
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 700;
+    color: $ink;
+  }
+
+  textarea {
+    display: block;
+    width: 100%;
+    min-height: 84px;
+    resize: vertical;
+    padding: 10px 13px;
+    border: 1px solid $line-2;
+    border-radius: 13px;
+    background: $white;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 21px;
+    color: $ink;
+    outline: none;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+
+    &::placeholder {
+      color: $muted;
+    }
+    &:focus {
+      border-color: $gold-focus;
+      box-shadow: 0 0 0 3px rgba(230, 169, 60, 0.18);
+    }
+  }
+}
+
+.rejoinFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+
+  > span:first-child {
+    font-size: 12.5px;
+    line-height: 17px;
+    color: $slate-2;
+  }
+}
+
+.rejoinConfirm {
+  display: inline-flex;
+  gap: 8px;
+}
+
+.formError {
+  font-size: 13px;
+  line-height: 18px;
+  color: $red;
+}
+
+// ===== Review card footer =====
+.rcFoot {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 24px;
+  border-top: 1px solid $line-3;
+  background: #fbfbfc;
+}
+
+.footDate {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 18px;
+  color: $slate;
+  white-space: nowrap;
+
+  svg {
+    flex: none;
+    color: $muted;
+  }
+}
+
+.footActions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.footHint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: $slate;
+  white-space: nowrap;
+
+  svg {
+    flex: none;
+    color: $muted;
+  }
+
+  strong {
+    font-weight: 600;
+    color: $ink;
+  }
+}
+
+.footHintLocked {
+  color: $slate-2;
+
+  strong {
+    color: $text;
+  }
+}
+
+.btnEdit {
+  flex: none;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 13px 0 11px;
+  border: 1px solid $line-2;
+  border-radius: 10px;
+  background: $white;
+  color: $ink;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+
+  svg {
+    flex: none;
+  }
+  @include neutral-hover;
+  &:disabled {
+    border-color: $line-3;
+    background: $soft-2;
+    color: $faint;
+    cursor: not-allowed;
+  }
+  @include focus-ring;
+}
+
+.btnDelete {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid $line-2;
+  border-radius: 10px;
+  background: $white;
+  color: $slate;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+
+  &:hover {
+    background: #fdecec;
+    border-color: $red-tint-bd;
+    color: $red;
+  }
+  @include focus-ring;
+}
+
+// ===== Empty states =====
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 44px 24px;
+  border-radius: 20px;
+  background: $white;
+  border: 1px dashed #d5dbe3;
+  text-align: center;
+
+  .btnGhost {
+    margin-top: 10px;
+  }
+}
+
+.emptyIcon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: $gold-tint;
+  color: $gold-text;
+  display: grid;
+  place-items: center;
+  margin-bottom: 8px;
+}
+
+.emptyTitle {
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 800;
+  color: $ink;
+}
+
+.emptyText {
+  max-width: 400px;
+  font-size: 14px;
+  line-height: 21px;
   color: $slate;
 }
 
-// ===== Stars (display only) =====
+// ===== Stars in the modal's Overall (display only) =====
 .stars {
   display: inline-flex;
   gap: 2px;
@@ -601,11 +1201,11 @@ $ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
 .starGold {
   display: inline-flex;
-  color: $star;
+  color: #e6a93c;
 }
 .starGrey {
   display: inline-flex;
-  color: $star-off;
+  color: #d7dce1;
 }
 
 .starsSm svg {
@@ -624,6 +1224,7 @@ $ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 // ===== Star input (interactive) =====
 .starInput {
   display: inline-flex;
+  flex: none;
   gap: 3px;
 
   button {
@@ -633,7 +1234,7 @@ $ease: cubic-bezier(0.2, 0.7, 0.2, 1);
     border: none;
     background: none;
     cursor: pointer;
-    color: $star-off;
+    color: #d7dce1;
     transition:
       color 0.12s,
       transform 0.12s;
@@ -650,7 +1251,7 @@ $ease: cubic-bezier(0.2, 0.7, 0.2, 1);
       transform: scale(1.12);
     }
     &:focus-visible {
-      outline: 3px solid $gold;
+      outline: 3px solid #e6a93c;
       outline-offset: 2px;
       border-radius: 4px;
     }
@@ -658,41 +1259,7 @@ $ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .starInputOn {
-  color: $star !important;
-}
-
-// ===== Empty states =====
-.empty {
-  background: $white;
-  border: 1px dashed $line;
-  border-radius: $r-lg;
-  padding: 46px 24px;
-  text-align: center;
-}
-
-.emptyIcon {
-  width: 56px;
-  height: 56px;
-  border-radius: 16px;
-  background: $mist;
-  display: grid;
-  place-items: center;
-  margin: 0 auto 14px;
-  color: $gold-deep;
-}
-
-.emptyTitle {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: $ink;
-  margin-bottom: 5px;
-}
-
-.emptyText {
-  color: $slate;
-  font-size: 0.9rem;
-  max-width: 380px;
-  margin: 0 auto 16px;
+  color: #e6a93c !important;
 }
 
 // ===== Modal =====
@@ -700,89 +1267,217 @@ $ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   position: fixed;
   inset: 0;
   z-index: 1200;
-  background: rgba(11, 26, 44, 0.55);
-  backdrop-filter: blur(3px);
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding: 42px 18px;
-  overflow: auto;
+  display: grid;
+  place-items: center;
+  padding: 16px 24px;
+  background: rgba(11, 26, 44, 0.48);
   animation: moFadeIn 0.2s $ease;
 }
 
 .modal {
-  position: relative;
+  display: flex;
+  flex-direction: column;
   width: 100%;
-  max-width: 560px;
+  max-width: 600px;
+  max-height: calc(100dvh - 32px);
   background: $white;
-  border-radius: $r-lg;
-  box-shadow: 0 40px 90px -30px rgba(11, 26, 44, 0.7);
-  padding: 28px;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow:
+    0 2px 6px rgba(11, 26, 44, 0.1),
+    0 32px 64px -24px rgba(11, 26, 44, 0.55);
+  color: $ink;
+  font-variant-numeric: tabular-nums;
   animation: moRise 0.25s $ease;
 }
 
-.modalClose {
-  position: absolute;
-  top: 18px;
-  right: 18px;
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  display: grid;
-  place-items: center;
-  color: $slate;
-  background: none;
-  border: none;
-  cursor: pointer;
-  transition:
-    background 0.18s,
-    color 0.18s;
-  font-family: inherit;
-
-  &:hover {
-    background: $mist;
-    color: $ink;
-  }
-  &:focus-visible {
-    outline: 3px solid $gold;
-    outline-offset: 2px;
-  }
+.modalHead {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 20px 22px 0 24px;
 }
 
-.modalHead {
+.modalHeadText {
+  flex: 1;
+  min-width: 0;
   display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 6px;
+  flex-direction: column;
+  gap: 3px;
+  padding-top: 2px;
 }
 
 .modalTitle {
-  font-size: 1.3rem;
+  font-size: 21px;
+  line-height: 26px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: $ink;
+  overflow-wrap: anywhere;
+}
+
+.modalClose {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: -4px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: $slate;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+
+  &:hover {
+    background: $hover-bg;
+    color: $ink;
+  }
+  @include focus-ring;
+}
+
+// Scrolls inside when the form is taller than the window; head and foot stay.
+.modalBody {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 24px 20px;
+
+  // Scroll instead of squeezing a block shorter than its content.
+  > * {
+    flex-shrink: 0;
+  }
+}
+
+// "Did … contact you?" and "Was the salary minimum … honored?"
+.question {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: $cream;
+  border: 1px solid $cream-bd;
+}
+
+.questionText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.questionTitle {
+  font-size: 15px;
+  line-height: 21px;
   font-weight: 700;
   color: $ink;
-  line-height: 1.1;
 }
 
-.modalSub {
-  font-size: 0.84rem;
-  color: $slate;
-  margin-bottom: 18px;
+.questionHint {
+  font-size: 13px;
+  line-height: 18px;
+  color: $slate-2;
 }
 
-// ===== Rating rows inside modal =====
-.rateRows {
-  display: grid;
-  gap: 0;
-  margin-bottom: 18px;
+.segGroup {
+  flex: none;
+  display: flex;
+  gap: 6px;
+}
+
+.seg {
+  width: 68px;
+  height: 38px;
+  border: 1.5px solid $line-2;
+  border-radius: 10px;
+  background: $white;
+  color: $text;
+  font-family: inherit;
+  font-size: 13.5px;
+  line-height: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+
+  // A picked answer never gets a hover.
+  &:hover:not(.segYesOn):not(.segNoOn) {
+    background: $hover-bg;
+    border-color: $hover-bd;
+  }
+  @include focus-ring;
+}
+
+.segYesOn {
+  background: #e7f4ec;
+  border-color: $green-mark;
+  color: $green;
+}
+
+.segNoOn {
+  background: #fdecec;
+  border-color: $red-mark;
+  color: $red;
+}
+
+// Grey note with an info icon: the "No" answer and the rules under the form.
+.infoBox {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 13px 15px;
+  border-radius: 14px;
+  background: $soft;
+  font-size: 13.5px;
+  line-height: 20px;
+  color: $text;
+
+  svg {
+    flex: none;
+    margin-top: 1.5px;
+    color: $muted;
+  }
+
+  strong {
+    font-weight: 700;
+    color: $ink;
+  }
+}
+
+.rulesNote {
+  padding: 12px 14px;
+  border-radius: 13px;
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.rateBlock {
+  display: flex;
+  flex-direction: column;
+
+  > .eyebrow {
+    margin-bottom: 2px;
+  }
 }
 
 .rateRow {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 14px;
+  gap: 16px;
   padding: 10px 0;
-  border-bottom: 1px dashed $line;
+  border-bottom: 1px dashed $line-2;
 
   &:last-child {
     border-bottom: none;
@@ -790,187 +1485,174 @@ $ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .rateLabel {
-  font-weight: 600;
-  font-size: 0.92rem;
-  color: $ink;
-
-  span {
-    display: block;
-    font-weight: 400;
-    font-size: 0.76rem;
-    color: $slate;
-    margin-top: 2px;
-  }
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
-// ===== Min pay question in modal =====
-.minPayQ {
+.rateName {
+  font-size: 14.5px;
+  line-height: 20px;
+  font-weight: 700;
+  color: $ink;
+}
+
+.rateHint {
+  font-size: 12.5px;
+  line-height: 17px;
+  color: $slate-2;
+}
+
+.overall {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
-  padding: 14px;
-  margin-top: 4px;
-  background: $amber-bg;
-  border: 1px solid $amber-bd;
-  border-radius: $r-md;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  min-height: 64px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #fffaf0 0%, #fff3dd 100%);
+  border: 1px solid #f3e1b8;
 }
 
-.minPayQLabel {
-  font-weight: 600;
-  font-size: 0.9rem;
+.overallMain {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.overallNum {
+  font-size: 30px;
+  line-height: 34px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: $ink;
+}
+
+// In place of the number until hiring process, communication and work culture are rated.
+.overallEmpty {
+  font-size: 13.5px;
+  line-height: 20px;
+  color: $slate-2;
+}
+
+.cappedPill {
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: $red-tint;
+  border: 1px solid $red-tint-bd;
+  color: $red;
+  font-size: 12px;
+  line-height: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.formField {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fieldLabel {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
   color: $ink;
 
   span {
-    display: block;
-    font-weight: 400;
-    font-size: 0.76rem;
-    color: $slate;
-    margin-top: 2px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: $muted;
   }
 }
 
-.minPayToggle {
-  display: flex;
-  gap: 6px;
-  flex: none;
-}
-
-.minPayBtn {
-  min-width: 52px;
-  font-weight: 700;
-  font-size: 0.86rem;
-  padding: 0.5em 0.9em;
-  border-radius: $r-sm;
-  border: 1.5px solid $line;
-  color: $slate;
+.textarea {
+  display: block;
+  width: 100%;
+  resize: none;
+  padding: 12px 14px;
+  border: 1px solid $line-2;
+  border-radius: 14px;
   background: $white;
-  cursor: pointer;
-  transition:
-    border-color 0.16s,
-    background 0.16s,
-    color 0.16s;
   font-family: inherit;
+  font-size: 14.5px;
+  line-height: 21px;
+  color: $ink;
+  outline: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 
-  &:focus-visible {
-    outline: 3px solid $gold;
-    outline-offset: 2px;
+  &::placeholder {
+    color: $muted;
+  }
+  &:focus {
+    border-color: $gold-focus;
+    box-shadow: 0 0 0 3px rgba(230, 169, 60, 0.18);
   }
 }
 
-.minPayBtnYesOn {
-  border-color: $green-bd !important;
-  background: $green-bg !important;
-  color: $green !important;
-}
-.minPayBtnNoOn {
-  border-color: $red-bd !important;
-  background: $red-bg !important;
-  color: $red !important;
-}
-
-// ===== Overall live display =====
-.overallLive {
-  display: flex;
-  align-items: center;
-  gap: 0.5em;
-  font-size: 0.84rem;
-  color: $slate;
-  margin-top: 10px;
-
-  strong {
-    font-weight: 700;
-    font-size: 1.05rem;
-    color: $ink;
-    font-family: "Inter", sans-serif;
-  }
-}
-
-.overallCapped {
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: $red;
-  background: $red-bg;
-  border: 1px solid $red-bd;
-  border-radius: 99px;
-  padding: 0.3em 0.7em;
-}
-
-// ===== Comment textarea =====
-.field {
-  margin-top: 16px;
-
-  label {
-    display: block;
-    font-size: 0.82rem;
-    font-weight: 600;
-    margin-bottom: 6px;
-    color: $ink;
-  }
-
-  textarea {
-    width: 100%;
-    border: 1.5px solid $line;
-    border-radius: $r-sm;
-    padding: 0.7em 0.8em;
-    font-size: 0.92rem;
-    min-height: 90px;
-    resize: vertical;
-    line-height: 1.55;
-    font-family: inherit;
-    color: $ink;
-
-    &:focus {
-      outline: none;
-      border-color: $gold;
-      box-shadow: 0 0 0 3px rgba(230, 169, 60, 0.16);
-    }
-  }
-}
-
-// ===== Recommend toggle in modal =====
 .recToggle {
-  display: flex;
-  gap: 8px;
-  margin: 16px 0 4px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
 }
 
 .recBtn {
-  flex: 1;
   position: relative;
+  height: 46px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-weight: 600;
-  font-size: 0.88rem;
-  padding: 0.7em 2em 0.7em 0.7em;
-  border-radius: $r-sm;
-  border: 1.5px solid $line;
-  color: $slate;
+  padding: 0 34px;
+  border: 1.5px solid $line-2;
+  border-radius: 12px;
   background: $white;
+  color: $text;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
   cursor: pointer;
   transition:
-    border-color 0.18s,
-    background 0.18s,
-    color 0.18s;
-  font-family: inherit;
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
 
-  &:focus-visible {
-    outline: 3px solid $gold;
-    outline-offset: 2px;
+  &:hover:not(.recBtnYesOn):not(.recBtnNoOn) {
+    background: $hover-bg;
+    border-color: $hover-bd;
   }
+  @include focus-ring;
 }
 
 .recBtnFace {
   display: inline-flex;
   align-items: center;
-  gap: 0.5em;
+  gap: 8px;
   pointer-events: none;
+  white-space: nowrap;
+
+  svg {
+    flex: none;
+  }
 }
 
+// Clears the picked recommendation.
 .recBtnX {
   position: absolute;
-  right: 8px;
+  right: 10px;
   top: 50%;
   transform: translateY(-50%);
   width: 20px;
@@ -981,6 +1663,7 @@ $ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   justify-content: center;
   background: rgba(11, 26, 44, 0.08);
   cursor: pointer;
+  transition: background-color 0.2s ease;
 
   &:hover {
     background: rgba(11, 26, 44, 0.18);
@@ -988,43 +1671,55 @@ $ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .recBtnYesOn {
-  border-color: $green-bd;
-  background: $green-bg;
+  background: #e7f4ec;
+  border-color: $green-mark;
   color: $green;
 }
+
 .recBtnNoOn {
-  border-color: $red-bd;
-  background: $red-bg;
+  background: #fdecec;
+  border-color: $red-mark;
   color: $red;
 }
 
-.recNote {
-  font-size: 0.78rem;
-  color: $slate-2;
-  margin-top: 8px;
-}
-
-// ===== Modal footer =====
 .modalFoot {
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  margin-top: 20px;
+  gap: 16px;
+  padding: 16px 24px;
+  border-top: 1px solid $line-3;
+  background: #fbfbfc;
+}
+
+.anonNote {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  color: $text;
+  white-space: nowrap;
+}
+
+.anonIcon {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: $gold-tint;
+  color: $gold-text;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .modalFootActions {
   display: flex;
   gap: 10px;
   flex: none;
-}
-
-.anonNote {
-  display: flex;
-  align-items: center;
-  gap: 0.4em;
-  font-size: 0.78rem;
-  color: $gold-deep;
 }
 
 // ===== Toast =====
@@ -1049,7 +1744,7 @@ $ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   gap: 14px;
   background: $ink;
   color: #e9f0f7;
-  border-radius: $r-md;
+  border-radius: 13px;
   padding: 12px 14px 12px 18px;
   box-shadow: 0 20px 40px -16px rgba(11, 26, 44, 0.6);
   font-size: 0.9rem;
@@ -1067,7 +1762,7 @@ $ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
 .toastAction {
   font-weight: 700;
-  color: $gold-2;
+  color: #f2c871;
   font-size: 0.88rem;
   padding: 0.3em 0.6em;
   border-radius: 7px;
@@ -1080,7 +1775,7 @@ $ease: cubic-bezier(0.2, 0.7, 0.2, 1);
     background: rgba(255, 255, 255, 0.08);
   }
   &:focus-visible {
-    outline: 2px solid $gold-2;
+    outline: 2px solid #f2c871;
     outline-offset: 2px;
   }
 }
@@ -1098,227 +1793,6 @@ $ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   }
 }
 
-// ===== Review kinds, rules and the exchange under a review =====
-.kindTag {
-  display: inline-flex;
-  align-items: center;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: $ink-2;
-  background: rgba($ink, 0.06);
-  border-radius: 6px;
-  padding: 0.3em 0.6em;
-  white-space: nowrap;
-}
-
-.hiredTag {
-  color: $green;
-  background: $green-bg;
-}
-
-.chipGrey {
-  color: $slate;
-  background: $mist;
-  border: 1px solid $line;
-}
-
-.pendingCardLater {
-  background: rgba($white, 0.6);
-  box-shadow: none;
-  border-style: dashed;
-}
-
-.laterText {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.86rem;
-  color: $slate;
-  text-align: right;
-
-  svg {
-    flex: none;
-    color: $gold-deep;
-  }
-
-  b {
-    color: $ink;
-    font-weight: 700;
-    white-space: nowrap;
-  }
-}
-
-.ratedCardRemoved {
-  border-color: $red-bd;
-}
-
-.removedBanner {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  margin-top: 14px;
-  padding: 10px 12px;
-  font-size: 0.84rem;
-  color: $red;
-  background: $red-bg;
-  border: 1px solid $red-bd;
-  border-radius: $r-sm;
-
-  svg {
-    flex: none;
-    margin-top: 1px;
-  }
-  b {
-    font-weight: 700;
-  }
-}
-
-.exchange {
-  display: grid;
-  gap: 8px;
-  margin-top: 14px;
-}
-
-.replyBox {
-  border-left: 3px solid $gold;
-  background: $paper;
-  border-radius: 0 $r-sm $r-sm 0;
-  padding: 10px 14px;
-
-  p {
-    font-size: 0.9rem;
-    color: #33424f;
-    white-space: pre-line;
-    margin-top: 4px;
-  }
-}
-
-.replyBoxOwn {
-  border-left-color: $slate-2;
-  margin-left: 22px;
-}
-
-.replyHead {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: $ink;
-
-  span {
-    margin-left: auto;
-    font-family: "JetBrains Mono", monospace;
-    font-weight: 400;
-    font-size: 0.72rem;
-    color: $slate-2;
-  }
-}
-
-.rejoinForm {
-  margin-left: 22px;
-
-  label {
-    display: block;
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: $ink;
-    margin-bottom: 6px;
-  }
-
-  textarea {
-    width: 100%;
-    border: 1.5px solid $line;
-    border-radius: $r-sm;
-    padding: 0.6em 0.75em;
-    font-size: 0.9rem;
-    min-height: 70px;
-    resize: vertical;
-    line-height: 1.5;
-    font-family: inherit;
-    color: $ink;
-
-    &:focus {
-      outline: none;
-      border-color: $gold;
-      box-shadow: 0 0 0 3px rgba(230, 169, 60, 0.16);
-    }
-  }
-}
-
-.rejoinFoot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: 8px;
-  flex-wrap: wrap;
-
-  > span:first-child {
-    font-size: 0.76rem;
-    color: $slate;
-  }
-}
-
-.rejoinConfirm {
-  display: inline-flex;
-  gap: 8px;
-
-  button {
-    font-size: 0.84rem;
-    padding: 0.5em 0.9em;
-  }
-}
-
-.formError {
-  margin-top: 6px;
-  font-size: 0.8rem;
-  color: $red;
-}
-
-.rcEditHint {
-  align-self: center;
-  font-size: 0.76rem;
-  color: $slate-2;
-  margin-right: 4px;
-}
-
-.iconBtn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-
-  &:hover {
-    background: none;
-    color: $slate;
-  }
-}
-
-.notContactedNote,
-.rulesNote {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  margin-top: 14px;
-  font-size: 0.84rem;
-  color: $slate;
-  line-height: 1.45;
-
-  svg {
-    flex: none;
-    margin-top: 2px;
-    color: $gold-deep;
-  }
-  b {
-    color: $ink;
-  }
-}
-
-.rulesNote {
-  font-size: 0.78rem;
-}
-
 // ===== Reduced motion =====
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -1329,51 +1803,138 @@ $ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   }
 }
 
-// ===== Responsive =====
-@media (max-width: 680px) {
-  .stats {
-    grid-template-columns: 1fr;
+// ===== Narrower screens =====
+@media (max-width: 1000px) {
+  // "Your rating" goes under the company.
+  .rcTop {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
   }
-  .rcCats {
+  .yourRating {
+    justify-self: start;
+  }
+  .rcFoot {
     flex-wrap: wrap;
-    row-gap: 12px;
   }
-  .rcCat {
-    flex: 1 1 45%;
-    border-left: none;
-  }
-  .rcCat:nth-child(odd) {
-    border-right: 1px dashed rgba($ink, 0.14);
-  }
-  .pageTitle {
-    font-size: 1.45rem;
-  }
-  .pendingCard {
+  .footActions {
     flex-wrap: wrap;
-    align-items: flex-start;
-  }
-  // The name keeps the row beside the logo; the status and the button go below it.
-  .pendingMain {
-    flex-basis: calc(100% - 58px);
-  }
-  .pendingCard > .chip {
-    margin-left: 58px;
-  }
-  .pendingCard > .btnGold {
     margin-left: auto;
   }
-  .laterText {
-    text-align: left;
+}
+
+@media (max-width: 860px) {
+  .rcCats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .rcEditHint {
-    display: none;
+  // The status and the button go under the name.
+  .coCard {
+    flex-wrap: wrap;
+  }
+  .coMain {
+    flex-basis: calc(100% - 68px);
+  }
+  .coCard > .statusPill,
+  .coCard > .laterBox {
+    margin-left: 68px;
+  }
+  .coCard > .btnRate {
+    margin-left: auto;
+  }
+}
+
+@media (max-width: $phone) {
+  .main {
+    padding: 24px 12px 56px;
+  }
+  .pageTitle {
+    font-size: 28px;
+    line-height: 34px;
+  }
+  .stats {
+    grid-template-columns: 1fr;
   }
   .secHead {
     flex-direction: column;
     align-items: flex-start;
   }
   .secTools {
-    margin-left: 0;
     flex-wrap: wrap;
+  }
+  .coCard {
+    padding: 16px;
+  }
+  .coCard > .statusPill,
+  .coCard > .laterBox {
+    margin-left: 0;
+  }
+  .laterBox {
+    height: auto;
+    min-height: 34px;
+    padding: 8px 12px 8px 11px;
+    white-space: normal;
+  }
+  .rcTop {
+    padding: 18px 16px 16px;
+  }
+  .removedBanner {
+    margin: 0 16px 16px;
+  }
+  .rcCats {
+    padding: 0 16px;
+  }
+  .rcBody {
+    padding: 16px 16px 0;
+  }
+  .rcFoot {
+    padding: 12px 16px;
+  }
+  .footActions {
+    margin-left: 0;
+    width: 100%;
+  }
+  .footHint {
+    flex-basis: 100%;
+    white-space: normal;
+  }
+  .btnEdit {
+    margin-left: auto;
+  }
+  .msgOwn,
+  .rejoinForm {
+    margin-left: 16px;
+  }
+
+  .modalOverlay {
+    padding: 12px;
+  }
+  .modal {
+    max-height: calc(100dvh - 24px);
+    border-radius: 20px;
+  }
+  .modalHead {
+    padding: 18px 12px 0 16px;
+  }
+  .modalBody {
+    padding: 16px 16px 18px;
+  }
+  .question {
+    flex-wrap: wrap;
+    padding: 14px;
+  }
+  .rateRow {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  // One under the other: side by side "Don't recommend" doesn't fit.
+  .recToggle {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .modalFoot {
+    flex-wrap: wrap;
+    padding: 14px 16px;
+  }
+  .modalFootActions {
+    margin-left: auto;
   }
 }

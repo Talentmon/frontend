@@ -2,19 +2,16 @@
 // communication and work culture for everyone; benefits only when the company
 // told the candidate about them.
 export const CATS = [
-  { key: 'process', label: 'Hiring process', hint: 'Speed, clarity, fairness' },
+  { key: 'process', label: 'Hiring process', hint: 'Speed, clarity and fairness' },
   { key: 'comms', label: 'Communication', hint: 'Feedback and tone' },
-  { key: 'culture', label: 'Work culture', hint: 'Team, values, atmosphere — as you saw them' },
+  { key: 'culture', label: 'Work culture', hint: 'Team, values and atmosphere, as you saw them' },
   {
     key: 'benefits',
     label: 'Benefits',
-    hint: 'Anything on top of the salary. Optional — skip if they never told you',
+    hint: 'On top of the salary. Optional: skip it if they never told you',
     optional: true,
   },
 ];
-
-/** The categories to show for a saved review: benefits only when rated (3 or 4 columns). */
-export const ratedCats = (cats) => CATS.filter((c) => !c.optional || cats?.[c.key]);
 
 // The stars exactly as the backend saves them (starsFor in review-rules.ts):
 // the average of the rated categories. RULE: if the salary minimum wasn't

@@ -292,16 +292,14 @@
   padding: 0px;
 }
 
+// Icon + title on top, the description (and its link) below, under both.
 .ui-notif__row {
-  position: relative;
   display: flex;
   width: 100%;
-  align-items: flex-start;
-  gap: 0.75rem;
+  flex-direction: column;
+  gap: 0.5rem;
   border-radius: 0.75rem;
-  padding-top: 0.75rem;
-  padding-bottom: 0.75rem;
-  padding-left: 0.875rem;
+  padding: 0.75rem 0.875rem;
   text-align: left;
   transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
@@ -319,15 +317,19 @@
   }
 }
 
-// Only an unread row keeps room on the right for its dot; a read one lets the text run on.
 .ui-notif__row--read {
   background-color: transparent;
-  padding-right: 0.875rem;
 }
 
 .ui-notif__row--unread {
   background-color: rgb(255 251 243 / 1);
-  padding-right: 2.25rem;
+}
+
+// Only an unread title has the dot at its end; a read one runs on to the edge.
+.ui-notif__top {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
 }
 
 .ui-notif__icon {
@@ -343,12 +345,14 @@
 .ui-notif__body {
   display: flex;
   min-width: 0px;
-  flex: 1 1 0%;
   flex-direction: column;
+  align-items: flex-start;
   gap: 3px;
 }
 
 .ui-notif__line {
+  min-width: 0px;
+  flex: 1 1 0%;
   overflow-wrap: break-word;
   font-size: 0.875rem;
   line-height: 19px;
@@ -403,9 +407,7 @@
 }
 
 .ui-notif__unread-dot {
-  position: absolute;
-  right: 0.875rem;
-  top: 18px;
+  flex: none;
   height: 0.5rem;
   width: 0.5rem;
   border-radius: 9999px;

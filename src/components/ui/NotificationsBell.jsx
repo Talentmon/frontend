@@ -42,7 +42,7 @@ const groupByMonth = (list) => {
 
 const ownLink = (n) => n?.link || null;
 
-// An unread row keeps room on the right for its dot (pr-9 instead of pr-3.5).
+// An unread row's title keeps room on the right for its dot.
 // With nothing unread no row needs it, so the panel opens narrower.
 const PANEL_WIDTH = 352;
 const PANEL_WIDTH_ALL_READ = 320;
@@ -288,24 +288,33 @@ const NotificationsBell = ({ looks = {}, actions = {}, emphasis = {}, linkOf = o
                             type="button"
                             onClick={() => openNotification(n)}
                             aria-label={`${n?.read ? '' : 'Unread. '}${n?.title}. ${n?.description}, ${time}.${action ? ` ${action}` : ''}`}
-                            // Only an unread row keeps room on the right for its dot; a read one lets the text run on.
                             className={`ui-notif__row ${n?.read ? 'ui-notif__row--read' : 'ui-notif__row--unread'}`}
                           >
-                            <span
-                              aria-hidden="true"
-                              style={{ background: look.bg, color: look.fg }}
-                              className="ui-notif__icon"
-                            >
-                              {typeof look.icon === 'string'
-                                ? <Icon name={look.icon} size={18} strokeWidth={2} />
-                                : React.createElement(look.icon, { size: 18, strokeWidth: 2 })}
-                            </span>
-                            <span className="ui-notif__body">
+                            {/* Icon and title side by side; the text below runs under both. */}
+                            <span className="ui-notif__top">
+                              <span
+                                aria-hidden="true"
+                                style={{ background: look.bg, color: look.fg }}
+                                className="ui-notif__icon"
+                              >
+                                {typeof look.icon === 'string'
+                                  ? <Icon name={look.icon} size={18} strokeWidth={2} />
+                                  : React.createElement(look.icon, { size: 18, strokeWidth: 2 })}
+                              </span>
                               <span className={`ui-notif__line ${n?.read ? 'ui-notif__line--read' : 'ui-notif__line--unread'}`}>
                                 {lead}
                                 {strong && <strong className="ui-notif__strong">{strong}</strong>}
                                 {tail}
                               </span>
+                              {/* Only an unread title keeps room on the right for its dot; a read one runs on. */}
+                              {!n?.read && (
+                                <span
+                                  aria-hidden="true"
+                                  className="ui-notif__unread-dot"
+                                />
+                              )}
+                            </span>
+                            <span className="ui-notif__body">
                               <span className="ui-notif__desc">
                                 {n?.description}
                                 <span aria-hidden="true" className="ui-notif__dot-sep">·</span>
@@ -318,12 +327,6 @@ const NotificationsBell = ({ looks = {}, actions = {}, emphasis = {}, linkOf = o
                                 </span>
                               )}
                             </span>
-                            {!n?.read && (
-                              <span
-                                aria-hidden="true"
-                                className="ui-notif__unread-dot"
-                              />
-                            )}
                           </button>
                         </li>
                       );

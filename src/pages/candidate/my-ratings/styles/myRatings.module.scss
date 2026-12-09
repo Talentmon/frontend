@@ -883,13 +883,59 @@ $phone: 680px;
   justify-content: center;
 }
 
+// "Awaiting your answer" beside the count while the company's reply waits for it.
+.awaitingChip {
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: $gold-tint;
+  color: $gold-text;
+  font-size: 11px;
+  line-height: 12px;
+  font-weight: 700;
+}
+
+.awaitingDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: $gold-focus;
+}
+
 .threadChev {
   color: $muted;
-  transition: transform 0.2s ease;
+  transition: transform 0.3s $ease;
 }
 
 .threadChevOpen {
   transform: rotate(180deg);
+}
+
+// Show / Hide comments slides the thread open and shut (0fr ↔ 1fr), fading it
+// in and out. Shut, it also takes back the card body's 10px gap above it.
+.threadWrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  margin-top: -10px;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.3s $ease,
+    margin-top 0.3s $ease,
+    opacity 0.25s ease;
+}
+
+.threadWrapOpen {
+  grid-template-rows: 1fr;
+  margin-top: 0;
+  opacity: 1;
+}
+
+.threadInner {
+  min-height: 0;
+  overflow: hidden;
 }
 
 .thread {
@@ -955,64 +1001,105 @@ $phone: 680px;
   white-space: nowrap;
 }
 
+// "Answer the company": the answer box under the company's reply (CandReplyPending),
+// in the "Your answer" look, with the field and its Send button in one frame.
 .rejoinForm {
-  margin-left: 28px;
+  gap: 10px;
+}
+
+.rejoinPublic {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 16px;
+  color: #8a6a2e;
+  white-space: nowrap;
+
+  svg {
+    flex: none;
+  }
+}
+
+.rejoinField {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  background: $white;
+  border: 1px solid #e8d7b2;
+  border-radius: 12px;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 
-  label {
-    font-size: 13px;
-    line-height: 18px;
-    font-weight: 700;
-    color: $ink;
+  &:focus-within {
+    border-color: $gold-focus;
+    box-shadow: 0 0 0 3px rgba(230, 169, 60, 0.18);
   }
 
   textarea {
     display: block;
     width: 100%;
-    min-height: 84px;
-    resize: vertical;
-    padding: 10px 13px;
-    border: 1px solid $line-2;
-    border-radius: 13px;
-    background: $white;
+    resize: none;
+    padding: 11px 13px 4px;
+    border: 0;
+    border-radius: 12px 12px 0 0;
+    background: transparent;
     font-family: inherit;
     font-size: 14px;
     line-height: 21px;
     color: $ink;
     outline: none;
-    transition:
-      border-color 0.2s ease,
-      box-shadow 0.2s ease;
+    overflow-y: auto;
 
     &::placeholder {
       color: $muted;
     }
-    &:focus {
-      border-color: $gold-focus;
-      box-shadow: 0 0 0 3px rgba(230, 169, 60, 0.18);
-    }
   }
 }
 
-.rejoinFoot {
+.rejoinBar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
   flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 6px 6px 6px 13px;
+}
 
-  > span:first-child {
-    font-size: 12.5px;
-    line-height: 17px;
-    color: $slate-2;
+.rejoinOnce {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 16px;
+  color: $slate-2;
+
+  svg {
+    flex: none;
+    color: $muted;
   }
 }
 
 .rejoinConfirm {
   display: inline-flex;
-  gap: 8px;
+  gap: 6px;
+  margin-left: auto;
+}
+
+// The buttons in the answer field's bottom bar.
+.btnBar {
+  flex: none;
+  height: 34px;
+  gap: 6px;
+  padding: 0 14px 0 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 16px;
+  margin-left: auto;
+
+  .rejoinConfirm & {
+    margin-left: 0;
+  }
 }
 
 .formError {

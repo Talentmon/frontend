@@ -1,4 +1,4 @@
-import { Fragment, useState, useRef, useCallback, useEffect } from 'react';
+import { Fragment, useState, useRef, useCallback, useEffect, useLayoutEffect } from 'react';
 import Icon from 'components/AppIcon';
 import Select from 'components/ui/Select';
 import { scrollBehavior } from 'components/ui/appScroll';
@@ -96,14 +96,28 @@ const CircleMark = ({ ok }) => (
   </svg>
 );
 
-// The company's reply and the candidate's one answer, behind "Show comments".
-// Open from the start while the reply still waits for that answer.
+// The answer box grows with its text from 1 to 8 lines (21px each, 15px padding).
+const ANSWER_MIN = 1 * 21 + 15;
+const ANSWER_MAX = 8 * 21 + 15;
+
+// The company's reply and the candidate's one answer, behind "Show comments",
+// per the 2026-12-09 designs (CandMyRatings, CandReplyPending). Open from the
+// start while the reply still waits for that answer.
 const Thread = ({ rating, onRejoin }) => {
   const [open, setOpen] = useState(!!rating.canRejoin);
   const [text, setText] = useState('');
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const answerRef = useRef(null);
+
+  useLayoutEffect(() => {
+    const el = answerRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(ANSWER_MAX, Math.max(ANSWER_MIN, el.scrollHeight))}px`;
+  }, [text, open]);
+
   if (!rating.reply) return null;
 
   const count = rating.rejoinder ? 2 : 1;
@@ -132,72 +146,97 @@ const Thread = ({ rating, onRejoin }) => {
         <Icon name="MessageSquare" size={15} />
         {open ? 'Hide comments' : 'Show comments'}
         <span className={styles.threadCount}>{count}</span>
+        {rating.canRejoin && (
+          <span className={styles.awaitingChip}>
+            <span className={styles.awaitingDot} aria-hidden="true" />
+            Awaiting your answer
+          </span>
+        )}
         <Icon name="ChevronDown" size={13} strokeWidth={2.4} className={`${styles.threadChev} ${open ? styles.threadChevOpen : ''}`} />
       </button>
 
-      {open && (
-        <div className={styles.thread}>
-          <div className={styles.msg}>
-            <div className={styles.msgHead}>
-              <span className={styles.msgWho}>
-                <Icon name="Building2" size={14} />
-                Reply from {rating.company}
-              </span>
-              <span className={styles.msgDate}>{fmtDate(rating.reply.createdAt)}</span>
-            </div>
-            <p>{rating.reply.text}</p>
-          </div>
-
-          {rating.rejoinder && (
-            <div className={`${styles.msg} ${styles.msgOwn}`}>
+      {/* Always rendered, so it can slide open and shut; inert while shut. */}
+      <div className={`${styles.threadWrap} ${open ? styles.threadWrapOpen : ''}`} inert={!open}>
+        <div className={styles.threadInner}>
+          <div className={styles.thread}>
+            <div className={styles.msg}>
               <div className={styles.msgHead}>
                 <span className={styles.msgWho}>
-                  <Icon name="User" size={14} />
-                  Your answer
+                  <Icon name="Building2" size={14} />
+                  Reply from {rating.company}
                 </span>
-                <span className={styles.msgDate}>{fmtDate(rating.rejoinder.createdAt)}</span>
+                <span className={styles.msgDate}>{fmtDate(rating.reply.createdAt)}</span>
               </div>
-              <p>{rating.rejoinder.text}</p>
+              <p>{rating.reply.text}</p>
             </div>
-          )}
 
-          {rating.canRejoin && (
-            <div className={styles.rejoinForm}>
-              <label htmlFor={`rejoin-${rating.id}`}>Answer the company</label>
-              <textarea
-                id={`rejoin-${rating.id}`}
-                value={text}
-                maxLength={REJOINDER_MAX}
-                onChange={(e) => { setText(e.target.value); setConfirming(false); }}
-                placeholder="Your answer is public, like your review."
-                disabled={busy}
-              />
-              <div className={styles.rejoinFoot}>
-                <span>You can answer once. It can’t be edited or deleted.</span>
-                {confirming ? (
-                  <span className={styles.rejoinConfirm}>
-                    <button type="button" className={`${styles.btnGhost} ${styles.btnSm}`} onClick={() => setConfirming(false)} disabled={busy}>Back</button>
-                    <button type="button" className={`${styles.btnGold} ${styles.btnSm}`} onClick={send} disabled={busy}>
-                      {busy ? 'Sending…' : 'Yes, send it'}
-                    </button>
+            {rating.rejoinder && (
+              <div className={`${styles.msg} ${styles.msgOwn}`}>
+                <div className={styles.msgHead}>
+                  <span className={styles.msgWho}>
+                    <Icon name="User" size={14} />
+                    Your answer
                   </span>
-                ) : (
-                  <button
-                    type="button"
-                    className={`${styles.btnGold} ${styles.btnSm}`}
-                    onClick={() => setConfirming(true)}
-                    disabled={!text.trim()}
-                  >
-                    <Icon name="Send" size={14} />
-                    Send answer
-                  </button>
-                )}
+                  <span className={styles.msgDate}>{fmtDate(rating.rejoinder.createdAt)}</span>
+                </div>
+                <p>{rating.rejoinder.text}</p>
               </div>
-              {error && <p className={styles.formError}>{error}</p>}
-            </div>
-          )}
+            )}
+
+            {rating.canRejoin && (
+              <div className={`${styles.msg} ${styles.msgOwn} ${styles.rejoinForm}`}>
+                <div className={styles.msgHead}>
+                  <label htmlFor={`rejoin-${rating.id}`} className={styles.msgWho}>
+                    <Icon name="User" size={14} />
+                    Answer the company
+                  </label>
+                  <span className={styles.rejoinPublic}>
+                    <Icon name="Info" size={13} />
+                    Public, like your review
+                  </span>
+                </div>
+                <div className={styles.rejoinField}>
+                  <textarea
+                    ref={answerRef}
+                    rows={1}
+                    id={`rejoin-${rating.id}`}
+                    value={text}
+                    maxLength={REJOINDER_MAX}
+                    onChange={(e) => { setText(e.target.value); setConfirming(false); }}
+                    placeholder="Thank them, or add what they should know…"
+                    disabled={busy}
+                  />
+                  <div className={styles.rejoinBar}>
+                    <span className={styles.rejoinOnce}>
+                      <Icon name="Lock" size={13} />
+                      You can answer once. It can’t be edited or deleted.
+                    </span>
+                    {confirming ? (
+                      <span className={styles.rejoinConfirm}>
+                        <button type="button" className={`${styles.btnGhost} ${styles.btnBar}`} onClick={() => setConfirming(false)} disabled={busy}>Back</button>
+                        <button type="button" className={`${styles.btnGold} ${styles.btnBar}`} onClick={send} disabled={busy}>
+                          {busy ? 'Sending…' : 'Yes, send it'}
+                        </button>
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        className={`${styles.btnGold} ${styles.btnBar}`}
+                        onClick={() => setConfirming(true)}
+                        disabled={!text.trim()}
+                      >
+                        <Icon name="Send" size={14} strokeWidth={2.2} />
+                        Send answer
+                      </button>
+                    )}
+                  </div>
+                </div>
+                {error && <p className={styles.formError}>{error}</p>}
+              </div>
+            )}
+          </div>
         </div>
-      )}
+      </div>
     </>
   );
 };

@@ -1347,11 +1347,18 @@ $sticky-from: 921px;  // the two-column layout; below it everything scrolls
 
 .devNote { font-size: .86rem; color: $slate; margin: 8px 0 0; }
 
+// Under the list: "Show all (N)" (when the list is cut) and "Sign out of all other devices".
+.devFoot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
 .devAll {
   display: inline-flex;
   align-items: center;
   gap: .45em;
-  margin-top: 12px;
 }
 
 // "Sign out of all other devices" under the password fields (box is .bCheck)

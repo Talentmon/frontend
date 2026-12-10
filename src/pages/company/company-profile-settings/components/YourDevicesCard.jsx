@@ -17,13 +17,15 @@ const deviceMeta = (activity) =>
  * The signed-in person's own active sessions (Clerk keeps them per user, so
  * an owner never sees a recruiter's devices or the other way round), with a
  * sign-out per device. `refreshKey` reloads the list — e.g. after a password
- * change that signed the other devices out.
+ * change that signed the other devices out. With `limit`, only that many show
+ * (this device first, then the most recent), the rest behind "Show all".
  */
-const YourDevicesCard = ({ fireToast, refreshKey }) => {
+const YourDevicesCard = ({ fireToast, refreshKey, limit }) => {
   const clerk = useClerk();
   const [sessions, setSessions] = useState(null);
   const [error, setError] = useState('');
   const [busyId, setBusyId] = useState(null);
+  const [showAll, setShowAll] = useState(false);
   const currentId = clerk.session?.id;
 
   const load = useCallback(async () => {
@@ -57,6 +59,8 @@ const YourDevicesCard = ({ fireToast, refreshKey }) => {
   };
 
   const others = (sessions || []).filter((s) => s.id !== currentId);
+  const folded = !!limit && (sessions?.length || 0) > limit;
+  const shown = folded && !showAll ? sessions.slice(0, limit) : sessions;
 
   const signOutOthers = async () => {
     setBusyId('all');
@@ -85,7 +89,7 @@ const YourDevicesCard = ({ fireToast, refreshKey }) => {
 
       {sessions && (
         <ul className={styles.devList}>
-          {sessions.map((s) => {
+          {shown.map((s) => {
             const current = s.id === currentId;
             const activity = s.latestActivity;
             return (
@@ -115,11 +119,21 @@ const YourDevicesCard = ({ fireToast, refreshKey }) => {
         </ul>
       )}
 
-      {others.length > 1 && (
-        <button type="button" className={`${styles.btnSm} ${styles.devAll}`} disabled={!!busyId} onClick={signOutOthers}>
-          <Icon name="LogOut" size={14} />
-          {busyId === 'all' ? 'Signing out…' : 'Sign out of all other devices'}
-        </button>
+      {(folded || others.length > 1) && (
+        <div className={styles.devFoot}>
+          {folded && (
+            <button type="button" className={`${styles.btnSm} ${styles.devAll}`} onClick={() => setShowAll((v) => !v)}>
+              <Icon name={showAll ? 'ChevronUp' : 'ChevronDown'} size={14} />
+              {showAll ? 'Show fewer' : `Show all (${sessions.length})`}
+            </button>
+          )}
+          {others.length > 1 && (
+            <button type="button" className={`${styles.btnSm} ${styles.devAll}`} disabled={!!busyId} onClick={signOutOthers}>
+              <Icon name="LogOut" size={14} />
+              {busyId === 'all' ? 'Signing out…' : 'Sign out of all other devices'}
+            </button>
+          )}
+        </div>
       )}
     </div>
   );

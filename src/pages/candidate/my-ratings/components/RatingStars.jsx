@@ -42,10 +42,17 @@ export const StarDot = ({ size = 12 }) => (
   </svg>
 );
 
-/** The outline star on the gold "Rate company" button. */
-export const StarOutline = ({ size = 16 }) => (
+/** The solid star in the text colour, on the gold "Rate company" button. */
+export const StarSolid = ({ size = 17 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-    <path d={PATH} fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+    <path d={PATH} fill="currentColor" />
+  </svg>
+);
+
+/** A white star with a gold rim: the five still to give on a "To rate" card. */
+export const StarEmpty = ({ size = 20 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+    <path d={PATH} className={styles.rStarEmpty} />
   </svg>
 );
 

@@ -65,7 +65,7 @@ $phone: 680px;
 
 .main {
   box-sizing: content-box;
-  max-width: 1160px;
+  max-width: 960px; // user 2026-12-10: 1160 was too wide
   margin: 0 auto;
   padding: 48px 40px 72px;
   display: flex;
@@ -73,26 +73,14 @@ $phone: 680px;
   gap: 16px;
 }
 
-// ===== Page header =====
-.pageHead {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-bottom: 6px;
-}
-
+// ===== Page title =====
 .pageTitle {
-  font-size: 34px;
-  line-height: 40px;
+  margin: 0 0 6px;
+  font-size: 40px;
+  line-height: 46px;
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   color: $ink;
-}
-
-.pageSub {
-  font-size: 15px;
-  line-height: 22px;
-  color: $slate;
 }
 
 // Small uppercase label: the stat cards, "Your rating", "Your experience", "Overall".
@@ -125,84 +113,127 @@ $phone: 680px;
   color: #a08a5c;
 }
 
-// ===== Stats =====
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.stat {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 18px 20px;
-  border-radius: 18px;
+// ===== Summary card: intro, the three counts, the rules =====
+.summary {
   background: $white;
   border: 1px solid $line;
-  box-shadow: 0 1px 2px rgba(11, 26, 44, 0.04);
-
-  .scoreOf {
-    color: $muted;
-  }
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow:
+    0 1px 2px rgba(11, 26, 44, 0.04),
+    0 18px 40px -30px rgba(11, 26, 44, 0.35);
 }
 
-.statRow {
+// A little tighter than the design (gap 24, chip padding 16, chip gap 10), so
+// each intro sentence keeps its own line beside the counts in the 960px page.
+.summaryTop {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  min-height: 38px;
+  gap: 20px;
+  padding: 18px 22px;
+}
+
+// One sentence per line (user 2026-12-10).
+.summaryText {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 15px;
+  line-height: 23px;
+  color: $text;
+
+  span {
+    display: block;
+    white-space: nowrap;
+  }
+}
+
+.stats {
+  flex: none;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stat {
+  height: 46px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  border-radius: 14px;
+  background: $soft;
+  border: 1px solid $line-3;
+  white-space: nowrap;
+
+  dt {
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 500;
+    color: $slate;
+  }
+
+  dd {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+}
+
+// "Awaiting your rating" while something waits.
+.statAlert {
+  background: linear-gradient(180deg, #fffaf0 0%, #fff1d8 100%);
+  border-color: $gold-tint-bd;
+
+  dt {
+    color: $gold-text;
+  }
 }
 
 .statNum {
-  font-size: 32px;
-  line-height: 38px;
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  font-size: 21px;
+  line-height: 26px;
   font-weight: 800;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
   color: $ink;
 }
 
-// "Rate now" on Awaiting your rating: goes down to "To rate".
-.ratePill {
-  height: 26px;
-  display: inline-flex;
-  align-items: center;
-  padding: 0 10px;
-  border-radius: 999px;
-  background: $gold-tint;
-  border: 1px solid $gold-tint-bd;
-  color: $gold-text;
-  font-family: inherit;
-  font-size: 12px;
-  line-height: 14px;
-  font-weight: 700;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease;
-
-  &:hover {
-    background: #fbe8c4;
-    border-color: #e8c27a;
-  }
-  @include focus-ring;
+.statOf {
+  font-size: 12.5px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: $muted;
 }
 
-// ===== Rules note =====
+.statDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: $gold;
+  box-shadow: 0 0 0 3px rgba(240, 174, 46, 0.22);
+}
+
+// The rules, in the card's grey bottom strip.
 .note {
   display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  padding: 16px 18px;
-  border-radius: 16px;
-  background: $white;
-  border: 1px solid $line;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 28px;
+  border-top: 1px solid $line-3;
+  background: #fbfbfc;
 
   p {
-    font-size: 14px;
-    line-height: 22px;
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 20px;
     color: $text;
   }
 
@@ -214,9 +245,9 @@ $phone: 680px;
 
 .noteIcon {
   flex: none;
-  width: 36px;
-  height: 36px;
-  border-radius: 11px;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
   background: $gold-tint;
   color: $gold-text;
   display: flex;
@@ -225,12 +256,12 @@ $phone: 680px;
 }
 
 // ===== Sections =====
+// The heading sits 12px above a "To rate" / "Coming up" card, the cards 16px apart.
 .section {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  margin-top: 8px;
-  scroll-margin-top: 16px;
+  gap: 16px;
+  margin-top: 10px;
 }
 
 .secHead {
@@ -241,13 +272,19 @@ $phone: 680px;
   flex-wrap: wrap;
 }
 
+// "To rate" and "Coming up": 12px down to the card ("Your reviews" keeps 16px).
+.secHeadTight {
+  margin-bottom: -4px;
+}
+
 .secTitleRow {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 10px;
 }
 
 .secTitle {
+  margin: 0;
   font-size: 20px;
   line-height: 26px;
   font-weight: 800;
@@ -256,10 +293,18 @@ $phone: 680px;
 }
 
 .secCount {
-  font-size: 13px;
-  line-height: 18px;
-  color: $muted;
-  white-space: nowrap;
+  height: 22px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: $white;
+  border: 1px solid $line;
+  color: $text;
+  font-size: 12px;
+  line-height: 14px;
+  font-weight: 700;
 }
 
 .secTools {
@@ -320,10 +365,19 @@ $phone: 680px;
   height: 50px;
 }
 
+// "Coming up": the tile a little faded and greyed.
 .logoDim {
   flex: none;
   display: flex;
+  filter: grayscale(0.4);
   opacity: 0.8;
+
+  .logo {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    font-size: 19px;
+  }
 }
 
 // ===== Name, Hired, meta, company average =====
@@ -367,9 +421,10 @@ $phone: 680px;
   color: $dot;
 }
 
-.noRatingsInline {
-  margin-left: 6px;
-  font-size: 12.5px;
+// "· No ratings yet, be the first" at the end of a "To rate" meta line.
+.metaFaint {
+  display: inline-flex;
+  gap: 8px;
   color: $muted;
 }
 
@@ -422,6 +477,13 @@ $phone: 680px;
 
 .rStarOff {
   fill: $star-off;
+}
+
+.rStarEmpty {
+  fill: $white;
+  stroke: #e6c27a;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
 }
 
 // ===== Buttons =====
@@ -499,39 +561,41 @@ $phone: 680px;
   line-height: 16px;
 }
 
+// "Rate company": a little bigger than the other gold buttons, with its glow.
 .btnRate {
   flex: none;
-  height: 42px;
-  padding: 0 18px 0 15px;
+  height: 46px;
+  gap: 8px;
+  padding: 0 20px 0 17px;
+  border-radius: 13px;
+  font-size: 14.5px;
+  box-shadow: 0 8px 18px -10px rgba(230, 169, 60, 0.9);
 }
 
-// ===== "To rate" and "Coming up" cards =====
-.coCard {
+// ===== "To rate" and "Coming up" cards (2026-12-10 design) =====
+.rateCard {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 18px 20px;
-  border-radius: 18px;
-}
-
-.coCardOpen {
-  background: $white;
+  gap: 18px;
+  padding: 20px 22px;
+  border-radius: 20px;
+  background: linear-gradient(100deg, $white 0%, $white 55%, #fff6e4 100%);
   border: 1.5px solid $gold-tint-bd;
   box-shadow:
     0 0 0 4px rgba(240, 174, 46, 0.1),
-    0 16px 32px -24px rgba(11, 26, 44, 0.3);
-}
+    0 18px 36px -26px rgba(11, 26, 44, 0.35);
 
-.coCardLater {
-  padding: 16px 20px;
-  background: $soft;
-  border: 1px dashed #d5dbe3;
+  > .logo {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    font-size: 23px;
+  }
 
   .coName {
-    color: $text;
-  }
-  .meta {
-    color: $slate-2;
+    font-size: 18px;
+    line-height: 23px;
+    letter-spacing: -0.01em;
   }
 }
 
@@ -544,6 +608,7 @@ $phone: 680px;
 }
 
 .coName {
+  margin: 0;
   font-size: 17px;
   line-height: 22px;
   font-weight: 800;
@@ -554,17 +619,21 @@ $phone: 680px;
   margin-top: 1px;
 }
 
-.statusPill {
-  flex: none;
-  height: 30px;
+// "Ready to rate" (or "Not contacted yet") above the name.
+.stateChip {
+  align-self: flex-start;
+  height: 22px;
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 0 11px 0 9px;
+  padding: 0 9px 0 8px;
   border-radius: 999px;
-  font-size: 12.5px;
-  line-height: 16px;
-  font-weight: 600;
+  background: $gold-tint;
+  color: $gold-text;
+  font-size: 11.5px;
+  line-height: 14px;
+  font-weight: 700;
   white-space: nowrap;
 
   svg {
@@ -572,32 +641,104 @@ $phone: 680px;
   }
 }
 
-.statusGreen {
-  background: $green-tint;
-  border: 1px solid $green-tint-bd;
-  color: $green;
-}
-
-.statusGrey {
-  background: $soft;
-  border: 1px solid $line;
+.stateChipGrey {
+  background: #f1f3f6;
   color: $slate;
+
+  .stateDot {
+    background: $muted;
+  }
 }
 
-.laterBox {
+.stateDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: $gold;
+}
+
+// The five stars still to give, and until when.
+.rateSide {
   flex: none;
-  height: 34px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.emptyStars {
+  display: inline-flex;
+  gap: 3px;
+
+  svg {
+    display: block;
+    flex: none;
+  }
+}
+
+.openUntil {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 0 13px 0 11px;
-  border-radius: 10px;
+  gap: 6px;
+  font-size: 12.5px;
+  line-height: 16px;
+  font-weight: 600;
+  color: $green;
+  white-space: nowrap;
+
+  svg {
+    flex: none;
+  }
+}
+
+.laterCard {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 22px;
+  border-radius: 18px;
   background: $white;
   border: 1px solid $line;
-  color: $text;
+
+  .coName {
+    font-size: 16.5px;
+    color: $text;
+  }
+
+  .coMain {
+    gap: 4px;
+  }
+
+  .meta {
+    color: $slate-2;
+  }
+}
+
+// When it opens, and how far the wait has come. A little wider than the
+// design's 260px, so "Opens again 28 Sep 2027 · in 365 days" fits in Inter.
+.laterSide {
+  flex: none;
+  width: 290px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.laterRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
   font-size: 13px;
-  line-height: 16px;
+  line-height: 18px;
+  color: $slate;
   white-space: nowrap;
+}
+
+.laterOpens {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 
   svg {
     flex: none;
@@ -607,6 +748,26 @@ $phone: 680px;
   strong {
     font-weight: 700;
     color: $ink;
+  }
+}
+
+.laterIn {
+  font-weight: 600;
+  color: $text;
+}
+
+.laterBar {
+  display: block;
+  height: 6px;
+  border-radius: 999px;
+  background: $line-3;
+  overflow: hidden;
+
+  span {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #e6c27a, $gold);
   }
 }
 
@@ -745,13 +906,12 @@ $phone: 680px;
   filter: grayscale(0.5);
 }
 
+// Above the company, centred: since the page is 960px wide (2026-12-10), a
+// pill floating over the card's top would run into longer company names.
 .onlyYou {
-  position: absolute;
-  z-index: 1;
-  top: 24px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: inline-flex;
+  display: flex;
+  width: fit-content;
+  margin: 16px auto 0;
   align-items: center;
   gap: 7px;
   height: 30px;
@@ -2035,6 +2195,23 @@ $phone: 680px;
 
 // ===== Narrower screens =====
 @media (max-width: 1000px) {
+  // The counts go under the intro.
+  .summaryTop {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+  .stats {
+    flex-wrap: wrap;
+  }
+  // "No ratings yet, be the first" gets its own line, without a dot left hanging.
+  .metaFaint {
+    flex-basis: 100%;
+
+    .dot {
+      display: none;
+    }
+  }
   // "Your rating" goes under the company.
   .rcTop {
     grid-template-columns: minmax(0, 1fr);
@@ -2042,14 +2219,6 @@ $phone: 680px;
   }
   .yourRating {
     justify-self: start;
-  }
-  // The company name now runs across the card: the label sits above it.
-  .onlyYou {
-    position: static;
-    transform: none;
-    display: flex;
-    width: fit-content;
-    margin: 16px auto 0;
   }
   .rcFoot {
     flex-wrap: wrap;
@@ -2064,18 +2233,21 @@ $phone: 680px;
   .rcCats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  // The status and the button go under the name.
-  .coCard {
+  // The stars, the date and the button go under the name.
+  .rateCard {
     flex-wrap: wrap;
+
+    > .coMain {
+      flex-basis: calc(100% - 74px);
+    }
   }
-  .coMain {
-    flex-basis: calc(100% - 68px);
+  .rateSide {
+    margin-left: 74px;
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
   }
-  .coCard > .statusPill,
-  .coCard > .laterBox {
-    margin-left: 68px;
-  }
-  .coCard > .btnRate {
+  .rateCard > .btnRate {
     margin-left: auto;
   }
 }
@@ -2088,8 +2260,24 @@ $phone: 680px;
     font-size: 28px;
     line-height: 34px;
   }
+  // One count per line, the number on the right. Each sentence still starts
+  // a new line, but may wrap.
+  .summaryTop {
+    padding: 16px;
+  }
+  .summaryText span {
+    white-space: normal;
+  }
   .stats {
-    grid-template-columns: 1fr;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .stat {
+    justify-content: space-between;
+  }
+  .note {
+    align-items: flex-start;
+    padding: 12px 16px;
   }
   .secHead {
     flex-direction: column;
@@ -2098,18 +2286,37 @@ $phone: 680px;
   .secTools {
     flex-wrap: wrap;
   }
-  .coCard {
+  // The date across the card, the button below it at full width.
+  .rateCard {
+    gap: 14px;
     padding: 16px;
+
+    > .coMain {
+      flex-basis: calc(100% - 70px);
+    }
   }
-  .coCard > .statusPill,
-  .coCard > .laterBox {
+  .rateSide {
+    flex-basis: 100%;
+    margin-left: 0;
+    flex-direction: row;
+    justify-content: space-between;
+  }
+  .rateCard > .btnRate {
+    flex-basis: 100%;
     margin-left: 0;
   }
-  .laterBox {
-    height: auto;
-    min-height: 34px;
-    padding: 8px 12px 8px 11px;
-    white-space: normal;
+  // When it opens goes under the name.
+  .laterCard {
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 16px;
+
+    > .coMain {
+      flex-basis: calc(100% - 62px);
+    }
+  }
+  .laterSide {
+    width: 100%;
   }
   .rcTop {
     padding: 18px 16px 16px;

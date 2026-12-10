@@ -1,8 +1,7 @@
 import { Fragment, useState, useRef, useCallback, useEffect, useLayoutEffect } from 'react';
 import Icon from 'components/AppIcon';
 import Select from 'components/ui/Select';
-import { scrollBehavior } from 'components/ui/appScroll';
-import RatingStars, { StarDot, StarOutline } from './components/RatingStars';
+import RatingStars, { StarDot, StarSolid, StarEmpty } from './components/RatingStars';
 import RatingModal from './components/RatingModal';
 import Toast from './components/Toast';
 import { CATS, fmtDate, fmtDateTime, REJOINDER_MAX } from './utils';
@@ -478,19 +477,30 @@ const RatedCard = ({ rating, onEdit, onDelete, onRejoin }) => {
   );
 };
 
-// One company the candidate can rate now (or said never contacted them)
+// One company the candidate can rate now (or said never contacted them), per
+// the 2026-12-10 design (CandMyRatings): a chip above the name, empty stars and
+// the closing date on the right, then the button.
 const PendingCard = ({ entry, onRate }) => {
   const notContacted = entry.state === 'notContacted';
   return (
-    <div className={`${styles.coCard} ${styles.coCardOpen}`}>
+    <div className={styles.rateCard}>
       <Logo row={entry} />
       <div className={styles.coMain}>
+        <span className={`${styles.stateChip} ${notContacted ? styles.stateChipGrey : ''}`}>
+          <span className={styles.stateDot} aria-hidden="true" />
+          {notContacted ? 'Not contacted yet' : 'Ready to rate'}
+        </span>
         <div className={styles.nameRow}>
           <h3 className={styles.coName}>{entry.company}</h3>
           {entry.hired && <HiredTag />}
         </div>
         <MetaLine row={entry}>
-          {!hasPub(entry) && <span className={styles.noRatingsInline}>No ratings yet</span>}
+          {!hasPub(entry) && (
+            <span className={styles.metaFaint}>
+              <span className={styles.dot} aria-hidden="true">·</span>
+              No ratings yet, be the first
+            </span>
+          )}
         </MetaLine>
         {hasPub(entry) && (
           <div className={styles.coPub}>
@@ -498,70 +508,101 @@ const PendingCard = ({ entry, onRate }) => {
           </div>
         )}
       </div>
-      {notContacted ? (
-        <span className={`${styles.statusPill} ${styles.statusGrey}`}>
-          <Icon name="PhoneOff" size={14} />
-          Not contacted yet
+      <div className={styles.rateSide}>
+        <span className={styles.emptyStars} aria-hidden="true">
+          {[1, 2, 3, 4, 5].map((n) => <StarEmpty key={n} />)}
         </span>
-      ) : (
-        <span className={`${styles.statusPill} ${styles.statusGreen}`}>
-          <Icon name="Clock" size={14} />
-          {entry.closesAt ? `Open until ${fmtDate(entry.closesAt)}` : 'Open'}
+        <span className={styles.openUntil}>
+          <Icon name="Clock" size={13} strokeWidth={2.1} />
+          {entry.closesAt ? `Open until ${fmtDate(entry.closesAt)}` : 'Open now'}
         </span>
-      )}
+      </div>
       <button
         type="button"
         className={`${styles.btnGold} ${styles.btnRate}`}
         onClick={() => onRate(entry)}
         aria-label={`Rate ${entry.company}`}
       >
-        <StarOutline />
+        <StarSolid />
         Rate company
       </button>
     </div>
   );
 };
 
-// A company the candidate can rate later: "You can rate it from <date>"
-const UpcomingCard = ({ entry }) => (
-  <div className={`${styles.coCard} ${styles.coCardLater}`}>
-    <span className={styles.logoDim}>
-      <Logo row={entry} />
-    </span>
-    <div className={styles.coMain}>
-      <div className={styles.nameRow}>
-        <h3 className={styles.coName}>{entry.company}</h3>
-        {entry.hired && <HiredTag />}
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// When the wait for "Coming up" began, for its progress bar: the unlock, 30
+// days before the opening (backend review-rules.ts, REVIEW_OPENS_AFTER_DAYS),
+// or a year before it after a deleted review (nextPostFrom).
+const waitStart = (entry) => {
+  const from = new Date(entry.availableFrom);
+  if (entry.again) from.setFullYear(from.getFullYear() - 1);
+  else from.setTime(from.getTime() - 30 * DAY_MS);
+  return from;
+};
+
+// Calendar days from today to the opening day (10 Dec → 8 Jan = 29).
+const daysLeft = (entry) => {
+  const day = (d) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+  return Math.max(0, Math.round((day(new Date(entry.availableFrom)) - day(new Date())) / DAY_MS));
+};
+
+// A company the candidate can rate later: when it opens and how far the wait has come.
+const UpcomingCard = ({ entry }) => {
+  const opens = new Date(entry.availableFrom).getTime();
+  const start = waitStart(entry).getTime();
+  const done = Math.min(100, Math.max(3, ((Date.now() - start) / (opens - start)) * 100));
+  const left = daysLeft(entry);
+  return (
+    <div className={styles.laterCard}>
+      <span className={styles.logoDim}>
+        <Logo row={entry} />
+      </span>
+      <div className={styles.coMain}>
+        <div className={styles.nameRow}>
+          <h3 className={styles.coName}>{entry.company}</h3>
+          {entry.hired && <HiredTag />}
+        </div>
+        <MetaLine row={entry} />
       </div>
-      <MetaLine row={entry} />
+      <div className={styles.laterSide}>
+        <div className={styles.laterRow}>
+          <span className={styles.laterOpens}>
+            <Icon name="Calendar" size={14} />
+            <span>
+              Opens {entry.again ? 'again ' : ''}<strong>{fmtDate(entry.availableFrom)}</strong>
+            </span>
+          </span>
+          <span className={styles.laterIn}>{left === 0 ? 'today' : left === 1 ? 'tomorrow' : `in ${left} days`}</span>
+        </div>
+        <span className={styles.laterBar} aria-hidden="true">
+          <span style={{ width: `${done}%` }} />
+        </span>
+      </div>
     </div>
-    <span className={styles.laterBox}>
-      <Icon name="Calendar" size={14} />
-      <span>
-        You can rate it {entry.again ? 'again ' : ''}from <strong>{fmtDate(entry.availableFrom)}</strong>
+  );
+};
+
+// One count in the summary card; "Awaiting your rating" turns gold while there is one.
+const Stat = ({ label, value, of, alert }) => (
+  <div className={`${styles.stat} ${alert ? styles.statAlert : ''}`}>
+    <dt>{label}</dt>
+    <dd>
+      <span className={styles.statNum}>
+        {value}
+        {of && <span className={styles.statOf}>{of}</span>}
       </span>
-    </span>
+      {alert && <span className={styles.statDot} aria-hidden="true" />}
+    </dd>
   </div>
 );
 
-const Stat = ({ label, value, of, children }) => (
-  <div className={styles.stat}>
-    <span className={styles.eyebrow}>{label}</span>
-    <div className={styles.statRow}>
-      <span className={styles.score}>
-        <span className={styles.statNum}>{value}</span>
-        {of && <span className={styles.scoreOf}>{of}</span>}
-      </span>
-      {children}
-    </div>
-  </div>
-);
-
-const SectionHead = ({ id, title, count, children }) => (
-  <div className={styles.secHead}>
+const SectionHead = ({ id, title, count, tight, children }) => (
+  <div className={`${styles.secHead} ${tight ? styles.secHeadTight : ''}`}>
     <div className={styles.secTitleRow}>
       <h2 id={id} className={styles.secTitle}>{title}</h2>
-      {count && <span className={styles.secCount}>{count}</span>}
+      {count > 0 && <span className={styles.secCount}>{count}</span>}
     </div>
     {children}
   </div>
@@ -578,7 +619,6 @@ const MyRatingsPage = () => {
   const [toast,   setToast]   = useState({ msg: '', actionLabel: '', onAction: null });
   const toastTimer = useRef(null);
   const pendingDeletesRef = useRef(new Map());
-  const toRateRef = useRef(null);
 
   const loadPending = useCallback(
     () => getPending().then((rows) => setPending(rows.map(pendingToFrontend))).catch(() => {}),
@@ -729,44 +769,38 @@ const MyRatingsPage = () => {
     return list;
   })();
 
-  const goToRate = () => toRateRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
-
   return (
     <div className={styles.page}>
       <main className={styles.main}>
-        <header className={styles.pageHead}>
-          <h1 className={styles.pageTitle}>My ratings</h1>
-          <p className={styles.pageSub}>
-            Rate the companies that unlocked your profile. Your ratings help other candidates.
-          </p>
-        </header>
+        <h1 id="mr-title" className={styles.pageTitle}>My ratings</h1>
 
-        <div className={styles.stats}>
-          <Stat label="Reviews written" value={visibleRated.length} />
-          <Stat label="Average rating given" value={avgRating ? avgRating.toFixed(1) : '—'} of={avgRating ? '/5' : null}>
-            {avgRating > 0 && <RatingStars value={avgRating} size={18} />}
-          </Stat>
-          <Stat label="Awaiting your rating" value={toRate.length}>
-            {toRate.length > 0 && (
-              <button type="button" className={styles.ratePill} onClick={goToRate}>Rate now</button>
-            )}
-          </Stat>
-        </div>
-
-        <div className={styles.note} role="note">
-          <span className={styles.noteIcon} aria-hidden="true">
-            <Icon name="Lock" size={17} />
-          </span>
-          <p>
-            You can rate a company <strong>30 days after it unlocks your profile</strong>, or as soon as it marks you
-            as hired. Ratings are <strong>anonymous</strong>: the company never sees who wrote them. It can reply once,
-            and you can answer once.
-          </p>
-        </div>
+        {/* The 2026-12-10 design's summary card: intro and counts, the rules below. */}
+        <section className={styles.summary} aria-labelledby="mr-title">
+          <div className={styles.summaryTop}>
+            <p className={styles.summaryText}>
+              <span>Rate the companies that unlocked your profile.</span>{' '}
+              <span>Your ratings help other candidates choose well.</span>
+            </p>
+            <dl className={styles.stats}>
+              <Stat label="Reviews written" value={visibleRated.length} />
+              <Stat label="Average you gave" value={avgRating ? avgRating.toFixed(1) : '—'} of={avgRating ? '/5' : null} />
+              <Stat label="Awaiting your rating" value={toRate.length} alert={toRate.length > 0} />
+            </dl>
+          </div>
+          <div className={styles.note} role="note">
+            <span className={styles.noteIcon} aria-hidden="true">
+              <Icon name="Lock" size={15} strokeWidth={2.1} />
+            </span>
+            <p>
+              You can rate a company <strong>30 days after it unlocks your profile</strong>, or as soon as it marks you
+              as hired. Ratings are <strong>anonymous</strong>. The company can reply once, and you can answer once.
+            </p>
+          </div>
+        </section>
 
         {toRate.length > 0 && (
-          <section ref={toRateRef} className={styles.section} aria-labelledby="sec-pending">
-            <SectionHead id="sec-pending" title="To rate" count={plural(toRate.length, 'company', 'companies')} />
+          <section className={styles.section} aria-labelledby="sec-pending">
+            <SectionHead id="sec-pending" title="To rate" count={toRate.length} tight />
             {toRate.map(entry => (
               <PendingCard key={entry.key} entry={entry} onRate={openNewRating} />
             ))}
@@ -775,7 +809,7 @@ const MyRatingsPage = () => {
 
         {upcoming.length > 0 && (
           <section className={styles.section} aria-labelledby="sec-upcoming">
-            <SectionHead id="sec-upcoming" title="Coming up" count={plural(upcoming.length, 'company', 'companies')} />
+            <SectionHead id="sec-upcoming" title="Coming up" count={upcoming.length} tight />
             {upcoming.map(entry => <UpcomingCard key={entry.key} entry={entry} />)}
           </section>
         )}
@@ -784,7 +818,7 @@ const MyRatingsPage = () => {
           <SectionHead
             id="sec-rated"
             title="Your reviews"
-            count={rated.length > 0 ? plural(rated.length, 'review', 'reviews') : null}
+            count={rated.length}
           >
             {rated.length > 0 && (
               <div className={styles.secTools}>

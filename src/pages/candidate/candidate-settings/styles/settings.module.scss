@@ -242,3 +242,47 @@ $red: #cf4b4b;
 .tabPickerMenu :global(.ui-select__list) {
   max-height: min(26rem, calc(100dvh - 160px));
 }
+
+// ===== Phone: the CV's country code (flag + code, searchable) beside the number =====
+.phoneGroup {
+  display: flex;
+  gap: 8px;
+
+  > :last-child { flex: 1; min-width: 0; }
+}
+
+.phoneCode {
+  flex: none;
+  width: 124px;
+
+  // As tall and round as the number field next to it.
+  :global(.ui-select__trigger) {
+    height: 42px;
+    border-radius: 10px;
+    padding: 0 10px 0 12px;
+  }
+}
+
+.phoneOpt {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.phoneFlag {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgba(11, 26, 44, .08);
+}
+
+// In the list only: the country after the code, cut short when long.
+.phoneCountry {
+  max-width: 190px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: $slate;
+}

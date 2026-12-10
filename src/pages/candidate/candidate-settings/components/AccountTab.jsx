@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import Icon from 'components/AppIcon';
 import Select from 'components/ui/Select';
 import { getTimezoneOptions } from 'utils/timezones';
+import { PHONE_CODES, DEFAULT_PHONE_CODE } from 'pages/candidate/candidate-profile/edit/data';
 import SectionHead from 'pages/company/company-profile-settings/components/SectionHead';
 import ChangeEmailModal from 'pages/company/company-profile-settings/components/ChangeEmailModal';
 import YourDevicesCard from 'pages/company/company-profile-settings/components/YourDevicesCard';
@@ -12,16 +13,22 @@ import PasswordGroup from './PasswordGroup';
 import SignInHistoryCard from './SignInHistoryCard';
 import s from '../styles/settings.module.scss';
 
+// The CV editor's country codes, A–Z by country; searchable by country name or code.
+const PHONE_CODES_SORTED = [...PHONE_CODES].sort((a, b) => a.country.localeCompare(b.country));
+const phoneCodeOptions = PHONE_CODES_SORTED.map((c) => ({ value: c.iso, label: `${c.country} ${c.code}`, ...c }));
+
 /**
  * The company Account settings for the one person a candidate account has:
- * login email and phone, language and time zone, devices, sign-ins, password,
- * then Pause and Delete. The phone is saved with the page's
- * Save; everything else saves as soon as it changes.
+ * login email and phone (the CV's: country code + number), language and time
+ * zone, devices, sign-ins, password, then Pause and Delete. The phone is saved
+ * with the page's Save; everything else saves as soon as it changes.
  */
 const AccountTab = ({
   email,
   phone,
   onPhoneChange,
+  phoneCode,
+  onPhoneCodeChange,
   prefs,
   onSavePrefs,
   onSave,
@@ -36,6 +43,14 @@ const AccountTab = ({
   const [pausing, setPausing] = useState(false);
 
   const timezoneOptions = useMemo(() => getTimezoneOptions(prefs?.timezone), [prefs?.timezone]);
+
+  // Some codes are shared (+1 Canada / United States, +44 UK / Jersey…), so the
+  // options are keyed by country; the code is what's saved. The country picked
+  // here stays shown; otherwise the first country with the saved code (as in the CV).
+  const [pickedIso, setPickedIso] = useState(null);
+  const codeIso = PHONE_CODES_SORTED.some((c) => c.iso === pickedIso && c.code === phoneCode)
+    ? pickedIso
+    : PHONE_CODES_SORTED.find((c) => c.code === phoneCode)?.iso;
 
   const handlePause = async () => {
     setPausing(true);
@@ -74,17 +89,38 @@ const AccountTab = ({
           </div>
           <div className={styles.field}>
             <label className={styles.flabel} htmlFor="profilePhone">Phone</label>
-            <div className={styles.inputIcon}>
-              <Icon name="Phone" size={16} />
-              <input
-                id="profilePhone"
-                className={styles.finput}
-                type="tel"
-                autoComplete="tel"
-                placeholder="e.g. 64 123 4567"
-                value={phone}
-                onChange={(e) => onPhoneChange(e.target.value)}
+            <div className={s.phoneGroup}>
+              <Select
+                className={s.phoneCode}
+                aria-label="Country code"
+                value={codeIso}
+                onChange={(iso) => {
+                  setPickedIso(iso);
+                  onPhoneCodeChange(PHONE_CODES.find((c) => c.iso === iso)?.code || DEFAULT_PHONE_CODE);
+                }}
+                options={phoneCodeOptions}
+                searchable
+                fitOptions
+                renderLabel={(option, where) => (
+                  <span className={s.phoneOpt}>
+                    <span className={`fi fis fi-${option.iso} ${s.phoneFlag}`} aria-hidden="true" />
+                    <span>{option.code}</span>
+                    {where === 'list' && <span className={s.phoneCountry}>{option.country}</span>}
+                  </span>
+                )}
               />
+              <div className={styles.inputIcon}>
+                <Icon name="Phone" size={16} />
+                <input
+                  id="profilePhone"
+                  className={styles.finput}
+                  type="tel"
+                  autoComplete="tel-national"
+                  placeholder="e.g. 64 123 4567"
+                  value={phone}
+                  onChange={(e) => onPhoneChange(e.target.value)}
+                />
+              </div>
             </div>
             <Hint>Companies that unlock you see it, with the rest of your CV.</Hint>
           </div>

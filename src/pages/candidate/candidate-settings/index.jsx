@@ -7,6 +7,7 @@ import { scrollPageToTop } from 'components/ui/appScroll';
 import apiClient from 'lib/apiClient';
 import { useCurrentUser } from 'lib/CurrentUserContext';
 import { useMyCandidateProfile } from 'hooks/useMyCandidateProfile';
+import { DEFAULT_PHONE_CODE } from 'pages/candidate/candidate-profile/edit/data';
 import styles from 'pages/company/company-profile-settings/styles/company.module.scss';
 import shell from 'styles/pageShell.module.scss';
 import { getAccountPreferences, updateAccountPreferences, deleteAccount } from './settingsApi';
@@ -46,9 +47,10 @@ const CandidateSettings = () => {
   const toastTimer = useRef(null);
   const headRef = useRef(null);
 
-  // The time zone saves as it changes; the phone waits for Save.
+  // The time zone saves as it changes; the phone (the CV's country code + number) waits for Save.
   const [prefs, setPrefs] = useState(null);
   const [phone, setPhone] = useState('');
+  const [phoneCode, setPhoneCode] = useState(DEFAULT_PHONE_CODE);
   const [isSaving, setIsSaving] = useState(false);
   const [loginEmail, setLoginEmail] = useState('');
 
@@ -68,7 +70,9 @@ const CandidateSettings = () => {
   }, []);
 
   useEffect(() => {
-    if (candidate) setPhone(candidate.phone || '');
+    if (!candidate) return;
+    setPhone(candidate.phone || '');
+    setPhoneCode(candidate.phoneCode || DEFAULT_PHONE_CODE);
   }, [candidate]);
 
   useEffect(() => {
@@ -110,7 +114,8 @@ const CandidateSettings = () => {
   };
 
   const savedPhone = candidate?.phone || '';
-  const phoneChanged = phone.trim() !== savedPhone;
+  const savedPhoneCode = candidate?.phoneCode || DEFAULT_PHONE_CODE;
+  const phoneChanged = phone.trim() !== savedPhone || phoneCode !== savedPhoneCode;
 
   // Everything else is already saved; Save writes the phone when it changed.
   const handleSave = async () => {
@@ -120,7 +125,7 @@ const CandidateSettings = () => {
     }
     setIsSaving(true);
     try {
-      await apiClient.patch('/candidates/me', { phone: phone.trim() });
+      await apiClient.patch('/candidates/me', { phoneCode, phone: phone.trim() });
       await refetchCandidate().catch(() => {});
       fireToast('Phone number saved');
     } catch {
@@ -165,6 +170,8 @@ const CandidateSettings = () => {
             email={loginEmail}
             phone={phone}
             onPhoneChange={setPhone}
+            phoneCode={phoneCode}
+            onPhoneCodeChange={setPhoneCode}
             prefs={prefs}
             onSavePrefs={savePrefs}
             onSave={handleSave}

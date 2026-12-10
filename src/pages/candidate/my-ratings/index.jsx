@@ -849,9 +849,13 @@ const MyRatingsPage = () => {
               <div className={styles.emptyIcon}>
                 <Icon name="Star" size={26} />
               </div>
-              <h3 className={styles.emptyTitle}>No ratings yet</h3>
+              <h3 className={styles.emptyTitle}>No reviews yet</h3>
               <p className={styles.emptyText}>
-                When a company unlocks your profile, it shows up here with the date from which you can rate it.
+                {toRate.length > 0
+                  ? 'Rate a company above and your review will appear here.'
+                  : upcoming.length > 0
+                    ? 'Your reviews will appear here once you can rate the companies above.'
+                    : 'No company has unlocked your profile yet. When one does, it will appear above with the date you can rate it.'}
               </p>
             </div>
           ) : displayedRated.length === 0 ? (

@@ -56,7 +56,7 @@ const Logo = ({ row }) => (
 );
 
 // The company hired the candidate: their review speaks from inside the company too.
-const HiredTag = () => <span className={styles.hiredTag}>Hired</span>;
+const HiredTag = ({ ref }) => <span ref={ref} className={styles.hiredTag}>Hired</span>;
 
 /** Industry · City · Role, with whatever follows them on the same line. */
 const MetaLine = ({ row, children }) => (
@@ -477,22 +477,85 @@ const RatedCard = ({ rating, onEdit, onDelete, onRejoin }) => {
   );
 };
 
+/**
+ * Which tags beside the company name move to the card's top edge, as badges:
+ * a tag never drops under the name (user 2026-12-10). The chip goes first,
+ * once name + chip + Hired don't fit on one line; Hired follows once even
+ * name + Hired don't. Measured with the name on one line, wherever the tags
+ * sit, so moving them can't flip the answer back. Exact widths, not the
+ * rounded offsetWidth: a quarter pixel decides whether the row wraps.
+ * `text` is what the fit depends on (the name and the tags' words).
+ */
+const useTagsOnEdge = (text) => {
+  const rowRef = useRef(null);
+  const nameRef = useRef(null);
+  const chipRef = useRef(null);
+  const hiredRef = useRef(null);
+  const [edge, setEdge] = useState({ chip: false, hired: false });
+
+  useLayoutEffect(() => {
+    const row = rowRef.current;
+    const name = nameRef.current;
+    if (!row || !name) return undefined;
+
+    const width = (el) => (el ? el.getBoundingClientRect().width : 0);
+    const check = () => {
+      const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+      const wrap = name.style.whiteSpace;
+      name.style.whiteSpace = 'nowrap';
+      const nameWidth = width(name);
+      name.style.whiteSpace = wrap;
+      const room = width(row);
+      const hired = hiredRef.current ? gap + width(hiredRef.current) : 0;
+      const chip = nameWidth + gap + width(chipRef.current) + hired > room;
+      const hiredOut = chip && hired > 0 && nameWidth + hired > room;
+      setEdge((prev) => (prev.chip === chip && prev.hired === hiredOut ? prev : { chip, hired: hiredOut }));
+    };
+
+    check();
+    // The name grows once the web font loads.
+    document.fonts?.ready.then(check);
+    const observer = new ResizeObserver(check);
+    observer.observe(row);
+    return () => observer.disconnect();
+  }, [text]);
+
+  return { rowRef, nameRef, chipRef, hiredRef, edge };
+};
+
 // One company the candidate can rate now (or said never contacted them), per
-// the 2026-12-10 design (CandMyRatings): a chip above the name, empty stars and
-// the closing date on the right, then the button.
+// the 2026-12-10 design (CandMyRatings): a chip right after the name (user
+// 2026-12-10, it was above it; the chip and Hired move to the card's top edge
+// when they don't fit there), empty stars and the closing date on the right,
+// then the button.
 const PendingCard = ({ entry, onRate }) => {
   const notContacted = entry.state === 'notContacted';
+  const chipText = notContacted ? 'Not contacted yet' : 'Ready to rate';
+  const { rowRef, nameRef, chipRef, hiredRef, edge } = useTagsOnEdge(
+    `${entry.company}|${chipText}|${entry.hired ? 'hired' : ''}`,
+  );
+  const chip = (
+    <span ref={chipRef} className={`${styles.stateChip} ${notContacted ? styles.stateChipGrey : ''}`}>
+      <span className={styles.stateDot} aria-hidden="true" />
+      {chipText}
+    </span>
+  );
+  const hired = entry.hired && <HiredTag ref={hiredRef} />;
+  const onEdge = edge.chip || edge.hired;
   return (
-    <div className={styles.rateCard}>
+    <div className={`${styles.rateCard} ${onEdge ? styles.rateCardEdge : ''}`}>
       <Logo row={entry} />
       <div className={styles.coMain}>
-        <span className={`${styles.stateChip} ${notContacted ? styles.stateChipGrey : ''}`}>
-          <span className={styles.stateDot} aria-hidden="true" />
-          {notContacted ? 'Not contacted yet' : 'Ready to rate'}
-        </span>
-        <div className={styles.nameRow}>
-          <h3 className={styles.coName}>{entry.company}</h3>
-          {entry.hired && <HiredTag />}
+        <div ref={rowRef} className={styles.nameRow}>
+          <h3 ref={nameRef} className={styles.coName}>{entry.company}</h3>
+          {!edge.chip && chip}
+          {!edge.hired && hired}
+          {onEdge && (
+            <div className={styles.edgeTags}>
+              {edge.chip && chip}
+              {edge.hired && hired}
+            </div>
+          )}
         </div>
         <MetaLine row={entry}>
           {!hasPub(entry) && (

@@ -574,6 +574,7 @@ $phone: 680px;
 
 // ===== "To rate" and "Coming up" cards (2026-12-10 design) =====
 .rateCard {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 18px;
@@ -597,6 +598,13 @@ $phone: 680px;
     line-height: 23px;
     letter-spacing: -0.01em;
   }
+
+  // The chip moved from its own line (22px + 5px gap) to beside the name; the
+  // card keeps its height (user 2026-12-10), the name and the line under it
+  // centred against the logo.
+  > .coMain {
+    padding-block: 13.5px;
+  }
 }
 
 .coMain {
@@ -619,9 +627,8 @@ $phone: 680px;
   margin-top: 1px;
 }
 
-// "Ready to rate" (or "Not contacted yet") above the name.
+// "Ready to rate" (or "Not contacted yet") right after the name.
 .stateChip {
-  align-self: flex-start;
   height: 22px;
   box-sizing: border-box;
   display: inline-flex;
@@ -655,6 +662,34 @@ $phone: 680px;
   height: 6px;
   border-radius: 50%;
   background: $gold;
+}
+
+// The chip and Hired when they don't fit beside the name (useTagsOnEdge):
+// badges on the card's top edge, over the name (left: their static place in
+// the row). The card moves down a little so they clear the card above.
+.rateCardEdge {
+  margin-top: 8px;
+}
+
+.edgeTags {
+  position: absolute;
+  top: -0.75px;
+  transform: translateY(-50%);
+  display: flex;
+  gap: 6px;
+
+  > * {
+    box-shadow: 0 4px 10px -6px rgba(11, 26, 44, 0.3);
+  }
+
+  .stateChip {
+    height: 24px;
+    border: 1.5px solid $gold-tint-bd;
+  }
+
+  .stateChipGrey {
+    border-color: #dfe3ea;
+  }
 }
 
 // The five stars still to give, and until when.

@@ -241,24 +241,77 @@ const Thread = ({ rating, onRejoin }) => {
   );
 };
 
-// When the review can be changed, under the "Edit rating" button's left.
+// When the review can be changed, under the "Edit rating" button's left
+// (beside Delete on a removed review, whose button is in the red strip).
 const editHint = (rating) => {
-  if (rating.removed) return { icon: 'Info', text: 'You can rewrite it' };
+  if (rating.removed?.final) {
+    return rating.canEdit
+      ? { icon: 'Info', text: 'You can write a new review now' }
+      : { icon: 'Lock', text: 'No rewrites left', locked: true };
+  }
+  if (rating.removed) return { icon: 'Info', text: '1 rewrite left' };
   if (rating.fixUntil) return { icon: 'Clock', text: <>You can edit until <strong>{fmtDateTime(rating.fixUntil)}</strong></> };
   if (rating.hiredUpdate) return { icon: 'Info', text: 'You were hired: you can update it now' };
   if (rating.canEdit) return { icon: 'Info', text: 'You can update it now, once a year' };
   return { icon: 'Lock', text: <>You can update it from <strong>{fmtDate(rating.updateFrom)}</strong></>, locked: true };
 };
 
-// Card for one review the candidate wrote
-const RatedCard = ({ rating, onEdit, onDelete, onRejoin }) => {
-  const hint = editHint(rating);
+// The design's pennant for "Removed by Talentmon" (CandRemovedReview).
+const RemovedFlag = ({ size }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M5 21V4" />
+    <path d="M5 4h11l-2 4 2 4H5" />
+  </svg>
+);
+
+// The red strip on top of a review Talentmon removed, per the 2026-12-10
+// "Removed review" design (CandRemovedReview): why, what happens now, and the
+// one rewrite. Once that rewrite was removed too (`final`), a new review only
+// from a year later.
+const RemovedHead = ({ rating, onEdit }) => {
+  const { final, label } = rating.removed;
+  return (
+    <div className={styles.removedHead}>
+      <span className={styles.removedIcon} aria-hidden="true">
+        <RemovedFlag size={18} />
+      </span>
+      <div className={styles.removedText}>
+        <div className={styles.removedTitleRow}>
+          <span className={styles.removedTitle}>{final ? 'Removed again by Talentmon' : 'Removed by Talentmon'}</span>
+          <span className={styles.rulePill}>Rule broken: {label.toLowerCase()}</span>
+        </div>
+        <p className={styles.removedNote}>
+          {!final && 'It isn’t shown on the company’s profile. You can rewrite it once. If the new version breaks a rule too, it stays removed for a year.'}
+          {final && rating.canEdit && 'Your rewritten review broke a rule too, so it stayed off the company’s profile. You can write a new review now.'}
+          {final && !rating.canEdit && (
+            <>
+              Your rewritten review broke a rule too, so it stays off the company’s profile. You can write a new review
+              from <strong>{fmtDate(rating.updateFrom)}</strong>.
+            </>
+          )}
+        </p>
+      </div>
+      {rating.canEdit && (
+        <button type="button" className={styles.btnRewrite} onClick={onEdit}>
+          <span className={styles.btnRewriteIcon} aria-hidden="true">
+            <Icon name="Pencil" size={14} strokeWidth={2.2} />
+          </span>
+          {final ? 'Write new review' : 'Rewrite review'}
+        </button>
+      )}
+    </div>
+  );
+};
+
+// The review itself: company, stars, categories, pills, text and the exchange.
+const RatedBody = ({ rating, onRejoin }) => {
+  const removed = !!rating.removed;
   const paragraphs = (rating.review || '').split('\n').map((p) => p.trim()).filter(Boolean);
   const hasPills = rating.minPay !== null || rating.recommend !== null;
   const hasBody = hasPills || paragraphs.length > 0 || !!rating.reply;
 
   return (
-    <article className={`${styles.ratedCard} ${rating.removed ? styles.ratedCardRemoved : ''}`}>
+    <>
       <div className={styles.rcTop}>
         <div className={styles.rcId}>
           <Logo row={rating} />
@@ -269,14 +322,14 @@ const RatedCard = ({ rating, onEdit, onDelete, onRejoin }) => {
             </div>
             <MetaLine row={rating} />
             <div className={styles.rcPub}>
-              {hasPub(rating) ? <PubChip pub={rating.pub} /> : <span className={styles.noRatings}>No ratings yet</span>}
+              {hasPub(rating) ? <PubChip pub={rating.pub} /> : <span className={styles.noRatings}>No public company ratings yet</span>}
             </div>
           </div>
         </div>
 
         <div className={styles.yourRating}>
           <div className={styles.yourRatingText}>
-            <span className={`${styles.eyebrow} ${styles.eyebrowGold}`}>Your rating</span>
+            <span className={`${styles.eyebrow} ${styles.eyebrowGold}`}>{removed ? 'Your rating · hidden' : 'Your rating'}</span>
             <span className={styles.score}>
               <span className={styles.scoreNum}>{rating.stars.toFixed(1)}</span>
               <span className={styles.scoreOf}>/5</span>
@@ -285,16 +338,6 @@ const RatedCard = ({ rating, onEdit, onDelete, onRejoin }) => {
           <RatingStars value={rating.stars} size={19} />
         </div>
       </div>
-
-      {rating.removed && (
-        <div className={styles.removedBanner} role="note">
-          <Icon name="ShieldAlert" size={16} />
-          <span>
-            <b>Removed by Talentmon</b>: it broke a review rule ({rating.removed.label}). It isn’t shown on the company’s
-            profile. You can rewrite it.
-          </span>
-        </div>
-      )}
 
       <div className={styles.rcCats}>
         {CATS.map((cat) => {
@@ -357,28 +400,69 @@ const RatedCard = ({ rating, onEdit, onDelete, onRejoin }) => {
           <Thread rating={rating} onRejoin={onRejoin} />
         </div>
       )}
+    </>
+  );
+};
+
+// Card for one review the candidate wrote. A removed one gets the red strip on
+// top, and the review itself is greyed out under "Only you can see this".
+const RatedCard = ({ rating, onEdit, onDelete, onRejoin }) => {
+  const hint = editHint(rating);
+  const { removed } = rating;
+
+  return (
+    <article className={styles.ratedCard}>
+      {removed ? (
+        <>
+          <RemovedHead rating={rating} onEdit={onEdit} />
+          <div className={styles.removedBody}>
+            <span className={styles.onlyYou}>
+              <Icon name="EyeOff" size={14} />
+              Only you can see this
+            </span>
+            <div className={styles.dimmed}>
+              <RatedBody rating={rating} onRejoin={onRejoin} />
+            </div>
+          </div>
+        </>
+      ) : (
+        <RatedBody rating={rating} onRejoin={onRejoin} />
+      )}
 
       <footer className={styles.rcFoot}>
-        <span className={styles.footDate}>
-          <Icon name="Calendar" size={14} />
-          Rated {fmtDate(rating.createdAt)}
-          {rating.revisedAt && ` · Updated ${fmtDate(rating.revisedAt)}`}
+        <span className={styles.footDates}>
+          <span className={styles.footDate}>
+            <Icon name="Calendar" size={14} />
+            Rated {fmtDate(rating.createdAt)}
+            {rating.revisedAt && ` · Updated ${fmtDate(rating.revisedAt)}`}
+          </span>
+          {removed && (
+            <>
+              <span className={styles.footSep} aria-hidden="true">·</span>
+              <span className={`${styles.footDate} ${styles.footRemoved}`}>
+                <RemovedFlag size={14} />
+                Removed {fmtDate(removed.at)}
+              </span>
+            </>
+          )}
         </span>
         <div className={styles.footActions}>
           <span className={`${styles.footHint} ${hint.locked ? styles.footHintLocked : ''}`}>
             <Icon name={hint.icon} size={14} />
             <span>{hint.text}</span>
           </span>
-          <button
-            type="button"
-            className={styles.btnEdit}
-            onClick={onEdit}
-            disabled={!rating.canEdit}
-            aria-label={rating.canEdit ? `Edit rating for ${rating.company}` : `Edit rating for ${rating.company} (available later)`}
-          >
-            <Icon name="Pencil" size={15} />
-            Edit rating
-          </button>
+          {!removed && (
+            <button
+              type="button"
+              className={styles.btnEdit}
+              onClick={onEdit}
+              disabled={!rating.canEdit}
+              aria-label={rating.canEdit ? `Edit rating for ${rating.company}` : `Edit rating for ${rating.company} (available later)`}
+            >
+              <Icon name="Pencil" size={15} />
+              Edit rating
+            </button>
+          )}
           <button
             type="button"
             className={styles.btnDelete}
@@ -531,8 +615,10 @@ const MyRatingsPage = () => {
   };
 
   const openEditRating = (rating) => {
-    const rulesNote = rating.removed
-      ? 'Your rewritten review goes back on the company’s profile, and the company can reply to it.'
+    const rulesNote = rating.removed?.final
+      ? 'A new review: it goes on the company’s profile, and the company can reply to it. You can update it once a year.'
+      : rating.removed
+        ? 'This is your one rewrite. It goes back on the company’s profile, and the company can reply to it. If it breaks a rule too, it’s removed for a year.'
       : rating.fixUntil
         ? <>Free correction until <strong>{fmtDateTime(rating.fixUntil)}</strong>. It doesn’t count as your yearly update.</>
         : rating.hiredUpdate

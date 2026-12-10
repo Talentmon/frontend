@@ -58,6 +58,12 @@ const ReportCard = ({ report, onDecided }) => {
       </div>
 
       {report.details && <p className="rr-details"><b>Company’s note:</b> {report.details}</p>}
+      {report.status === 'OPEN' && review.rewrittenAt && (
+        <p className="rr-rewritten">
+          <b>Rewritten</b> on {shortDate(review.rewrittenAt)} after an earlier removal. Removing it again is final: the
+          candidate can write a new review only a year later.
+        </p>
+      )}
 
       <div className="rr-review">
         <div className="rr-review-head">
@@ -101,7 +107,8 @@ const ReportCard = ({ report, onDecided }) => {
  * Admin → Reviews: companies' reports of reviews that break the rules
  * (insults, discrimination, personal data, spam, not about the company).
  * Removing takes the review off the company's profile and out of its numbers;
- * the candidate sees why and can rewrite it.
+ * the candidate sees why and can rewrite it once. Removing the rewrite is
+ * final: a new review only a year later.
  */
 const AdminReviews = () => {
   const [tab, setTab] = useState('OPEN');

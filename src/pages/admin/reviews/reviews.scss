@@ -16,6 +16,16 @@
     color: var(--adp-slate);
   }
 
+  // The review was already rewritten once: removing it again is final.
+  .rr-rewritten {
+    margin: 12px 0 0;
+    padding: 8px 12px;
+    border-radius: var(--adp-r-sm);
+    background: var(--adp-red-bg);
+    color: var(--adp-red);
+    font-size: .84rem;
+  }
+
   .rr-review {
     margin-top: 14px;
     padding: 14px 16px;

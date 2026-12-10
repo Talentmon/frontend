@@ -151,7 +151,8 @@ const TermsOfService = () => (
       details or similar), spam or advertising, or content that isn't about the company. A company can report a
       review that breaks one of these rules. Talentmon checks the text of the review against these rules, not
       who is right, and removes a review only when it breaks one of them. The candidate is told why and can
-      write the review again.
+      rewrite the review once. If the rewritten review breaks a rule too, it stays removed, and the candidate
+      can write a new review of that company a year later.
     </p>
 
     <h2>10. Suggestions</h2>

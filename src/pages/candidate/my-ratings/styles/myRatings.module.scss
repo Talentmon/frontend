@@ -621,8 +621,156 @@ $phone: 680px;
     0 16px 36px -26px rgba(11, 26, 44, 0.3);
 }
 
-.ratedCardRemoved {
-  border-color: $red-tint-bd;
+// A review Talentmon removed, per the 2026-12-10 "Removed review" design
+// (CandRemovedReview): a red strip on top, the review greyed out under
+// "Only you can see this".
+.removedHead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 24px;
+  background: #fdf4f3;
+  border-bottom: 1px solid #f6dcda;
+}
+
+.removedIcon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: $white;
+  border: 1px solid $red-tint-bd;
+  color: $red;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.removedText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.removedTitleRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+
+.removedTitle {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 800;
+  color: $ink;
+}
+
+.rulePill {
+  height: 22px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: $white;
+  border: 1px solid $red-tint-bd;
+  color: $red;
+  font-size: 11.5px;
+  line-height: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.removedNote {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 20px;
+  color: #5b4444;
+
+  strong {
+    font-weight: 700;
+    color: $ink;
+  }
+}
+
+.btnRewrite {
+  flex: none;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px 0 12px;
+  border: 1px solid #e8d3d0;
+  border-radius: 12px;
+  background: $white;
+  color: $ink;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(11, 26, 44, 0.06);
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+
+  &:hover {
+    background: $cream;
+    border-color: $gold-focus;
+  }
+  @include focus-ring;
+}
+
+.btnRewriteIcon {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: $gold-tint;
+  color: $gold-text;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.removedBody {
+  position: relative;
+}
+
+.dimmed {
+  opacity: 0.5;
+  filter: grayscale(0.5);
+}
+
+.onlyYou {
+  position: absolute;
+  z-index: 1;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: $white;
+  border: 1px solid $line;
+  box-shadow: 0 6px 16px -8px rgba(11, 26, 44, 0.3);
+  color: $text;
+  font-size: 12.5px;
+  line-height: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+
+  svg {
+    flex: none;
+    color: $muted;
+  }
 }
 
 .rcTop {
@@ -682,28 +830,6 @@ $phone: 680px;
   font-weight: 800;
   letter-spacing: -0.03em;
   color: $ink;
-}
-
-.removedBanner {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin: 0 24px 16px;
-  padding: 12px 14px;
-  border-radius: 13px;
-  background: $red-tint;
-  border: 1px solid $red-tint-bd;
-  color: $red;
-  font-size: 13.5px;
-  line-height: 20px;
-
-  svg {
-    flex: none;
-    margin-top: 2px;
-  }
-  b {
-    font-weight: 700;
-  }
 }
 
 .rcCats {
@@ -1133,6 +1259,23 @@ $phone: 680px;
     flex: none;
     color: $muted;
   }
+}
+
+// "Rated … · Updated …", and on a removed review "· Removed …".
+.footDates {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  min-width: 0;
+}
+
+.footSep {
+  color: #cdd3da;
+}
+
+.footRemoved svg {
+  color: $red;
 }
 
 .footActions {
@@ -1900,6 +2043,14 @@ $phone: 680px;
   .yourRating {
     justify-self: start;
   }
+  // The company name now runs across the card: the label sits above it.
+  .onlyYou {
+    position: static;
+    transform: none;
+    display: flex;
+    width: fit-content;
+    margin: 16px auto 0;
+  }
   .rcFoot {
     flex-wrap: wrap;
   }
@@ -1963,8 +2114,25 @@ $phone: 680px;
   .rcTop {
     padding: 18px 16px 16px;
   }
-  .removedBanner {
-    margin: 0 16px 16px;
+  // The button goes under the text, in line with it.
+  .removedHead {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    padding: 14px 16px;
+  }
+  .removedText {
+    flex-basis: calc(100% - 54px);
+  }
+  .btnRewrite {
+    margin-left: 54px;
+  }
+  // The dates one under the other, without the dot between them.
+  .footDates {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .footSep {
+    display: none;
   }
   .rcCats {
     padding: 0 16px;
@@ -1982,6 +2150,10 @@ $phone: 680px;
   .footHint {
     flex-basis: 100%;
     white-space: normal;
+  }
+  // A removed review has no Edit button: its hint and Delete share the line.
+  .footHint:has(+ .btnDelete) {
+    flex: 1 1 auto;
   }
   .btnEdit {
     margin-left: auto;

@@ -300,7 +300,13 @@
 // On an unread (cream) row the grey line hardly shows: there it is warm, a few shades darker than the cream.
 .ui-notif__items > .ui-notif__item--unread + li,
 .ui-notif__items > li + .ui-notif__item--unread {
-  border-top-color: #F0E2C6;
+  border-top-color: #F4E8D1;
+}
+
+// A hovered row hides the lines above and below it: they take its grey.
+.ui-notif__items > li:hover,
+.ui-notif__items > li:hover + li {
+  border-top-color: #F4F6F8;
 }
 
 // Icon + title on top, the description (and its link) below, under both.

@@ -127,11 +127,10 @@
   color: rgb(154 100 16 / 1);
 }
 
-.ui-notif__spacer {
-  flex: 1 1 0%;
-}
-
+// Pushed to the right edge by its margin (a spacer element would cost another 10px gap,
+// which "120 new" needs).
 .ui-notif__read-all {
+  margin-left: auto;
   display: inline-flex;
   height: 30px;
   align-items: center;

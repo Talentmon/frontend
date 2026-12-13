@@ -69,6 +69,9 @@ const NotificationsBell = ({ looks = {}, actions = {}, emphasis = {}, linkOf = o
   // instead of "You're all caught up".
   const [status, setStatus] = useState('loading');
   const [place, setPlace] = useState(null);
+  // Wide while anything unread is shown (the "N new" pill needs the room). It doesn't narrow
+  // again while open, so marking things read doesn't make the panel jump.
+  const [wide, setWide] = useState(false);
   const ref = useRef(null);
   const bellRef = useRef(null);
   const location = useLocation();
@@ -117,12 +120,17 @@ const NotificationsBell = ({ looks = {}, actions = {}, emphasis = {}, linkOf = o
     return () => document.removeEventListener('keydown', onKey);
   }, [open]);
 
+  // Unread notifications that arrive after the panel opened (the feed is re-read on
+  // opening) widen it too, before the browser paints, so "Mark all as read" isn't cut off.
+  useLayoutEffect(() => {
+    if (open && unread > 0) setWide(true);
+  }, [open, unread]);
+
   // The panel stays inside the window (the profile button's width depends on
-  // the name) and its arrow points at the bell. Its width is set when it opens,
-  // so marking things read doesn't make it jump.
+  // the name) and its arrow points at the bell.
   useLayoutEffect(() => {
     if (!open) return undefined;
-    const fullWidth = unread > 0 ? PANEL_WIDTH : PANEL_WIDTH_ALL_READ;
+    const fullWidth = wide ? PANEL_WIDTH : PANEL_WIDTH_ALL_READ;
     const measure = () => {
       const box = ref.current?.getBoundingClientRect();
       const bell = bellRef.current?.getBoundingClientRect();
@@ -139,8 +147,7 @@ const NotificationsBell = ({ looks = {}, actions = {}, emphasis = {}, linkOf = o
     measure();
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- width is decided once per opening
-  }, [open]);
+  }, [open, wide]);
 
   // The header stays mounted between the section's pages (AppLayout): each page
   // change closes the list and re-reads the feed, as a fresh page load used to.
@@ -153,6 +160,7 @@ const NotificationsBell = ({ looks = {}, actions = {}, emphasis = {}, linkOf = o
     if (!open) {
       load();
       setTab('all');
+      setWide(unread > 0);
     }
     setOpen((v) => !v);
   };
@@ -224,7 +232,6 @@ const NotificationsBell = ({ looks = {}, actions = {}, emphasis = {}, linkOf = o
                   {unread} new
                 </span>
               )}
-              <span className="ui-notif__spacer" />
               <button
                 type="button"
                 onClick={markAllRead}

@@ -2,8 +2,8 @@ import { shownCats } from '../PublicReviewCard';
 import { plural } from '../utils';
 import styles from '../styles/companyDetails.module.scss';
 
-// The category averages as bars: Reputation's "By category" and the top of
-// "See all reviews" (smaller there, by its wrapper's class).
+// The category averages as bars, at the top of "See all reviews" (small, by
+// its wrapper's class). Reputation on the profile shows them as tiles (CategoryTiles).
 const CategoryBars = ({ company }) => {
   const rated = company.totalReviews > 0;
   return shownCats(company.categoryRatings).map((cat) => {

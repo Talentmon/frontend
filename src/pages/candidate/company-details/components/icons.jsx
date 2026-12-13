@@ -50,10 +50,27 @@ export const PeopleIcon = ({ size = 15 }) => (
   </Line>
 );
 
-export const ClockIcon = ({ size = 13 }) => (
-  <Line size={size} width={2}>
+export const ClockIcon = ({ size = 13, width = 2 }) => (
+  <Line size={size} width={width}>
     <circle cx="12" cy="12" r="8.5" />
     <path d="M12 7.5V12l3 2" />
+  </Line>
+);
+
+// Work mode in the header: a house for remote and hybrid, a briefcase on site.
+export const HomeIcon = ({ size = 15 }) => (
+  <Line size={size}>
+    <path d="M4 11l8-6.5 8 6.5" />
+    <path d="M6 9.5V20h12V9.5" />
+    <path d="M10 20v-5h4v5" />
+  </Line>
+);
+
+export const BriefcaseIcon = ({ size = 15 }) => (
+  <Line size={size}>
+    <rect x="3" y="7" width="18" height="13" rx="2.5" />
+    <path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7" />
+    <path d="M3 12.5h18" />
   </Line>
 );
 

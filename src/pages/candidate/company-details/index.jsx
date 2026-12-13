@@ -1,12 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 import { cn } from 'utils/cn';
 import RatingStars from '../my-ratings/components/RatingStars';
 import { getCompanyById, getCompanyReviews, companyToDetails, reviewToFrontend } from '../companiesApi';
 import PublicReviewCard from './PublicReviewCard';
 import CompanyHeader from './components/CompanyHeader';
-import CategoryBars from './components/CategoryBars';
+import CategoryTiles from './components/CategoryTiles';
 import PageState from './components/PageState';
+import useAboutLayout from './components/useAboutLayout';
 import { plural } from './utils';
 import {
   BackIcon,
@@ -17,7 +18,6 @@ import {
   HiredIcon,
   ThumbUpIcon,
   DollarIcon,
-  CardIcon,
   CheckIcon,
   GlobeIcon,
   MailIcon,
@@ -27,8 +27,9 @@ import {
 } from './components/icons';
 import styles from './styles/companyDetails.module.scss';
 
-// The company page (candidate side), per the 2026-12-13 "CandCompanyAbout"
-// design, in the app's fonts.
+// The company page (candidate side), per the 2026-12-13 "CandCompanyAbout3"
+// design, in the app's fonts. The whole About tab fits a 1080p laptop screen
+// without a scroll (browser, taskbar and the app bar taken off).
 
 // Same thresholds as the company list: red at 60% and below, gold under 85%.
 const wageTone = (pct) => (pct == null ? 'none' : pct <= 60 ? 'red' : pct < 85 ? 'gold' : 'green');
@@ -52,7 +53,7 @@ const salarySub = (c) => {
 
 const percent = (pct) => (pct == null ? '—' : `${pct}%`);
 
-// ===== About =====
+// ===== Numbers band (under the header, on both tabs) =====
 
 const Stat = ({ icon, value, label }) => (
   <div className={styles.stat}>
@@ -90,8 +91,43 @@ const RingStat = ({ pct, tone, icon, label, sub }) => (
   </div>
 );
 
+const Numbers = ({ company }) => (
+  <div className={styles.statsWrap}>
+    <div className={styles.stats}>
+      <Stat icon={<PeopleIcon size={19} />} value={company.employeesRange || '—'} label="Employees" />
+      <Stat icon={<CalendarIcon size={19} />} value={company.founded || '—'} label="Founded" />
+      <Stat icon={<HiredIcon />} value={company.hires} label="Hires" />
+      <span className={styles.statsDivider} aria-hidden="true" />
+      <RingStat
+        pct={company.recommendRate}
+        tone={company.recommendRate == null ? 'none' : 'gold'}
+        icon={<ThumbUpIcon />}
+        label="Recommend"
+        sub={recommendSub(company)}
+      />
+      <RingStat
+        pct={company.minWageRate}
+        tone={wageTone(company.minWageRate)}
+        icon={<DollarIcon />}
+        label="Salary minimum honored"
+        sub={salarySub(company)}
+      />
+    </div>
+  </div>
+);
+
+// ===== About =====
+
+/** "Main street 10, Belgrade": the city after the street, unless it's already there. */
+const fullAddress = (c) =>
+  c.location && !c.address.toLowerCase().includes(c.location.toLowerCase()) ? `${c.address}, ${c.location}` : c.address;
+
 const AboutTab = ({ company }) => {
-  const hasBenefits = company.benefits?.length > 0;
+  const benefitCount = company.benefits?.length || 0;
+  const hasBenefits = benefitCount > 0;
+  // From four benefits the column beside the overview would make the page
+  // taller than a screen: they go under it instead, in one row.
+  const benefitsRow = benefitCount >= 4;
   const website = company.website && (company.website.startsWith('http') ? company.website : `https://${company.website}`);
   const contacts = [
     company.website && {
@@ -104,35 +140,35 @@ const AboutTab = ({ company }) => {
       external: true,
     },
     company.email && { key: 'mail', icon: <MailIcon />, label: 'Email', value: company.email, href: `mailto:${company.email}` },
-    company.address && { key: 'address', icon: <PinIcon size={17} />, label: 'Address', value: company.address },
+    company.address && { key: 'address', icon: <PinIcon size={17} />, label: 'Address', value: fullAddress(company) },
     company.phone && { key: 'phone', icon: <PhoneIcon />, label: 'Phone', value: company.phone, href: `tel:${company.phone.replace(/\s/g, '')}` },
   ].filter(Boolean);
   const hasLegal = company.registrationNumber || company.pib;
 
-  return (
-    <div className={styles.about}>
-      <div className={styles.stats}>
-        <Stat icon={<PeopleIcon size={19} />} value={company.employeesRange || '—'} label="Employees" />
-        <Stat icon={<CalendarIcon size={19} />} value={company.founded || '—'} label="Founded" />
-        <Stat icon={<HiredIcon />} value={company.hires} label="Hires" />
-        <span className={styles.statsDivider} aria-hidden="true" />
-        <RingStat
-          pct={company.recommendRate}
-          tone={company.recommendRate == null ? 'none' : 'gold'}
-          icon={<ThumbUpIcon />}
-          label="Recommend"
-          sub={recommendSub(company)}
-        />
-        <RingStat
-          pct={company.minWageRate}
-          tone={wageTone(company.minWageRate)}
-          icon={<DollarIcon />}
-          label="Salary minimum honored"
-          sub={salarySub(company)}
-        />
-      </div>
+  const rootRef = useRef(null);
+  const listRef = useRef(null);
+  const headRef = useRef(null);
+  const titleRef = useRef(null);
+  const legalRef = useRef(null);
+  const legalMovable = Boolean(hasLegal) && contacts.length > 0;
+  const legalUp = useAboutLayout({ rootRef, listRef, headRef, titleRef, legalRef, legalMovable, watch: company });
+  // With no contacts there is nothing under the title: they stay beside it.
+  const legalInHead = !legalMovable || legalUp;
 
-      <div className={cn(styles.aboutGrid, !hasBenefits && styles.aboutGridSolo)}>
+  const legal = hasLegal && (
+    <div ref={legalRef} className={cn(styles.legal, !legalInHead && styles.legalBelow)}>
+      {company.registrationNumber && (
+        <span className={styles.legalChip}><DocIcon />Registration no.<strong>{company.registrationNumber}</strong></span>
+      )}
+      {company.pib && (
+        <span className={styles.legalChip}><DocIcon />Tax ID<strong>{company.pib}</strong></span>
+      )}
+    </div>
+  );
+
+  return (
+    <div className={styles.about} ref={rootRef}>
+      <div className={cn(styles.aboutGrid, (!hasBenefits || benefitsRow) && styles.aboutGridSolo)}>
         <section className={styles.overview}>
           <span className={styles.quote} aria-hidden="true">”</span>
           <div className={styles.overviewHead}>
@@ -150,15 +186,15 @@ const AboutTab = ({ company }) => {
         </section>
 
         {hasBenefits && (
-          <section className={styles.benefits}>
+          <section className={cn(styles.benefits, benefitsRow && styles.benefitsRow)}>
             <h2 className={cn(styles.eyebrow, styles.benefitsTitle)}>
-              Benefits <span className={styles.benefitsCount}>{company.benefits.length}</span>
+              Benefits <span className={styles.benefitsCount}>{benefitCount}</span>
             </h2>
-            <ul className={styles.benefitList}>
+            <ul className={styles.benefitList} ref={listRef}>
               {company.benefits.map((b) => (
                 <li key={b} className={styles.benefit}>
                   <span className={styles.benefitCheck} aria-hidden="true"><CheckIcon /></span>
-                  <span>{b}</span>
+                  <span className={styles.benefitName}>{b}</span>
                 </li>
               ))}
             </ul>
@@ -168,7 +204,10 @@ const AboutTab = ({ company }) => {
 
       {(contacts.length > 0 || hasLegal) && (
         <section className={styles.contact}>
-          <h2 className={styles.eyebrow}>Contact &amp; details</h2>
+          <div className={styles.contactHead} ref={headRef}>
+            <h2 className={styles.eyebrow} ref={titleRef}>Contact &amp; details</h2>
+            {legalInHead && legal}
+          </div>
           {contacts.length > 0 && (
             <ul className={styles.contactGrid}>
               {contacts.map((c) => (
@@ -193,16 +232,7 @@ const AboutTab = ({ company }) => {
               ))}
             </ul>
           )}
-          {hasLegal && (
-            <div className={cn(styles.legal, contacts.length === 0 && styles.legalAlone)}>
-              {company.registrationNumber && (
-                <span className={styles.legalChip}><DocIcon />Registration no.<strong>{company.registrationNumber}</strong></span>
-              )}
-              {company.pib && (
-                <span className={styles.legalChip}><DocIcon />Tax ID<strong>{company.pib}</strong></span>
-              )}
-            </div>
-          )}
+          {!legalInHead && legal}
         </section>
       )}
     </div>
@@ -211,58 +241,25 @@ const AboutTab = ({ company }) => {
 
 // ===== Reputation =====
 
-const Fact = ({ icon, label, sub, value, tone }) => (
-  <div className={cn(styles.fact, styles[tone])}>
-    <span className={styles.factIcon} aria-hidden="true">{icon}</span>
-    <div className={styles.factText}>
-      <span className={styles.factLabel}>{label}</span>
-      {sub && <span className={styles.factSub}>{sub}</span>}
-    </div>
-    <span className={styles.factValue}>{value}</span>
-  </div>
-);
-
 const ReputationTab = ({ company, reviews }) => {
   const rated = company.totalReviews > 0;
   return (
     <div className={styles.rep}>
       <div className={styles.repOverview}>
         <div className={styles.avgBox}>
-          <span className={cn(styles.eyebrow, styles.eyebrowGold)}>Average rating</span>
           <span className={styles.avgNum}>{rated ? company.rating.toFixed(1) : '—'}</span>
-          <RatingStars value={company.rating} size={18} />
-          <span className={styles.avgText}>
-            {rated ? <>from <strong>{plural(company.totalReviews, 'review', 'reviews')}</strong></> : 'No reviews yet'}
-          </span>
+          <div className={styles.avgSide}>
+            <span className={cn(styles.eyebrow, styles.eyebrowGold)}>Average rating</span>
+            <RatingStars value={company.rating} size={15} />
+            <span className={styles.avgText}>
+              {rated ? <>from <strong>{plural(company.totalReviews, 'review', 'reviews')}</strong></> : 'No reviews yet'}
+            </span>
+          </div>
         </div>
 
         <div className={styles.catBox}>
           <span className={styles.eyebrow}>By category</span>
-          <CategoryBars company={company} />
-        </div>
-
-        <div className={styles.facts}>
-          <Fact
-            icon={<ThumbUpIcon size={16} width={1.9} />}
-            label="Recommend"
-            sub={recommendSub(company)}
-            value={percent(company.recommendRate)}
-            tone={company.recommendRate == null ? 'none' : 'gold'}
-          />
-          <Fact
-            icon={<CardIcon />}
-            label="Salary minimum honored"
-            sub={salarySub(company)}
-            value={percent(company.minWageRate)}
-            tone={wageTone(company.minWageRate)}
-          />
-          <Fact
-            icon={<HiredIcon size={16} />}
-            label="Hires on Talentmon"
-            sub="Candidates hired so far"
-            value={company.hires}
-            tone="ink"
-          />
+          <CategoryTiles company={company} />
         </div>
       </div>
 
@@ -359,14 +356,13 @@ const CompanyDetails = () => {
         </Link>
 
         <section className={styles.card}>
-          <div className={styles.top}>
-            <CompanyHeader company={company} />
-            <div className={styles.tabs} role="tablist" aria-label="Company">
-              <button {...tabProps('about')}>About the company</button>
-              <button {...tabProps('reputation')}>
-                Reputation<span className={styles.tabCount}>{company.totalReviews}</span>
-              </button>
-            </div>
+          <CompanyHeader company={company} />
+          <Numbers company={company} />
+          <div className={styles.tabs} role="tablist" aria-label="Company">
+            <button {...tabProps('about')}>About the company</button>
+            <button {...tabProps('reputation')}>
+              Reputation<span className={styles.tabCount}>{company.totalReviews}</span>
+            </button>
           </div>
 
           <div className={styles.body} id="company-tabpanel" role="tabpanel" aria-labelledby={`company-tab-${tab}`}>

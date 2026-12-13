@@ -1095,49 +1095,10 @@ $phone: 680px;
   }
 }
 
-// "See all reviews": the category averages as bars (CategoryBars).
-.catRow {
-  display: grid;
-  grid-template-columns: 128px minmax(0, 1fr) 34px;
-  align-items: center;
-  gap: 14px;
-}
-
-.catLabel {
-  font-size: 13.5px;
-  line-height: 18px;
-  font-weight: 600;
-  color: $text;
-  white-space: nowrap;
-}
-
 // How many reviews rated the (optional) benefits.
 .catCount {
   font-weight: 500;
   color: $muted;
-}
-
-.catBar {
-  display: block;
-  height: 8px;
-  border-radius: 999px;
-  background: $line-3;
-  overflow: hidden;
-
-  > span {
-    display: block;
-    height: 100%;
-    border-radius: 999px;
-    background: linear-gradient(90deg, #f5c76a, $gold);
-  }
-}
-
-.catNum {
-  font-size: 14.5px;
-  line-height: 18px;
-  font-weight: 800;
-  color: $ink;
-  text-align: right;
 }
 
 .latest {
@@ -1589,8 +1550,9 @@ $phone: 680px;
 }
 
 // ===== See all reviews =====
-// Per the 2026-12-13 "CandCompanyReviews" design: the card holds the company,
-// its category bars and rating, and the filters; the reviews sit under it.
+// Per the 2026-12-13 "CandCompanyReviews" design: the card holds the company
+// and its rating, a band with the category bars and the two rings, and the
+// filters; the reviews sit under it.
 .allCard {
   border-radius: 24px;
   box-shadow: $card-shadow;
@@ -1598,11 +1560,17 @@ $phone: 680px;
 
 .allHead {
   display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 24px 28px;
+}
+
+.allTop {
+  display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 18px 24px;
-  padding: 24px 28px;
 }
 
 .allIdentity {
@@ -1639,44 +1607,107 @@ $phone: 680px;
   overflow-wrap: anywhere;
 }
 
-.allSummary {
-  flex: none;
+// The band: the category bars, a line, Recommend, a line, Salary minimum.
+.allStats {
   display: flex;
   align-items: center;
-  gap: 22px;
+  gap: 16px 28px;
+  padding: 16px 22px;
+  border-radius: 16px;
+  background: $soft-2;
+  border: 1px solid $line-3;
+
+  // The profile's rings scale with its numbers band; here they keep the
+  // design's sizes.
+  .ringStat {
+    gap: 14px;
+  }
+
+  .ring {
+    width: 58px;
+    height: 58px;
+  }
+
+  .ringIcon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .ringValue {
+    font-size: 24px;
+    line-height: 28px;
+  }
+
+  .ringLabel {
+    font-size: 13px;
+    line-height: 17px;
+  }
+
+  .ringSub {
+    font-size: 12px;
+    line-height: 15px;
+  }
 }
 
-// Reputation's category bars, smaller.
+.allLine {
+  flex: none;
+  align-self: stretch;
+  width: 1px;
+  background: $line;
+}
+
 .allCats {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 24px;
+}
+
+.allCat {
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 7px;
-  min-width: 220px;
+  gap: 6px;
+}
 
-  .catRow {
-    grid-template-columns: 104px minmax(0, 1fr) 28px;
-    gap: 10px;
-  }
+.allCatHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
 
-  .catLabel {
-    font-size: 12px;
-    line-height: 14px;
-    font-weight: 400;
-    color: $slate;
-  }
+.allCatLabel {
+  min-width: 0;
+  font-size: 12.5px;
+  line-height: 16px;
+  color: $slate;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
-  .catBar {
-    height: 5px;
+.allCatNum {
+  flex: none;
+  font-size: 13.5px;
+  line-height: 16px;
+  font-weight: 800;
+  color: $ink;
+}
 
-    > span {
-      background: $gold;
-    }
-  }
+.allCatBar {
+  display: block;
+  height: 5px;
+  border-radius: 999px;
+  background: #e6e9ed;
+  overflow: hidden;
 
-  .catNum {
-    font-size: 12px;
-    line-height: 14px;
-    font-weight: 700;
+  > span {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #f5c76a, $gold);
   }
 }
 
@@ -1846,6 +1877,22 @@ $phone: 680px;
   }
 }
 
+// "See all reviews": the bars on their own row, a line across, the two rings
+// under them.
+@media (max-width: 1060px) {
+  .allStats {
+    flex-wrap: wrap;
+  }
+  .allCats {
+    flex: 1 1 100%;
+  }
+  .allLineCats {
+    flex: 1 1 100%;
+    width: auto;
+    height: 1px;
+  }
+}
+
 // The category tiles two a row once four no longer fit beside the average.
 @media (max-width: 1000px) {
   .catTiles {
@@ -1996,18 +2043,23 @@ $phone: 680px;
     font-size: 22px;
     line-height: 28px;
   }
-  // The rating first, then the bars, both the card's width.
-  .allSummary {
+  // The rating box under the name, the card's width.
+  .allTop .ratingBox {
     flex: 1 1 100%;
+  }
+  // The bars, then each ring on its own row, a line between all three.
+  .allStats {
     flex-direction: column;
     align-items: stretch;
-    gap: 14px;
-  }
-  .allSummary .ratingBox {
-    order: -1;
+    padding: 16px;
   }
   .allCats {
-    min-width: 0;
+    flex: none;
+  }
+  .allLine {
+    flex: none;
+    width: auto;
+    height: 1px;
   }
   .allFilters {
     padding: 12px 18px;

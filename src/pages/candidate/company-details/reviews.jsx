@@ -7,8 +7,9 @@ import { getCompanyById, getCompanyReviews, companyToDetails, reviewToFrontend }
 import PublicReviewCard from './PublicReviewCard';
 import CategoryBars from './components/CategoryBars';
 import RatingBox from './components/RatingBox';
+import RingStat, { recommendSub, salarySub, wageTone } from './components/RingStat';
 import PageState from './components/PageState';
-import { BackIcon } from './components/icons';
+import { BackIcon, DollarIcon, ThumbUpIcon } from './components/icons';
 import styles from './styles/companyDetails.module.scss';
 
 // Two cards a row, so an even number a page.
@@ -28,8 +29,8 @@ const WAGE_OPTIONS = [
 ];
 
 // All of a company's reviews, per the 2026-12-13 "CandCompanyReviews" design:
-// a card with the company, its category bars and rating, and the filters;
-// the review cards under it, two a row.
+// a card with the company and its rating, a band with the category bars and
+// the two rings, and the filters; the review cards under it, two a row.
 const CompanyDetailsReviews = () => {
   const { companyId } = useParams();
   const [company, setCompany] = useState(null);
@@ -145,20 +146,37 @@ const CompanyDetailsReviews = () => {
 
         <section className={cn(styles.card, styles.allCard)}>
           <div className={styles.allHead}>
-            <div className={styles.allIdentity}>
-              <span className={cn(styles.logo, styles.allLogo)} style={{ background: company.color }} aria-hidden="true">
-                {company.initial}
-              </span>
-              <div className={styles.allTitles}>
-                <span className={styles.eyebrow}>All reviews</span>
-                <h1 className={styles.allName}>{company.name}</h1>
-              </div>
-            </div>
-            <div className={styles.allSummary}>
-              <div className={styles.allCats}>
-                <CategoryBars company={company} />
+            <div className={styles.allTop}>
+              <div className={styles.allIdentity}>
+                <span className={cn(styles.logo, styles.allLogo)} style={{ background: company.color }} aria-hidden="true">
+                  {company.initial}
+                </span>
+                <div className={styles.allTitles}>
+                  <span className={styles.eyebrow}>All reviews</span>
+                  <h1 className={styles.allName}>{company.name}</h1>
+                </div>
               </div>
               <RatingBox company={company} small />
+            </div>
+
+            <div className={styles.allStats}>
+              <CategoryBars company={company} />
+              <span className={cn(styles.allLine, styles.allLineCats)} aria-hidden="true" />
+              <RingStat
+                pct={company.recommendRate}
+                tone={company.recommendRate == null ? 'none' : 'gold'}
+                icon={<ThumbUpIcon />}
+                label="Recommend"
+                sub={recommendSub(company)}
+              />
+              <span className={styles.allLine} aria-hidden="true" />
+              <RingStat
+                pct={company.minWageRate}
+                tone={wageTone(company.minWageRate)}
+                icon={<DollarIcon />}
+                label="Salary minimum honored"
+                sub={salarySub(company)}
+              />
             </div>
           </div>
 

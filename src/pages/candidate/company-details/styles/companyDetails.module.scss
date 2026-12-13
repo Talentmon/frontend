@@ -417,10 +417,6 @@ $phone: 680px;
   color: $muted;
 }
 
-.eyebrowGold {
-  color: $gold-text;
-}
-
 .h2 {
   margin: 0;
   font-size: 20px;
@@ -986,43 +982,53 @@ $phone: 680px;
   gap: 22px;
 }
 
-// The average on the left (gold), a tile a category on the right.
+// One white strip: the average in a small gold box, then a bar a category
+// (2026-12-13 "CandCompanyAbout3" design).
 .repOverview {
-  display: grid;
-  grid-template-columns: 248px minmax(0, 1fr);
-  border-radius: 18px;
-  background: $white;
-  border: 1px solid $line;
-  overflow: hidden;
-}
-
-.avgBox {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 14px 18px;
-  background: $gold-box;
-  border-right: 1px solid $gold-tint-bd;
+  gap: 22px;
+  padding: 10px 18px 10px 10px;
+  border-radius: 16px;
+  background: $white;
+  border: 1px solid $line;
 }
 
-.avgNum {
-  font-size: 42px;
+.repAvg {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px 7px 12px;
+  border-radius: 12px;
+  background: $gold-box;
+  border: 1px solid $gold-tint-bd;
+}
+
+.repAvgNum {
+  font-size: 30px;
   line-height: 1;
   font-weight: 800;
   letter-spacing: -0.03em;
   color: $ink;
 }
 
-.avgSide {
+.repAvgSide {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 3px;
+
+  // The stars a little closer than RatingStars' own 3px, as in the design.
+  > [role='img'] {
+    gap: 2px;
+  }
 }
 
-.avgText {
-  font-size: 12px;
-  line-height: 15px;
+.repAvgText {
+  font-size: 11.5px;
+  line-height: 14px;
   color: $gold-note;
+  white-space: nowrap;
 
   strong {
     font-weight: 700;
@@ -1030,68 +1036,14 @@ $phone: 680px;
   }
 }
 
-.catBox {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 14px 16px;
-}
-
-.catTiles {
-  display: grid;
+// CategoryBars in one row (two classes, to win over .allCats further down).
+.allCats.repCats {
+  flex: 1;
   grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
-  gap: 8px;
-}
+  gap: 22px;
 
-.catTile {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: $soft-2;
-  border: 1px solid $line-3;
-}
-
-.catTileHead {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.catTileLabel {
-  min-width: 0;
-  font-size: 12.5px;
-  line-height: 16px;
-  font-weight: 600;
-  color: $text;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.catTileNum {
-  flex: none;
-  font-size: 17px;
-  line-height: 20px;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  color: $ink;
-}
-
-.catTileBar {
-  display: block;
-  height: 5px;
-  border-radius: 999px;
-  background: #e9ecf0;
-  overflow: hidden;
-
-  > span {
-    display: block;
-    height: 100%;
-    border-radius: 999px;
-    background: linear-gradient(90deg, #f5c76a, $gold);
+  .allCatBar {
+    background: #e9ecf0;
   }
 }
 
@@ -1893,10 +1845,15 @@ $phone: 680px;
   }
 }
 
-// The category tiles two a row once four no longer fit beside the average.
+// Reputation: the bars on their own row, under the average, once four no
+// longer fit beside it.
 @media (max-width: 1000px) {
-  .catTiles {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .repOverview {
+    flex-wrap: wrap;
+    row-gap: 14px;
+  }
+  .allCats.repCats {
+    flex: 1 1 100%;
   }
 }
 
@@ -1915,12 +1872,10 @@ $phone: 680px;
   .main {
     padding: 28px 24px 56px;
   }
-  .repOverview {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .avgBox {
-    border-right: 0;
-    border-bottom: 1px solid $gold-tint-bd;
+  // Reputation: the bars two a row.
+  .allCats.repCats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 22px;
   }
 }
 
@@ -1997,8 +1952,8 @@ $phone: 680px;
   .latestHead {
     flex-wrap: wrap;
   }
-  .catTiles {
-    grid-template-columns: minmax(0, 1fr);
+  .repOverview {
+    padding: 12px;
   }
   .rv {
     padding: 18px 16px 14px;

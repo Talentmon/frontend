@@ -1,15 +1,17 @@
+import { cn } from 'utils/cn';
 import { shownCats } from '../PublicReviewCard';
 import { plural } from '../utils';
 import styles from '../styles/companyDetails.module.scss';
 
-// The category averages at the top of "See all reviews" (2026-12-13 design):
-// two a row, the name and the number over a thin bar. Reputation on the
-// profile shows them as tiles (CategoryTiles).
-const CategoryBars = ({ company }) => {
+// The category averages (2026-12-13 designs): the name and the number over a
+// thin bar. Two a row at the top of "See all reviews"; one row beside the
+// average on the profile's Reputation tab (`className` = styles.repCats).
+const CategoryBars = ({ company, className }) => {
   const rated = company.totalReviews > 0;
+  const cats = shownCats(company.categoryRatings);
   return (
-    <div className={styles.allCats}>
-      {shownCats(company.categoryRatings).map((cat) => {
+    <div className={cn(styles.allCats, className)} style={{ '--cols': cats.length }}>
+      {cats.map((cat) => {
         const value = company.categoryRatings[cat.key] ?? 0;
         return (
           <div key={cat.key} className={styles.allCat}>

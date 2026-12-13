@@ -5,7 +5,7 @@ import RatingStars from '../my-ratings/components/RatingStars';
 import { getCompanyById, getCompanyReviews, companyToDetails, reviewToFrontend } from '../companiesApi';
 import PublicReviewCard from './PublicReviewCard';
 import CompanyHeader from './components/CompanyHeader';
-import CategoryTiles from './components/CategoryTiles';
+import CategoryBars from './components/CategoryBars';
 import RingStat, { recommendSub, salarySub, wageTone } from './components/RingStat';
 import PageState from './components/PageState';
 import useAboutLayout from './components/useAboutLayout';
@@ -199,21 +199,16 @@ const ReputationTab = ({ company, reviews }) => {
   return (
     <div className={styles.rep}>
       <div className={styles.repOverview}>
-        <div className={styles.avgBox}>
-          <span className={styles.avgNum}>{rated ? company.rating.toFixed(1) : '—'}</span>
-          <div className={styles.avgSide}>
-            <span className={cn(styles.eyebrow, styles.eyebrowGold)}>Average rating</span>
-            <RatingStars value={company.rating} size={15} />
-            <span className={styles.avgText}>
-              {rated ? <>from <strong>{plural(company.totalReviews, 'review', 'reviews')}</strong></> : 'No reviews yet'}
+        <div className={styles.repAvg}>
+          <span className={styles.repAvgNum}>{rated ? company.rating.toFixed(1) : '—'}</span>
+          <div className={styles.repAvgSide}>
+            <RatingStars value={company.rating} size={13} />
+            <span className={styles.repAvgText}>
+              Average · <strong>{rated ? plural(company.totalReviews, 'review', 'reviews') : 'No reviews yet'}</strong>
             </span>
           </div>
         </div>
-
-        <div className={styles.catBox}>
-          <span className={styles.eyebrow}>By category</span>
-          <CategoryTiles company={company} />
-        </div>
+        <CategoryBars company={company} className={styles.repCats} />
       </div>
 
       <section className={styles.latest}>

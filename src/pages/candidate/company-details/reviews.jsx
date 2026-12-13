@@ -9,6 +9,7 @@ import CategoryBars from './components/CategoryBars';
 import RatingBox from './components/RatingBox';
 import RingStat, { recommendSub, salarySub, wageTone } from './components/RingStat';
 import PageState from './components/PageState';
+import useEvenRows from './components/useEvenRows';
 import { BackIcon, DollarIcon, ThumbUpIcon } from './components/icons';
 import styles from './styles/companyDetails.module.scss';
 
@@ -47,6 +48,7 @@ const CompanyDetailsReviews = () => {
   const [total, setTotal] = useState(null);
   const [totalPages, setTotalPages] = useState(1);
   const [failed, setFailed] = useState(false);
+  const gridRef = useEvenRows(reviews);
 
   useEffect(() => {
     let cancelled = false;
@@ -211,7 +213,7 @@ const CompanyDetailsReviews = () => {
             )}
           </div>
         ) : (
-          <div className={styles.allGrid}>
+          <div ref={gridRef} className={styles.allGrid}>
             {reviews.map((review) => (
               <PublicReviewCard key={review.id} review={review} companyName={company.name} />
             ))}

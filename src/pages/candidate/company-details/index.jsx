@@ -9,6 +9,7 @@ import CategoryBars from './components/CategoryBars';
 import RingStat, { recommendSub, salarySub, wageTone } from './components/RingStat';
 import PageState from './components/PageState';
 import useAboutLayout from './components/useAboutLayout';
+import useEvenRows from './components/useEvenRows';
 import { plural } from './utils';
 import {
   BackIcon,
@@ -201,6 +202,7 @@ const AboutTab = ({ company }) => {
 
 const ReputationTab = ({ company, reviews }) => {
   const rated = company.totalReviews > 0;
+  const gridRef = useEvenRows(reviews);
   return (
     <div className={styles.rep}>
       <div className={styles.repOverview}>
@@ -234,7 +236,7 @@ const ReputationTab = ({ company, reviews }) => {
             <span className={styles.noReviewsText}>Reviews come from candidates this company has unlocked.</span>
           </div>
         ) : (
-          <div className={styles.reviewGrid}>
+          <div ref={gridRef} className={styles.reviewGrid}>
             {reviews.map((review) => (
               <PublicReviewCard key={review.id} review={review} companyName={company.name} />
             ))}

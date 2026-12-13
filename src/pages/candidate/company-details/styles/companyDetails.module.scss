@@ -1142,9 +1142,12 @@ $phone: 680px;
   color: $slate;
 }
 
+// Not stretched: useEvenRows gives the cards in a row one height, so opening
+// one card's comments grows only that card, not the one beside it.
 .reviewGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   gap: 16px;
 }
 
@@ -1787,9 +1790,11 @@ $phone: 680px;
   }
 }
 
+// Not stretched, as .reviewGrid (useEvenRows).
 .allGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   gap: 16px;
 }
 

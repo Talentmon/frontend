@@ -82,9 +82,10 @@ const PublicReviewCard = ({ review, companyName }) => {
       </div>
 
       {/* Always rendered, so it can slide open and shut (as on My ratings);
-          inert while shut. */}
+          inert while shut. data-grows: useEvenRows leaves it out of the row's
+          height, so the card beside this one doesn't grow with it. */}
       {comments > 0 && (
-        <div className={cn(styles.rvThreadWrap, open && styles.rvThreadWrapOpen)} inert={!open}>
+        <div className={cn(styles.rvThreadWrap, open && styles.rvThreadWrapOpen)} inert={!open} data-grows="">
           <div className={styles.rvThreadInner}>
             <div className={styles.rvThread}>
               {review.reply && (

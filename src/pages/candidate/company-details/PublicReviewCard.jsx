@@ -81,26 +81,32 @@ const PublicReviewCard = ({ review, companyName }) => {
         )}
       </div>
 
-      {open && (
-        <div className={styles.rvThread}>
-          {review.reply && (
-            <div className={styles.rvReply}>
-              <div className={styles.rvReplyHead}>
-                <span className={styles.rvReplyWho}><BuildingIcon size={14} width={2} />Reply from {companyName}</span>
-                <span className={styles.rvReplyDate}>{review.reply.date}</span>
-              </div>
-              <p className={styles.rvReplyText}>{review.reply.text}</p>
+      {/* Always rendered, so it can slide open and shut (as on My ratings);
+          inert while shut. */}
+      {comments > 0 && (
+        <div className={cn(styles.rvThreadWrap, open && styles.rvThreadWrapOpen)} inert={!open}>
+          <div className={styles.rvThreadInner}>
+            <div className={styles.rvThread}>
+              {review.reply && (
+                <div className={styles.rvReply}>
+                  <div className={styles.rvReplyHead}>
+                    <span className={styles.rvReplyWho}><BuildingIcon size={14} width={2} />Reply from {companyName}</span>
+                    <span className={styles.rvReplyDate}>{review.reply.date}</span>
+                  </div>
+                  <p className={styles.rvReplyText}>{review.reply.text}</p>
+                </div>
+              )}
+              {review.rejoinder && (
+                <div className={cn(styles.rvReply, styles.rvAnswer)}>
+                  <div className={styles.rvReplyHead}>
+                    <span className={styles.rvReplyWho}><PersonIcon size={14} width={2} />Candidate’s answer</span>
+                    <span className={styles.rvReplyDate}>{review.rejoinder.date}</span>
+                  </div>
+                  <p className={styles.rvReplyText}>{review.rejoinder.text}</p>
+                </div>
+              )}
             </div>
-          )}
-          {review.rejoinder && (
-            <div className={cn(styles.rvReply, styles.rvAnswer)}>
-              <div className={styles.rvReplyHead}>
-                <span className={styles.rvReplyWho}><PersonIcon size={14} width={2} />Candidate’s answer</span>
-                <span className={styles.rvReplyDate}>{review.rejoinder.date}</span>
-              </div>
-              <p className={styles.rvReplyText}>{review.rejoinder.text}</p>
-            </div>
-          )}
+          </div>
         </div>
       )}
 

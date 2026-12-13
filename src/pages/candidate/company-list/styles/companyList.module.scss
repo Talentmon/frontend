@@ -1,0 +1,802 @@
+// Companies (candidate side), per the 2026-12-13 "CandCompanies" design, in
+// the app's fonts. The design's four 326px columns don't fit the page's
+// 1136px, so it has three that share the width (user 2026-12-13).
+
+$ink: #0b1a2c;
+$text: #3d4652;
+$slate: #5b6573;
+$slate-2: #6b7482;
+$muted: #8693a0;
+$line: #e4e7ea;
+$line-2: #dde1e6;
+$line-3: #eef0f3;
+$paper: #eef0f3;
+$soft: #f6f7f9;
+$soft-2: #f8f9fa;
+$white: #ffffff;
+$gold: #f0ae2e;
+$gold-focus: #e6a93c;
+$gold-text: #9a6410;
+$gold-tint: #fdf3e1;
+$gold-tint-bd: #f0d49a;
+$cream: #fffbf3;
+$green: #1c6b45;
+$green-mark: #2e9e63;
+$green-tint: #f1faf5;
+$green-tint-bd: #cdebdc;
+$red: #b42318;
+$red-mark: #d14343;
+$card-shadow: 0 1px 2px rgba(11, 26, 44, 0.04);
+$phone: 680px;
+
+// ===== Page shell =====
+.page {
+  background: $paper;
+  min-height: 100%; // fills the scroll area under the candidate bar (AppLayout)
+  color: $ink;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+.main {
+  box-sizing: content-box;
+  max-width: 1136px; // the page's width before the redesign
+  margin: 0 auto;
+  padding: 48px 40px 72px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+// ===== Title, the two lines under it, the count =====
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.headText {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.title {
+  margin: 0;
+  font-size: 40px;
+  line-height: 46px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: $ink;
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+
+  strong {
+    font-weight: 700;
+    color: $ink;
+  }
+}
+
+.live {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  line-height: 24px;
+  color: $text;
+}
+
+// The green dot with a ring that keeps growing out of it.
+.liveDot {
+  position: relative;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: $green-mark;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    background: rgba(46, 158, 99, 0.28);
+    animation: livePulse 2s ease-out infinite;
+  }
+}
+
+@keyframes livePulse {
+  0% {
+    transform: scale(0.6);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+.notice {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 14px 5px 5px;
+  border-radius: 12px;
+  background: $white;
+  border: 1px solid $line;
+  box-shadow: $card-shadow;
+  font-size: 13.5px;
+  line-height: 18px;
+  color: $slate;
+}
+
+.noticeIcon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: $gold-tint;
+  color: $gold-text;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.count {
+  flex: none;
+  height: 34px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: $white;
+  border: 1px solid $line;
+  font-size: 13px;
+  line-height: 16px;
+  color: $slate;
+  white-space: nowrap;
+
+  strong {
+    font-weight: 800;
+    color: $ink;
+  }
+}
+
+// ===== Search + filters =====
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 18px;
+  background: $white;
+  border: 1px solid $line;
+  box-shadow: $card-shadow;
+}
+
+.search {
+  flex: 1 1 220px;
+  min-width: 0;
+  height: 44px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  border: 1px solid $line;
+  border-radius: 12px;
+  background: $soft-2;
+  cursor: text;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+  svg {
+    flex: none;
+    color: $muted;
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    outline: none;
+    box-shadow: none;
+    background: transparent;
+    font: inherit;
+    font-size: 14px;
+    line-height: 18px;
+    color: $ink;
+
+    &::placeholder {
+      color: $muted;
+    }
+  }
+
+  &:focus-within {
+    border-color: $gold-focus;
+    box-shadow: 0 0 0 3px rgba(230, 169, 60, 0.18);
+  }
+}
+
+// The filters and Sort move as one: when they don't fit beside the search,
+// the search keeps the first line and they all go under it.
+.pills {
+  flex: 0 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+// A filter: the shared Select as the design's button. Hover, focus and the
+// open list keep the app's gold ring; the list grows to its longest option
+// (fitOptions).
+.pill {
+  :global(.ui-select__trigger) {
+    width: auto;
+    height: 44px;
+    gap: 8px;
+    padding: 0 12px 0 14px;
+    border: 1px solid $line-2;
+    border-radius: 12px;
+    background: $white;
+    color: $text;
+    font-size: 13.5px;
+    line-height: 16px;
+    font-weight: 500;
+    white-space: nowrap;
+
+    strong {
+      font-weight: 600;
+      color: $ink;
+    }
+  }
+
+  :global(.ui-select__chevron) {
+    width: 13px;
+    height: 13px;
+    color: $muted;
+  }
+}
+
+// A filter with a value picked: warm, so it reads as on (not as a hover).
+.pillOn :global(.ui-select__trigger) {
+  background: $cream;
+  border-color: $gold-tint-bd;
+  color: $ink;
+  font-weight: 600;
+}
+
+.pillMuted {
+  color: $muted;
+}
+
+.divider {
+  flex: none;
+  width: 1px;
+  height: 28px;
+  background: $line;
+}
+
+// The Rating list (portaled to document.body): its short options centred.
+.ratingList :global([data-select-label]) {
+  text-align: center;
+}
+
+// ===== Cards =====
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: $white;
+  border: 1px solid $line;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: $card-shadow;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+
+  &:hover {
+    border-color: #d3d9e1;
+    box-shadow:
+      $card-shadow,
+      0 16px 30px -18px rgba(11, 26, 44, 0.3);
+    transform: translateY(-2px);
+
+    // The whole card is the link, so its footer answers the card's hover.
+    .view {
+      background: $cream;
+    }
+
+    .arrow {
+      transform: translateX(3px);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid $gold-focus;
+    outline-offset: 2px;
+  }
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 16px 16px;
+}
+
+.cardTop {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.logo {
+  flex: none;
+  width: 50px;
+  height: 50px;
+  border-radius: 15px;
+  color: $white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  line-height: 1;
+  font-weight: 800;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 8px 16px -10px rgba(11, 26, 44, 0.5);
+  user-select: none;
+}
+
+.nameBox {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.name {
+  margin: 0;
+  font-size: 16.5px;
+  line-height: 22px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: $ink;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.industry {
+  font-size: 13px;
+  line-height: 18px;
+  color: $slate;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chip {
+  flex: none;
+  height: 24px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 9px 0 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  line-height: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.hiring {
+  background: $green-tint;
+  border: 1px solid $green-tint-bd;
+  color: $green;
+}
+
+.hiringDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: $green-mark;
+  box-shadow: 0 0 0 3px rgba(46, 158, 99, 0.16);
+}
+
+// The candidate's own employer, the one company that can't see them.
+.mine {
+  background: $ink;
+  border: 1px solid $ink;
+  color: $white;
+
+  svg {
+    flex: none;
+    color: #8fd3ae;
+  }
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  font-size: 12.5px;
+  line-height: 16px;
+  color: $slate-2;
+  white-space: nowrap;
+}
+
+.metaItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+
+  svg {
+    flex: none;
+    color: $muted;
+  }
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+// The size never shortens; a long city does.
+.metaSize {
+  flex: none;
+}
+
+// Rating and salary side by side, sharing the card's width as the design's
+// 128px and 156px boxes do; on a too narrow card the salary goes under.
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.stat {
+  flex: 128 1 0;
+  min-width: 122px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 12px;
+  background: $soft-2;
+  border: 1px solid $line-3;
+}
+
+.statSalary {
+  flex-grow: 156;
+  min-width: 152px;
+}
+
+.statLabel {
+  font-size: 11.5px;
+  line-height: 16px;
+  color: $slate-2;
+  white-space: nowrap;
+}
+
+.statNum {
+  flex: none;
+  font-size: 17px;
+  line-height: 20px;
+  font-weight: 800;
+  color: $ink;
+}
+
+.statNone {
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 600;
+  color: $muted;
+}
+
+.ratingRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+
+  // The My ratings stars, 2px apart as in this design.
+  [role="img"] {
+    gap: 2px;
+  }
+}
+
+.salaryRow {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bar {
+  flex: 1;
+  min-width: 0;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(11, 26, 44, 0.08);
+  overflow: hidden;
+
+  > span {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: $muted;
+  }
+}
+
+// The salary box's tone: the app's thresholds (as on the company page).
+.green {
+  background: $green-tint;
+  border-color: $green-tint-bd;
+
+  .statNum {
+    color: $green;
+  }
+
+  .bar > span {
+    background: $green-mark;
+  }
+}
+
+.amber {
+  background: #fffaf0;
+  border-color: #f3e1b8;
+
+  .statNum {
+    color: $gold-text;
+  }
+
+  .bar > span {
+    background: $gold;
+  }
+}
+
+.red {
+  background: #fdf4f3;
+  border-color: #f6dcda;
+
+  .statNum {
+    color: $red;
+  }
+
+  .bar > span {
+    background: $red-mark;
+  }
+}
+
+.view {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 16px;
+  border-top: 1px solid $line-3;
+  background: #fbfbfc;
+  color: $ink;
+  font-size: 13.5px;
+  line-height: 18px;
+  font-weight: 700;
+  transition: background-color 0.15s ease;
+}
+
+.arrow {
+  display: inline-flex;
+  color: $gold-text;
+  transition: transform 0.15s ease;
+}
+
+// ===== Load more, the end, loading, nothing found =====
+.more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.moreBtn {
+  height: 46px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  padding: 0 22px 0 20px;
+  border: 1px solid $line-2;
+  border-radius: 13px;
+  background: $white;
+  color: $ink;
+  font: inherit;
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 700;
+  box-shadow: 0 1px 2px rgba(11, 26, 44, 0.05);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+
+  svg {
+    flex: none;
+    color: $gold-text;
+  }
+
+  &:hover:not(:disabled) {
+    background: $soft;
+    border-color: #c5ccd6;
+  }
+
+  &:disabled {
+    cursor: wait;
+    opacity: 0.7;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $gold-focus;
+    outline-offset: 2px;
+  }
+}
+
+.allShown {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 4px;
+  font-size: 13.5px;
+  line-height: 18px;
+  font-weight: 600;
+  color: $green;
+}
+
+.loading {
+  margin: 0;
+  padding: 56px 0;
+  text-align: center;
+  font-size: 14px;
+  line-height: 20px;
+  color: $slate-2;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 24px;
+  border-radius: 20px;
+  background: $white;
+  border: 1px solid $line;
+  box-shadow: $card-shadow;
+  text-align: center;
+}
+
+.emptyIcon {
+  width: 52px;
+  height: 52px;
+  margin-bottom: 4px;
+  border-radius: 15px;
+  background: $soft;
+  color: $muted;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.emptyTitle {
+  margin: 0;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 700;
+  color: $ink;
+}
+
+.emptyText {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: $slate;
+}
+
+.empty .moreBtn {
+  margin-top: 8px;
+  height: 40px;
+  padding: 0 18px;
+  font-size: 13.5px;
+}
+
+// ===== Narrower windows =====
+@media (prefers-reduced-motion: reduce) {
+  .liveDot::after {
+    animation: none;
+  }
+  .card,
+  .card:hover,
+  .arrow,
+  .card:hover .arrow {
+    transition: none;
+    transform: none;
+  }
+}
+
+@media (max-width: 1040px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .main {
+    padding: 32px 24px 64px;
+  }
+  .head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: $phone) {
+  .main {
+    padding: 24px 12px 56px;
+  }
+  .title {
+    font-size: 28px;
+    line-height: 34px;
+  }
+  .notice {
+    align-items: flex-start;
+  }
+  // The search on its own line, the filters under it.
+  .search {
+    flex-basis: 100%;
+  }
+  .divider {
+    display: none;
+  }
+}

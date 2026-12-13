@@ -46,15 +46,16 @@ export function getCompanyReviews(id, query) {
   return apiClient.get(`/companies/${id}/reviews`, { params: query }).then((r) => r.data);
 }
 
-/** Shape used by the company-list grid cards. */
+/** Shape used by the company-list grid cards; a missing industry, city or size is left out. */
 export function companyToListCard(c) {
   return {
     id: c.id,
     name: c.name,
-    industry: c.industry || '—',
-    location: c.location || '—',
-    sizeLabel: c.sizeLabel || '—',
+    industry: c.industry || '',
+    location: c.location || '',
+    sizeLabel: c.sizeLabel || '',
     rating: c.rating || 0,
+    rated: (c.totalReviews || 0) > 0,
     minWageRate: c.minWageRate,
     hiring: c.hiring,
     mine: c.mine,

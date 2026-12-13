@@ -1,6 +1,5 @@
 import { cn } from 'utils/cn';
-import RatingStars from '../../my-ratings/components/RatingStars';
-import { plural } from '../utils';
+import RatingBox from './RatingBox';
 import { BuildingIcon, PinIcon, PeopleIcon, ClockIcon, LockIcon } from './icons';
 import styles from '../styles/companyDetails.module.scss';
 
@@ -12,7 +11,6 @@ const CompanyHeader = ({ company }) => {
     company.location && { key: 'city', icon: <PinIcon />, text: company.location },
     company.employeesRange && { key: 'size', icon: <PeopleIcon />, text: `${company.employeesRange} employees` },
   ].filter(Boolean);
-  const rated = company.totalReviews > 0;
 
   return (
     <div className={styles.head}>
@@ -54,15 +52,7 @@ const CompanyHeader = ({ company }) => {
         </div>
       </div>
 
-      <div className={styles.ratingBox}>
-        <span className={styles.ratingNum}>{rated ? company.rating.toFixed(1) : '—'}</span>
-        <div className={styles.ratingSide}>
-          <RatingStars value={company.rating} size={16} />
-          <span className={styles.ratingText}>
-            Company rating · <strong>{rated ? plural(company.totalReviews, 'review', 'reviews') : 'No reviews yet'}</strong>
-          </span>
-        </div>
-      </div>
+      <RatingBox company={company} />
     </div>
   );
 };

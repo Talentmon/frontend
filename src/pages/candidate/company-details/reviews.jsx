@@ -1,14 +1,18 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import Select from 'components/ui/Select';
+import { scrollBehavior, scrollPageToTop } from 'components/ui/appScroll';
 import { cn } from 'utils/cn';
 import { getCompanyById, getCompanyReviews, companyToDetails, reviewToFrontend } from '../companiesApi';
 import PublicReviewCard from './PublicReviewCard';
-import CompanyHeader from './components/CompanyHeader';
+import CategoryBars from './components/CategoryBars';
+import RatingBox from './components/RatingBox';
 import PageState from './components/PageState';
-import { BackIcon, CalendarIcon } from './components/icons';
-import { plural } from './utils';
+import { BackIcon } from './components/icons';
 import styles from './styles/companyDetails.module.scss';
+
+// Two cards a row, so an even number a page.
+const PAGE_SIZE = 10;
 
 const RATING_OPTIONS = [
   { value: '', label: 'Any rating' },
@@ -23,8 +27,9 @@ const WAGE_OPTIONS = [
   { value: 'no', label: 'Salary minimum not honored' },
 ];
 
-// All of a company's reviews, in the company page's card (2026-12-13 design):
-// the same header, then filters, the review cards and the pages.
+// All of a company's reviews, per the 2026-12-13 "CandCompanyReviews" design:
+// a card with the company, its category bars and rating, and the filters;
+// the review cards under it, two a row.
 const CompanyDetailsReviews = () => {
   const { companyId } = useParams();
   const [company, setCompany] = useState(null);
@@ -37,9 +42,10 @@ const CompanyDetailsReviews = () => {
 
   const [reviews, setReviews] = useState([]);
   const [departments, setDepartments] = useState([]);
-  const [total, setTotal] = useState(0);
+  // null until the first answer: the cards then stay put while a filter reloads.
+  const [total, setTotal] = useState(null);
   const [totalPages, setTotalPages] = useState(1);
-  const [reviewsLoading, setReviewsLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -62,12 +68,12 @@ const CompanyDetailsReviews = () => {
   useEffect(() => {
     if (!company) return undefined;
     let cancelled = false;
-    setReviewsLoading(true);
     getCompanyReviews(companyId, {
       department: dept || undefined,
       minRating: minRating || undefined,
       wage: wage || undefined,
       page,
+      limit: PAGE_SIZE,
     })
       .then((data) => {
         if (cancelled) return;
@@ -75,10 +81,10 @@ const CompanyDetailsReviews = () => {
         setDepartments(data.departments || []);
         setTotal(data.total);
         setTotalPages(data.totalPages);
+        setFailed(false);
       })
-      .catch(() => {})
-      .finally(() => {
-        if (!cancelled) setReviewsLoading(false);
+      .catch(() => {
+        if (!cancelled) setFailed(true);
       });
     return () => {
       cancelled = true;
@@ -97,7 +103,23 @@ const CompanyDetailsReviews = () => {
     setPage(1);
   };
 
+  const goToPage = (next) => {
+    setPage(next);
+    scrollPageToTop(scrollBehavior());
+  };
+
   const hasActiveFilters = dept || minRating || wage;
+  // "Showing 2 of 4 reviews": the filters' matches of all the company's reviews.
+  const allCount = Math.max(company?.totalReviews ?? 0, total ?? 0);
+
+  // A filter: a button only as wide as its label, warm once something is picked.
+  const filterProps = (value, setter, label) => ({
+    className: cn(styles.filter, value && styles.filterOn),
+    value,
+    onChange: updateFilter(setter),
+    'aria-label': label,
+    fitOptions: true,
+  });
 
   if (loading) {
     return <PageState><p className={styles.stateText}>Loading…</p></PageState>;
@@ -121,88 +143,74 @@ const CompanyDetailsReviews = () => {
           <BackIcon />Back to company profile
         </Link>
 
-        <section className={styles.card}>
-          <div className={styles.top}>
-            <CompanyHeader company={company} />
-            <div className={styles.tabs}>
-              <h2 className={cn(styles.tab, styles.tabOn)}>
-                All reviews<span className={styles.tabCount}>{company.totalReviews}</span>
-              </h2>
-            </div>
-          </div>
-
-          <div className={styles.body}>
-            <div className={styles.allReviews}>
-              <div className={styles.filters}>
-                <Select
-                  className={styles.filter}
-                  value={dept}
-                  onChange={updateFilter(setDept)}
-                  placeholder="All departments"
-                  aria-label="Department"
-                  options={['', ...departments].map((d) => ({ value: d, label: d || 'All departments' }))}
-                />
-                <Select
-                  className={styles.filter}
-                  value={minRating}
-                  onChange={updateFilter(setMinRating)}
-                  placeholder="Any rating"
-                  aria-label="Rating"
-                  options={RATING_OPTIONS}
-                />
-                <Select
-                  className={styles.filter}
-                  value={wage}
-                  onChange={updateFilter(setWage)}
-                  placeholder="Any review"
-                  aria-label="Salary minimum"
-                  options={WAGE_OPTIONS}
-                />
-                {hasActiveFilters && (
-                  <button type="button" className={styles.clearBtn} onClick={resetFilters}>Clear filters</button>
-                )}
-                <span className={styles.filterCount}>{reviewsLoading ? '…' : plural(total, 'review', 'reviews')}</span>
+        <section className={cn(styles.card, styles.allCard)}>
+          <div className={styles.allHead}>
+            <div className={styles.allIdentity}>
+              <span className={cn(styles.logo, styles.allLogo)} style={{ background: company.color }} aria-hidden="true">
+                {company.initial}
+              </span>
+              <div className={styles.allTitles}>
+                <span className={styles.eyebrow}>All reviews</span>
+                <h1 className={styles.allName}>{company.name}</h1>
               </div>
-
-              {reviewsLoading ? (
-                <p className={styles.stateText}>Loading reviews…</p>
-              ) : reviews.length === 0 ? (
-                <div className={styles.noReviews}>
-                  <span className={styles.noReviewsTitle}>
-                    {hasActiveFilters ? 'No reviews match the selected filters' : 'No reviews yet'}
-                  </span>
-                  {hasActiveFilters && (
-                    <button type="button" className={styles.ghostBtn} onClick={resetFilters}>Clear filters</button>
-                  )}
-                </div>
-              ) : (
-                <div className={styles.reviewGrid}>
-                  {reviews.map((review) => (
-                    <PublicReviewCard key={review.id} review={review} companyName={company.name} />
-                  ))}
-                </div>
-              )}
-
-              {totalPages > 1 && (
-                <div className={styles.pager}>
-                  <button type="button" className={styles.ghostBtn} disabled={page === 1} onClick={() => setPage((p) => p - 1)}>
-                    Previous
-                  </button>
-                  <span className={styles.pagerText}>Page {page} of {totalPages}</span>
-                  <button type="button" className={styles.ghostBtn} disabled={page === totalPages} onClick={() => setPage((p) => p + 1)}>
-                    Next
-                  </button>
-                </div>
-              )}
+            </div>
+            <div className={styles.allSummary}>
+              <div className={styles.allCats}>
+                <CategoryBars company={company} />
+              </div>
+              <RatingBox company={company} small />
             </div>
           </div>
 
-          {company.memberSince && (
-            <footer className={styles.since}>
-              <CalendarIcon size={13} width={2} />On Talentmon since {company.memberSince}
-            </footer>
-          )}
+          <div className={styles.allFilters}>
+            <Select
+              {...filterProps(dept, setDept, 'Department')}
+              placeholder="All departments"
+              options={['', ...departments].map((d) => ({ value: d, label: d || 'All departments' }))}
+            />
+            <Select {...filterProps(minRating, setMinRating, 'Rating')} placeholder="Any rating" options={RATING_OPTIONS} />
+            <Select {...filterProps(wage, setWage, 'Salary minimum')} placeholder="Any review" options={WAGE_OPTIONS} />
+            {hasActiveFilters && (
+              <button type="button" className={styles.clearBtn} onClick={resetFilters}>Clear filters</button>
+            )}
+            {total !== null && (
+              <span className={styles.allCount}>
+                Showing <strong>{total}</strong> of <strong>{allCount}</strong> {allCount === 1 ? 'review' : 'reviews'}
+              </span>
+            )}
+          </div>
         </section>
+
+        {total === null ? (
+          <p className={styles.stateText}>{failed ? 'The reviews could not be loaded. Try again later.' : 'Loading reviews…'}</p>
+        ) : reviews.length === 0 ? (
+          <div className={cn(styles.noReviews, styles.allEmpty)}>
+            <span className={styles.noReviewsTitle}>
+              {hasActiveFilters ? 'No reviews match the selected filters' : 'No reviews yet'}
+            </span>
+            {hasActiveFilters && (
+              <button type="button" className={styles.ghostBtn} onClick={resetFilters}>Clear filters</button>
+            )}
+          </div>
+        ) : (
+          <div className={styles.allGrid}>
+            {reviews.map((review) => (
+              <PublicReviewCard key={review.id} review={review} companyName={company.name} />
+            ))}
+          </div>
+        )}
+
+        {totalPages > 1 && (
+          <div className={styles.pager}>
+            <button type="button" className={styles.ghostBtn} disabled={page === 1} onClick={() => goToPage(page - 1)}>
+              Previous
+            </button>
+            <span className={styles.pagerText}>Page {page} of {totalPages}</span>
+            <button type="button" className={styles.ghostBtn} disabled={page === totalPages} onClick={() => goToPage(page + 1)}>
+              Next
+            </button>
+          </div>
+        )}
       </main>
     </div>
   );

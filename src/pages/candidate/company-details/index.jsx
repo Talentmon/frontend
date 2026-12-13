@@ -6,6 +6,7 @@ import { getCompanyById, getCompanyReviews, companyToDetails, reviewToFrontend }
 import PublicReviewCard from './PublicReviewCard';
 import CompanyHeader from './components/CompanyHeader';
 import CategoryTiles from './components/CategoryTiles';
+import RingStat, { recommendSub, salarySub, wageTone } from './components/RingStat';
 import PageState from './components/PageState';
 import useAboutLayout from './components/useAboutLayout';
 import { plural } from './utils';
@@ -31,28 +32,6 @@ import styles from './styles/companyDetails.module.scss';
 // design, in the app's fonts. The whole About tab fits a 1080p laptop screen
 // without a scroll (browser, taskbar and the app bar taken off).
 
-// Same thresholds as the company list: red at 60% and below, gold under 85%.
-const wageTone = (pct) => (pct == null ? 'none' : pct <= 60 ? 'red' : pct < 85 ? 'gold' : 'green');
-
-const RING_R = 23;
-const RING_C = 2 * Math.PI * RING_R;
-
-/** "3 of 4 candidates" under Recommend; nothing while an older backend sends no counts. */
-const recommendSub = (c) => {
-  if (c.recommendRate == null) return 'No answers yet';
-  if (c.recommendCount == null || c.recommendAnswered == null) return '';
-  return `${c.recommendCount} of ${plural(c.recommendAnswered, 'candidate', 'candidates')}`;
-};
-
-/** "3 of 4 reviews" under Salary minimum honored. */
-const salarySub = (c) => {
-  if (c.minWageRate == null) return 'No reviews yet';
-  if (c.minWageCount == null) return '';
-  return `${c.minWageCount} of ${plural(c.totalReviews, 'review', 'reviews')}`;
-};
-
-const percent = (pct) => (pct == null ? '—' : `${pct}%`);
-
 // ===== Numbers band (under the header, on both tabs) =====
 
 const Stat = ({ icon, value, label }) => (
@@ -61,32 +40,6 @@ const Stat = ({ icon, value, label }) => (
     <div className={styles.statText}>
       <span className={styles.statValue}>{value}</span>
       <span className={styles.statLabel}>{label}</span>
-    </div>
-  </div>
-);
-
-const RingStat = ({ pct, tone, icon, label, sub }) => (
-  <div className={cn(styles.ringStat, styles[tone])}>
-    <span className={styles.ring} aria-hidden="true">
-      <svg width="58" height="58" viewBox="0 0 58 58">
-        <circle cx="29" cy="29" r={RING_R} className={styles.ringTrack} />
-        {pct > 0 && (
-          <circle
-            cx="29"
-            cy="29"
-            r={RING_R}
-            className={styles.ringBar}
-            strokeDasharray={`${(pct / 100) * RING_C} ${RING_C}`}
-            transform="rotate(-90 29 29)"
-          />
-        )}
-      </svg>
-      <span className={styles.ringIcon}>{icon}</span>
-    </span>
-    <div className={styles.statText}>
-      <span className={styles.ringValue}>{percent(pct)}</span>
-      <span className={styles.ringLabel}>{label}</span>
-      {sub && <span className={styles.ringSub}>{sub}</span>}
     </div>
   </div>
 );

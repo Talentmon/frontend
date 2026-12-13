@@ -3,7 +3,8 @@ import { plural } from '../utils';
 import styles from '../styles/companyDetails.module.scss';
 
 // A percentage as a ring with an icon in it, the number, the label and a
-// small line under it: Recommend and Salary minimum honored.
+// small line under it: Recommend and Salary minimum honored, in the profile's
+// numbers band (sizes scale with it) and on "See all reviews" (fixed sizes).
 
 const RING_R = 23;
 const RING_C = 2 * Math.PI * RING_R;

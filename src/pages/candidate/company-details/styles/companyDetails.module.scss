@@ -1,0 +1,1792 @@
+// The company page (candidate side) and its "See all reviews" page, per the
+// 2026-12-13 "CandCompanyAbout" design, in the app's fonts (Inter + JetBrains
+// Mono for the small labels).
+
+$ink: #0b1a2c;
+$text: #3d4652;
+$body: #2b3541;
+$slate: #5b6573;
+$slate-2: #6b7482;
+$muted: #8693a0;
+$faint: #a3adb8;
+$line: #e4e7ea;
+$line-2: #dde1e6;
+$line-3: #eef0f3;
+$hover-line: #c5ccd6;
+$paper: #eef0f3;
+$soft: #f6f7f9;
+$soft-2: #f8f9fa;
+$soft-3: #f1f3f6;
+$foot: #fbfbfc;
+$white: #ffffff;
+$gold: #f0ae2e;
+$gold-focus: #e6a93c;
+$gold-text: #9a6410;
+$gold-tint: #fdf3e1;
+$gold-tint-bd: #f3e1b8;
+$gold-box: linear-gradient(160deg, #fffbf2 0%, #fdf3e1 100%);
+$gold-note: #7a6a4f;
+$green: #1c6b45;
+$green-mark: #2e9e63;
+$green-tint: #f1faf5;
+$green-tint-bd: #cdebdc;
+$red: #b42318;
+$red-mark: #d14343;
+$red-tint: #fdf4f3;
+$red-tint-bd: #f6dcda;
+$card-shadow: 0 1px 2px rgba(11, 26, 44, 0.04);
+$mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+$phone: 680px;
+
+@mixin focus-ring {
+  &:focus-visible {
+    outline: 2px solid $gold-focus;
+    outline-offset: 2px;
+  }
+}
+
+// ===== Page shell =====
+.page {
+  background: $paper;
+  min-height: 100%; // fills the scroll area under the candidate bar (AppLayout)
+  color: $ink;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+.main {
+  box-sizing: content-box;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 36px 40px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.back {
+  align-self: flex-start;
+  height: 34px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px 0 10px;
+  border-radius: 999px;
+  background: $white;
+  border: 1px solid $line;
+  color: $text;
+  font-size: 13.5px;
+  line-height: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.15s ease, color 0.15s ease;
+
+  svg {
+    color: $slate-2;
+  }
+
+  &:hover {
+    border-color: $hover-line;
+    color: $ink;
+  }
+
+  @include focus-ring;
+}
+
+.card {
+  background: $white;
+  border: 1px solid $line;
+  border-radius: 26px;
+  box-shadow:
+    $card-shadow,
+    0 24px 48px -36px rgba(11, 26, 44, 0.35);
+  overflow: hidden;
+}
+
+.top {
+  padding: 30px 34px 0;
+}
+
+.body {
+  padding: 28px 34px 30px;
+}
+
+// Deliberately quiet: there for whoever looks.
+.since {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  padding: 14px 34px;
+  border-top: 1px solid $line-3;
+  background: $foot;
+  font-size: 12.5px;
+  line-height: 16px;
+  color: $muted;
+
+  svg {
+    color: $faint;
+  }
+}
+
+// ===== Header =====
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-width: 0;
+}
+
+.logo {
+  flex: none;
+  width: 80px;
+  height: 80px;
+  border-radius: 24px;
+  color: $white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  line-height: 1;
+  font-weight: 800;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+    0 14px 26px -14px rgba(11, 26, 44, 0.45);
+  user-select: none;
+}
+
+.nameBox {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.nameRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-width: 0;
+}
+
+.name {
+  margin: 0;
+  min-width: 0;
+  font-size: 30px;
+  line-height: 36px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: $ink;
+  overflow-wrap: anywhere;
+}
+
+.chip {
+  flex: none;
+  height: 26px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px 0 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.hiring {
+  background: $green-tint;
+  border: 1px solid $green-tint-bd;
+  color: $green;
+}
+
+.hiringDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: $green-mark;
+  box-shadow: 0 0 0 3px rgba(46, 158, 99, 0.16);
+}
+
+// The candidate's own employer, the one company that can't see them.
+.mine {
+  background: $ink;
+  border: 1px solid $ink;
+  color: $white;
+
+  svg {
+    color: #8fd3ae;
+  }
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-size: 14px;
+  line-height: 18px;
+  color: $slate;
+}
+
+.metaGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.metaDot {
+  flex: none;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: $hover-line;
+}
+
+.metaItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+
+  svg {
+    color: $muted;
+  }
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.pill {
+  height: 28px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 11px 0 9px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 12.5px;
+  line-height: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pillGold {
+  background: $gold-tint;
+  border-color: $gold-tint-bd;
+  color: $gold-text;
+}
+
+.pillBlue {
+  background: #eef4fa;
+  border-color: #d3e1ee;
+  color: #2f5878;
+
+  svg {
+    color: #3b6688;
+  }
+}
+
+.ratingBox {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 20px 14px 18px;
+  border-radius: 18px;
+  background: $gold-box;
+  border: 1px solid $gold-tint-bd;
+}
+
+.ratingNum {
+  font-size: 36px;
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: $ink;
+}
+
+.ratingSide {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ratingText {
+  font-size: 12.5px;
+  line-height: 16px;
+  color: $gold-note;
+  white-space: nowrap;
+
+  strong {
+    font-weight: 700;
+    color: $ink;
+  }
+}
+
+// ===== Tabs =====
+.tabs {
+  display: flex;
+  gap: 28px;
+  margin-top: 26px;
+  border-bottom: 1px solid $line;
+}
+
+.tab {
+  position: relative;
+  height: 46px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 -1px;
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: $slate-2;
+  font: inherit;
+  font-size: 14.5px;
+  line-height: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 0.15s ease;
+
+  &:hover {
+    color: $ink;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $gold-focus;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+.tabCount {
+  height: 20px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: $paper;
+  color: $slate;
+  font-size: 11.5px;
+  line-height: 14px;
+  font-weight: 700;
+}
+
+// The open tab: never a hover.
+.tabOn {
+  color: $ink;
+  border-bottom-color: $gold;
+  cursor: default;
+
+  .tabCount {
+    background: $gold-tint;
+    color: $gold-text;
+  }
+}
+
+// ===== Shared bits =====
+.eyebrow {
+  margin: 0;
+  font-family: $mono;
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: $muted;
+}
+
+.eyebrowGold {
+  color: $gold-text;
+}
+
+.h2 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: $ink;
+}
+
+.ghostBtn {
+  height: 38px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px 0 16px;
+  border: 1px solid $line-2;
+  border-radius: 12px;
+  background: $white;
+  color: $ink;
+  font: inherit;
+  font-size: 13.5px;
+  line-height: 16px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+
+  svg {
+    color: $gold-text;
+  }
+
+  &:hover:not(:disabled) {
+    background: $soft;
+    border-color: $hover-line;
+  }
+
+  &:disabled {
+    color: $muted;
+    cursor: not-allowed;
+  }
+
+  @include focus-ring;
+}
+
+// The value tones of the rings and the Reputation rows: gold (Recommend, and
+// the salary between 60 and 85%), green, red, nothing yet, or plain ink.
+.gold {
+  --tone-track: #f6ead0;
+  --tone-bar: #{$gold};
+  --tone-text: #{$gold-text};
+}
+
+.green {
+  --tone-track: #dcefe4;
+  --tone-bar: #{$green-mark};
+  --tone-text: #{$green};
+}
+
+.red {
+  --tone-track: #f6dcda;
+  --tone-bar: #{$red-mark};
+  --tone-text: #{$red};
+}
+
+.none {
+  --tone-track: #{$line-3};
+  --tone-bar: transparent;
+  --tone-text: #{$muted};
+  --tone-icon: #{$muted};
+}
+
+.ink {
+  --tone-text: #{$ink};
+  --tone-icon: #{$slate-2};
+}
+
+// ===== About =====
+.about {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px 32px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, $white 0%, $foot 100%);
+  border: 1px solid $line;
+  box-shadow: $card-shadow;
+}
+
+.stat {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.statIcon {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  box-sizing: border-box;
+  border-radius: 13px;
+  background: $soft-3;
+  border: 1px solid $line;
+  color: $slate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.statText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.statValue {
+  font-size: 22px;
+  line-height: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: $ink;
+  white-space: nowrap;
+}
+
+.statLabel {
+  font-size: 12.5px;
+  line-height: 16px;
+  color: $slate-2;
+}
+
+.statsDivider {
+  flex: none;
+  align-self: stretch;
+  width: 1px;
+  background: $line;
+}
+
+.ringStat {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.ring {
+  position: relative;
+  flex: none;
+  width: 58px;
+  height: 58px;
+  display: block;
+
+  svg {
+    display: block;
+  }
+}
+
+.ringTrack {
+  fill: none;
+  stroke: var(--tone-track);
+  stroke-width: 6;
+}
+
+.ringBar {
+  fill: none;
+  stroke: var(--tone-bar);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.ringIcon {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--tone-text);
+}
+
+.ringValue {
+  font-size: 24px;
+  line-height: 28px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--tone-text);
+}
+
+.ringLabel {
+  font-size: 13px;
+  line-height: 17px;
+  font-weight: 600;
+  color: $text;
+  white-space: nowrap;
+}
+
+.ringSub {
+  font-size: 12px;
+  line-height: 15px;
+  color: $muted;
+  white-space: nowrap;
+}
+
+.aboutGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 22px;
+  align-items: stretch;
+}
+
+.aboutGridSolo {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.overview {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px 28px 26px;
+  border-radius: 20px;
+  background: $white;
+  border: 1px solid $line;
+  overflow: hidden;
+}
+
+.quote {
+  position: absolute;
+  right: 22px;
+  top: 6px;
+  font-family: Georgia, serif;
+  font-size: 120px;
+  line-height: 1;
+  color: $gold-tint;
+  pointer-events: none;
+  user-select: none;
+}
+
+.overviewHead {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.overviewIcon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  background: $gold-tint;
+  border: 1px solid $gold-tint-bd;
+  color: $gold-text;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.overviewTitles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.aboutText {
+  position: relative;
+  margin: 0;
+  max-width: 620px;
+  font-size: 17px;
+  line-height: 28px;
+  color: $body;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.aboutEmpty {
+  font-size: 15px;
+  color: $muted;
+}
+
+.benefits {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border-radius: 20px;
+  background: #f4faf6;
+  border: 1px solid #ddefe4;
+}
+
+.benefitsTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: $green;
+}
+
+.benefitsCount {
+  height: 20px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: $white;
+  border: 1px solid $green-tint-bd;
+  color: $green;
+  letter-spacing: 0;
+}
+
+.benefitList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.benefit {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 13px;
+  background: $white;
+  border: 1px solid $line;
+  font-size: 14.5px;
+  line-height: 18px;
+  font-weight: 600;
+  color: $ink;
+}
+
+.benefitCheck {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  box-sizing: border-box;
+  border-radius: 9px;
+  background: $green-tint;
+  border: 1px solid $green-tint-bd;
+  color: $green-mark;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.contact {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 24px;
+  border-radius: 20px;
+  background: $soft-2;
+  border: 1px solid $line-3;
+}
+
+.contactGrid {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.contactItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.contactIcon {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  box-sizing: border-box;
+  border-radius: 11px;
+  background: $white;
+  border: 1px solid $line;
+  color: $gold-text;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.contactText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 18px;
+}
+
+.contactLabel {
+  font-size: 11.5px;
+  line-height: 14px;
+  color: $muted;
+}
+
+// A long address or email ends in "…" (the whole of it in the tooltip).
+.contactValue {
+  font-weight: 600;
+  color: $ink;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.contactLink {
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+    text-decoration-color: $gold-focus;
+    text-underline-offset: 3px;
+  }
+
+  @include focus-ring;
+}
+
+.legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px dashed $line-2;
+}
+
+.legalAlone {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.legalChip {
+  height: 34px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: $white;
+  border: 1px solid $line;
+  font-size: 12.5px;
+  line-height: 16px;
+  color: $muted;
+
+  svg {
+    color: $gold-text;
+  }
+
+  strong {
+    font-family: $mono;
+    font-size: 13px;
+    font-weight: 600;
+    color: $ink;
+  }
+}
+
+// ===== Reputation =====
+.rep {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.repOverview {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr) 300px;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 20px;
+  background: $soft-2;
+  border: 1px solid $line-3;
+}
+
+.avgBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 20px 16px;
+  border-radius: 14px;
+  background: $gold-box;
+  border: 1px solid $gold-tint-bd;
+  text-align: center;
+}
+
+.avgNum {
+  font-size: 52px;
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: $ink;
+}
+
+.avgText {
+  font-size: 12.5px;
+  line-height: 16px;
+  color: $gold-note;
+
+  strong {
+    font-weight: 700;
+    color: $ink;
+  }
+}
+
+.catBox {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  padding: 18px 22px;
+  border-radius: 14px;
+  background: $white;
+  border: 1px solid $line;
+}
+
+.catRow {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr) 34px;
+  align-items: center;
+  gap: 14px;
+}
+
+.catLabel {
+  font-size: 13.5px;
+  line-height: 18px;
+  font-weight: 600;
+  color: $text;
+  white-space: nowrap;
+}
+
+// How many reviews rated the (optional) benefits.
+.catCount {
+  font-weight: 500;
+  color: $muted;
+}
+
+.catBar {
+  display: block;
+  height: 8px;
+  border-radius: 999px;
+  background: $line-3;
+  overflow: hidden;
+
+  > span {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #f5c76a, $gold);
+  }
+}
+
+.catNum {
+  font-size: 14.5px;
+  line-height: 18px;
+  font-weight: 800;
+  color: $ink;
+  text-align: right;
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+}
+
+.fact {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: $white;
+  border: 1px solid $line;
+}
+
+.factIcon {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  box-sizing: border-box;
+  border-radius: 10px;
+  background: $soft-2;
+  border: 1px solid $line-3;
+  color: var(--tone-icon, #{$gold-text});
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.factText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.factLabel {
+  font-size: 13px;
+  line-height: 17px;
+  font-weight: 600;
+  color: $text;
+}
+
+.factSub {
+  font-size: 11.5px;
+  line-height: 14px;
+  color: $muted;
+}
+
+.factValue {
+  flex: none;
+  font-size: 19px;
+  line-height: 22px;
+  font-weight: 800;
+  color: var(--tone-text);
+}
+
+.latest {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.latestHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.latestTitle {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: $ink;
+}
+
+.latestCount {
+  height: 24px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: $white;
+  border: 1px solid $line;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: $slate;
+}
+
+.noReviews {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 36px 24px;
+  border-radius: 18px;
+  background: $soft-2;
+  border: 1px dashed $line-2;
+  text-align: center;
+
+  .ghostBtn {
+    margin-top: 6px;
+  }
+}
+
+.noReviewsTitle {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 700;
+  color: $ink;
+}
+
+.noReviewsText {
+  font-size: 13.5px;
+  line-height: 18px;
+  color: $slate;
+}
+
+.reviewGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+// ===== Review card =====
+.rv {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 22px 16px;
+  background: $white;
+  border: 1px solid $line;
+  border-radius: 18px;
+  box-shadow: $card-shadow;
+  transition: box-shadow 0.18s ease, border-color 0.18s ease;
+
+  &:hover {
+    border-color: #d3d9e1;
+    box-shadow:
+      $card-shadow,
+      0 14px 28px -20px rgba(11, 26, 44, 0.35);
+  }
+}
+
+.rvHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.rvWho {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.rvAvatar {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  background: $soft-3;
+  border: 1px solid $line;
+  color: $slate-2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rvWhoText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rvRoleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+}
+
+.rvRole {
+  margin: 0;
+  min-width: 0;
+  font-size: 16px;
+  line-height: 21px;
+  font-weight: 800;
+  color: $ink;
+  overflow-wrap: anywhere;
+}
+
+// The company hired the one who wrote it.
+.rvHired {
+  flex: none;
+  height: 20px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: $green-tint;
+  border: 1px solid $green-tint-bd;
+  color: $green;
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 700;
+}
+
+.rvSub {
+  font-size: 13px;
+  line-height: 17px;
+  color: $slate-2;
+}
+
+.rvScore {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px 6px 12px;
+  border-radius: 12px;
+  background: $gold-tint;
+  border: 1px solid $gold-tint-bd;
+
+  [role="img"] {
+    gap: 2px;
+  }
+}
+
+.rvScoreNum {
+  font-size: 18px;
+  line-height: 22px;
+  font-weight: 800;
+  color: $ink;
+}
+
+.rvCats {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+  padding: 10px 4px;
+  border-radius: 12px;
+  background: $soft-2;
+  border: 1px solid $line-3;
+
+  [role="img"] {
+    gap: 2px;
+  }
+}
+
+.rvCat {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 6px;
+
+  & + & {
+    border-left: 1px dashed $line-2;
+  }
+}
+
+.rvCatLabel {
+  max-width: 100%;
+  font-size: 11.5px;
+  line-height: 14px;
+  color: $slate-2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rvText {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 23px;
+  color: $body;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.rvRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 12px;
+}
+
+.rvWage {
+  height: 34px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 13px 0 10px;
+  border-radius: 10px;
+  background: $green-tint;
+  border: 1px solid $green-tint-bd;
+  color: $green;
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.rvWageBad {
+  background: $red-tint;
+  border-color: $red-tint-bd;
+  color: $red;
+}
+
+.rvToggle {
+  flex: none;
+  height: 34px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 11px 0 10px;
+  border: 1px solid $line-2;
+  border-radius: 10px;
+  background: $white;
+  color: $text;
+  font: inherit;
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+
+  &:hover {
+    background: $soft;
+    border-color: $hover-line;
+    color: $ink;
+  }
+
+  @include focus-ring;
+}
+
+.rvToggleCount {
+  min-width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: $soft-3;
+  color: $text;
+  font-size: 11px;
+  line-height: 12px;
+  font-weight: 700;
+}
+
+.rvChevron {
+  display: inline-flex;
+  color: $muted;
+  transition: transform 0.2s ease;
+}
+
+.rvChevronOpen {
+  transform: rotate(180deg);
+}
+
+.rvThread {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rvReply {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px 14px;
+  border-radius: 13px;
+  background: $soft;
+  border: 1px solid $line-3;
+}
+
+// The candidate's answer to the company's reply.
+.rvAnswer {
+  margin-left: 28px;
+  background: #fffbf3;
+  border-color: #f3e6c8;
+
+  .rvReplyWho svg {
+    color: $gold-text;
+  }
+}
+
+.rvReplyHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.rvReplyWho {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 700;
+  color: $ink;
+
+  svg {
+    color: $slate;
+  }
+}
+
+.rvReplyDate {
+  flex: none;
+  font-size: 12px;
+  line-height: 16px;
+  color: $muted;
+}
+
+.rvReplyText {
+  margin: 0;
+  font-size: 14px;
+  line-height: 21px;
+  color: $text;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.rvFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid $line-3;
+}
+
+.rvDate {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: $mono;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: $muted;
+  white-space: nowrap;
+
+  svg {
+    color: $faint;
+  }
+}
+
+.rvRec {
+  height: 28px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 11px 0 9px;
+  border-radius: 999px;
+  background: $green-tint;
+  border: 1px solid $green-tint-bd;
+  color: $green;
+  font-size: 12.5px;
+  line-height: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+
+  svg {
+    color: $green-mark;
+  }
+}
+
+.rvRecNo {
+  background: $red-tint;
+  border-color: $red-tint-bd;
+  color: $red;
+
+  svg {
+    color: $red-mark;
+  }
+}
+
+// ===== See all reviews =====
+.allReviews {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 16px;
+  background: $soft-2;
+  border: 1px solid $line-3;
+}
+
+// A filter: the shared Select in the page's button look; hover, focus and
+// the open list keep the app's gold ring.
+.filter {
+  width: 220px;
+
+  :global(.ui-select__trigger) {
+    height: 40px;
+    gap: 8px;
+    padding: 0 12px 0 14px;
+    border: 1px solid $line-2;
+    border-radius: 12px;
+    background: $white;
+    color: $ink;
+    font-size: 13.5px;
+    line-height: 16px;
+    font-weight: 500;
+  }
+
+  :global(.ui-select__chevron) {
+    width: 13px;
+    height: 13px;
+    color: $muted;
+  }
+}
+
+.clearBtn {
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: $gold-text;
+  font: inherit;
+  font-size: 13.5px;
+  line-height: 18px;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  @include focus-ring;
+}
+
+.filterCount {
+  margin-left: auto;
+  padding-right: 4px;
+  font-family: $mono;
+  font-size: 12.5px;
+  line-height: 16px;
+  color: $muted;
+  white-space: nowrap;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 4px;
+}
+
+.pagerText {
+  font-size: 13.5px;
+  line-height: 18px;
+  color: $slate;
+}
+
+// ===== Loading, not found =====
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 40px 0;
+  text-align: center;
+}
+
+.stateText {
+  margin: 0;
+  padding: 40px 0;
+  text-align: center;
+  font-size: 14px;
+  line-height: 20px;
+  color: $slate-2;
+}
+
+.stateTitle {
+  margin: 0;
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 800;
+  color: $ink;
+}
+
+// ===== Narrower windows =====
+@media (prefers-reduced-motion: reduce) {
+  .rv,
+  .rvChevron,
+  .tab,
+  .back,
+  .ghostBtn,
+  .rvToggle {
+    transition: none;
+  }
+}
+
+// The About numbers in two rows: the three counts, a line, the two rings.
+@media (max-width: 1120px) {
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 18px 24px;
+  }
+  .stat {
+    grid-column: span 2;
+  }
+  .ringStat {
+    grid-column: span 3;
+  }
+  .statsDivider {
+    grid-column: 1 / -1;
+    width: auto;
+    height: 1px;
+  }
+}
+
+// Under the page's full width: the three Reputation rows go under the average
+// and the categories, the contacts two a row, the reviews one a row (four
+// categories no longer fit a half-width card).
+@media (max-width: 1100px) {
+  .repOverview {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+  .facts {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .contactGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .reviewGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .aboutGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .head {
+    flex-direction: column;
+    gap: 18px;
+  }
+}
+
+@media (max-width: 760px) {
+  .main {
+    padding: 28px 24px 56px;
+  }
+  .repOverview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: $phone) {
+  .main {
+    padding: 20px 12px 48px;
+  }
+  .card {
+    border-radius: 20px;
+  }
+  .top {
+    padding: 22px 18px 0;
+  }
+  .body {
+    padding: 22px 18px 24px;
+  }
+  .since {
+    padding: 12px 18px;
+  }
+  .identity {
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .logo {
+    width: 60px;
+    height: 60px;
+    border-radius: 18px;
+    font-size: 24px;
+  }
+  .name {
+    font-size: 24px;
+    line-height: 30px;
+  }
+  // The meta wraps here: no dot left at the start of a line.
+  .meta {
+    gap: 6px 14px;
+  }
+  .metaDot {
+    display: none;
+  }
+  .tabs {
+    gap: 20px;
+  }
+  .stats {
+    padding: 18px;
+  }
+  .stat {
+    grid-column: span 3;
+  }
+  .ringStat {
+    grid-column: 1 / -1;
+  }
+  .overview {
+    padding: 20px;
+  }
+  .quote {
+    font-size: 90px;
+  }
+  .aboutText {
+    font-size: 16px;
+    line-height: 26px;
+  }
+  .contact {
+    padding: 18px;
+  }
+  .contactGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .catRow {
+    grid-template-columns: 112px minmax(0, 1fr) 30px;
+    gap: 10px;
+  }
+  .latestHead {
+    flex-wrap: wrap;
+  }
+  .rv {
+    padding: 18px 16px 14px;
+  }
+  .rvHead {
+    flex-wrap: wrap;
+  }
+  // Two categories a row on a phone.
+  .rvCats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 10px;
+  }
+  .rvCat:nth-child(odd) {
+    border-left: 0;
+  }
+  .rvAnswer {
+    margin-left: 14px;
+  }
+  .filter {
+    width: 100%;
+  }
+  .filterCount {
+    margin-left: 0;
+  }
+}

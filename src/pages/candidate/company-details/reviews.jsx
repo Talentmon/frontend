@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { getCompanyById, getCompanyReviews, companyToDetails, reviewToFrontend } from '../companiesApi';
 import Select from 'components/ui/Select';
-import Stars from './Stars';
+import { cn } from 'utils/cn';
+import { getCompanyById, getCompanyReviews, companyToDetails, reviewToFrontend } from '../companiesApi';
 import PublicReviewCard from './PublicReviewCard';
-import './styles.scss';
+import CompanyHeader from './components/CompanyHeader';
+import PageState from './components/PageState';
+import { BackIcon, CalendarIcon } from './components/icons';
+import { plural } from './utils';
+import styles from './styles/companyDetails.module.scss';
 
 const RATING_OPTIONS = [
   { value: '', label: 'Any rating' },
@@ -19,6 +23,8 @@ const WAGE_OPTIONS = [
   { value: 'no', label: 'Salary minimum not honored' },
 ];
 
+// All of a company's reviews, in the company page's card (2026-12-13 design):
+// the same header, then filters, the review cards and the pages.
 const CompanyDetailsReviews = () => {
   const { companyId } = useParams();
   const [company, setCompany] = useState(null);
@@ -94,99 +100,109 @@ const CompanyDetailsReviews = () => {
   const hasActiveFilters = dept || minRating || wage;
 
   if (loading) {
-    return (
-      <div className="cpf-page">
-        <main className="page">
-          <div className="wrap cpf-notfound">
-            <p>Loading…</p>
-          </div>
-        </main>
-      </div>
-    );
+    return <PageState><p className={styles.stateText}>Loading…</p></PageState>;
   }
 
   if (!company) {
     return (
-      <div className="cpf-page">
-        <main className="page">
-          <div className="wrap cpf-notfound">
-            <h2>Company not found</h2>
-            <Link to="/company-list" className="btn-back">Back to company list</Link>
-          </div>
-        </main>
-      </div>
+      <PageState>
+        <h2 className={styles.stateTitle}>Company not found</h2>
+        <Link to="/company-list" className={styles.ghostBtn}>Back to company list</Link>
+      </PageState>
     );
   }
 
   return (
-    <div className="cpf-page">
+    <div className={styles.page}>
       <title>{`Reviews · ${company.name} · Talentmon`}</title>
 
-      <main className="page">
-        <div className="wrap">
-          <Link to={`/company-details/${company.id}`} className="cpf-back">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5m7-7-7 7 7 7" /></svg>
-            Back to company profile
-          </Link>
+      <main className={styles.main}>
+        <Link to={`/company-details/${company.id}`} state={{ tab: 'reputation' }} className={styles.back}>
+          <BackIcon />Back to company profile
+        </Link>
 
-          <article className="card">
-            {/* identity */}
-            <div className="co">
-              <div className="co-logo" style={{ background: company.color }}>{company.initial}</div>
-              <div className="co-main">
-                <h2 className="co-name">{company.name}</h2>
-                <div className="co-meta">All reviews</div>
+        <section className={styles.card}>
+          <div className={styles.top}>
+            <CompanyHeader company={company} />
+            <div className={styles.tabs}>
+              <h2 className={cn(styles.tab, styles.tabOn)}>
+                All reviews<span className={styles.tabCount}>{company.totalReviews}</span>
+              </h2>
+            </div>
+          </div>
+
+          <div className={styles.body}>
+            <div className={styles.allReviews}>
+              <div className={styles.filters}>
+                <Select
+                  className={styles.filter}
+                  value={dept}
+                  onChange={updateFilter(setDept)}
+                  placeholder="All departments"
+                  aria-label="Department"
+                  options={['', ...departments].map((d) => ({ value: d, label: d || 'All departments' }))}
+                />
+                <Select
+                  className={styles.filter}
+                  value={minRating}
+                  onChange={updateFilter(setMinRating)}
+                  placeholder="Any rating"
+                  aria-label="Rating"
+                  options={RATING_OPTIONS}
+                />
+                <Select
+                  className={styles.filter}
+                  value={wage}
+                  onChange={updateFilter(setWage)}
+                  placeholder="Any review"
+                  aria-label="Salary minimum"
+                  options={WAGE_OPTIONS}
+                />
+                {hasActiveFilters && (
+                  <button type="button" className={styles.clearBtn} onClick={resetFilters}>Clear filters</button>
+                )}
+                <span className={styles.filterCount}>{reviewsLoading ? '…' : plural(total, 'review', 'reviews')}</span>
               </div>
-              <div className="co-rating">
-                <div className="co-stars">
-                  <Stars rating={company.rating} />
-                  <span className="num">{company.rating.toFixed(1)}</span>
+
+              {reviewsLoading ? (
+                <p className={styles.stateText}>Loading reviews…</p>
+              ) : reviews.length === 0 ? (
+                <div className={styles.noReviews}>
+                  <span className={styles.noReviewsTitle}>
+                    {hasActiveFilters ? 'No reviews match the selected filters' : 'No reviews yet'}
+                  </span>
+                  {hasActiveFilters && (
+                    <button type="button" className={styles.ghostBtn} onClick={resetFilters}>Clear filters</button>
+                  )}
                 </div>
-                <div className="co-reviews">{company.totalReviews} reviews</div>
-              </div>
-            </div>
-
-            {/* filters */}
-            <div className="rev-filters">
-              <Select
-                value={dept}
-                onChange={updateFilter(setDept)}
-                placeholder="All departments"
-                options={['', ...departments].map((d) => ({ value: d, label: d || 'All departments' }))}
-              />
-              <Select value={minRating} onChange={updateFilter(setMinRating)} placeholder="Any rating" options={RATING_OPTIONS} />
-              <Select value={wage} onChange={updateFilter(setWage)} placeholder="Any review" options={WAGE_OPTIONS} />
-              {hasActiveFilters && (
-                <button type="button" className="cpf-seeall" onClick={resetFilters}>Clear filters</button>
+              ) : (
+                <div className={styles.reviewGrid}>
+                  {reviews.map((review) => (
+                    <PublicReviewCard key={review.id} review={review} companyName={company.name} />
+                  ))}
+                </div>
               )}
-              <span className="rev-filter-count">{reviewsLoading ? '…' : `${total} review${total === 1 ? '' : 's'}`}</span>
+
+              {totalPages > 1 && (
+                <div className={styles.pager}>
+                  <button type="button" className={styles.ghostBtn} disabled={page === 1} onClick={() => setPage((p) => p - 1)}>
+                    Previous
+                  </button>
+                  <span className={styles.pagerText}>Page {page} of {totalPages}</span>
+                  <button type="button" className={styles.ghostBtn} disabled={page === totalPages} onClick={() => setPage((p) => p + 1)}>
+                    Next
+                  </button>
+                </div>
+              )}
             </div>
+          </div>
 
-            {reviewsLoading ? (
-              <div className="rev-empty">
-                <p>Loading reviews…</p>
-              </div>
-            ) : reviews.length === 0 ? (
-              <div className="rev-empty">
-                <p>No reviews match the selected filters.</p>
-              </div>
-            ) : (
-              <div className="rev">
-                {reviews.map((review) => (
-                  <PublicReviewCard key={review.id} review={review} companyName={company.name} />
-                ))}
-              </div>
-            )}
-
-            {totalPages > 1 && (
-              <div className="rev-pagination">
-                <button type="button" disabled={page === 1} onClick={() => setPage((p) => p - 1)}>Previous</button>
-                <span>Page {page} of {totalPages}</span>
-                <button type="button" disabled={page === totalPages} onClick={() => setPage((p) => p + 1)}>Next</button>
-              </div>
-            )}
-          </article>
-        </div>
+          {company.memberSince && (
+            <footer className={styles.since}>
+              <CalendarIcon size={13} width={2} />On Talentmon since {company.memberSince}
+            </footer>
+          )}
+        </section>
       </main>
     </div>
   );

@@ -63,13 +63,16 @@ export function companyToListCard(c) {
   };
 }
 
-/** Shape used by the company-details "About"/"Reputation" tabs. `email` here is the public contact email, never the login email (the backend never sends that one down). */
+/**
+ * Shape used by the company-details "About"/"Reputation" tabs. `email` here is the public contact email, never the login email (the backend never sends that one down).
+ * A missing industry, city, size or year is '' (the page leaves it out or shows "—").
+ */
 export function companyToDetails(c) {
   return {
     id: c.id,
     name: c.name,
-    industry: c.industry || '—',
-    location: c.location || '—',
+    industry: c.industry || '',
+    location: c.location || '',
     website: c.website || '',
     email: c.contactEmail || '',
     phone: c.phone || '',
@@ -78,8 +81,8 @@ export function companyToDetails(c) {
     registrationNumber: c.registrationNumber || '',
     workMode: c.workMode ? WORK_MODE_LABELS[c.workMode] || c.workMode : '',
     flexibleHours: !!c.flexibleHours,
-    employeesRange: c.sizeLabel || '—',
-    founded: c.foundedYear || '—',
+    employeesRange: c.sizeLabel || '',
+    founded: c.foundedYear || '',
     about: c.detailedDescription || c.shortDescription || '',
     benefits: c.benefits || [],
     rating: c.rating || 0,
@@ -88,9 +91,13 @@ export function companyToDetails(c) {
     categoryRatings: c.categoryRatings || { process: 0, comms: 0, culture: 0, benefits: null },
     benefitsCount: c.benefitsCount || 0,
     hires: c.hires || 0,
-    // null until an employee review answers it (shown as "—").
+    // null until a review answers it (shown as "—").
     recommendRate: c.recommendRate ?? null,
-    minWageRate: c.minWageRate,
+    minWageRate: c.minWageRate ?? null,
+    // The counts behind the two rates ("3 of 4 candidates", "3 of 4 reviews"); null from an older backend.
+    recommendCount: c.recommendCount ?? null,
+    recommendAnswered: c.recommendAnswered ?? null,
+    minWageCount: c.minWageCount ?? null,
     hiring: c.hiring,
     mine: c.mine,
     // "On Talentmon since October 2026" — a young profile has no review history yet.

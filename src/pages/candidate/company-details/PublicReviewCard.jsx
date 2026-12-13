@@ -1,4 +1,18 @@
-import Stars from './Stars';
+import { useState } from 'react';
+import { cn } from 'utils/cn';
+import RatingStars from '../my-ratings/components/RatingStars';
+import {
+  PersonIcon,
+  BuildingIcon,
+  CalendarIcon,
+  ThumbUpIcon,
+  ThumbDownIcon,
+  CommentIcon,
+  ChevronIcon,
+  HonoredIcon,
+  NotHonoredIcon,
+} from './components/icons';
+import styles from './styles/companyDetails.module.scss';
 
 // The review categories (backend review-rules.ts); benefits are optional and
 // shown only when rated, so a card has 3 or 4 columns.
@@ -12,99 +26,99 @@ export const REVIEW_CATS = [
 /** The categories to show: benefits only when rated (by this review, or by anyone for averages). */
 export const shownCats = (cats) => REVIEW_CATS.filter((c) => !c.optional || cats?.[c.key]);
 
-const ThumbsUpIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 10v12M15 5.88 14 10h6.29a2 2 0 0 1 1.94 2.5l-2.34 9A2 2 0 0 1 18 23H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L13 2a3.13 3.13 0 0 1 3 3.88Z" /></svg>
-);
-
-const ThumbsDownIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 14V2M9 18.12 10 14H3.71a2 2 0 0 1-1.94-2.5l2.34-9A2 2 0 0 1 6 1h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L11 22a3.13 3.13 0 0 1-3-3.88Z" /></svg>
-);
-
-// One review on the public company page (profile and "See all reviews"): who
-// wrote it (a candidate, or one the company hired), the stars they gave, the
+// One review on the public company page (profile and "See all reviews"), per
+// the 2026-12-13 design: who wrote it (anonymous, or one the company hired),
+// the stars they gave, the salary line, and under "Show comments" the
 // company's one reply and the candidate's one answer to it.
-const PublicReviewCard = ({ review, companyName }) => (
-  <div className="rev-card">
-    <div className="rev-top">
-      <div>
-        <div className="rev-role">{review.role || 'Candidate'}</div>
-        <div className="rev-dept">
-          {review.hired && <span className="rev-hired">Hired</span>}
-          {review.dept}
+const PublicReviewCard = ({ review, companyName }) => {
+  const [open, setOpen] = useState(false);
+  const cats = shownCats(review.cats);
+  const comments = (review.reply ? 1 : 0) + (review.rejoinder ? 1 : 0);
+  const sub = [review.dept, 'Anonymous candidate'].filter(Boolean).join(' · ');
+
+  return (
+    <article className={styles.rv}>
+      <header className={styles.rvHead}>
+        <div className={styles.rvWho}>
+          <span className={styles.rvAvatar} aria-hidden="true"><PersonIcon /></span>
+          <div className={styles.rvWhoText}>
+            <div className={styles.rvRoleRow}>
+              <h3 className={styles.rvRole}>{review.role || 'Candidate'}</h3>
+              {review.hired && <span className={styles.rvHired}>Hired</span>}
+            </div>
+            <span className={styles.rvSub}>{sub}</span>
+          </div>
         </div>
-      </div>
-      <div className="rev-overall">
-        <span className="rev-overall-num">{review.rating.toFixed(1)}</span>
-        <span className="rev-stars" aria-label={`${review.rating} out of 5`}>
-          <Stars rating={review.rating} />
-        </span>
-      </div>
-    </div>
-
-    <div className="rev-cats">
-      {shownCats(review.cats).map((cat) => (
-        <div key={cat.key} className="rev-cat">
-          <span className="rev-cat-label">{cat.label}</span>
-          <span className="rev-stars" aria-label={`${cat.label}: ${review.cats[cat.key]} out of 5`}>
-            <Stars rating={review.cats[cat.key] ?? 0} />
-          </span>
+        <div className={styles.rvScore}>
+          <span className={styles.rvScoreNum}>{review.rating.toFixed(1)}</span>
+          <RatingStars value={review.rating} size={13} />
         </div>
-      ))}
-    </div>
+      </header>
 
-    {review.text && <p className="rev-text">{review.text}</p>}
-
-    <div className={`rev-wage ${review.minWageRespected ? 'ok' : 'bad'}`}>
-      {review.minWageRespected ? '✓ Salary minimum from profile: honored' : '✗ Salary minimum from profile: not honored'}
-    </div>
-
-    <div className="rev-foot">
-      <div className="rev-date">
-        {review.date}
-        {review.updated && ` · Updated ${review.updated}`}
+      <div className={styles.rvCats} style={{ '--cols': cats.length }}>
+        {cats.map((cat) => (
+          <div key={cat.key} className={styles.rvCat}>
+            <span className={styles.rvCatLabel}>{cat.label}</span>
+            <RatingStars value={review.cats[cat.key] ?? 0} size={12} />
+          </div>
+        ))}
       </div>
-      {review.recommend === true && (
-        <span className="rev-rec yes"><ThumbsUpIcon />Recommend</span>
-      )}
-      {review.recommend === false && (
-        <span className="rev-rec no"><ThumbsDownIcon />Don&apos;t recommend</span>
-      )}
-    </div>
 
-    {review.reply && (
-      <div className="rev-reply">
-        <div className="rev-reply-head">Reply from {companyName}<span>{review.reply.date}</span></div>
-        <p>{review.reply.text}</p>
-      </div>
-    )}
-    {review.rejoinder && (
-      <div className="rev-reply own">
-        <div className="rev-reply-head">The candidate’s answer<span>{review.rejoinder.date}</span></div>
-        <p>{review.rejoinder.text}</p>
-      </div>
-    )}
-  </div>
-);
+      {review.text && <p className={styles.rvText}>{review.text}</p>}
 
-/**
- * The company's average per category (3 columns, 4 once anyone rated
- * benefits), in the same grey strip as a review card's categories.
- */
-export const CategoryAverages = ({ ratings, benefitsCount }) => (
-  <div className="rev-cats rev-cats-avg">
-    {shownCats(ratings).map((cat) => (
-      <div key={cat.key} className="rev-cat">
-        <span className="rev-cat-label">
-          {cat.label}
-          {cat.optional && benefitsCount ? ` (${benefitsCount})` : ''}
+      <div className={styles.rvRow}>
+        <span className={cn(styles.rvWage, !review.minWageRespected && styles.rvWageBad)}>
+          {review.minWageRespected ? <HonoredIcon /> : <NotHonoredIcon />}
+          {review.minWageRespected ? 'Salary minimum honored' : 'Salary minimum not honored'}
         </span>
-        <span className="rev-cat-num">{(ratings[cat.key] ?? 0).toFixed(1)}</span>
-        <span className="rev-stars" aria-label={`${cat.label}: ${ratings[cat.key]} out of 5`}>
-          <Stars rating={ratings[cat.key] ?? 0} />
-        </span>
+        {comments > 0 && (
+          <button type="button" className={styles.rvToggle} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+            <CommentIcon />
+            {open ? 'Hide comments' : 'Show comments'}
+            <span className={styles.rvToggleCount}>{comments}</span>
+            <span className={cn(styles.rvChevron, open && styles.rvChevronOpen)}><ChevronIcon /></span>
+          </button>
+        )}
       </div>
-    ))}
-  </div>
-);
+
+      {open && (
+        <div className={styles.rvThread}>
+          {review.reply && (
+            <div className={styles.rvReply}>
+              <div className={styles.rvReplyHead}>
+                <span className={styles.rvReplyWho}><BuildingIcon size={14} width={2} />Reply from {companyName}</span>
+                <span className={styles.rvReplyDate}>{review.reply.date}</span>
+              </div>
+              <p className={styles.rvReplyText}>{review.reply.text}</p>
+            </div>
+          )}
+          {review.rejoinder && (
+            <div className={cn(styles.rvReply, styles.rvAnswer)}>
+              <div className={styles.rvReplyHead}>
+                <span className={styles.rvReplyWho}><PersonIcon size={14} width={2} />Candidate’s answer</span>
+                <span className={styles.rvReplyDate}>{review.rejoinder.date}</span>
+              </div>
+              <p className={styles.rvReplyText}>{review.rejoinder.text}</p>
+            </div>
+          )}
+        </div>
+      )}
+
+      <footer className={styles.rvFoot}>
+        <span className={styles.rvDate}>
+          <CalendarIcon size={13} width={2} />
+          {review.date}
+          {review.updated && ` · Updated ${review.updated}`}
+        </span>
+        {review.recommend === true && (
+          <span className={styles.rvRec}><ThumbUpIcon size={13} />Recommend</span>
+        )}
+        {review.recommend === false && (
+          <span className={cn(styles.rvRec, styles.rvRecNo)}><ThumbDownIcon />Don’t recommend</span>
+        )}
+      </footer>
+    </article>
+  );
+};
 
 export default PublicReviewCard;

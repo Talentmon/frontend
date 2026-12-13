@@ -100,8 +100,8 @@ export function companyToDetails(c) {
     minWageCount: c.minWageCount ?? null,
     hiring: c.hiring,
     mine: c.mine,
-    // "On Talentmon since October 2026" — a young profile has no review history yet.
-    memberSince: c.createdAt ? new Date(c.createdAt).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) : '',
+    // "On Talentmon since Oct 2026" — a young profile has no review history yet.
+    memberSince: c.createdAt ? new Date(c.createdAt).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }) : '',
     ...companyVisual(c.id, c.name),
   };
 }

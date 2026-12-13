@@ -108,24 +108,6 @@ $phone: 680px;
   padding: 22px 32px 24px;
 }
 
-// Deliberately quiet: there for whoever looks.
-.since {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 7px;
-  padding: 12px 32px;
-  border-top: 1px solid $line-3;
-  background: $foot;
-  font-size: 12.5px;
-  line-height: 16px;
-  color: $muted;
-
-  svg {
-    color: $faint;
-  }
-}
-
 // ===== Header =====
 .head {
   display: flex;
@@ -688,6 +670,7 @@ $phone: 680px;
 
 .overview {
   position: relative;
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -698,10 +681,11 @@ $phone: 680px;
   overflow: hidden;
 }
 
+// Bottom right: the top right holds "On Talentmon since".
 .quote {
   position: absolute;
   right: 24px;
-  top: 4px;
+  bottom: -38px;
   font-family: Georgia, serif;
   font-size: 120px;
   line-height: 1;
@@ -713,6 +697,7 @@ $phone: 680px;
 .overviewHead {
   position: relative;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
 }
@@ -735,6 +720,40 @@ $phone: 680px;
   display: flex;
   flex-direction: column;
   gap: 2px;
+}
+
+// Deliberately quiet: there for whoever looks. Level with the eyebrow.
+.since {
+  align-self: flex-start;
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 1px;
+  font-size: 13px;
+  line-height: 16px;
+  color: $muted;
+  white-space: nowrap;
+
+  svg {
+    flex: none;
+    margin-right: 1px;
+    color: $faint;
+  }
+
+  strong {
+    font-weight: 700;
+    color: $slate;
+  }
+}
+
+// Too narrow for one row (benefits beside it, phones): under the title, left.
+@container (max-width: 480px) {
+  .since {
+    flex-basis: 100%;
+    margin-left: 0;
+    padding-top: 0;
+  }
 }
 
 .aboutText {
@@ -1891,9 +1910,6 @@ $phone: 680px;
   }
   .body {
     padding: 22px 18px 24px;
-  }
-  .since {
-    padding: 12px 18px;
   }
   // The logo and the name side by side, the meta under both at full width
   // (so work mode and hours keep to one line).

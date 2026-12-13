@@ -130,6 +130,11 @@ const AboutTab = ({ company }) => {
               <span className={styles.eyebrow}>Overview</span>
               <h2 className={styles.h2}>About the company</h2>
             </div>
+            {company.memberSince && (
+              <span className={styles.since}>
+                <CalendarIcon size={13} width={2} />On Talentmon since<strong>{company.memberSince}</strong>
+              </span>
+            )}
           </div>
           {company.about ? (
             <p className={styles.aboutText}>{company.about}</p>
@@ -316,12 +321,6 @@ const CompanyDetails = () => {
           <div className={styles.body} id="company-tabpanel" role="tabpanel" aria-labelledby={`company-tab-${tab}`}>
             {tab === 'about' ? <AboutTab company={company} /> : <ReputationTab company={company} reviews={reviews} />}
           </div>
-
-          {company.memberSince && (
-            <footer className={styles.since}>
-              <CalendarIcon size={13} width={2} />On Talentmon since {company.memberSince}
-            </footer>
-          )}
         </section>
       </main>
     </div>

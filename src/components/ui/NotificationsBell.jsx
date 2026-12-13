@@ -283,7 +283,7 @@ const NotificationsBell = ({ looks = {}, actions = {}, emphasis = {}, linkOf = o
                       const time = relativeTime(n?.createdAt);
                       const action = linkOf(n) ? actions[n?.type] || 'Open' : null;
                       return (
-                        <li key={n?.id}>
+                        <li key={n?.id} className={n?.read ? undefined : 'ui-notif__item--unread'}>
                           <button
                             type="button"
                             onClick={() => openNotification(n)}

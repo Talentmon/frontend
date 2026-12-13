@@ -1,6 +1,13 @@
 {
   "compilerOptions": {
-    "baseUrl": "./src"
+    "paths": {
+      "components/*": ["./src/components/*"],
+      "hooks/*": ["./src/hooks/*"],
+      "lib/*": ["./src/lib/*"],
+      "pages/*": ["./src/pages/*"],
+      "styles/*": ["./src/styles/*"],
+      "utils/*": ["./src/utils/*"]
+    }
   },
   "exclude": ["node_modules", "backend", "build", "build-ssr", "tmp"]
 }

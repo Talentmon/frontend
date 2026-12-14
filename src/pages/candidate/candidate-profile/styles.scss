@@ -810,12 +810,14 @@
     gap: 12px;
     padding: 9px 12px;
     background: var(--cp-white);
+    font: inherit; // tabular numbers etc. from the sidebar, as in the design
     text-align: left;
+    border-radius: 0; // the page's :focus-visible would round a focused row
     transition:
       background-color 0.15s ease,
       border-color 0.15s ease;
 
-    & + & {
+    & + .sb-opt {
       border-top: 1px solid #eef0f3;
     }
     &:focus-visible {
@@ -870,7 +872,7 @@
       }
     }
     &.on .sb-radio {
-      border-color: transparent;
+      border-width: 0;
       svg {
         opacity: 1;
       }
@@ -936,7 +938,7 @@
       border-color 0.15s ease,
       box-shadow 0.15s ease;
     &:hover {
-      border-color: var(--cp-gold);
+      border-color: #cdd3d8;
     }
     &:focus-within {
       border-color: var(--cp-gold);
@@ -960,6 +962,10 @@
       line-height: 18px;
       font-weight: 600;
       color: var(--cp-ink);
+      &:focus-visible {
+        outline: none;
+        border-radius: 0;
+      }
     }
   }
   .sb-safe {
@@ -1016,7 +1022,7 @@
     align-items: center;
     gap: 4px;
     padding: 12px 4px;
-    & + & {
+    & + .sb-stat {
       border-left: 1px solid #eef0f3;
     }
     .n {
@@ -1079,7 +1085,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 10px 12px;
+    padding: 9px 12px; // 9, not 10: pays for the lines between the status rows (total height stays 957)
     border-radius: 12px;
     background: #fffbf2;
     border: 1px solid #f3e1b8;

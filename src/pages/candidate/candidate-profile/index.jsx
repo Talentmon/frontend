@@ -113,6 +113,7 @@ const CandidateProfile = () => {
   }, [candidate, user?.email]);
 
   const handleStatusChange = (key) => {
+    if (key === status) return;
     const previous = status;
     setStatus(key);
     updateMyCandidate({ status: statusToBackend(key) }).catch(() => setStatus(previous));
@@ -156,6 +157,8 @@ const CandidateProfile = () => {
     ];
   }, [candidate]);
   const strengthPct = candidate?.profileStrength ?? 0;
+  const strengthLeft = strengthItems.filter((item) => !item.done).length;
+  const strengthComplete = strengthItems.length > 0 && strengthLeft === 0;
 
   return (
     <div className="cp-page">
@@ -677,77 +680,113 @@ const CandidateProfile = () => {
               })}
             </article>
 
-            {/* ===== SIDEBAR ===== */}
+            {/* ===== SIDEBAR (per the 2026-12-14 CandCVSidebar design) ===== */}
             <aside className="side" id="insights">
               {/* STATUS */}
-              <div className="card scard">
-                <h3>Your status</h3>
-                <p className="sub">Control who can find you — and stay invisible to your current employer.</p>
-                <div className="status-opts">
-                  {STATUS_OPTIONS.map((opt) => (
-                    <div
-                      key={opt.key}
-                      className={`sopt ${opt.tone}`}
-                      data-on={status === opt.key ? '1' : '0'}
-                      onClick={() => handleStatusChange(opt.key)}
-                    >
-                      <span className="dot" />
-                      <div>
-                        <div className="st">{opt.title}</div>
-                        <div className="sd">{opt.desc}</div>
-                      </div>
-                      <span className="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2"><path d="M20 6 9 17l-5-5" /></svg></span>
-                    </div>
-                  ))}
+              <section className="sb-card">
+                <div className="sb-head">
+                  <h2>Your status</h2>
+                  <span className="sb-sub">Control who can find you and stay invisible to your current employer.</span>
                 </div>
-                <div className="cur-co">
-                  <label htmlFor="curco">Current employer</label>
-                  <input
-                    id="curco"
-                    type="text"
-                    value={currentEmployer}
-                    onChange={(e) => setCurrentEmployer(e.target.value)}
-                    onBlur={handleCurrentEmployerBlur}
-                  />
-                  <div className="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>Recruiters at {currentEmployer || 'your employer'} will never see your profile while you&apos;re looking.</div>
+                <div className="sb-status" role="radiogroup" aria-label="Your status">
+                  {STATUS_OPTIONS.map((opt) => {
+                    const on = status === opt.key;
+                    return (
+                      <button
+                        key={opt.key}
+                        type="button"
+                        role="radio"
+                        aria-checked={on}
+                        className={`sb-opt ${opt.tone}${on ? ' on' : ''}`}
+                        onClick={() => handleStatusChange(opt.key)}
+                      >
+                        <span className="sb-dot" aria-hidden="true" />
+                        <span className="sb-opt-text">
+                          <span className="sb-opt-title">{opt.title}</span>
+                          <span className="sb-opt-desc">{opt.desc}</span>
+                        </span>
+                        <span className="sb-radio" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.2 4.2L19 7" /></svg>
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
-              </div>
+                <div className="sb-employer">
+                  <span className="sb-label" id="curco-label">Current employer</span>
+                  <label className="sb-field">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16" /><path d="M16 9h2a2 2 0 0 1 2 2v10" /><path d="M8 7h4M8 11h4M8 15h4" /><path d="M2 21h20" /></svg>
+                    <input
+                      id="curco"
+                      type="text"
+                      aria-labelledby="curco-label"
+                      value={currentEmployer}
+                      onChange={(e) => setCurrentEmployer(e.target.value)}
+                      onBlur={handleCurrentEmployerBlur}
+                    />
+                  </label>
+                  <div className="sb-safe">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l7.5 3v5.6c0 4.4-3.1 8.1-7.5 9.4-4.4-1.3-7.5-5-7.5-9.4V6z" /><path d="M9 12.2l2.1 2.1L15.2 10" /></svg>
+                    <span>
+                      {currentEmployer.trim() ? <strong>{currentEmployer.trim()}</strong> : 'Your employer'} will never see your profile while you&rsquo;re looking.
+                    </span>
+                  </div>
+                </div>
+              </section>
 
-              {/* INSIGHTS */}
-              <div className="card scard">
-                <h3>Your reach</h3>
-                <p className="sub">Last 30 days</p>
-                <div className="ins-grid">
-                  <div className="ins"><span className="n">38</span><span className="l">Views</span></div>
-                  <div className="ins"><span className="n">5</span><span className="l">Unlocks</span></div>
-                  <div className="ins"><span className="n">12</span><span className="l">Saved</span></div>
+              {/* REACH */}
+              <section className="sb-card">
+                <div className="sb-row">
+                  <h2>Your reach</h2>
+                  <span className="sb-chip">Last 30 days</span>
                 </div>
-                <div className="ins-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>You won&apos;t see which companies — privacy works both ways.</div>
-              </div>
+                <div className="sb-stats">
+                  <div className="sb-stat"><span className="n">38</span><span className="l">Views</span></div>
+                  <div className="sb-stat"><span className="n">5</span><span className="l">Unlocks</span></div>
+                  <div className="sb-stat"><span className="n">12</span><span className="l">Saved</span></div>
+                </div>
+                <p className="sb-foot">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 3l18 18" /><path d="M10.6 5.6A10 10 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-3 3.8M6.6 6.6A16.5 16.5 0 0 0 2.5 12S6 18.5 12 18.5a9.6 9.6 0 0 0 4.4-1.1" /><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" /></svg>
+                  You won&rsquo;t see which companies. Privacy works both ways.
+                </p>
+              </section>
 
               {/* STRENGTH */}
-              <div className="card scard">
-                <h3>Profile strength</h3>
-                <div className="str-bar"><i style={{ width: `${strengthPct}%` }} /></div>
-                <div className="str-pct">{strengthPct}% complete</div>
-                <div className="str-list">
+              <section className="sb-card">
+                <div className="sb-row">
+                  <h2>Profile strength</h2>
+                  <span className={`sb-pct${strengthComplete ? ' done' : ''}`}>{strengthPct}%</span>
+                </div>
+                <span className="sb-bar" aria-hidden="true"><i style={{ width: `${strengthPct}%` }} /></span>
+                {strengthItems.length > 0 && (
+                  <div className="sb-tip">
+                    <span className="ic" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" /></svg>
+                    </span>
+                    <span className="sb-tip-text">
+                      <b>{strengthComplete ? 'Your profile is complete' : `${strengthLeft} ${strengthLeft === 1 ? 'step' : 'steps'} to 100%`}</b>
+                      <span>Full profiles match more searches.</span>
+                    </span>
+                  </div>
+                )}
+                <ul className="sb-checks">
                   {strengthItems.map((item) => (
-                    <div className={`str-item ${item.done ? 'done' : 'todo'}`} key={item.key}>
-                      <span className="ic">
+                    <li className={item.done ? 'done' : 'todo'} key={item.key}>
+                      <span className="ic" aria-hidden="true">
                         {item.done ? (
-                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M20 6 9 17l-5-5" /></svg>
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.2 4.2L19 7" /></svg>
                         ) : (
-                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M12 5v14M5 12h14" strokeLinecap="round" /></svg>
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
                         )}
                       </span>
                       {item.label}
                       {!item.done && (
                         <a href="/candidate-profile/edit" onClick={(e) => { e.preventDefault(); navigate('/candidate-profile/edit'); }}>Add</a>
                       )}
-                    </div>
+                    </li>
                   ))}
-                </div>
-              </div>
+                </ul>
+              </section>
             </aside>
           </div>
         </div>

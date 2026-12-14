@@ -3118,57 +3118,6 @@ $red-deep: #b53e3e;
   svg { flex: none; color: $slate-2; }
 }
 
-// ===== Textarea with its counter inside =====
-.taWrap {
-  position: relative;
-  border: 1px solid #DDE1E6;
-  border-radius: 12px;
-  background: $white;
-  transition: border-color .15s ease, box-shadow .15s ease;
-
-  &:hover { border-color: #C5CBD3; }
-
-  &:focus-within {
-    border-color: $gold;
-    box-shadow: 0 0 0 3px rgba(230, 169, 60, .18);
-  }
-
-  textarea {
-    display: block;
-    width: 100%;
-    box-sizing: border-box;
-    resize: vertical;
-    min-height: 70px;
-    padding: 12px 14px 28px;
-    border: 0;
-    border-radius: 12px;
-    background: transparent;
-    font-family: inherit;
-    font-size: 14.5px;
-    line-height: 22px;
-    color: $ink;
-    outline: none;
-
-    &::placeholder { color: $slate-2; }
-  }
-}
-
-.taInvalid,
-.taInvalid:hover { border-color: #D14343; }
-.taInvalid:focus-within { border-color: #D14343; box-shadow: 0 0 0 3px rgba(209, 67, 67, .15); }
-
-.taCount {
-  position: absolute;
-  right: 12px;
-  bottom: 8px;
-  font-size: 12px;
-  line-height: 16px;
-  color: $slate-2;
-  pointer-events: none;
-}
-
-.taCountNear { color: #9A6410; }
-
 // ===== Benefit pills under the dropdown (same look as the Bookmarked filter chips) =====
 .benChips {
   display: flex;

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import Icon from 'components/AppIcon';
 import Image from 'components/AppImage';
 import Select from 'components/ui/Select';
+import TextareaField from 'components/ui/TextareaField';
 import { COMPANY_SIZE_OPTIONS, INDUSTRY_OPTIONS, PAYMENT_CURRENCY_OPTIONS, WORK_MODE_OPTIONS, uploadCompanyLogo } from '../companyApi';
 import { currencySymbol, getCurrency } from 'utils/currencyService';
 import SectionHead from './SectionHead';
@@ -30,18 +31,10 @@ const WORK_MODE_CARD = {
   ONSITE: { icon: 'Building2', sub: 'From the office' },
 };
 
-const SHORT_MAX = 200;
-const LONG_MAX = 1000;
+const DESCRIPTION_MAX = 1000;
 
 // A typed "nordlight.com" still opens; anything else gets https:// in front, so it can't run as a script link.
 const toHref = (url) => (/^https?:\/\//i.test(url) ? url : `https://${url}`);
-
-/** "12 / 200", gold near the limit. */
-const Counter = ({ length, max }) => (
-  <span className={`${styles.taCount}${length > max * 0.9 ? ` ${styles.taCountNear}` : ''}`} aria-live="polite">
-    {length} / {max}
-  </span>
-);
 
 // `readOnly`: recruiters see the company profile but only the owner edits it (the backend enforces the same).
 // `onOpenAccount`: switches to the Account settings tab, where the login email is changed.
@@ -115,8 +108,6 @@ const CompanyInformationTab = ({ companyData, onDataChange, onSave, isSaving, fi
   };
 
   const benefits = companyData?.benefits || [];
-  const shortLength = companyData?.shortDescription?.length || 0;
-  const longLength = companyData?.detailedDescription?.length || 0;
   // Payments: the symbol inside the currency field and the three "How you're charged" steps.
   const payCurrency = companyData?.paymentCurrency || '';
   const paySymbol = payCurrency ? currencySymbol(payCurrency) : '¤';
@@ -381,37 +372,17 @@ const CompanyInformationTab = ({ companyData, onDataChange, onSave, isSaving, fi
       <div className={styles.card}>
         <SectionHead icon="FileText" title="Company description" subtitle="Tell candidates who you are." />
 
-        <div {...fieldProps('shortDescription')} style={{ marginBottom: 18 }}>
-          <label className={styles.flabel} htmlFor="coShort">Short description {requiredMark}</label>
-          <div className={errors.shortDescription ? `${styles.taWrap} ${styles.taInvalid}` : styles.taWrap}>
-            <textarea
-              id="coShort"
-              rows={2}
-              maxLength={SHORT_MAX}
-              placeholder="Describe your company in a sentence or two…"
-              value={companyData?.shortDescription}
-              onChange={(e) => handleInputChange('shortDescription', e?.target?.value)}
-              aria-invalid={!!errors.shortDescription}
-            />
-            <Counter length={shortLength} max={SHORT_MAX} />
-          </div>
-          {fieldError('shortDescription')}
-          <Hint>A sentence or two. Candidates see it on your profile until you add a detailed description.</Hint>
-        </div>
-
-        <div className={styles.field}>
-          <label className={styles.flabel} htmlFor="coLong">Detailed description</label>
-          <div className={styles.taWrap}>
-            <textarea
-              id="coLong"
-              rows={5}
-              maxLength={LONG_MAX}
-              placeholder="Your mission, how you work, who you hire…"
-              value={companyData?.detailedDescription}
-              onChange={(e) => handleInputChange('detailedDescription', e?.target?.value)}
-            />
-            <Counter length={longLength} max={LONG_MAX} />
-          </div>
+        <div {...fieldProps('description')}>
+          <label className={styles.flabel} htmlFor="coDescription">Description {requiredMark}</label>
+          <TextareaField
+            id="coDescription"
+            limit={DESCRIPTION_MAX}
+            placeholder="What you build, how you work, who you hire…"
+            value={companyData?.description || ''}
+            onChange={(e) => handleInputChange('description', e?.target?.value)}
+            invalid={!!errors.description}
+          />
+          {fieldError('description')}
           <Hint>Shown on your company profile. Tell candidates what you build, how you work and who you hire.</Hint>
         </div>
       </div>

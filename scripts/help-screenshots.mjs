@@ -431,8 +431,7 @@ const NEW_COMPANY = {
   location: null,
   country: null,
   address: null,
-  shortDescription: null,
-  detailedDescription: null,
+  description: null,
   website: null,
   contactEmail: null,
   phone: null,
@@ -447,7 +446,7 @@ const NEW_COMPANY = {
   salaryViewCurrency: null,
   paymentCurrency: null,
   profileComplete: false,
-  missingFields: ['foundedYear', 'industry', 'size', 'location', 'country', 'address', 'shortDescription', 'salaryViewBasis', 'salaryViewPeriod', 'salaryViewCurrency', 'paymentCurrency'],
+  missingFields: ['foundedYear', 'industry', 'size', 'location', 'country', 'address', 'description', 'salaryViewBasis', 'salaryViewPeriod', 'salaryViewCurrency', 'paymentCurrency'],
 };
 
 const BASE_OVERRIDES = {

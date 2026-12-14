@@ -32,7 +32,7 @@ const toDetails = (companyData, reputationData) => {
     // "1–50 employees" → "1–50", the backend's sizeLabel.
     employeesRange: label(COMPANY_SIZE_OPTIONS, c.size).replace(/\s*employees\s*$/i, ''),
     founded: c.foundedYear || '',
-    about: c.detailedDescription || c.shortDescription || '',
+    about: c.description || '',
     benefits: c.benefits || [],
     rating: r.overallRating || 0,
     totalReviews: r.totalReviews || 0,

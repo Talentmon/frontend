@@ -87,7 +87,7 @@ export function companyToDetails(c) {
     flexibleHours: !!c.flexibleHours,
     employeesRange: c.sizeLabel || '',
     founded: c.foundedYear || '',
-    about: c.detailedDescription || c.shortDescription || '',
+    about: c.description || '',
     benefits: c.benefits || [],
     rating: c.rating || 0,
     totalReviews: c.totalReviews || 0,

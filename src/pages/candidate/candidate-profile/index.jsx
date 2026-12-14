@@ -17,10 +17,39 @@ import { useMyCandidateProfile } from '../../../hooks/useMyCandidateProfile';
 import SearchGateNotice from './SearchGateNotice';
 import './styles.scss';
 
+// Icons per the 2026-12-15 CandCVSidebar2 design: search / inbox / moon.
 const STATUS_OPTIONS = [
-  { key: 'active', tone: 'green', title: 'Actively looking', desc: 'Open to all companies' },
-  { key: 'open', tone: 'amber', title: 'Open to offers', desc: 'Employed, but listening' },
-  { key: 'off', tone: 'grey', title: 'Not interested', desc: 'Hidden from search' },
+  {
+    key: 'active',
+    tone: 'green',
+    title: 'Actively looking',
+    desc: 'Open to all companies',
+    icon: (
+      <>
+        <circle cx="11" cy="11" r="6.5" />
+        <path d="M20 20l-4.2-4.2" />
+      </>
+    ),
+  },
+  {
+    key: 'open',
+    tone: 'amber',
+    title: 'Open to offers',
+    desc: 'Employed, but listening',
+    icon: (
+      <>
+        <path d="M3.5 13.5 6 5.5h12l2.5 8" />
+        <path d="M3.5 13.5V19h17v-5.5h-5a3.5 3.5 0 0 1-7 0z" />
+      </>
+    ),
+  },
+  {
+    key: 'off',
+    tone: 'grey',
+    title: 'Not interested',
+    desc: 'Hidden from search',
+    icon: <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />,
+  },
 ];
 
 // Circumference of the Profile strength ring (r = 25 in its 62 × 62 viewBox).
@@ -703,7 +732,9 @@ const CandidateProfile = () => {
                         className={`sb-opt ${opt.tone}${on ? ' on' : ''}`}
                         onClick={() => handleStatusChange(opt.key)}
                       >
-                        <span className="sb-dot" aria-hidden="true" />
+                        <span className="sb-opt-ic" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{opt.icon}</svg>
+                        </span>
                         <span className="sb-opt-text">
                           <span className="sb-opt-title">{opt.title}</span>
                           <span className="sb-opt-desc">{opt.desc}</span>
@@ -716,7 +747,15 @@ const CandidateProfile = () => {
                   })}
                 </div>
                 <div className="sb-employer">
-                  <span className="sb-label" id="curco-label">Current employer</span>
+                  <div className="sb-emp-head">
+                    <span className="sb-label" id="curco-label">Current employer</span>
+                    {currentEmployer.trim() && (
+                      <span className="sb-hidden">
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l7.5 3v5.6c0 4.4-3.1 8.1-7.5 9.4-4.4-1.3-7.5-5-7.5-9.4V6z" /><path d="M9 12.2l2.1 2.1L15.2 10" /></svg>
+                        Hidden
+                      </span>
+                    )}
+                  </div>
                   <label className="sb-field">
                     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16" /><path d="M16 9h2a2 2 0 0 1 2 2v10" /><path d="M8 7h4M8 11h4M8 15h4" /><path d="M2 21h20" /></svg>
                     <input
@@ -728,12 +767,9 @@ const CandidateProfile = () => {
                       onBlur={handleCurrentEmployerBlur}
                     />
                   </label>
-                  <div className="sb-safe">
-                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l7.5 3v5.6c0 4.4-3.1 8.1-7.5 9.4-4.4-1.3-7.5-5-7.5-9.4V6z" /><path d="M9 12.2l2.1 2.1L15.2 10" /></svg>
-                    <span>
-                      {currentEmployer.trim() ? <strong>{currentEmployer.trim()}</strong> : 'Your employer'} will never see your profile while you&rsquo;re looking.
-                    </span>
-                  </div>
+                  <p className="sb-emp-note">
+                    Recruiters at {currentEmployer.trim() ? <strong>{currentEmployer.trim()}</strong> : 'your employer'} will never see your profile while you&rsquo;re looking.
+                  </p>
                 </div>
               </section>
 

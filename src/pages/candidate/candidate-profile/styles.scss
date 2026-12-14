@@ -795,43 +795,46 @@
     gap: 10px;
   }
 
-  /* status: three options in one framed list */
+  /* status (2026-12-15 CandCVSidebar2 design): three separate rows with an icon tile.
+     Squeezed so the sidebar keeps 957px: rows 8px top/bottom (design 10), 6px apart (8),
+     employer box padding 12 (14). */
   .sb-status {
     display: flex;
     flex-direction: column;
-    border: 1px solid var(--cp-line);
-    border-radius: 14px;
-    overflow: hidden;
+    gap: 6px;
   }
   .sb-opt {
     width: 100%;
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 9px 12px;
-    background: var(--cp-white);
+    padding: 8px 12px 8px 10px;
     font: inherit; // tabular numbers etc. from the sidebar, as in the design
     text-align: left;
-    border-radius: 0; // the page's :focus-visible would round a focused row
+    background: var(--cp-white);
+    border: 1px solid #eef0f3;
+    border-radius: 13px; // also keeps the page's :focus-visible from rounding it to 6px
     transition:
       background-color 0.15s ease,
-      border-color 0.15s ease;
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
 
-    & + .sb-opt {
-      border-top: 1px solid #eef0f3;
-    }
-    &:focus-visible {
-      outline-offset: -2px;
-    }
     &:not(.on):hover {
-      background: #f8f9fa;
+      border-color: #dde1e6;
     }
 
-    .sb-dot {
+    .sb-opt-ic {
       flex: none;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      svg {
+        width: 16px;
+        height: 16px;
+      }
     }
     .sb-opt-text {
       flex: 1;
@@ -862,9 +865,7 @@
       align-items: center;
       justify-content: center;
       color: #fff;
-      transition:
-        background-color 0.15s ease,
-        border-color 0.15s ease;
+      transition: background-color 0.15s ease;
       svg {
         width: 12px;
         height: 12px;
@@ -878,51 +879,80 @@
       }
     }
 
-    &.green .sb-dot {
-      background: #2e9e63;
-      box-shadow: 0 0 0 4px rgba(46, 158, 99, 0.13);
+    &.green .sb-opt-ic {
+      background: #e7f4ec;
+      color: #2e9e63;
     }
-    &.amber .sb-dot {
-      background: #e6a93c;
-      box-shadow: 0 0 0 4px rgba(230, 169, 60, 0.13);
+    &.amber .sb-opt-ic {
+      background: #fdf3e1;
+      color: #9a6410;
     }
-    &.grey .sb-dot {
-      background: #a3adb8;
-      box-shadow: 0 0 0 4px rgba(163, 173, 184, 0.13);
+    &.grey .sb-opt-ic {
+      background: #f1f3f6;
+      color: #5b6573;
     }
     &.green.on {
-      background: #f2faf5;
+      background: #f3faf6;
+      border-color: #9fd4b7;
+      box-shadow: 0 0 0 3px #f3faf6;
       .sb-radio {
         background: #2e9e63;
       }
     }
     &.amber.on {
-      background: #fff8eb;
+      background: #fffaf0;
+      border-color: #ebc983;
+      box-shadow: 0 0 0 3px #fffaf0;
       .sb-radio {
         background: #e6a93c;
       }
     }
     &.grey.on {
-      background: #f6f7f9;
+      background: #f8f9fa;
+      border-color: #c5ccd6;
+      box-shadow: 0 0 0 3px #f8f9fa;
       .sb-radio {
         background: var(--cp-slate-2);
       }
     }
   }
 
-  /* current employer */
+  /* current employer: a grey box with the field and a plain note */
   .sb-employer {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    padding-top: 11px; // 11, not the design's 14: the sidebar keeps its old total height (957px)
-    border-top: 1px dashed #dde1e6;
+    padding: 12px;
+    border-radius: 14px;
+    background: #f8f9fa;
+    border: 1px solid #eef0f3;
+  }
+  .sb-emp-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
   }
   .sb-label {
     font-size: 12.5px;
     line-height: 16px;
     font-weight: 700;
     color: #3d4652;
+  }
+  .sb-hidden {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    line-height: 14px;
+    font-weight: 700;
+    color: #1c6b45;
+    svg {
+      flex: none;
+      width: 13px;
+      height: 13px;
+      color: #2e9e63;
+    }
   }
   .sb-field {
     height: 42px;
@@ -968,30 +998,15 @@
       }
     }
   }
-  .sb-safe {
-    display: flex;
-    align-items: flex-start;
-    gap: 9px;
-    padding: 10px 12px;
-    border-radius: 11px;
-    background: #f1faf5;
-    border: 1px solid #ddefe4;
-    color: #2f5a45;
-    span,
+  .sb-emp-note {
+    font-size: 12px;
+    line-height: 17px;
+    color: #5b6573;
     strong {
       font-size: 12px;
       line-height: 17px;
-    }
-    svg {
-      flex: none;
-      width: 15px;
-      height: 15px;
-      margin-top: 1px;
-      color: #2e9e63;
-    }
-    strong {
       font-weight: 700;
-      color: #1c6b45;
+      color: var(--cp-ink);
     }
   }
 

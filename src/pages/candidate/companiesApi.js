@@ -32,6 +32,10 @@ export function companyVisual(id, name) {
 
 const WORK_MODE_LABELS = { REMOTE: 'Remote', HYBRID: 'Hybrid', ONSITE: 'On-site' };
 
+/** "Oct 2026" for "On Talentmon since"; '' without a date. */
+export const memberSinceLabel = (createdAt) =>
+  createdAt ? new Date(createdAt).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }) : '';
+
 // ---- Browsing (candidate-side, all public endpoints) ----
 export function listCompanies(query) {
   return apiClient.get('/companies', { params: query }).then((r) => r.data);
@@ -101,7 +105,7 @@ export function companyToDetails(c) {
     hiring: c.hiring,
     mine: c.mine,
     // "On Talentmon since Oct 2026" — a young profile has no review history yet.
-    memberSince: c.createdAt ? new Date(c.createdAt).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }) : '',
+    memberSince: memberSinceLabel(c.createdAt),
     ...companyVisual(c.id, c.name),
   };
 }

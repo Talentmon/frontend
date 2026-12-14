@@ -95,7 +95,12 @@ $phone: 680px;
   @include focus-ring;
 }
 
+// Carries the page's text settings itself: the company's "Preview profile"
+// shows it in a modal, outside .page.
 .card {
+  color: $ink;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
   background: $white;
   border: 1px solid $line;
   border-radius: 24px;

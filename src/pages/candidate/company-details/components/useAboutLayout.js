@@ -64,8 +64,11 @@ const useAboutLayout = ({ rootRef, listRef, headRef, titleRef, legalRef, legalMo
   useLayoutEffect(() => {
     const root = rootRef.current;
     if (!root) return undefined;
-    const main = root.closest('main') || root;
-    const scroller = getAppScroller();
+    // In the company's "Preview profile" the modal's body scrolls the card
+    // ([data-scroll-area], its content [data-scroll-page]), not the app.
+    const area = root.closest('[data-scroll-area]');
+    const main = (area ? root.closest('[data-scroll-page]') : root.closest('main')) || root;
+    const scroller = area || getAppScroller();
     let live = true;
 
     const update = () => {

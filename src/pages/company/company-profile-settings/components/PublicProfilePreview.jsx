@@ -1,22 +1,79 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import useDialogFocus from 'hooks/useDialogFocus';
 import Icon from 'components/AppIcon';
-import Image from 'components/AppImage';
-import Stars from '../../../candidate/company-details/Stars';
-import { COMPANY_SIZE_OPTIONS } from '../companyApi';
-import ReviewCard from './ReviewCard';
-import { shownCats } from '../../../candidate/company-details/PublicReviewCard';
+import CompanyProfileCard from '../../../candidate/company-details/components/CompanyProfileCard';
+import { companyVisual, memberSinceLabel } from '../../../candidate/companiesApi';
+import { COMPANY_SIZE_OPTIONS, WORK_MODE_OPTIONS } from '../companyApi';
 import styles from '../styles/company.module.scss';
-import './previewStars.css';
 
-// green on a high percentage, amber in the middle, red at 60% and below
-const wageRateClass = (pct) => (pct <= 60 ? 'red' : pct < 85 ? 'amber' : 'green');
+/**
+ * The form as it is now (saved or not) and the Reputation numbers, in the
+ * shape the candidates' company page uses (companyToDetails), so the preview
+ * is that page's card. Candidates see the initial on a colour, never a logo.
+ */
+const toDetails = (companyData, reputationData) => {
+  const c = companyData || {};
+  const r = reputationData || {};
+  const label = (options, value) => options.find((o) => o.value === value)?.label || '';
+  return {
+    id: c.id,
+    name: c.name || '',
+    industry: c.industry || '',
+    location: c.location || '',
+    website: c.website || '',
+    // The public contact email, never the login one (as on the candidates' page).
+    email: c.contactEmail || '',
+    phone: c.phone || '',
+    address: c.address || '',
+    pib: c.pib || '',
+    registrationNumber: c.registrationNumber || '',
+    workMode: label(WORK_MODE_OPTIONS, c.workMode),
+    flexibleHours: !!c.flexibleHours,
+    // "1–50 employees" → "1–50", the backend's sizeLabel.
+    employeesRange: label(COMPANY_SIZE_OPTIONS, c.size).replace(/\s*employees\s*$/i, ''),
+    founded: c.foundedYear || '',
+    about: c.detailedDescription || c.shortDescription || '',
+    benefits: c.benefits || [],
+    rating: r.overallRating || 0,
+    totalReviews: r.totalReviews || 0,
+    categoryRatings: r.categoryRatings || { process: 0, comms: 0, culture: 0, benefits: null },
+    benefitsCount: r.benefitsCount || 0,
+    hires: r.successfulHires || 0,
+    recommendRate: r.recommendationRate ?? null,
+    minWageRate: r.minWageRate ?? null,
+    recommendCount: r.recommendCount ?? null,
+    recommendAnswered: r.recommendAnswered ?? null,
+    minWageCount: r.minWageCount ?? null,
+    hiring: !!c.activelyHiring,
+    mine: false,
+    memberSince: memberSinceLabel(c.createdAt),
+    ...companyVisual(c.id, c.name),
+  };
+};
 
-const PublicProfilePreview = ({ companyData, reputationData, isVisible, onClose }) => {
+/** One review of the Reputation tab in the candidates' page shape (reviewToFrontend). */
+const toPublicReview = (review) => ({
+  id: review.id,
+  hired: review.hired,
+  role: review.position,
+  dept: review.department,
+  rating: review.rating,
+  cats: review.cats,
+  text: review.comment,
+  minWageRespected: review.minWageRespected,
+  date: review.reviewDate,
+  updated: review.updatedDate,
+  recommend: review.recommend,
+  reply: review.reply,
+  rejoinder: review.rejoinder,
+});
+
+// "Preview profile": the company card exactly as candidates see it on the
+// company page. "See all reviews" opens this page's Reputation tab.
+const PublicProfilePreview = ({ companyData, reputationData, isVisible, onClose, onSeeAllReviews }) => {
   // Focus moves into the preview and stays there (Escape is handled below).
   const dialogRef = useRef(null);
   useDialogFocus(dialogRef, { active: !!isVisible });
-  const [tab, setTab] = useState('about');
 
   useEffect(() => {
     if (!isVisible) return;
@@ -27,14 +84,12 @@ const PublicProfilePreview = ({ companyData, reputationData, isVisible, onClose 
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [isVisible, onClose]);
 
-  useEffect(() => {
-    if (isVisible) setTab('about');
-  }, [isVisible]);
+  // Kept between renders: the About tab lays itself out again when the company changes.
+  const company = useMemo(() => toDetails(companyData, reputationData), [companyData, reputationData]);
+  // The two latest, as on the candidates' page.
+  const reviews = useMemo(() => (reputationData?.reviews || []).slice(0, 2).map(toPublicReview), [reputationData]);
 
   if (!isVisible) return null;
-
-  const location = [companyData?.location, companyData?.country].filter(Boolean).join(', ');
-  const initial = (companyData?.name || 'C').trim().charAt(0).toUpperCase();
 
   return (
     <div
@@ -53,200 +108,15 @@ const PublicProfilePreview = ({ companyData, reputationData, isVisible, onClose 
           </button>
         </div>
 
-        <div className={styles.pmodalBody}>
-          {/* Identity */}
-          <div className={styles.dCo}>
-            <div className={styles.dCoLogo}>
-              {companyData?.logo ? (
-                <Image src={companyData?.logo} alt={companyData?.name} className={styles.dCoLogoImg} />
-              ) : (
-                initial
-              )}
-            </div>
-
-            <div className={styles.dCoMain}>
-              <div className={styles.dCoName}>{companyData?.name || 'Company name'}</div>
-              <div className={styles.dCoMeta}>
-                {[companyData?.industry, location].filter(Boolean).join(' · ') || 'Industry · Location'}
-              </div>
-            </div>
-
-            <div className={styles.dCoRating}>
-              <div className={styles.dCoStars}>
-                <span className="ppStars"><Stars rating={reputationData?.overallRating ?? 0} /></span>
-                <span className={styles.dNum}>{(reputationData?.overallRating ?? 0).toFixed(1)}</span>
-              </div>
-              <div className={styles.dReviewsCount}>{reputationData?.totalReviews ?? 0} reviews</div>
-            </div>
+        {/* The About tab measures this scroll area, not the page's (useAboutLayout). */}
+        <div className={styles.pmodalBody} data-scroll-area>
+          <div className={styles.pmodalPage} data-scroll-page>
+            <CompanyProfileCard
+              company={company}
+              reviews={reviews}
+              seeAll={{ onClick: onSeeAllReviews }}
+            />
           </div>
-
-          {/* Work mode + flexible hours badges */}
-          {(companyData?.workMode || companyData?.flexibleHours) && (
-            <div className={styles.dBadgeRow}>
-              {companyData?.workMode && (
-                <span className={styles.dBadge}>
-                  <Icon name="MapPin" size={13} />
-                  {companyData.workMode}
-                </span>
-              )}
-              {companyData?.flexibleHours && (
-                <span className={`${styles.dBadge} ${styles.dBadgeBlue}`}>
-                  <Icon name="Clock" size={13} />
-                  Flexible working hours
-                </span>
-              )}
-            </div>
-          )}
-
-          {/* Tabs */}
-          <div className={styles.dTabs}>
-            <button type="button" className={tab === 'about' ? styles.on : ''} onClick={() => setTab('about')}>
-              About the company
-            </button>
-            <button type="button" className={tab === 'reputation' ? styles.on : ''} onClick={() => setTab('reputation')}>
-              Reputation
-            </button>
-          </div>
-
-          {tab === 'about' ? (
-            <>
-              {/* Stats */}
-              <div className={`${styles.dStats} ${styles.five}`}>
-                <div className={styles.dStat}>
-                  {/* size is the enum (SMALL/MID/…) — show its range, same as the public company page. */}
-                  <div className={styles.dStatN}>
-                    {(COMPANY_SIZE_OPTIONS.find((o) => o.value === companyData?.size)?.label || '—').replace(/\s*employees\s*$/i, '')}
-                  </div>
-                  <span className={styles.dStatL}>Employees</span>
-                </div>
-                <div className={styles.dStat}>
-                  <div className={styles.dStatN}>{companyData?.foundedYear || '—'}</div>
-                  <span className={styles.dStatL}>Founded</span>
-                </div>
-                <div className={styles.dStat}>
-                  <div className={`${styles.dStatN} ${styles.green}`}>{reputationData?.successfulHires ?? 0}</div>
-                  <span className={styles.dStatL}>Hires</span>
-                </div>
-                <div className={styles.dStat}>
-                  <div className={`${styles.dStatN} ${styles.gold}`}>{reputationData?.recommendationRate == null ? '—' : `${reputationData.recommendationRate}%`}</div>
-                  <span className={styles.dStatL}>Recommends</span>
-                </div>
-                {typeof reputationData?.minWageRate === 'number' && (
-                  <div className={styles.dStat}>
-                    <div className={`${styles.dStatN} ${styles[wageRateClass(reputationData.minWageRate)]}`}>{reputationData.minWageRate}%</div>
-                    <span className={styles.dStatL}>Profile salary</span>
-                  </div>
-                )}
-              </div>
-
-              {/* About */}
-              <div className={styles.dSecTitle}>About the company</div>
-              <p className={styles.dAbout}>
-                {companyData?.detailedDescription || companyData?.shortDescription || 'Detailed company description, mission, vision, and values...'}
-              </p>
-
-              {/* Benefits */}
-              {companyData?.benefits?.length > 0 && (
-                <>
-                  <div className={styles.dSecTitle}>Benefits</div>
-                  <div className={styles.dChips}>
-                    {companyData.benefits.map((benefit) => (
-                      <span key={benefit} className={styles.dChip}>
-                        <Icon name="Check" size={12} style={{ color: '#2f9e69' }} />
-                        {benefit}
-                      </span>
-                    ))}
-                  </div>
-                </>
-              )}
-
-              {/* Contact */}
-              <div className={styles.dContact}>
-                <div className={styles.dContactRow}>
-                  <span className={styles.dContactItem}>
-                    <Icon name="Globe" size={15} />
-                    {companyData?.website || 'www.yoursite.com'}
-                  </span>
-                  <span className={styles.dContactItem}>
-                    <Icon name="Mail" size={15} />
-                    {companyData?.contactEmail || 'contact@yoursite.com'}
-                  </span>
-                  <span className={styles.dContactItem}>
-                    <Icon name="MapPin" size={15} />
-                    {companyData?.address || 'Company address'}
-                  </span>
-                  <span className={styles.dContactItem}>
-                    <Icon name="Phone" size={15} />
-                    {companyData?.phone || 'Company phone'}
-                  </span>
-                </div>
-                {(companyData?.registrationNumber || companyData?.pib) && (
-                  <div className={styles.dContactLegal}>
-                    <Icon name="FileText" size={15} />
-                    <span>
-                      {companyData?.registrationNumber && <>Registration number: <b>{companyData.registrationNumber}</b></>}
-                      {companyData?.registrationNumber && companyData?.pib && ' · '}
-                      {companyData?.pib && <>Tax ID: <b>{companyData.pib}</b></>}
-                    </span>
-                  </div>
-                )}
-              </div>
-            </>
-          ) : (
-            <>
-              {/* Reputation stats */}
-              <div className={`${styles.dStats} ${styles.five}`}>
-                <div className={styles.dStat}>
-                  <div className={`${styles.dStatN} ${styles.gold}`}>{(reputationData?.overallRating ?? 0).toFixed(1)}</div>
-                  <span className={styles.dStatL}>Average rating</span>
-                </div>
-                <div className={styles.dStat}>
-                  <div className={styles.dStatN}>{reputationData?.totalReviews ?? 0}</div>
-                  <span className={styles.dStatL}>Reviews</span>
-                </div>
-                <div className={styles.dStat}>
-                  <div className={`${styles.dStatN} ${styles.green}`}>{reputationData?.successfulHires ?? 0}</div>
-                  <span className={styles.dStatL}>Hires</span>
-                </div>
-                <div className={styles.dStat}>
-                  <div className={`${styles.dStatN} ${styles.gold}`}>{reputationData?.recommendationRate ?? 0}%</div>
-                  <span className={styles.dStatL}>Recommends</span>
-                </div>
-                {typeof reputationData?.minWageRate === 'number' && (
-                  <div className={styles.dStat}>
-                    <div className={`${styles.dStatN} ${styles[wageRateClass(reputationData.minWageRate)]}`}>{reputationData.minWageRate}%</div>
-                    <span className={styles.dStatL}>Profile salary</span>
-                  </div>
-                )}
-              </div>
-
-              {/* Average per category, as on the public page */}
-              {reputationData?.totalReviews > 0 && (
-                <div className={`${styles.dRevCats} ${styles.dRevCatsAvg}`}>
-                  {shownCats(reputationData.categoryRatings).map((cat) => (
-                    <div key={cat.key} className={styles.dRevCat}>
-                      <span className={styles.dRevCatLabel}>
-                        {cat.label}
-                        {cat.optional ? ` (${reputationData.benefitsCount})` : ''}
-                      </span>
-                      <span className={styles.dRevCatNum}>{(reputationData.categoryRatings[cat.key] ?? 0).toFixed(1)}</span>
-                      <span className="ppStars xs"><Stars rating={reputationData.categoryRatings[cat.key] ?? 0} /></span>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {/* Reviews — two examples are enough for a preview */}
-              <div className={styles.dRevHead}>
-                <span className={styles.dRevLine} />
-              </div>
-              <div className={styles.dRevGrid}>
-                {reputationData?.reviews?.slice(0, 2)?.map((review) => (
-                  <ReviewCard key={review.id} review={review} companyName={companyData?.name} />
-                ))}
-              </div>
-            </>
-          )}
         </div>
       </div>
     </div>

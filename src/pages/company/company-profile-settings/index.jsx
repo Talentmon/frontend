@@ -499,6 +499,13 @@ const CompanyProfileSettings = () => {
         reputationData={reputationData}
         isVisible={showPreview}
         onClose={() => setShowPreview(false)}
+        // Candidates go to the company's reviews page; the company to its own Reputation tab.
+        onSeeAllReviews={() => {
+          setShowPreview(false);
+          // Another tab scrolls to the top by itself (the effect on activeTab).
+          if (activeTab === 'reputation') scrollPageToTop();
+          else setActiveTab('reputation');
+        }}
       />
 
       {/* Delete Account Confirmation Modal */}

@@ -96,6 +96,10 @@ export function updateCompany(patch) {
 /** Maps the backend Company (GET /companies/me shape) onto the frontend `companyData` object. */
 export function companyToFrontend(c) {
   return {
+    // Read-only, for the "Preview profile" (logo colour, "On Talentmon since", "Hiring now").
+    id: c.id,
+    createdAt: c.createdAt || null,
+    activelyHiring: !!c.activelyHiring,
     name: c.name || '',
     email: c.email || '',
     website: c.website || '',
@@ -230,7 +234,11 @@ export function reviewsToReputationData(data) {
     benefitsCount: data.benefitsCount ?? 0,
     // null until a review answers it.
     recommendationRate: data.recommendRate ?? null,
-    // null until the first review — the preview then hides "Profile salary", like the public page.
+    // The counts behind the two rates ("3 of 4 candidates", "3 of 4 reviews") for the preview's rings.
+    recommendCount: data.recommendCount ?? null,
+    recommendAnswered: data.recommendAnswered ?? null,
+    minWageCount: data.minWageCount ?? null,
+    // null until the first review — the preview's ring then shows "—", like the public page.
     minWageRate: data.minWageRate ?? null,
     successfulHires: data.hires ?? 0,
     // All of them, newest first — the tab shows two and expands to the rest.

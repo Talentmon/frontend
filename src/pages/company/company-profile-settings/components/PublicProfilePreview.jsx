@@ -98,13 +98,18 @@ const PublicProfilePreview = ({ companyData, reputationData, isVisible, onClose,
     >
       <div ref={dialogRef} className={styles.pmodal} role="dialog" aria-modal="true" aria-labelledby="ppModalTitle">
         <div className={styles.pmodalHead}>
-          <div>
-            <p className={styles.pmodalEyebrow}>Preview</p>
-            <h3 id="ppModalTitle">Public company profile</h3>
+          <span className={styles.pmodalIcon} aria-hidden="true">
+            <Icon name="Eye" size={17} />
+          </span>
+          <div className={styles.pmodalTitles}>
+            <div className={styles.pmodalTitleRow}>
+              <h3 id="ppModalTitle">Public company profile</h3>
+              <span className={styles.pmodalBadge}>Preview</span>
+            </div>
             <p>This is how candidates see your company on the platform.</p>
           </div>
-          <button className={styles.pmodalClose} onClick={onClose} aria-label="Close">
-            <Icon name="X" size={18} />
+          <button type="button" className={styles.pmodalClose} onClick={onClose} aria-label="Close">
+            <Icon name="X" size={17} />
           </button>
         </div>
 

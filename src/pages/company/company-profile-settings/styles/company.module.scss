@@ -1444,40 +1444,81 @@ $sticky-from: 921px;  // the two-column layout; below it everything scrolls
   to { opacity: 1; transform: none; }
 }
 
+// The eye in a gold square, "Public company profile" with a PREVIEW tag, the line under it, X.
 .pmodalHead {
   flex: none;
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
+  align-items: center;
   gap: 14px;
-  padding: 22px 28px;
+  padding: 12px 20px;
   border-bottom: 1px solid $line;
 
-  h3 { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 1.18rem; color: $ink; margin-top: 3px; }
-  p { font-size: .86rem; color: $slate; margin-top: 2px; }
+  h3 {
+    margin: 0;
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 700;
+    color: $ink;
+  }
+
+  p {
+    margin: 1px 0 0;
+    font-size: 12.5px;
+    line-height: 17px;
+    color: $slate;
+  }
 }
 
-.pmodalEyebrow {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: .7rem;
-  letter-spacing: .16em;
-  text-transform: uppercase;
-  font-weight: 500;
-  color: $gold-deep;
-}
-
-.pmodalClose {
-  width: 36px;
-  height: 36px;
+.pmodalIcon {
+  flex: none;
+  width: 34px;
+  height: 34px;
   border-radius: 9px;
   display: grid;
   place-items: center;
+  background: #FDF3E1;
+  border: 1px solid #F3E1B8;
+  color: #9A6410;
+}
+
+.pmodalTitles {
+  flex: 1;
+  min-width: 0;
+}
+
+.pmodalTitleRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 9px;
+}
+
+.pmodalBadge {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: #EEF0F3;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  line-height: 14px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: #6B7482;
+}
+
+.pmodalClose {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: $white;
   color: $slate;
   border: 1px solid $line;
-  flex: none;
   transition: .2s $ease;
 
-  &:hover { color: $ink; background: $paper-2; border-color: $line; }
+  &:hover { color: $ink; background: $paper-2; border-color: #C5CBD3; }
 }
 
 .pmodalBody {
@@ -1858,7 +1899,7 @@ $sticky-from: 921px;  // the two-column layout; below it everything scrolls
 
 @media (max-width: 560px) {
   .pmodalPage { padding: 12px; }
-  .pmodalHead { padding: 18px 20px; }
+  .pmodalHead { padding: 12px 14px; gap: 12px; }
 }
 
 // ===== Delete account confirmation modal =====

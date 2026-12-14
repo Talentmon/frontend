@@ -46,6 +46,37 @@ $phone: 680px;
   }
 }
 
+// A ring (RingStat) at the design's own sizes, not scaled with the profile's
+// numbers band: on "See all reviews" and the company's Reputation settings.
+@mixin fixed-ring {
+  gap: 14px;
+
+  .ring {
+    width: 58px;
+    height: 58px;
+  }
+
+  .ringIcon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .ringValue {
+    font-size: 24px;
+    line-height: 28px;
+  }
+
+  .ringLabel {
+    font-size: 13px;
+    line-height: 17px;
+  }
+
+  .ringSub {
+    font-size: 12px;
+    line-height: 15px;
+  }
+}
+
 // ===== Page shell =====
 .page {
   background: $paper;
@@ -663,9 +694,11 @@ $phone: 680px;
   }
 }
 
+// The benefits beside the overview: as wide as the widest benefit, at most
+// 380px (a longer one ends in "…"). The overview takes the rest.
 .aboutGrid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 380px;
+  grid-template-columns: minmax(0, 1fr) fit-content(380px);
   gap: 18px;
   align-items: stretch;
 }
@@ -1625,33 +1658,13 @@ $phone: 680px;
   // The profile's rings scale with its numbers band; here they keep the
   // design's sizes.
   .ringStat {
-    gap: 14px;
+    @include fixed-ring;
   }
+}
 
-  .ring {
-    width: 58px;
-    height: 58px;
-  }
-
-  .ringIcon svg {
-    width: 18px;
-    height: 18px;
-  }
-
-  .ringValue {
-    font-size: 24px;
-    line-height: 28px;
-  }
-
-  .ringLabel {
-    font-size: 13px;
-    line-height: 17px;
-  }
-
-  .ringSub {
-    font-size: 12px;
-    line-height: 15px;
-  }
+// The same sizes on the company's Reputation settings (RingStat `fixed`).
+.ringFixed {
+  @include fixed-ring;
 }
 
 .allLine {

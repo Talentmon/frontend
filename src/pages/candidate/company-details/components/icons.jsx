@@ -1,5 +1,6 @@
 // The company page's line icons, as drawn in the 2026-12-13 "CandCompanyAbout"
-// design. They take the text colour (currentColor) unless a style sets one.
+// design, also on the company's own Reputation settings ("CompanyReputation").
+// They take the text colour (currentColor) unless a style sets one.
 
 const Line = ({ size, width = 1.9, children }) => (
   <svg
@@ -164,6 +165,51 @@ export const PersonIcon = ({ size = 18, width }) => (
 export const CommentIcon = ({ size = 15 }) => (
   <Line size={size} width={2}>
     <path d="M20 14.5a2.5 2.5 0 0 1-2.5 2.5H9l-5 4V6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5z" />
+  </Line>
+);
+
+// The review categories' tiles on the company's Reputation settings.
+export const ListCheckIcon = ({ size = 15 }) => (
+  <Line size={size}>
+    <path d="M10 6h10M10 12h10M10 18h10" />
+    <path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5 2.5-2.5M3.5 18l1.5 1.5 2.5-2.5" />
+  </Line>
+);
+
+export const GiftIcon = ({ size = 15 }) => (
+  <Line size={size}>
+    <rect x="3.5" y="8" width="17" height="4" rx="1" />
+    <path d="M5 12v8h14v-8M12 8v12" />
+    <path d="M12 8c-1.5-3-5-3.5-5-1.2C7 8 9 8 12 8zM12 8c1.5-3 5-3.5 5-1.2C17 8 15 8 12 8z" />
+  </Line>
+);
+
+// Reply to and report a review.
+export const ReplyIcon = ({ size = 15 }) => (
+  <Line size={size} width={2.1}>
+    <path d="M9 7 4 12l5 5" />
+    <path d="M4 12h10a6 6 0 0 1 6 6v1" />
+  </Line>
+);
+
+export const SendIcon = ({ size = 15 }) => (
+  <Line size={size} width={2.1}>
+    <path d="M21 3 10.5 13.5" />
+    <path d="M21 3l-6.5 18-4-7.5L3 9.5z" />
+  </Line>
+);
+
+export const FlagIcon = ({ size = 14, width = 2 }) => (
+  <Line size={size} width={width}>
+    <path d="M5 21V4" />
+    <path d="M5 4h11l-2 4 2 4H5" />
+  </Line>
+);
+
+export const InfoIcon = ({ size = 14 }) => (
+  <Line size={size} width={2}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 11v5M12 8v.01" />
   </Line>
 );
 

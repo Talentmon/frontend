@@ -802,208 +802,962 @@ $sticky-from: 921px;  // the two-column layout; below it everything scrolls
 }
 
 // ===== Reputation =====
+// Per the 2026-12-14 "CompanyReputation" design, in the app's fonts. The
+// overall card: the gold average, the 5…1 split, a line, the two rings
+// (RingStat `fixed`), and the category tiles under them. The settings column
+// is narrower beside the side menu on small desktops: container queries move
+// the rings under the split, then stack everything.
+.repBody {
+  container: rep / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
 .repTop {
   display: grid;
-  grid-template-columns: auto 1fr auto;
-  gap: 30px;
+  grid-template-columns: 186px minmax(0, 1fr) 1px auto;
   align-items: center;
-
-  @media (max-width: 920px) {
-    grid-template-columns: 1fr;
-  }
+  gap: 24px;
 }
 
-.repHeadRow {
+.repAvg {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: 22px;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.repScore {
+  gap: 8px;
+  padding: 20px 16px;
+  border-radius: 16px;
+  background: linear-gradient(160deg, #FFFBF2 0%, #FDF3E1 100%);
+  border: 1px solid #F3E1B8;
   text-align: center;
 }
 
-.repBig {
-  font-family: 'Bricolage Grotesque', sans-serif;
-  font-weight: 800;
-  font-size: 3.6rem;
+.repAvgNum {
+  font-size: 54px;
   line-height: 1;
-  background: linear-gradient(160deg, $gold-deep, $gold-2);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.repStars {
-  color: $gold;
-  font-size: 1.05rem;
-  letter-spacing: 2px;
-  margin: 4px 0;
-  display: flex;
-  justify-content: center;
-  gap: 2px;
-}
-
-.repBased {
-  font-size: .8rem;
-  color: $slate;
-}
-
-.repBreak {
-  display: grid;
-  gap: 7px;
-  min-width: 220px;
-}
-
-.repRow {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: .84rem;
-}
-
-.repRowLab {
-  width: 24px;
-  color: $slate;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 3px;
-
-  // flex: none — a wide digit must not squeeze the star narrower than the "1" row's
-  svg { color: $gold; flex: none; }
-}
-
-// Fixed box with the digit centred, so 5…1 share one centre line.
-.repRowDigit {
-  flex: none;
-  width: 10px;
-  text-align: center;
-}
-
-.repBar {
-  flex: 1;
-  height: 8px;
-  border-radius: 4px;
-  background: $mist;
-  overflow: hidden;
-
-  i {
-    display: block;
-    height: 100%;
-    background: $gold;
-    border-radius: 4px;
-  }
-}
-
-.repNum {
-  width: 26px;
-  text-align: right;
-  color: $slate;
-  font-family: 'JetBrains Mono', monospace;
-}
-
-.repRight {
-  text-align: center;
-  border-left: 1px solid $line;
-  padding-left: 30px;
-
-  @media (max-width: 920px) {
-    border-left: none;
-    border-top: 1px solid $line;
-    padding: 18px 0 0;
-  }
-}
-
-.repPct {
-  font-family: 'Bricolage Grotesque', sans-serif;
   font-weight: 800;
-  font-size: 1.8rem;
-  color: $green;
-}
-
-.repPl {
-  font-size: .78rem;
-  color: $slate;
-  margin-bottom: 14px;
-}
-
-.repHire {
-  font-family: 'Bricolage Grotesque', sans-serif;
-  font-weight: 800;
-  font-size: 1.8rem;
-  color: $blue;
-}
-
-.repStats {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 14px;
-
-  @media (max-width: 880px) {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-.rstat {
-  background: $white;
-  border: 1px solid $line;
-  border-radius: $r-md;
-  padding: 18px;
-  box-shadow: $sh-card;
-  transition: transform .25s $ease, box-shadow .25s;
-
-  &:hover {
-    transform: translateY(-3px);
-    box-shadow: $sh-card-h;
-  }
-}
-
-.ri {
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  background: $amber-bg;
-  color: $gold-deep;
-  display: grid;
-  place-items: center;
-  margin-bottom: 10px;
-}
-
-.rn {
-  font-family: 'Bricolage Grotesque', sans-serif;
-  font-weight: 700;
-  font-size: 1.5rem;
-  line-height: 1;
+  letter-spacing: -.03em;
   color: $ink;
 }
 
-.rl {
-  font-size: .76rem;
-  color: $slate;
-  margin-top: 4px;
+.repAvgText {
+  font-size: 12.5px;
+  line-height: 16px;
+  color: #7A6A4F;
+
+  strong {
+    font-weight: 700;
+    color: $ink;
+  }
 }
 
-.rd {
-  font-size: .72rem;
+.repSplit {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.repRow {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) 22px;
+  align-items: center;
+  gap: 12px;
+}
+
+.repRowLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  line-height: 16px;
   font-weight: 600;
+  color: #3D4652;
+
+  svg { flex: none; }
+}
+
+.repRowStarOn { fill: #F0AE2E; }
+.repRowStarOff { fill: #E1E5EA; }
+
+// The split's bars and the category tiles' thinner ones.
+.repRowBar,
+.repCatBar {
+  display: block;
+  height: 8px;
+  border-radius: 999px;
+  background: #EEF0F3;
+  overflow: hidden;
+
+  > span {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #F5C76A, #F0AE2E);
+  }
+}
+
+.repCatBar {
+  height: 5px;
+  background: #E6E9ED;
+}
+
+.repRowNum {
   font-family: 'JetBrains Mono', monospace;
-  margin-top: 2px;
-
-  &.up { color: $green; }
-  &.down { color: $blue; }
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: $ink;
+  text-align: right;
 }
 
-.linkBtn {
-  font-size: .85rem;
-  font-weight: 600;
-  color: $gold-deep;
-  transition: .18s;
+.repRowNumZero { color: #A3ADB8; }
 
-  &:hover { color: $gold; }
+.repLine {
+  align-self: stretch;
+  background: #EEF0F3;
+}
+
+.repRings {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+// Two a row with four categories, all three in one row while benefits are unrated.
+.repCats {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+  gap: 10px;
+}
+
+.repCat {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #F8F9FA;
+  border: 1px solid #EEF0F3;
+}
+
+.repCatHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.repCatName {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.repCatIcon {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  box-sizing: border-box;
+  border-radius: 9px;
+  background: $white;
+  border: 1px solid $line;
+  color: #9A6410;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.repCatText {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 600;
+  color: #3D4652;
+  white-space: nowrap;
+}
+
+.repCatSub {
+  font-size: 11.5px;
+  line-height: 14px;
+  font-weight: 500;
+  color: $slate-2;
+}
+
+.repCatNum {
+  flex: none;
+  font-size: 19px;
+  line-height: 22px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  color: $ink;
+}
+
+// Too narrow for the rings beside the split: a line across, the rings in a row under it.
+@container rep (max-width: 700px) {
+  .repTop { grid-template-columns: 186px minmax(0, 1fr); }
+
+  .repLine {
+    grid-column: 1 / -1;
+    align-self: auto;
+    height: 1px;
+  }
+
+  .repRings {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-around;
+    gap: 18px 24px;
+  }
+}
+
+// Three categories: two a row, the third across.
+@container rep (max-width: 600px) {
+  .repCats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .repCat:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+// Phones: one column.
+@container rep (max-width: 440px) {
+  .repTop { grid-template-columns: minmax(0, 1fr); }
+  .repRings { justify-content: flex-start; }
+  .repCats { grid-template-columns: minmax(0, 1fr); }
+}
+
+// "Show all ratings (4)" / "Show fewer" in the Ratings card's header.
+.repToggle {
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px 0 14px;
+  border: 1px solid #DDE1E6;
+  border-radius: 11px;
+  background: $white;
+  color: $ink;
+  font-size: 13.5px;
+  line-height: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background-color .2s ease, border-color .2s ease;
+
+  // The shared hover of the neutral white controls (settings btnSm).
+  &:hover {
+    background: #F1F3F6;
+    border-color: #B8C0CA;
+  }
+}
+
+.repToggleChevron {
+  display: inline-flex;
+  color: #9A6410;
+  transition: transform .2s ease;
+}
+
+.repToggleChevronUp { transform: rotate(180deg); }
+
+.repList {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.repEmpty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 28px 16px;
+  border: 1px dashed #DDE1E6;
+  border-radius: 16px;
+  background: #FBFBFC;
+  text-align: center;
+}
+
+.repEmptyTitle {
+  font-size: 14.5px;
+  line-height: 20px;
+  font-weight: 700;
+  color: $ink;
+}
+
+.repEmptyText {
+  font-size: 13px;
+  line-height: 18px;
+  color: #6B7482;
+}
+
+// ===== One rating (ReviewCard) =====
+// The candidates' review card, a row wide, with a footer strip: Reply and
+// Report, or the reply / report form in its place.
+.rcCard {
+  container: rc / inline-size;
+  display: flex;
+  flex-direction: column;
+  background: $white;
+  border: 1px solid $line;
+  border-radius: 18px;
+  box-shadow: 0 1px 2px rgba(11, 26, 44, .04);
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+  transition: box-shadow .18s ease, border-color .18s ease;
+
+  &:hover {
+    border-color: #D3D9E1;
+    box-shadow: 0 1px 2px rgba(11, 26, 44, .04), 0 14px 28px -20px rgba(11, 26, 44, .35);
+  }
+}
+
+.rcMain {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px 16px;
+}
+
+.rcHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.rcWho {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.rcAvatar {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  background: #F1F3F6;
+  border: 1px solid $line;
+  color: #6B7482;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rcWhoText {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rcRoleRow {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.rcRole {
+  margin: 0;
+  min-width: 0;
+  font-size: 16px;
+  line-height: 21px;
+  font-weight: 800;
+  color: $ink;
+  overflow-wrap: anywhere;
+}
+
+// The company hired the one who wrote it.
+.rcHired {
+  flex: none;
+  height: 20px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: #F1FAF5;
+  border: 1px solid #CDEBDC;
+  color: #1C6B45;
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 700;
+}
+
+.rcSub {
+  font-size: 13px;
+  line-height: 17px;
+  color: #6B7482;
+}
+
+.rcDate {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.rcScore {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px 6px 12px;
+  border-radius: 12px;
+  background: #FDF3E1;
+  border: 1px solid #F3E1B8;
+
+  [role="img"] { gap: 2px; }
+}
+
+.rcScoreNum {
+  font-size: 18px;
+  line-height: 22px;
+  font-weight: 800;
+  color: $ink;
+}
+
+.rcCats {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+  padding: 10px 4px;
+  border-radius: 12px;
+  background: #F8F9FA;
+  border: 1px solid #EEF0F3;
+
+  [role="img"] { gap: 2px; }
+}
+
+.rcCat {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 6px;
+
+  & + & { border-left: 1px dashed #DDE1E6; }
+}
+
+.rcCatLabel {
+  max-width: 100%;
+  font-size: 11.5px;
+  line-height: 14px;
+  color: #6B7482;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rcText {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 23px;
+  color: #2B3541;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.rcPills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.rcWage {
+  height: 32px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 11px 0 9px;
+  border-radius: 10px;
+  background: #F1FAF5;
+  border: 1px solid #CDEBDC;
+  color: #1C6B45;
+  font-size: 12.5px;
+  line-height: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.rcWageBad {
+  background: #FDF4F3;
+  border-color: #F6DCDA;
+  color: #B42318;
+}
+
+.rcRec {
+  height: 28px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 11px 0 9px;
+  border-radius: 999px;
+  background: #F1FAF5;
+  border: 1px solid #CDEBDC;
+  color: #1C6B45;
+  font-size: 12.5px;
+  line-height: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+
+  svg { color: #2E9E63; }
+}
+
+.rcRecNo {
+  background: #FDF4F3;
+  border-color: #F6DCDA;
+  color: #B42318;
+
+  svg { color: #D14343; }
+}
+
+// The company's one reply and the candidate's one answer to it, as on the public card.
+.rcThread {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rcReply {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px 14px;
+  border-radius: 13px;
+  background: #F6F7F9;
+  border: 1px solid #EEF0F3;
+}
+
+.rcAnswer {
+  margin-left: 28px;
+  background: #FFFBF3;
+  border-color: #F3E6C8;
+
+  .rcReplyWho svg { color: #9A6410; }
+}
+
+.rcReplyHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.rcReplyWho {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 700;
+  color: $ink;
+
+  svg { color: #5B6573; }
+}
+
+.rcReplyDate {
+  flex: none;
+  font-size: 12px;
+  line-height: 16px;
+  color: $slate-2;
+}
+
+.rcReplyText {
+  margin: 0;
+  font-size: 14px;
+  line-height: 21px;
+  color: #3D4652;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.rcFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 12px 20px;
+  border-top: 1px solid #EEF0F3;
+  background: #FBFBFC;
+}
+
+.rcReplyBtn {
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 14px 0 12px;
+  border: 1px solid #EBCF95;
+  border-radius: 10px;
+  background: $white;
+  color: $ink;
+  font-size: 13.5px;
+  line-height: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background-color .2s ease, border-color .2s ease;
+
+  svg { color: #9A6410; }
+
+  &:hover {
+    border-color: $gold;
+    background: #FFFBF3;
+  }
+}
+
+// Report and the report's status sit on the footer's right.
+.rcReportBtn {
+  margin-left: auto;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border-radius: 9px;
+  color: #6B7482;
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 600;
+  transition: background-color .2s ease, color .2s ease;
+
+  &:hover {
+    background: #F1F3F6;
+    color: $ink;
+  }
+}
+
+.rcStatus {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  line-height: 16px;
+  color: #6B7482;
+
+  svg {
+    flex: none;
+    color: $slate-2;
+  }
+}
+
+.rcPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 20px 18px;
+}
+
+.rcPanelReply {
+  border-top: 1px solid #F3E6C8;
+  background: #FFFCF6;
+}
+
+.rcPanelReport {
+  gap: 14px;
+  border-top: 1px solid #F3DEDB;
+  background: #FFFAF9;
+}
+
+.rcPanelHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.rcAs {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+  line-height: 18px;
+  font-weight: 700;
+  color: $ink;
+}
+
+.rcAsLogo {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: linear-gradient(145deg, #E0A63A 0%, #B67A1C 100%);
+  color: $white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.rcPublic {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  line-height: 14px;
+  font-weight: 600;
+  color: #6B7482;
+
+  svg { color: $slate-2; }
+}
+
+.rcField {
+  display: block;
+  padding: 12px 14px;
+  border: 1px solid $line;
+  border-radius: 12px;
+  background: $white;
+  transition: border-color .15s ease, box-shadow .15s ease;
+
+  &:focus-within {
+    border-color: $gold;
+    box-shadow: 0 0 0 3px rgba(230, 169, 60, .18);
+  }
+}
+
+.rcFieldDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 14px 12px;
+}
+
+.rcFieldLabel {
+  font-size: 12px;
+  line-height: 15px;
+  font-weight: 600;
+  color: #5B6573;
+}
+
+.rcOptional {
+  font-weight: 500;
+  color: #A3ADB8;
+}
+
+.rcTextarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-size: 14.5px;
+  line-height: 22px;
+  color: $ink;
+
+  &::placeholder { color: $slate-2; }
+  &:disabled { opacity: .6; }
+}
+
+.rcTextareaSm {
+  font-size: 14px;
+  line-height: 21px;
+}
+
+.rcError {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 17px;
+  color: #B42318;
+}
+
+.rcPanelFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 14px;
+}
+
+.rcNote {
+  max-width: 420px;
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 12.5px;
+  line-height: 18px;
+  color: #6B7482;
+
+  svg {
+    flex: none;
+    margin-top: 2px;
+    color: #A3ADB8;
+  }
+}
+
+.rcNoteWide { max-width: 440px; }
+
+// Two classes: these sizes win over .btnSm / .btnGold further down the file.
+.rcBtns {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  .btnSm { font-size: 13.5px; }
+
+  .btnGold {
+    height: 38px;
+    gap: 7px;
+    padding: 0 16px 0 14px;
+    font-size: 13.5px;
+  }
+}
+
+.rcReportHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rcReportIcon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  box-sizing: border-box;
+  border-radius: 9px;
+  background: #FDECEC;
+  border: 1px solid #F6DCDA;
+  color: #B42318;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rcReportTitles {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.rcReportTitle {
+  font-size: 13.5px;
+  line-height: 18px;
+  font-weight: 700;
+  color: $ink;
+}
+
+.rcReportSub {
+  font-size: 12.5px;
+  line-height: 16px;
+  color: #6B7482;
+}
+
+.rcOpts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+// A reason: a real radio (arrow keys work) drawn as the design's ring.
+.rcOpt {
+  position: relative;
+  height: 38px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 14px 0 11px;
+  border: 1px solid $line;
+  border-radius: 10px;
+  background: $white;
+  color: $ink;
+  font-size: 13.5px;
+  line-height: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color .2s ease, background-color .2s ease;
+
+  input {
+    position: absolute;
+    width: 0;
+    height: 0;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  // A gold hint of the picked look, like the other choice cards.
+  &:hover {
+    border-color: rgba(230, 169, 60, .55);
+    background: #FFFDF8;
+
+    .rcOptRing { border-color: rgba(230, 169, 60, .75); }
+  }
+
+  &:has(input:focus-visible) {
+    outline: 2px solid $gold;
+    outline-offset: 2px;
+  }
+}
+
+.rcOptRing {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 1.5px solid #C5CCD6;
+  background: $white;
+  transition: border-color .2s ease, border-width .2s ease;
+}
+
+// Picked: no hover change.
+.rcOptOn,
+.rcOptOn:hover {
+  border-color: $gold;
+  background: #FFFBF3;
+
+  .rcOptRing { border: 5px solid $gold; }
+}
+
+.rcSendReport {
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 16px 0 14px;
+  border-radius: 10px;
+  background: #B42318;
+  color: $white;
+  font-size: 13.5px;
+  line-height: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background-color .2s ease;
+
+  &:hover:not(:disabled) { background: #9A1D13; }
+  &:disabled { opacity: .45; cursor: not-allowed; }
+}
+
+// A narrow card: the categories two a row.
+@container rc (max-width: 520px) {
+  .rcCats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 12px;
+  }
+
+  .rcCat:nth-child(odd) { border-left: 0; }
 }
 
 // ===== Improvement suggestions (rec-style) =====
@@ -1532,369 +2286,6 @@ $sticky-from: 921px;  // the two-column layout; below it everything scrolls
 // Padding here, not on the scroll area: the About tab measures this box's height.
 .pmodalPage {
   padding: 24px;
-}
-
-// ===== Reviews =====
-.dRevGrid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-
-  @media (max-width: 640px) {
-    grid-template-columns: 1fr;
-  }
-}
-
-.dRevCard {
-  position: relative;
-  // Column so the salary line + footer sit at the bottom: cards in one grid row
-  // are equally tall, and those lines then line up whatever the text length.
-  display: flex;
-  flex-direction: column;
-  border: 1px solid $line;
-  border-radius: $r-md;
-  padding: 16px 18px 16px 20px;
-  background: $white;
-  transition: transform .2s $ease, box-shadow .2s;
-
-  &::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 14px;
-    bottom: 14px;
-    width: 3px;
-    border-radius: 3px;
-    background: linear-gradient(180deg, $gold, $gold-deep);
-  }
-
-  &:hover {
-    transform: translateX(2px);
-    box-shadow: 0 16px 34px -26px rgba(11, 26, 44, .4);
-  }
-}
-
-.dRevTop {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.dRevRole {
-  font-family: 'Bricolage Grotesque', sans-serif;
-  font-weight: 700;
-  font-size: 1rem;
-  color: $ink;
-  line-height: 1.2;
-}
-
-.dRevDept {
-  font-size: .8rem;
-  color: $slate-2;
-  margin-top: 2px;
-}
-
-.dRevOverall {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 3px;
-  flex: none;
-}
-
-.dRevNum {
-  font-family: 'Bricolage Grotesque', sans-serif;
-  font-weight: 700;
-  font-size: 1.1rem;
-  color: $ink;
-  line-height: 1;
-}
-
-
-.dRevCats {
-  display: flex;
-  align-items: stretch;
-  margin: 12px 0;
-  padding: 12px 6px;
-  background: #f2f3f1; // same grey as the candidate company page
-  border-radius: $r-sm;
-
-  @media (max-width: 560px) {
-    flex-wrap: wrap;
-    row-gap: 12px;
-  }
-}
-
-.dRevCat {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  text-align: center;
-  padding: 0 10px;
-  border-left: 1px dashed $line;
-
-  &:first-child { border-left: none; }
-
-  @media (max-width: 560px) {
-    flex: 1 1 45%;
-    border-left: none;
-
-    &:nth-child(odd) { border-right: 1px dashed $line; }
-  }
-}
-
-// Settings → Recent ratings: no gold bar on the card's edge and no hover lift (the profile preview keeps both).
-// Columns may shrink below their content so the cards can't widen the settings column.
-// Two cards side by side need ~690px of card; below that (narrow desktop, or a
-// phone/tablet before the menu goes on top) they stack, so the category row fits.
-.dRevGridTight {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-
-  @media (min-width: 921px) and (max-width: 1060px), (max-width: 760px) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.dRevGridTight .dRevCard {
-  padding-left: 18px;
-  transition: none;
-
-  &::before { display: none; }
-
-  &:hover {
-    transform: none;
-    box-shadow: none;
-  }
-}
-
-// Settings column cards are ~60px narrower than on the public page — tighter
-// gaps keep every category label on one line.
-.dRevGridTight .dRevCat {
-  @media (min-width: 561px) {
-    flex: 1 1 auto;
-    padding: 0 4px;
-  }
-}
-
-.dRevCatLabel {
-  font-size: .74rem;
-  color: $slate;
-  line-height: 1.25;
-}
-
-.dRevText {
-  font-size: .9rem;
-  color: #33424f;
-  margin: 10px 0 8px;
-  line-height: 1.55;
-  white-space: pre-line;
-}
-
-.dRevWage {
-  display: inline-flex;
-  align-self: flex-start;
-  align-items: center;
-  gap: 5px;
-  font-size: .76rem;
-  font-weight: 600;
-  margin-top: auto;
-  margin-bottom: 8px;
-
-  &.ok { color: $green; }
-  &.bad { color: $red; }
-}
-
-.dRevFoot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-top: 4px;
-}
-
-.dRevDate {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: .74rem;
-  color: $slate-2;
-  letter-spacing: .02em;
-}
-
-.dRevRec {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: .78rem;
-  font-weight: 600;
-  padding: 4px 10px;
-  border-radius: 99px;
-
-  &.yes { color: $green; background: rgba(47, 158, 105, .1); }
-  &.no { color: $red; background: rgba(192, 70, 61, .1); }
-}
-
-// The company's one reply under a review, and the candidate's one answer.
-.dRevReply {
-  margin: 8px 0 0;
-  padding: 8px 12px;
-  background: #f2f3f1;
-  border-left: 2px solid $gold-deep;
-  border-radius: 0 $r-sm $r-sm 0;
-
-  p {
-    font-size: .85rem;
-    line-height: 1.5;
-    color: #33424f;
-    margin-top: 3px;
-    white-space: pre-line;
-  }
-
-  &.own {
-    margin-left: 16px;
-    border-left-color: $slate-2;
-  }
-}
-
-.dRevReplyHead {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  font-size: .76rem;
-  font-weight: 700;
-  color: $ink;
-
-  span {
-    margin-left: auto;
-    font-family: 'JetBrains Mono', monospace;
-    font-weight: 400;
-    font-size: .7rem;
-    color: $slate-2;
-  }
-}
-
-// The candidate was hired by the company.
-.dRevHired {
-  display: inline-block;
-  margin-right: 6px;
-  padding: 1px 7px;
-  border-radius: 99px;
-  font-size: .7rem;
-  font-weight: 700;
-  color: $green;
-  background: rgba(47, 158, 105, .1);
-}
-
-.dRevFoot + .dRevReply {
-  margin-top: 12px;
-}
-
-// Reputation tab: Reply / Report under each review
-.revActions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid $line-soft;
-
-  .btnSm { gap: 6px; align-items: center; }
-}
-
-.revReportBtn {
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 13px;
-  font-weight: 600;
-  color: $slate;
-  padding: 6px 8px;
-  border-radius: 8px;
-  transition: color .15s ease, background-color .15s ease;
-
-  &:hover { color: #B42318; background: #FDECEC; }
-}
-
-.revStatus {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 12.5px;
-  color: $slate;
-  margin-left: auto;
-}
-
-.revForm {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid $line-soft;
-}
-
-.revTextarea {
-  padding: 9px 12px;
-  line-height: 1.5;
-}
-
-.revFormNote {
-  margin-top: 6px;
-  font-size: 12.5px;
-  line-height: 17px;
-  color: $slate;
-}
-
-.revFormError {
-  margin-top: 6px;
-  font-size: 12.5px;
-  color: #B42318;
-}
-
-.revFormBtns {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-top: 10px;
-
-  .btnGold { height: 38px; }
-}
-
-.revOptional {
-  font-weight: 400;
-  color: $slate-2;
-}
-
-.revReasons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 12px;
-}
-
-.revReason {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
-  border: 1px solid #DDE1E6;
-  border-radius: 99px;
-  font-size: 13px;
-  color: $ink;
-  cursor: pointer;
-  transition: border-color .15s ease, background-color .15s ease;
-
-  input { accent-color: $gold-deep; margin: 0; }
-  &:hover { border-color: #C5CBD3; }
-  &.on { border-color: $gold; background: $amber-bg; }
-}
-
-// 3 tiles, 4 once a review rates benefits: as many columns as tiles.
-.repKinds {
-  margin-top: 22px;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
 }
 
 @media (max-width: 560px) {

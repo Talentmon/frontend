@@ -4,7 +4,8 @@ import styles from '../styles/companyDetails.module.scss';
 
 // A percentage as a ring with an icon in it, the number, the label and a
 // small line under it: Recommend and Salary minimum honored, in the profile's
-// numbers band (sizes scale with it) and on "See all reviews" (fixed sizes).
+// numbers band (sizes scale with it), on "See all reviews" and (`fixed`) on
+// the company's Reputation settings (the design's sizes).
 
 const RING_R = 23;
 const RING_C = 2 * Math.PI * RING_R;
@@ -28,8 +29,8 @@ export const salarySub = (c) => {
 
 export const percent = (pct) => (pct == null ? '—' : `${pct}%`);
 
-const RingStat = ({ pct, tone, icon, label, sub }) => (
-  <div className={cn(styles.ringStat, styles[tone])}>
+const RingStat = ({ pct, tone, icon, label, sub, fixed = false }) => (
+  <div className={cn(styles.ringStat, styles[tone], fixed && styles.ringFixed)}>
     <span className={styles.ring} aria-hidden="true">
       <svg width="58" height="58" viewBox="0 0 58 58">
         <circle cx="29" cy="29" r={RING_R} className={styles.ringTrack} />

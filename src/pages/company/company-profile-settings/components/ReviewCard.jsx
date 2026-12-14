@@ -1,11 +1,25 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import Icon from 'components/AppIcon';
 import AutoTextarea from 'components/ui/AutoTextarea';
-import Stars from '../../../candidate/company-details/Stars';
+import { cn } from 'utils/cn';
 import { shownCats } from '../../../candidate/company-details/PublicReviewCard';
+import RatingStars from '../../../candidate/my-ratings/components/RatingStars';
+import {
+  BuildingIcon,
+  ClockIcon,
+  FlagIcon,
+  GlobeIcon,
+  HonoredIcon,
+  InfoIcon,
+  NotHonoredIcon,
+  PersonIcon,
+  ReplyIcon,
+  SendIcon,
+  ThumbDownIcon,
+  ThumbUpIcon,
+} from '../../../candidate/company-details/components/icons';
 import { REPORT_REASONS, replyToReview, reportReview } from '../companyApi';
 import styles from '../styles/company.module.scss';
-import './previewStars.css';
 
 const REPLY_MAX = 1500;
 const DETAILS_MAX = 500;
@@ -15,7 +29,9 @@ const errorText = (err, fallback) => {
   return (Array.isArray(message) ? message[0] : message) || fallback;
 };
 
-// Reply once (signed as the company, final) or report a review that breaks a rule.
+// Under a rating: Reply (once, public, signed as the company, final) and
+// Report (a rating that breaks a rule). Either one opens in place of the
+// card's footer, per the 2026-12-14 "CompanyReputation" design.
 const ReviewActions = ({ review, companyName, onChange }) => {
   const [mode, setMode] = useState(null); // 'reply' | 'report'
   const [text, setText] = useState('');
@@ -24,9 +40,14 @@ const ReviewActions = ({ review, companyName, onChange }) => {
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const uid = useId();
 
+  // Cancel throws away what was typed or picked.
   const close = () => {
     setMode(null);
+    setText('');
+    setReason('');
+    setDetails('');
     setConfirming(false);
     setError('');
   };
@@ -37,9 +58,6 @@ const ReviewActions = ({ review, companyName, onChange }) => {
     try {
       onChange(await action());
       close();
-      setText('');
-      setReason('');
-      setDetails('');
     } catch (err) {
       setError(errorText(err, fallback));
       setConfirming(false);
@@ -48,44 +66,54 @@ const ReviewActions = ({ review, companyName, onChange }) => {
     }
   };
 
-  const reported = review.reportStatus === 'OPEN';
-  const kept = review.reportStatus === 'KEPT';
+  const name = companyName || 'your company';
 
   if (mode === 'reply') {
     return (
-      <div className={styles.revForm}>
-        <label className={styles.flabel} htmlFor={`reply-${review.id}`}>Your reply</label>
-        <AutoTextarea
-          id={`reply-${review.id}`}
-          className={`${styles.ftext} ${styles.revTextarea}`}
-          value={text}
-          maxLength={REPLY_MAX}
-          onChange={(e) => { setText(e.target.value); setConfirming(false); }}
-          placeholder="Thank the candidate, explain, or say what you changed."
-          disabled={busy}
-        />
-        <p className={styles.revFormNote}>
-          Public, signed as {companyName || 'your company'}. One reply per review — it can’t be edited or deleted. The
-          candidate can answer it once.
-        </p>
-        {error && <p className={styles.revFormError}>{error}</p>}
-        <div className={styles.revFormBtns}>
-          <button type="button" className={styles.btnSm} onClick={close} disabled={busy}>Cancel</button>
-          {confirming ? (
-            <button
-              type="button"
-              className={styles.btnGold}
-              onClick={() => run(() => replyToReview(review.id, text.trim()), 'Could not send your reply — please try again.')}
-              disabled={busy}
-            >
-              {busy ? 'Publishing…' : 'Yes, publish reply'}
-            </button>
-          ) : (
-            <button type="button" className={styles.btnGold} onClick={() => setConfirming(true)} disabled={!text.trim()}>
-              <Icon name="Send" size={15} />
-              Publish reply
-            </button>
-          )}
+      <div className={cn(styles.rcPanel, styles.rcPanelReply)}>
+        <div className={styles.rcPanelHead}>
+          <span className={styles.rcAs}>
+            <span className={styles.rcAsLogo} aria-hidden="true">{(companyName || 'C').trim().charAt(0).toUpperCase()}</span>
+            Reply as {name}
+          </span>
+          <span className={styles.rcPublic}><GlobeIcon size={13} />Public</span>
+        </div>
+        <div className={styles.rcField}>
+          <AutoTextarea
+            className={styles.rcTextarea}
+            aria-label="Your reply"
+            value={text}
+            maxLength={REPLY_MAX}
+            onChange={(e) => { setText(e.target.value); setConfirming(false); }}
+            placeholder="Thank the candidate, explain what happened, or say what you changed."
+            disabled={busy}
+          />
+        </div>
+        {error && <p className={styles.rcError} role="alert">{error}</p>}
+        <div className={styles.rcPanelFoot}>
+          <span className={styles.rcNote}>
+            <InfoIcon />
+            <span>One reply per rating. It can’t be edited or deleted, and the candidate can answer it once.</span>
+          </span>
+          <div className={styles.rcBtns}>
+            <button type="button" className={styles.btnSm} onClick={close} disabled={busy}>Cancel</button>
+            {confirming ? (
+              <button
+                type="button"
+                className={cn(styles.btnGold, styles.rcGold)}
+                onClick={() => run(() => replyToReview(review.id, text.trim()), 'Could not send your reply — please try again.')}
+                disabled={busy}
+              >
+                <SendIcon />
+                {busy ? 'Publishing…' : 'Yes, publish reply'}
+              </button>
+            ) : (
+              <button type="button" className={cn(styles.btnGold, styles.rcGold)} onClick={() => setConfirming(true)} disabled={!text.trim()}>
+                <SendIcon />
+                Publish reply
+              </button>
+            )}
+          </div>
         </div>
       </div>
     );
@@ -93,137 +121,174 @@ const ReviewActions = ({ review, companyName, onChange }) => {
 
   if (mode === 'report') {
     return (
-      <div className={styles.revForm}>
-        <p className={styles.flabel}>Which rule does it break?</p>
-        <div className={styles.revReasons} role="radiogroup" aria-label="Reason">
+      <div className={cn(styles.rcPanel, styles.rcPanelReport)}>
+        <div className={styles.rcReportHead}>
+          <span className={styles.rcReportIcon} aria-hidden="true"><FlagIcon /></span>
+          <div className={styles.rcReportTitles}>
+            <span className={styles.rcReportTitle}>Report this rating</span>
+            <span className={styles.rcReportSub} id={`${uid}-rule`}>Which rule does it break?</span>
+          </div>
+        </div>
+        <div className={styles.rcOpts} role="radiogroup" aria-labelledby={`${uid}-rule`}>
           {REPORT_REASONS.map((r) => (
-            <label key={r.value} className={`${styles.revReason} ${reason === r.value ? styles.on : ''}`}>
-              <input type="radio" name={`reason-${review.id}`} value={r.value} checked={reason === r.value} onChange={() => setReason(r.value)} />
+            <label key={r.value} className={cn(styles.rcOpt, reason === r.value && styles.rcOptOn)}>
+              <input
+                type="radio"
+                name={`${uid}-reason`}
+                value={r.value}
+                checked={reason === r.value}
+                onChange={() => setReason(r.value)}
+                disabled={busy}
+              />
+              <span className={styles.rcOptRing} aria-hidden="true" />
               {r.label}
             </label>
           ))}
         </div>
-        <label className={styles.flabel} htmlFor={`details-${review.id}`}>Details <span className={styles.revOptional}>(optional)</span></label>
-        <AutoTextarea
-          id={`details-${review.id}`}
-          className={`${styles.ftext} ${styles.revTextarea}`}
-          value={details}
-          maxLength={DETAILS_MAX}
-          onChange={(e) => setDetails(e.target.value)}
-          placeholder="E.g. which part names a person."
-          disabled={busy}
-        />
-        <p className={styles.revFormNote}>
-          Talentmon checks the text against the review rules — not who is right. A review you disagree with stays; you
-          can reply to it instead.
-        </p>
-        {error && <p className={styles.revFormError}>{error}</p>}
-        <div className={styles.revFormBtns}>
-          <button type="button" className={styles.btnSm} onClick={close} disabled={busy}>Cancel</button>
-          <button
-            type="button"
-            className={styles.btnGold}
-            onClick={() => run(() => reportReview(review.id, reason, details.trim()), 'Could not send your report — please try again.')}
-            disabled={!reason || busy}
-          >
-            <Icon name="Flag" size={15} />
-            {busy ? 'Sending…' : 'Send report'}
-          </button>
+        <label className={cn(styles.rcField, styles.rcFieldDetails)}>
+          <span className={styles.rcFieldLabel}>Details <span className={styles.rcOptional}>· optional</span></span>
+          <AutoTextarea
+            rows={2}
+            className={cn(styles.rcTextarea, styles.rcTextareaSm)}
+            value={details}
+            maxLength={DETAILS_MAX}
+            onChange={(e) => setDetails(e.target.value)}
+            placeholder="E.g. which part names a person."
+            disabled={busy}
+          />
+        </label>
+        {error && <p className={styles.rcError} role="alert">{error}</p>}
+        <div className={styles.rcPanelFoot}>
+          <span className={cn(styles.rcNote, styles.rcNoteWide)}>
+            <InfoIcon />
+            <span>We check the text against the review rules, not who is right. A rating you disagree with stays up, but you can reply to it.</span>
+          </span>
+          <div className={styles.rcBtns}>
+            <button type="button" className={styles.btnSm} onClick={close} disabled={busy}>Cancel</button>
+            <button
+              type="button"
+              className={styles.rcSendReport}
+              onClick={() => run(() => reportReview(review.id, reason, details.trim()), 'Could not send your report — please try again.')}
+              disabled={!reason || busy}
+            >
+              <FlagIcon width={2.1} />
+              {busy ? 'Sending…' : 'Send report'}
+            </button>
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className={styles.revActions}>
+    <footer className={styles.rcFoot}>
       {review.canReply && (
-        <button type="button" className={styles.btnSm} onClick={() => setMode('reply')}>
-          <Icon name="Reply" size={15} />
+        <button type="button" className={styles.rcReplyBtn} onClick={() => setMode('reply')}>
+          <ReplyIcon />
           Reply
         </button>
       )}
-      {reported && <span className={styles.revStatus}><Icon name="Clock" size={13} />Reported · Talentmon is checking it</span>}
-      {kept && <span className={styles.revStatus}><Icon name="ShieldCheck" size={13} />Checked by Talentmon · no rule broken</span>}
+      {review.reportStatus === 'OPEN' && (
+        <span className={styles.rcStatus}><ClockIcon />Reported · Talentmon is checking it</span>
+      )}
+      {review.reportStatus === 'KEPT' && (
+        <span className={styles.rcStatus}><Icon name="ShieldCheck" size={13} />Checked by Talentmon · no rule broken</span>
+      )}
       {!review.reportStatus && (
-        <button type="button" className={styles.revReportBtn} onClick={() => setMode('report')}>
-          <Icon name="Flag" size={13} />
+        <button type="button" className={styles.rcReportBtn} onClick={() => setMode('report')}>
+          <FlagIcon />
           Report
         </button>
       )}
-    </div>
+    </footer>
   );
 };
 
-// One candidate review — the same card candidates see on the public company
-// page; on the Reputation tab (`onChange` set) also Reply and Report.
+// One candidate rating on Settings → Reputation: who wrote it (anonymous),
+// the stars, the salary and recommend pills, the company's reply and the
+// candidate's answer when there are any, then Reply / Report.
 const ReviewCard = ({ review, companyName, onChange }) => {
+  const cats = review.cats ? shownCats(review.cats) : [];
   return (
-    <div className={styles.dRevCard}>
-      <div className={styles.dRevTop}>
-        <div>
-          <div className={styles.dRevRole}>{review?.position || 'Candidate'}</div>
-          {(review?.hired || review?.department) && (
-            <div className={styles.dRevDept}>
-              {review.hired && <span className={styles.dRevHired}>Hired</span>}
-              {review.department}
-            </div>
-          )}
-        </div>
-        <div className={styles.dRevOverall}>
-          <span className={styles.dRevNum}>{(review?.rating ?? 0).toFixed(1)}</span>
-          <span className="ppStars sm" aria-label={`${review?.rating ?? 0} out of 5`}><Stars rating={review?.rating ?? 0} /></span>
-        </div>
-      </div>
-
-      {review?.cats && (
-        <div className={styles.dRevCats}>
-          {shownCats(review.cats).map((cat) => (
-            <div key={cat.key} className={styles.dRevCat}>
-              <span className={styles.dRevCatLabel}>{cat.label}</span>
-              <span className="ppStars xs" aria-label={`${cat.label}: ${review.cats[cat.key]} out of 5`}>
-                <Stars rating={review.cats[cat.key] ?? 0} />
+    <article className={styles.rcCard}>
+      <div className={styles.rcMain}>
+        <header className={styles.rcHead}>
+          <div className={styles.rcWho}>
+            <span className={styles.rcAvatar} aria-hidden="true"><PersonIcon /></span>
+            <div className={styles.rcWhoText}>
+              <div className={styles.rcRoleRow}>
+                <h3 className={styles.rcRole}>{review.position || 'Candidate'}</h3>
+                {review.hired && <span className={styles.rcHired}>Hired</span>}
+              </div>
+              <span className={styles.rcSub}>
+                {review.department && `${review.department} · `}
+                <span className={styles.rcDate}>{review.reviewDate}</span>
+                {review.updatedDate && <> · Updated <span className={styles.rcDate}>{review.updatedDate}</span></>}
               </span>
             </div>
-          ))}
-        </div>
-      )}
+          </div>
+          <div className={styles.rcScore}>
+            <span className={styles.rcScoreNum}>{(review.rating ?? 0).toFixed(1)}</span>
+            <RatingStars value={review.rating ?? 0} size={13} />
+          </div>
+        </header>
 
-      {review?.comment && <p className={styles.dRevText}>{review.comment}</p>}
-
-      {typeof review?.minWageRespected === 'boolean' && (
-        <div className={`${styles.dRevWage} ${review.minWageRespected ? styles.ok : styles.bad}`}>
-          {review.minWageRespected ? '✓ Salary minimum from profile: honored' : '✗ Salary minimum from profile: not honored'}
-        </div>
-      )}
-
-      <div className={styles.dRevFoot}>
-        <div className={styles.dRevDate}>
-          {review?.reviewDate}
-          {review?.updatedDate && ` · Updated ${review.updatedDate}`}
-        </div>
-        {review?.recommend === true && (
-          <span className={`${styles.dRevRec} ${styles.yes}`}><Icon name="ThumbsUp" size={13} />Recommend</span>
+        {cats.length > 0 && (
+          <div className={styles.rcCats} style={{ '--cols': cats.length }}>
+            {cats.map((cat) => (
+              <div key={cat.key} className={styles.rcCat}>
+                <span className={styles.rcCatLabel}>{cat.label}</span>
+                <RatingStars value={review.cats[cat.key] ?? 0} size={12} />
+              </div>
+            ))}
+          </div>
         )}
-        {review?.recommend === false && (
-          <span className={`${styles.dRevRec} ${styles.no}`}><Icon name="ThumbsDown" size={13} />Don&apos;t recommend</span>
+
+        {review.comment && <p className={styles.rcText}>{review.comment}</p>}
+
+        {(typeof review.minWageRespected === 'boolean' || typeof review.recommend === 'boolean') && (
+          <div className={styles.rcPills}>
+            {typeof review.minWageRespected === 'boolean' && (
+              <span className={cn(styles.rcWage, !review.minWageRespected && styles.rcWageBad)}>
+                {review.minWageRespected ? <HonoredIcon size={15} /> : <NotHonoredIcon size={15} />}
+                {review.minWageRespected ? 'Salary minimum honored' : 'Salary minimum not honored'}
+              </span>
+            )}
+            {review.recommend === true && (
+              <span className={styles.rcRec}><ThumbUpIcon size={13} />Recommend</span>
+            )}
+            {review.recommend === false && (
+              <span className={cn(styles.rcRec, styles.rcRecNo)}><ThumbDownIcon />Don’t recommend</span>
+            )}
+          </div>
+        )}
+
+        {(review.reply || review.rejoinder) && (
+          <div className={styles.rcThread}>
+            {review.reply && (
+              <div className={styles.rcReply}>
+                <div className={styles.rcReplyHead}>
+                  <span className={styles.rcReplyWho}><BuildingIcon size={14} width={2} />Reply from {companyName || 'your company'}</span>
+                  <span className={styles.rcReplyDate}>{review.reply.date}</span>
+                </div>
+                <p className={styles.rcReplyText}>{review.reply.text}</p>
+              </div>
+            )}
+            {review.rejoinder && (
+              <div className={cn(styles.rcReply, styles.rcAnswer)}>
+                <div className={styles.rcReplyHead}>
+                  <span className={styles.rcReplyWho}><PersonIcon size={14} width={2} />Candidate’s answer</span>
+                  <span className={styles.rcReplyDate}>{review.rejoinder.date}</span>
+                </div>
+                <p className={styles.rcReplyText}>{review.rejoinder.text}</p>
+              </div>
+            )}
+          </div>
         )}
       </div>
 
-      {review?.reply && (
-        <div className={styles.dRevReply}>
-          <div className={styles.dRevReplyHead}>Reply from {companyName || 'the company'}<span>{review.reply.date}</span></div>
-          <p>{review.reply.text}</p>
-        </div>
-      )}
-      {review?.rejoinder && (
-        <div className={`${styles.dRevReply} ${styles.own}`}>
-          <div className={styles.dRevReplyHead}>The candidate’s answer<span>{review.rejoinder.date}</span></div>
-          <p>{review.rejoinder.text}</p>
-        </div>
-      )}
-
       {onChange && <ReviewActions review={review} companyName={companyName} onChange={onChange} />}
-    </div>
+    </article>
   );
 };
 

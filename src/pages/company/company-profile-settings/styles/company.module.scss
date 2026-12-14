@@ -523,9 +523,8 @@ $sticky-from: 921px;  // the two-column layout; below it everything scrolls
   -webkit-text-fill-color: #475569;
 }
 
+// Three lines to start, then it grows with the text (AutoTextarea).
 .ftext {
-  resize: vertical;
-  min-height: 80px;
   padding: 12px 14px;
   line-height: 1.55;
 }
@@ -1797,13 +1796,7 @@ $sticky-from: 921px;  // the two-column layout; below it everything scrolls
 
 .revTextarea {
   padding: 9px 12px;
-  min-height: 92px;
   line-height: 1.5;
-  resize: vertical;
-}
-
-.revTextareaSm {
-  min-height: 60px;
 }
 
 .revFormNote {
@@ -2203,7 +2196,6 @@ $red-deep: #b53e3e;
   font: inherit;
   font-size: .9rem;
   color: $ink;
-  resize: vertical;
 
   &:focus { outline: none; border-color: $ink; }
 }

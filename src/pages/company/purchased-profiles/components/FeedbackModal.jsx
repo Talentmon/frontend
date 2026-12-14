@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import useDialogFocus from 'hooks/useDialogFocus';
 import Select from 'components/ui/Select';
+import AutoTextarea from 'components/ui/AutoTextarea';
 import styles from '../styles/purchased.module.scss';
 
 const RATING_LABELS = { 1: 'Poor', 2: 'Average', 3: 'Good', 4: 'Very good', 5: 'Excellent' };
@@ -150,7 +151,7 @@ const FeedbackModal = ({
 
             <div className={`${styles.field} ${styles.fieldFull}`}>
               <label className={styles.flabel} htmlFor="fm-comments">Additional comments</label>
-              <textarea
+              <AutoTextarea
                 id="fm-comments"
                 className={styles.ftext}
                 placeholder="Describe your experience with the candidate, their strengths, areas for improvement..."

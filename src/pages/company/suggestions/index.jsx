@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
 import Icon from 'components/AppIcon';
+import TextareaField from 'components/ui/TextareaField';
 import { relativeTime } from 'utils/formatDate';
 import {
   AREAS,
@@ -86,12 +87,6 @@ const AreaPicker = ({ value, onChange, disabled, allowDeselect = false }) => (
       );
     })}
   </div>
-);
-
-const Counter = ({ length }) => (
-  <span className={`${styles.counter} ${length > MAX_LENGTH ? styles.counterOver : ''}`}>
-    {length}/{MAX_LENGTH}
-  </span>
 );
 
 const StatusBadge = ({ status }) => {
@@ -260,18 +255,16 @@ const SuggestionCard = ({ suggestion, highlighted, voting, onVote, onSaved, onDe
 
         {editing ? (
           <div className={styles.editBox}>
-            <textarea
-              className={styles.textarea}
+            <TextareaField
+              aria-label="Your suggestion"
               value={text}
               onChange={(e) => setText(e.target.value)}
-              rows={4}
-              maxLength={MAX_LENGTH}
+              limit={MAX_LENGTH}
               disabled={busy}
               autoFocus
             />
             <AreaPicker value={area} onChange={setArea} disabled={busy} />
             <div className={styles.editFoot}>
-              <Counter length={text.length} />
               <div className={styles.editBtns}>
                 <button type="button" className={styles.btnGhost} onClick={() => setEditing(false)} disabled={busy}>
                   Cancel
@@ -418,7 +411,6 @@ const Suggestions = () => {
     else if (trimmedLength < MIN_LENGTH) hint = 'Add a few more words';
     else if (tooLong) hint = 'Too long, shorten it a little';
   }
-  const countTone = tooLong ? styles.taCountOver : text.length > MAX_LENGTH * 0.9 ? styles.taCountNear : '';
 
   const post = async () => {
     if (!canPost) return;
@@ -583,22 +575,20 @@ const Suggestions = () => {
               </div>
 
               <div className={styles.composerBody}>
-                <div className={styles.taWrap}>
+                <div>
                   <label htmlFor="idea-text" className={styles.srOnly}>Your suggestion</label>
-                  <textarea
+                  {/* Not strict: a pasted text over the limit stays, the count turns red and the hint says why. */}
+                  <TextareaField
                     id="idea-text"
                     ref={textRef}
-                    className={styles.taField}
                     value={text}
                     onChange={(e) => { setText(e.target.value); if (postError) setPostError(''); }}
                     onKeyDown={(e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); post(); } }}
-                    rows={4}
+                    limit={MAX_LENGTH}
+                    strict={false}
                     placeholder="e.g. Let me save a search and get a notification when a new candidate matches it."
                     disabled={posting}
                   />
-                  <span aria-live="polite" className={`${styles.taCount} ${countTone}`}>
-                    {text.length} / {MAX_LENGTH}
-                  </span>
                 </div>
 
                 <div role="group" aria-labelledby="area-label" className={styles.areaGroup}>

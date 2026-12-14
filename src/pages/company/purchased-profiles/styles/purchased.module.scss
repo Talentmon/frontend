@@ -1720,9 +1720,8 @@ $t-quiet: #5b6573;
   }
 }
 
+// Three lines to start, then it grows with the text (AutoTextarea).
 .ftext {
-  resize: vertical;
-  min-height: 92px;
   line-height: 1.55;
 }
 

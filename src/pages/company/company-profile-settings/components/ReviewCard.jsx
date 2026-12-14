@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Icon from 'components/AppIcon';
+import AutoTextarea from 'components/ui/AutoTextarea';
 import Stars from '../../../candidate/company-details/Stars';
 import { shownCats } from '../../../candidate/company-details/PublicReviewCard';
 import { REPORT_REASONS, replyToReview, reportReview } from '../companyApi';
@@ -54,7 +55,7 @@ const ReviewActions = ({ review, companyName, onChange }) => {
     return (
       <div className={styles.revForm}>
         <label className={styles.flabel} htmlFor={`reply-${review.id}`}>Your reply</label>
-        <textarea
+        <AutoTextarea
           id={`reply-${review.id}`}
           className={`${styles.ftext} ${styles.revTextarea}`}
           value={text}
@@ -103,9 +104,9 @@ const ReviewActions = ({ review, companyName, onChange }) => {
           ))}
         </div>
         <label className={styles.flabel} htmlFor={`details-${review.id}`}>Details <span className={styles.revOptional}>(optional)</span></label>
-        <textarea
+        <AutoTextarea
           id={`details-${review.id}`}
-          className={`${styles.ftext} ${styles.revTextarea} ${styles.revTextareaSm}`}
+          className={`${styles.ftext} ${styles.revTextarea}`}
           value={details}
           maxLength={DETAILS_MAX}
           onChange={(e) => setDetails(e.target.value)}

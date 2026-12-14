@@ -1,0 +1,128 @@
+// TextareaField: the text and, under a thin line, how much of the limit it uses.
+$ink: #0b1a2c;
+$slate-2: #6b7482;
+$line: #dde1e6;
+$line-hover: #c5cbd3;
+$line-soft: #eef0f3;
+$gold: #f0ae2e;
+$gold-text: #9a6410;
+$red: #d14343;
+$red-text: #b42318;
+
+.box {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid $line;
+  border-radius: 12px;
+  background: #ffffff;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover {
+    border-color: $line-hover;
+  }
+
+  &:focus-within {
+    border-color: $gold;
+    box-shadow: 0 0 0 3px rgba(230, 169, 60, 0.18);
+  }
+}
+
+.invalid,
+.invalid:hover {
+  border-color: $red;
+}
+
+.invalid:focus-within {
+  border-color: $red;
+  box-shadow: 0 0 0 3px rgba(209, 67, 67, 0.15);
+}
+
+// Also when a disabled <fieldset> around it turns it off (a recruiter's view of settings).
+.disabled,
+.disabled:hover,
+.box:has(.input:disabled) {
+  border-color: $line;
+  background: #f6f7f9;
+}
+
+.input {
+  display: block;
+  width: 100%;
+  padding: 12px 14px 10px;
+  border: 0;
+  border-radius: 12px 12px 0 0;
+  background: transparent;
+  font: inherit;
+  font-size: 14.5px;
+  line-height: 22px;
+  color: $ink;
+  outline: none;
+  overflow-y: hidden;
+
+  &::placeholder {
+    color: $slate-2;
+  }
+
+  &:focus {
+    outline: none;
+    box-shadow: none;
+  }
+
+  &:disabled {
+    color: #475569;
+    cursor: default;
+  }
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 7px 14px 8px;
+  border-top: 1px solid $line-soft;
+}
+
+.count {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: $slate-2;
+  font-variant-numeric: tabular-nums;
+}
+
+// How much of the limit is used, beside the number.
+.meter {
+  position: relative;
+  width: 44px;
+  height: 4px;
+  border-radius: 99px;
+  background: $line-soft;
+  overflow: hidden;
+
+  span {
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-radius: inherit;
+    background: #c5ccd6;
+    transition: width 0.15s ease, background-color 0.15s ease;
+  }
+}
+
+.near {
+  color: $gold-text;
+
+  .meter span {
+    background: $gold;
+  }
+}
+
+.over {
+  color: $red-text;
+
+  .meter span {
+    background: $red;
+  }
+}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import useDialogFocus from 'hooks/useDialogFocus';
 import Icon from 'components/AppIcon';
+import AutoTextarea from 'components/ui/AutoTextarea';
 import { DELETION_REASONS, getCreditBalance } from '../companyApi';
 import styles from '../styles/company.module.scss';
 
@@ -110,9 +111,8 @@ const DeleteAccountModal = ({ isVisible, companyName, onClose, onConfirm, busy, 
             ))}
           </div>
           {reason === 'OTHER' && (
-            <textarea
+            <AutoTextarea
               className={styles.reasonComment}
-              rows={3}
               maxLength={500}
               placeholder="Tell us a bit more (optional)"
               value={comment}

@@ -1225,13 +1225,12 @@ $sticky-from: 921px;  // the two-column layout; below it everything scrolls
   color: $ink;
 }
 
+// Each category its own tile (as on the candidates' company page on a phone),
+// all in one row while there is room, two a row on a narrow card.
 .rcCats {
   display: grid;
   grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
-  padding: 10px 4px;
-  border-radius: 12px;
-  background: #F8F9FA;
-  border: 1px solid #EEF0F3;
+  gap: 8px;
 
   [role="img"] { gap: 2px; }
 }
@@ -1241,17 +1240,19 @@ $sticky-from: 921px;  // the two-column layout; below it everything scrolls
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  padding: 2px 6px;
-
-  & + & { border-left: 1px dashed #DDE1E6; }
+  gap: 7px;
+  padding: 11px 8px;
+  border-radius: 12px;
+  background: #F8F9FA;
+  border: 1px solid #EEF0F3;
 }
 
 .rcCatLabel {
   max-width: 100%;
-  font-size: 11.5px;
-  line-height: 14px;
-  color: #6B7482;
+  font-size: 12.5px;
+  line-height: 16px;
+  font-weight: 500;
+  color: #5B6573;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1750,14 +1751,9 @@ $sticky-from: 921px;  // the two-column layout; below it everything scrolls
   &:disabled { opacity: .45; cursor: not-allowed; }
 }
 
-// A narrow card: the categories two a row.
+// A narrow card: the category tiles two a row.
 @container rc (max-width: 520px) {
-  .rcCats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    row-gap: 12px;
-  }
-
-  .rcCat:nth-child(odd) { border-left: 0; }
+  .rcCats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 // ===== Improvement suggestions (rec-style) =====

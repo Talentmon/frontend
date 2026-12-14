@@ -1607,6 +1607,14 @@ $sticky-from: 921px;  // the two-column layout; below it everything scrolls
 
 .rcNoteWide { max-width: 440px; }
 
+// The second step of Publish reply: the note turns into the question.
+.rcNoteAsk {
+  font-weight: 700;
+  color: $ink;
+
+  svg { color: $ink; }
+}
+
 // Two classes: these sizes win over .btnSm / .btnGold further down the file.
 .rcBtns {
   margin-left: auto;

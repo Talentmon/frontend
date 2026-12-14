@@ -91,9 +91,13 @@ const ReviewActions = ({ review, companyName, onChange }) => {
         </div>
         {error && <p className={styles.rcError} role="alert">{error}</p>}
         <div className={styles.rcPanelFoot}>
-          <span className={styles.rcNote}>
+          <span className={cn(styles.rcNote, confirming && styles.rcNoteAsk)} aria-live="polite">
             <InfoIcon />
-            <span>One reply per rating. It can’t be edited or deleted, and the candidate can answer it once.</span>
+            <span>
+              {confirming
+                ? 'Are you sure you want to publish this reply?'
+                : 'Each rating gets one reply from you. It’s final once published, and the candidate can respond to it once.'}
+            </span>
           </span>
           <div className={styles.rcBtns}>
             <button type="button" className={styles.btnSm} onClick={close} disabled={busy}>Cancel</button>

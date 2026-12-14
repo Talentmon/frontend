@@ -1058,81 +1058,133 @@
     }
   }
 
-  /* profile strength */
-  .sb-pct {
-    font-size: 16px;
-    line-height: 20px;
-    font-weight: 800;
-    color: #9a6410;
-    &.done {
-      color: #1c6b45;
+  /* profile strength (2026-12-15 CandProfileStrength design). A bit tighter than the
+     design so the sidebar still fits the user's screen at 90% zoom: gaps 10 (14),
+     tip padding 8 (9), list rows 6px top/bottom (7; user's pick). The ring is the
+     design's 62px but with a 5 stroke (6) and a 13px % (14), so "100%" doesn't touch it. */
+  .sb-strength {
+    gap: 10px;
+    --str-tone: #f0ae2e;
+    --str-track: #f6ead0;
+    --str-text: #9a6410;
+    --str-tip-bg: #fffbf2;
+    --str-tip-text: #7a6a4f;
+    --str-tip-icon: #9a6410;
+    &.complete {
+      --str-tone: #2e9e63;
+      --str-track: #e3f2e9;
+      --str-text: #1c6b45;
+      --str-tip-bg: #f4faf6;
+      --str-tip-text: #2f5a45;
+      --str-tip-icon: #2e9e63;
     }
   }
-  .sb-bar {
-    display: block;
-    height: 8px;
-    border-radius: 999px;
-    background: #eef0f3;
-    overflow: hidden;
-    i {
-      display: block;
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #f5c76a, #f0ae2e);
-    }
-  }
-  .sb-tip {
+  .sb-str-head {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 9px 12px; // 9, not 10: pays for the lines between the status rows (total height stays 957)
-    border-radius: 12px;
-    background: #fffbf2;
-    border: 1px solid #f3e1b8;
-    .ic {
-      flex: none;
-      width: 28px;
-      height: 28px;
-      border-radius: 9px;
-      background: #fdf3e1;
+    gap: 14px;
+  }
+  .sb-ring {
+    position: relative;
+    flex: none;
+    width: 62px;
+    height: 62px;
+    svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    circle {
+      fill: none;
+      stroke-width: 5;
+    }
+    .track {
+      stroke: var(--str-track);
+    }
+    .value {
+      stroke: var(--str-tone);
+      stroke-linecap: round;
+      transition: stroke-dasharray 0.4s ease;
+    }
+    .pct {
+      position: absolute;
+      inset: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #9a6410;
-      svg {
-        width: 15px;
-        height: 15px;
-      }
-    }
-  }
-  .sb-tip-text {
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-    b {
       font-size: 13px;
-      line-height: 17px;
-      font-weight: 700;
+      line-height: 1;
+      font-weight: 800;
+      letter-spacing: -0.02em;
       color: var(--cp-ink);
     }
-    span {
-      font-size: 12px;
-      line-height: 16px;
-      color: #7a6a4f;
-    }
   }
-  .sb-checks {
-    list-style: none;
+  .sb-str-title {
+    flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
+    gap: 4px;
+  }
+  .sb-str-state {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
     gap: 8px;
+    .state {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      line-height: 16px;
+      font-weight: 700;
+      color: var(--str-text);
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--str-tone);
+    }
+    .count {
+      font-size: 12.5px;
+      line-height: 16px;
+      color: var(--cp-slate-2);
+    }
+  }
+  .sb-str-tip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 11px;
+    border-radius: 11px;
+    background: var(--str-tip-bg);
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--str-tip-text);
+    svg {
+      flex: none;
+      width: 14px;
+      height: 14px;
+      color: var(--str-tip-icon);
+    }
+  }
+  .sb-str-list {
+    list-style: none;
+    padding: 0 12px;
+    border: 1px solid #eef0f3;
+    border-radius: 13px;
     li {
       display: flex;
       align-items: center;
       gap: 10px;
+      padding: 6px 0;
       font-size: 13px;
       line-height: 17px;
       color: #2b3541;
+    }
+    li + li {
+      border-top: 1px solid #f1f3f6;
     }
     .ic {
       flex: none;
@@ -1148,24 +1200,44 @@
       }
     }
     .done .ic {
-      background: #e7f4ec;
-      color: #2e9e63;
+      background: #2e9e63;
+      color: #fff;
     }
-    .todo {
+    .todo .ic {
+      border: 1.5px dashed #c5ccd6;
+      background: var(--cp-white);
+    }
+    .label {
+      flex: 1;
+      min-width: 0;
+      font-size: 13px;
+      line-height: 17px;
+    }
+    .todo .label {
       font-weight: 600;
       color: var(--cp-ink);
-      .ic {
-        background: #fdf3e1;
-        color: #9a6410;
-      }
     }
-    a {
-      margin-left: auto;
-      font-size: 12.5px;
+    .add {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 24px;
+      padding: 0 9px 0 7px;
+      border-radius: 7px;
+      background: #fdf3e1;
+      color: #9a6410;
+      font-size: 12px;
+      line-height: 14px;
       font-weight: 700;
-      color: var(--cp-gold-deep);
+      transition: background-color 0.15s ease;
       &:hover {
-        text-decoration: underline;
+        background: #fae8c4;
+      }
+      svg {
+        flex: none;
+        width: 12px;
+        height: 12px;
       }
     }
   }

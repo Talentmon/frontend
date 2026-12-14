@@ -23,6 +23,9 @@ const STATUS_OPTIONS = [
   { key: 'off', tone: 'grey', title: 'Not interested', desc: 'Hidden from search' },
 ];
 
+// Circumference of the Profile strength ring (r = 25 in its 62 × 62 viewBox).
+const RING_LENGTH = 2 * Math.PI * 25;
+
 const hasText = (html) => /\S/.test((html || '').replace(/<[^>]*>/g, ''));
 
 const prefsRows = (d) => {
@@ -751,41 +754,62 @@ const CandidateProfile = () => {
                 </p>
               </section>
 
-              {/* STRENGTH */}
-              <section className="sb-card">
-                <div className="sb-row">
-                  <h2>Profile strength</h2>
-                  <span className={`sb-pct${strengthComplete ? ' done' : ''}`}>{strengthPct}%</span>
-                </div>
-                <span className="sb-bar" aria-hidden="true"><i style={{ width: `${strengthPct}%` }} /></span>
-                {strengthItems.length > 0 && (
-                  <div className="sb-tip">
-                    <span className="ic" aria-hidden="true">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" /></svg>
-                    </span>
-                    <span className="sb-tip-text">
-                      <b>{strengthComplete ? 'Your profile is complete' : `${strengthLeft} ${strengthLeft === 1 ? 'step' : 'steps'} to 100%`}</b>
-                      <span>Full profiles match more searches.</span>
-                    </span>
-                  </div>
-                )}
-                <ul className="sb-checks">
-                  {strengthItems.map((item) => (
-                    <li className={item.done ? 'done' : 'todo'} key={item.key}>
-                      <span className="ic" aria-hidden="true">
-                        {item.done ? (
-                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.2 4.2L19 7" /></svg>
-                        ) : (
-                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
-                        )}
+              {/* STRENGTH (per the 2026-12-15 CandProfileStrength design) */}
+              <section className={`sb-card sb-strength${strengthComplete ? ' complete' : ''}`}>
+                <div className="sb-str-head">
+                  <span className="sb-ring" aria-hidden="true">
+                    <svg viewBox="0 0 62 62">
+                      <circle className="track" cx="31" cy="31" r="25" />
+                      <circle
+                        className="value"
+                        cx="31"
+                        cy="31"
+                        r="25"
+                        strokeDasharray={`${(Math.min(Math.max(strengthPct, 0), 100) / 100) * RING_LENGTH} ${RING_LENGTH}`}
+                        transform="rotate(-90 31 31)"
+                      />
+                    </svg>
+                    <span className="pct">{strengthPct}%</span>
+                  </span>
+                  <div className="sb-str-title">
+                    <h2>Profile strength</h2>
+                    {strengthItems.length > 0 && (
+                      <span className="sb-str-state">
+                        <span className="state"><span className="dot" aria-hidden="true" />{strengthComplete ? 'Complete' : `${strengthLeft} ${strengthLeft === 1 ? 'step' : 'steps'} left`}</span>
+                        <span className="count">{strengthItems.length - strengthLeft} of {strengthItems.length} steps</span>
                       </span>
-                      {item.label}
-                      {!item.done && (
-                        <a href="/candidate-profile/edit" onClick={(e) => { e.preventDefault(); navigate('/candidate-profile/edit'); }}>Add</a>
-                      )}
-                    </li>
-                  ))}
-                </ul>
+                    )}
+                  </div>
+                </div>
+                {strengthItems.length > 0 && (
+                  <>
+                    <div className="sb-str-tip">
+                      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" /></svg>
+                      {strengthComplete ? 'Full profiles match more searches.' : 'Finish these to show up in more searches.'}
+                    </div>
+                    {/* What's still missing first, then what's done. */}
+                    <ul className="sb-str-list">
+                      {[...strengthItems].sort((a, b) => Number(a.done) - Number(b.done)).map((item) => (
+                        <li className={item.done ? 'done' : 'todo'} key={item.key}>
+                          {item.done ? (
+                            <span className="ic" aria-hidden="true">
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.2 4.2L19 7" /></svg>
+                            </span>
+                          ) : (
+                            <span className="ic" aria-hidden="true" />
+                          )}
+                          <span className="label">{item.label}</span>
+                          {!item.done && (
+                            <a href="/candidate-profile/edit" className="add" onClick={(e) => { e.preventDefault(); navigate('/candidate-profile/edit'); }}>
+                              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M12 5v14M5 12h14" /></svg>
+                              Add
+                            </a>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
               </section>
             </aside>
           </div>

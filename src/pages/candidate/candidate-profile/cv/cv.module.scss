@@ -621,7 +621,10 @@ $phone-max: 767px;
   }
 
   // ===== Experience: a timeline =====
+  // The line and every dot are centred on one axis (--axis from the left), so they line up
+  // whatever their sizes and however the zoom rounds them (the design's own were 1px apart).
   .timeline {
+    --axis: 7px;
     position: relative;
     display: flex;
     flex-direction: column;
@@ -631,7 +634,8 @@ $phone-max: 767px;
     &::before {
       content: "";
       position: absolute;
-      left: 5px;
+      left: var(--axis);
+      transform: translateX(-50%);
       top: 10px;
       bottom: 6px;
       width: 2px;
@@ -655,10 +659,14 @@ $phone-max: 767px;
     min-width: 0;
   }
 
+  // On the axis, its middle level with the title's first line (10px down); the entry starts
+  // 30px in (the timeline's padding).
   .dot {
     position: absolute;
-    left: -28px;
-    top: 5px;
+    left: calc(var(--axis) - 30px);
+    top: 10px;
+    transform: translate(-50%, -50%);
+    box-sizing: border-box;
     width: 10px;
     height: 10px;
     border-radius: 50%;
@@ -667,8 +675,6 @@ $phone-max: 767px;
   }
 
   .dotNow {
-    left: -29px;
-    top: 4px;
     width: 12px;
     height: 12px;
     border: none;

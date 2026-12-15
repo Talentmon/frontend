@@ -83,7 +83,7 @@
     font-family: "JetBrains Mono", monospace;
   }
   .wrap {
-    max-width: 1240px;
+    max-width: 1250px;
     margin: 0 auto;
     padding: 0 22px;
   }
@@ -252,7 +252,9 @@
   }
   .edit-grid {
     display: grid;
-    grid-template-columns: 2fr 3fr;
+    // 468 editor + 712 preview at the full 1250 page (1206 inside the padding,
+    // less the gap); narrower screens keep the same proportion.
+    grid-template-columns: 468fr 712fr;
     gap: 26px;
     align-items: start;
   }
@@ -2410,7 +2412,7 @@
 
   /* ===== SAVED (READ-ONLY) VIEW ===== */
   .saved-wrap {
-    max-width: 760px;
+    max-width: 774px; // a 730px card inside the 22px sides
     margin: 0 auto;
     padding: 30px 22px 80px;
   }

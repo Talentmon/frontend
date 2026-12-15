@@ -1,5 +1,6 @@
 import { forwardRef, useEffect, useRef } from 'react';
 import Icon from 'components/AppIcon';
+import { richTextToPlain } from 'utils/richText';
 import { CardAvatar, CardIdentity, CardStats, MatchRing, RingAvatar, SkillsRow, StatusBadge, UnsaveMark } from './CandidateCardParts';
 import styles from '../styles/dashboard.module.scss';
 
@@ -59,7 +60,8 @@ const CandidateCard = forwardRef(({
   const stats = <CardStats candidate={candidate} salaryFirst={!isList} />;
   const skillsRow = skills.length > 0 && <SkillsRow skills={skills} />;
 
-  const desc = <p className={styles.scDesc}>{candidate?.description}</p>;
+  // The summary is the CV editor's rich text: a few plain lines here, formatted in the CV.
+  const desc = <p className={styles.scDesc}>{richTextToPlain(candidate?.description)}</p>;
 
   // extraClass: the grid's Unlock keeps its own width (.scPrimaryFixed).
   const renderPrimaryButton = (extraClass = '') => isPurchased ? (

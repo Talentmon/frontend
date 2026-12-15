@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import Icon from 'components/AppIcon';
+import { richTextToPlain } from 'utils/richText';
 import {
   CardAvatar,
   CardIdentity,
@@ -90,7 +91,7 @@ const BookmarkedCandidateCard = ({
 
       <CardStats candidate={candidate} salaryFirst />
       {skills.length > 0 && <SkillsRow skills={skills} />}
-      <p className={dashboardStyles.scDesc}>{candidate?.description}</p>
+      <p className={dashboardStyles.scDesc}>{richTextToPlain(candidate?.description)}</p>
 
       {/* Actions, as on Search's grid card but split 45 / rest / 15: Unlock,
           "Preview CV" (the eye), notes (.bmActions) */}

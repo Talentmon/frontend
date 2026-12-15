@@ -10,6 +10,7 @@ import {
 import CandidateNotes, { NotesButton } from '../../candidate-search-dashboard/components/CandidateNotes';
 import dashboardStyles from '../../candidate-search-dashboard/styles/dashboard.module.scss';
 import { shortDate } from 'utils/formatDate';
+import { richTextToPlain } from 'utils/richText';
 import HiringForField from './HiringForField';
 import HireTracking from './HireTracking';
 import styles from '../styles/purchased.module.scss';
@@ -130,7 +131,7 @@ const PurchasedProfileCard = React.forwardRef(({
 
       <CardStats candidate={profile} salaryFirst />
       {skills.length > 0 && <SkillsRow skills={skills} />}
-      <p className={`${dashboardStyles.scDesc} ${styles.pcDesc}`}>{profile?.description}</p>
+      <p className={`${dashboardStyles.scDesc} ${styles.pcDesc}`}>{richTextToPlain(profile?.description)}</p>
 
       <section className={styles.contact} aria-labelledby={contactId}>
         <h3 id={contactId} className={styles.contactTitle}>Contact</h3>

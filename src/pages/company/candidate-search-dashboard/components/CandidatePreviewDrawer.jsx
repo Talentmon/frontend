@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import Icon from 'components/AppIcon';
 import Image from 'components/AppImage';
 import { hasPhoto, initialsOf } from 'utils/personInitials';
+import { isRichText } from 'utils/richText';
 import {
   educationLabels,
   availabilityLabels,
@@ -244,10 +245,15 @@ const CandidatePreviewDrawer = ({
               </div>
             </div>
 
-            {candidate?.description && (
+            {hasText(candidate?.description) && (
               <div className={styles.sec}>
                 <div className={styles.secHead}><b>Summary</b></div>
-                <p className={styles.about}>{candidate?.description}</p>
+                {isRichText(candidate.description) ? (
+                  // The CV editor's rich text, sanitized by the backend on save (as the jobs' descriptions).
+                  <div className={`${styles.about} ${styles.aboutRich}`} dangerouslySetInnerHTML={{ __html: candidate.description }} />
+                ) : (
+                  <p className={styles.about}>{candidate.description}</p>
+                )}
               </div>
             )}
 

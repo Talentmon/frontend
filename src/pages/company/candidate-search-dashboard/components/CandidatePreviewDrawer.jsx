@@ -188,14 +188,22 @@ const CandidatePreviewDrawer = ({
   const availabilityLabel = candidate?.noticeText
     || candidate?.notice
     || (candidate?.availability && (availabilityLabels?.[candidate?.availability] || candidate?.availability));
-  const salary = salaryForView(candidate?.expectedSalary, salaryView);
+  // The salary in the company's view (Salary filter: net or gross, month or year); a click on it
+  // shows the other basis, when the candidate gave both.
+  const salaryOptions = [salaryView.basis, salaryView.basis === 'GROSS' ? 'NET' : 'GROSS']
+    .map((basis) => salaryForView(candidate?.expectedSalary, { ...salaryView, basis }))
+    .filter((salary, i, all) => salary && all.findIndex((other) => other?.basis === salary.basis) === i)
+    .map((salary) => ({
+      value: formatSalaryAmount(salary),
+      unit: `${basisWord(salary.basis)} / ${periodWord(salary.period, 'long')}`,
+      basis: basisWord(salary.basis)
+    }));
   const prefs = [
     { label: 'Work mode', value: workMode },
     { label: 'Type', value: workType },
     {
       label: 'Salary minimum',
-      value: salary ? formatSalaryAmount(salary) : '—',
-      unit: salary ? `${basisWord(salary.basis)} / ${periodWord(salary.period, 'long')}` : '',
+      options: salaryOptions.length ? salaryOptions : [{ value: '—' }],
       gold: true
     },
     availabilityLabel && { label: 'Availability', value: availabilityLabel }
@@ -249,7 +257,8 @@ const CandidatePreviewDrawer = ({
                 lockText={unlockText(unlockCost)}
               />
 
-              <CvPrefs items={prefs} />
+              {/* A new candidate starts on the company's own view of the salary. */}
+              <CvPrefs key={candidate?.id} items={prefs} />
 
               {hasText(candidate?.description) && (
                 <CvSection title={summaryTitle}>

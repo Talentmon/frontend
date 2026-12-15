@@ -447,13 +447,37 @@ $phone-max: 767px;
     color: $gold-label;
   }
 
-  // The other salary the candidate gave (gross under net), smaller.
-  .prefMore {
-    margin-top: -3px;
-    font-size: 12.5px;
-    line-height: 16px;
-    font-weight: 600;
-    color: $gold-label;
+  // Net and gross both given: the salary is a button, a click shows the other one.
+  .prefSwap {
+    margin: 0;
+    border: 0;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s ease;
+
+    .prefUnit {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    svg {
+      opacity: 0.75;
+    }
+
+    &:hover {
+      background: linear-gradient(160deg, #fff6e6 0%, #fbeacb 100%);
+
+      svg {
+        opacity: 1;
+      }
+    }
+
+    &:focus-visible {
+      outline: 2px solid $gold-ring;
+      outline-offset: -2px;
+    }
   }
 
   // ===== Sections =====

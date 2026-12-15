@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, useState } from 'react';
 import { fmtNum, srPlural } from '../edit/data';
 import s from './cv.module.scss';
 
@@ -101,6 +101,13 @@ export const Glyph = {
       <circle cx="12" cy="9" r="5.5" />
       <path d="M9 13.8 7.5 21l4.5-2.3 4.5 2.3-1.5-7.2" />
       <path d="M12 6.8l.8 1.5 1.6.2-1.2 1.1.3 1.6-1.5-.8-1.5.8.3-1.6-1.2-1.1 1.6-.2z" />
+    </Svg>
+  ),
+  // Two arrows: the salary swaps between net and gross.
+  swap: () => (
+    <Svg size={12} width={2.1}>
+      <path d="M7 7h12l-3.5-3.5" />
+      <path d="M17 17H5l3.5 3.5" />
     </Svg>
   ),
   external: () => (
@@ -305,13 +312,16 @@ export const unlockText = (cost = 1) => `Name & contact unlock for ${cost} ${cos
 // ---------- Work preferences ----------
 
 /**
- * The candidate's work preferences (the CV editor's) as the strip's cells: the salary is the
- * net one with "net / month" beside it, and the gross under it when both are given.
+ * The candidate's work preferences (the CV editor's) as the strip's cells. The salary shows
+ * the net amount ("3.800 EUR net / month"); with a gross one too, a click swaps the two.
  */
 export function prefsFromData(d = {}) {
   const period = d.salaryPeriod === 'year' ? 'year' : 'month';
   const amount = (v) => `${fmtNum(v)} ${d.salaryCurrency || ''}`.trim();
-  const main = d.salaryNet ? ['net', d.salaryNet] : d.salaryGross ? ['gross', d.salaryGross] : null;
+  const salaries = [
+    d.salaryNet && { value: amount(d.salaryNet), unit: `net / ${period}`, basis: 'net' },
+    d.salaryGross && { value: amount(d.salaryGross), unit: `gross / ${period}`, basis: 'gross' },
+  ].filter(Boolean);
   const n = String(d.noticeNum ?? '').trim() === '' ? NaN : parseInt(d.noticeNum, 10);
   let notice = '';
   if (n === 0) notice = 'Immediately';
@@ -319,31 +329,68 @@ export function prefsFromData(d = {}) {
   return [
     d.mode && { label: 'Work mode', value: d.mode },
     d.type && { label: 'Type', value: d.type },
-    main && {
-      label: 'Salary minimum',
-      value: amount(main[1]),
-      unit: `${main[0]} / ${period}`,
-      more: d.salaryNet && d.salaryGross ? `${amount(d.salaryGross)} gross` : '',
-      gold: true,
-    },
+    salaries.length > 0 && { label: 'Salary minimum', options: salaries, gold: true },
     notice && { label: 'Availability', value: notice },
   ].filter(Boolean);
 }
 
-/** Work mode, type, salary (gold), availability: one strip, two by two on a narrow CV. */
+const PrefValue = ({ value, unit }) => (
+  <span className={s.prefValue}>
+    <span>{value}</span>
+    {unit && <span className={s.prefUnit}>{unit}</span>}
+  </span>
+);
+
+/** The salary: one amount at a time; with net and gross both given, a click shows the other. */
+const SalaryCell = ({ item }) => {
+  const [shown, setShown] = useState(0);
+  const options = item.options || [];
+  const current = options[shown] || options[0];
+  if (options.length < 2) {
+    return (
+      <div className={cx(s.pref, s.prefGold)}>
+        <span className={s.prefLabel}>{item.label}</span>
+        <PrefValue value={current?.value} unit={current?.unit} />
+      </div>
+    );
+  }
+  const next = options[(shown + 1) % options.length];
+  return (
+    <button
+      type="button"
+      className={cx(s.pref, s.prefGold, s.prefSwap)}
+      onClick={() => setShown((i) => (i + 1) % options.length)}
+      title={`Show ${next.basis}`}
+    >
+      <span className={s.prefLabel}>{item.label}</span>
+      <span className={s.prefValue}>
+        <span>{current.value}</span>
+        <span className={s.prefUnit}>
+          {current.unit}
+          <Glyph.swap />
+        </span>
+      </span>
+    </button>
+  );
+};
+
+/**
+ * Work mode, type, salary (gold), availability: one strip, two by two on a narrow CV.
+ * A salary item is `{ label, options: [{ value, unit, basis }], gold }`; the others `{ label, value }`.
+ */
 export const CvPrefs = ({ items = [] }) =>
   items.length > 0 && (
     <div className={s.prefs}>
-      {items.map((item) => (
-        <div key={item.label} className={cx(s.pref, item.gold && s.prefGold)}>
-          <span className={s.prefLabel}>{item.label}</span>
-          <span className={s.prefValue}>
-            <span>{item.value}</span>
-            {item.unit && <span className={s.prefUnit}>{item.unit}</span>}
-          </span>
-          {item.more && <span className={s.prefMore}>{item.more}</span>}
-        </div>
-      ))}
+      {items.map((item) =>
+        item.options ? (
+          <SalaryCell key={item.label} item={item} />
+        ) : (
+          <div key={item.label} className={cx(s.pref, item.gold && s.prefGold)}>
+            <span className={s.prefLabel}>{item.label}</span>
+            <PrefValue value={item.value} unit={item.unit} />
+          </div>
+        ),
+      )}
     </div>
   );
 

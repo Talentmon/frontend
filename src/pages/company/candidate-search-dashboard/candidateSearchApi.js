@@ -173,6 +173,15 @@ function noticeDays(preferences) {
     : preferences.noticeNum * 30;
 }
 
+// The notice as the candidate gave it ("6 weeks", "Immediately"), for the CV; undefined when not given.
+function noticeText(preferences) {
+  const n = preferences?.noticeNum;
+  if (n == null || !preferences?.noticeUnit) return undefined;
+  if (n <= 0) return 'Immediately';
+  const unit = String(preferences.noticeUnit).toLowerCase();
+  return `${n} ${unit}${n === 1 ? '' : 's'}`;
+}
+
 function availabilityBucket(preferences) {
   const days = noticeDays(preferences);
   if (days === undefined) return undefined;
@@ -240,6 +249,7 @@ export function candidateToFrontend(raw) {
     workMode: prefs?.mode ? WORK_MODE_BACKEND_TO_FILTER[prefs.mode] : '',
     availability: availabilityBucket(prefs),
     noticeDays: noticeDays(prefs),
+    noticeText: noticeText(prefs),
     relocationReady: !!prefs?.relocationReady,
     travelReady: !!prefs?.travelReady,
     // All four amounts (net/gross, month/year) and each in EUR; see lib/salaryView.

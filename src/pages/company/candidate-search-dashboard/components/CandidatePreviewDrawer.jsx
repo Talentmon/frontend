@@ -1,17 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 import Icon from 'components/AppIcon';
-import Image from 'components/AppImage';
 import { hasPhoto, initialsOf } from 'utils/personInitials';
-import { isRichText } from 'utils/richText';
-import {
-  availabilityLabels,
-  jobTypeLabels,
-  candidateCode
-} from '../utils/cvHelpers';
+import { availabilityLabels, jobTypeLabels } from '../utils/cvHelpers';
 import { basisWord, formatSalaryAmount, periodWord, salaryForView, useSalaryView } from 'lib/salaryView';
+import {
+  CvBanner,
+  CvHeader,
+  CvPrefs,
+  CvSection,
+  CvSheet,
+  contactGroups,
+  unlockText
+} from '../../../candidate/candidate-profile/cv/CvParts';
+import CvSections, { CvText } from '../../../candidate/candidate-profile/cv/CvSections';
 import styles from '../styles/drawer.module.scss';
 import { UnsaveMark } from './CandidateCardParts';
-import CvSectionList from './CvSectionList';
 
 // Rich text with any words in it (an emptied editor leaves "<p><br></p>").
 const hasText = (html) => /\S/.test(String(html || '').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' '));
@@ -162,14 +165,12 @@ const CandidatePreviewDrawer = ({
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
-  // Only what the candidate actually entered — a missing field reads "Not provided", never a made-up value.
+  // Only what the candidate actually entered: a contact they didn't give isn't shown.
   const contact = {
     email: candidate?.email,
     phone: candidate?.phone,
     linkedin: candidate?.linkedin
   };
-  const notProvided = <span className={styles.contactMissing}>Not provided</span>;
-
   const isRevealed = !!candidate && purchasedCandidates?.includes(candidate?.id);
   const isBookmarked = !!candidate && bookmarkedCandidates?.includes(candidate?.id);
 
@@ -183,13 +184,27 @@ const CandidatePreviewDrawer = ({
   const workType = candidate?.jobType
     ?.map((t) => jobTypeLabels?.[t])
     ?.find(Boolean) || 'Full-time';
-  const availabilityLabel = candidate?.availability
-    ? (availabilityLabels?.[candidate?.availability] || candidate?.availability)
-    : candidate?.notice;
+  // The notice as the candidate gave it ("6 weeks"); older data only has the bucket.
+  const availabilityLabel = candidate?.noticeText
+    || candidate?.notice
+    || (candidate?.availability && (availabilityLabels?.[candidate?.availability] || candidate?.availability));
   const salary = salaryForView(candidate?.expectedSalary, salaryView);
+  const prefs = [
+    { label: 'Work mode', value: workMode },
+    { label: 'Type', value: workType },
+    {
+      label: 'Salary minimum',
+      value: salary ? formatSalaryAmount(salary) : '—',
+      unit: salary ? `${basisWord(salary.basis)} / ${periodWord(salary.period, 'long')}` : '',
+      gold: true
+    },
+    availabilityLabel && { label: 'Availability', value: availabilityLabel }
+  ].filter(Boolean);
   // The work preferences and the Summary are always on top; the other sections follow in the
   // candidate's order.
   const restSections = (candidate?.cvSections || []).filter((sec) => sec.type !== 'preferences' && sec.type !== 'summary');
+  // The Summary under the candidate's own name for it.
+  const summaryTitle = candidate?.cvSections?.find((sec) => sec.type === 'summary')?.title || 'Summary';
 
   return (
     <>
@@ -199,7 +214,7 @@ const CandidatePreviewDrawer = ({
         aria-hidden="true"
       />
       <aside
-        className={`${styles.drawer} ${isOpen ? styles.open : ''} ${isRevealed ? styles.revealed : ''} ${forceOverlay ? styles.forceOverlay : ''} ${side === 'left' ? styles.left : ''}`}
+        className={`${styles.drawer} ${isOpen ? styles.open : ''} ${forceOverlay ? styles.forceOverlay : ''} ${side === 'left' ? styles.left : ''}`}
         aria-label="Candidate preview"
         aria-hidden={!isOpen}
       >
@@ -214,96 +229,31 @@ const CandidatePreviewDrawer = ({
         </button>
 
         <div className={styles.body} ref={bodyRef}>
-          <div className={`${styles.paper} ${restPhase !== 'ready' ? styles.paperFill : ''}`} aria-busy={!restShown}>
-            <div className={styles.banner}>
-              <Icon name="Lock" size={15} />
-              <span>The candidate's <b>name, photo, contact info, and employers</b> stay hidden until you unlock them.</span>
-            </div>
+          <CvSheet card className={`${styles.paper} ${restPhase !== 'ready' ? styles.paperFill : ''}`} aria-busy={!restShown}>
+            {!isRevealed && (
+              <CvBanner>
+                The candidate&apos;s <strong>name, photo, contact info and employers</strong> stay hidden until you unlock them.
+              </CvBanner>
+            )}
 
-            <div className={styles.identity}>
-              <div className={styles.photo}>
-                {isRevealed && !hasPhoto(candidate?.avatar) ? (
-                  <span className={styles.photoInitials} aria-hidden="true">{initialsOf(candidate?.name)}</span>
-                ) : (
-                  <Image src={candidate?.avatar} alt="" className={styles.photoImg} />
-                )}
-                <span className={styles.photoLock}>
-                  <Icon name="Lock" size={22} color="#fff" />
-                </span>
-              </div>
-              <div className={styles.identityText}>
-                <div>
-                  <span className={styles.nameAnon}>Candidate &middot; {candidateCode(candidate)}</span>
-                  <span className={styles.nameReal}>{candidate?.name}</span>
-                </div>
-                <div className={styles.role}>
-                  {/* "9 yrs" never splits over two lines (a no-break space). */}
-                  {[candidate?.position, candidate?.experience && `${candidate?.experience}\u00A0yrs`]?.filter(Boolean)?.join(' · ')}
-                </div>
-                {/* A profile without a city shows no pin with nothing next to it. */}
-                {(candidate?.locationFull || candidate?.location) && (
-                  <div className={styles.loc}>
-                    <Icon name="MapPin" size={14} />
-                    <span>{candidate?.locationFull || candidate?.location}</span>
-                  </div>
-                )}
-                <span className={styles.lockPill}>
-                  <Icon name="Lock" size={13} />
-                  Name and contact info unlock for {unlockCost} {unlockCost === 1 ? 'Credit' : 'Credits'}
-                </span>
-              </div>
-            </div>
+            <CvHeader
+              anonymous={!isRevealed}
+              photo={hasPhoto(candidate?.avatar) ? candidate.avatar : null}
+              initials={initialsOf(candidate?.name)}
+              name={candidate?.name}
+              role={candidate?.position}
+              years={candidate?.experience}
+              location={candidate?.locationFull || candidate?.location}
+              contacts={contactGroups(contact)}
+              lockText={unlockText(unlockCost)}
+            />
 
-            <div className={styles.contactStrip}>
-              <div className={styles.contactRow}>
-                <Icon name="Mail" size={15} />
-                {contact.email ? <span>{contact.email}</span> : notProvided}
-              </div>
-              <div className={styles.contactRow}>
-                <Icon name="Phone" size={15} />
-                {contact.phone ? <span>{contact.phone}</span> : notProvided}
-              </div>
-              <div className={styles.contactRow}>
-                <Icon name="Linkedin" size={15} />
-                {contact.linkedin ? <span>{contact.linkedin}</span> : notProvided}
-              </div>
-            </div>
-
-            <div className={styles.sec}>
-              <div className={styles.prefs}>
-                <div className={styles.pref}>
-                  <span className={styles.pl}>Work mode</span>
-                  <span className={styles.pv}>{workMode}</span>
-                </div>
-                <div className={styles.pref}>
-                  <span className={styles.pl}>Type</span>
-                  <span className={styles.pv}>{workType}</span>
-                </div>
-                <div className={styles.pref}>
-                  <span className={styles.pl}>Salary minimum ({basisWord(salary?.basis || salaryView.basis)})</span>
-                  <span className={styles.pv}>
-                    {salary ? `${formatSalaryAmount(salary)} / ${periodWord(salary.period, 'long')}` : '—'}
-                  </span>
-                </div>
-                {availabilityLabel && (
-                  <div className={styles.pref}>
-                    <span className={styles.pl}>Availability</span>
-                    <span className={styles.pv}>{availabilityLabel}</span>
-                  </div>
-                )}
-              </div>
-            </div>
+            <CvPrefs items={prefs} />
 
             {hasText(candidate?.description) && (
-              <div className={styles.sec}>
-                <div className={styles.secHead}><b>Summary</b></div>
-                {isRichText(candidate.description) ? (
-                  // The CV editor's rich text, sanitized by the backend on save (as the jobs' descriptions).
-                  <div className={`${styles.about} ${styles.aboutRich}`} dangerouslySetInnerHTML={{ __html: candidate.description }} />
-                ) : (
-                  <p className={styles.about}>{candidate.description}</p>
-                )}
-              </div>
+              <CvSection title={summaryTitle}>
+                <CvText html={candidate.description} />
+              </CvSection>
             )}
 
             {!restShown && (
@@ -325,12 +275,12 @@ const CandidatePreviewDrawer = ({
             )}
 
             {restShown && (
-              <div className={restPhase === 'reveal' ? styles.cvReveal : undefined}>
+              <div className={`${styles.cvRest} ${restPhase === 'reveal' ? styles.cvReveal : ''}`}>
                 {/* Everything else, in the order the candidate gave it in the CV editor. */}
-                <CvSectionList sections={restSections} revealed={isRevealed} />
+                <CvSections sections={restSections} anonymous={!isRevealed} />
               </div>
             )}
-          </div>
+          </CvSheet>
         </div>
 
         {variant === 'purchased' ? (

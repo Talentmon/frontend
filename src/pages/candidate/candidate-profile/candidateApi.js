@@ -35,6 +35,10 @@ export function candidateToBasics(candidate, email) {
   };
 }
 
+export function getMyCandidate() {
+  return apiClient.get('/candidates/me').then((r) => r.data);
+}
+
 export function updateMyCandidate(patch) {
   return apiClient.patch('/candidates/me', patch).then((r) => r.data);
 }

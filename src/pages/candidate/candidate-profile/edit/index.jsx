@@ -9,9 +9,9 @@ import {
   candidateToBasics,
   customSectionToFrontend,
   DEDICATED_LIST_RESOURCES,
+  getMyCandidate,
   isCustomBackedSection,
   preferencesIsComplete,
-  preferencesToFrontend,
   removeCandidatePhoto,
   sectionLayoutFrom,
   sectionsFromBackend,
@@ -35,18 +35,29 @@ import './styles.scss';
 const SUMMARY_MIN_LENGTH = 200;
 const REQUIRED_BASICS_FIELDS = ['name', 'role', 'location', 'country', 'phone'];
 
+/**
+ * What the backend holds of the CV, in the editor's shape. Save compares the editor with it:
+ * an entry only the editor has gets created, one only the backend has gets deleted.
+ */
+const savedCopyOf = (candidate) => ({
+  links: candidateToBasics(candidate).links,
+  customSections: (candidate.customSections || []).map(customSectionToFrontend),
+  lists: Object.fromEntries(
+    DEDICATED_LIST_RESOURCES.map(({ type, candidateField, toFrontend }) => [type, (candidate[candidateField] || []).map(toFrontend)]),
+  ),
+});
+
 const CandidateProfileEdit = () => {
   const navigate = useNavigate();
   const { user } = useCurrentUser();
-  const { candidate, refetch: refetchCandidate } = useMyCandidateProfile();
+  const { candidate, loading: candidateLoading, refetch: refetchCandidate } = useMyCandidateProfile();
   // Blank until the backend answers (never the sample profile, which Save would have stored as real).
   const [state, setState] = useState(() => loadProfile(user?.id) || createEmptyState());
   const [saving, setSaving] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(false);
-  const originalLinksRef = useRef([]);
-  const originalListRefs = useRef({});
-  const originalCustomSectionsRef = useRef([]);
-  const originalPreferencesRef = useRef(null);
+  // savedCopyOf the CV as it loaded. Null again after a save that broke off halfway (part of it
+  // may be on the backend already): the next save reads the backend first, so nothing is created twice.
+  const savedRef = useRef(null);
   const [openIds, setOpenIds] = useState({});
   const [editingId, setEditingId] = useState(null);
   const [renamingId, setRenamingId] = useState(null);
@@ -63,22 +74,12 @@ const CandidateProfileEdit = () => {
   const toastTimers = useRef({});
   const isFirstRender = useRef(true);
 
-  // Merge real basics + links + experience + education from the backend once
-  // loaded — does NOT mark `dirty` (this is a load, not a user edit). Other
-  // sections (skills/languages/certificates/custom/preferences) stay
-  // local-only until their own wiring step.
+  // The CV from the backend once loaded (and again after each save) — does NOT mark `dirty`
+  // (this is a load, not a user edit).
   useEffect(() => {
     if (!candidate) return;
+    savedRef.current = savedCopyOf(candidate);
     const basics = candidateToBasics(candidate, user?.email);
-    originalLinksRef.current = basics.links;
-    const backendCustomSections = candidate.customSections || [];
-    const backendPreferences = preferencesToFrontend(candidate.preferences);
-    originalCustomSectionsRef.current = backendCustomSections.map(customSectionToFrontend);
-    originalPreferencesRef.current = backendPreferences;
-
-    for (const { type, candidateField, toFrontend } of DEDICATED_LIST_RESOURCES) {
-      originalListRefs.current[type] = (candidate[candidateField] || []).map(toFrontend);
-    }
 
     // The sections as saved (which ones, their order, names and icons), with the backend's
     // entries; what the backend doesn't have is shown empty, not kept from an earlier local copy.
@@ -414,6 +415,14 @@ const CandidateProfileEdit = () => {
 
   // ---------- SAVE & VIEW ----------
   const handleSaveAndView = async () => {
+    // The CV didn't load from the backend: the editor shows the copy kept in this browser, which
+    // may be out of date. Saving it could undo changes made elsewhere, so the CV has to load first.
+    if (!candidate) {
+      pushToast("Your CV didn't load, so it can't be saved yet.", 'Try again', () =>
+        refetchCandidate().catch(() => pushToast("Your CV still didn't load. Check your connection and try again.")),
+      );
+      return;
+    }
     const hasEmptyBasics = REQUIRED_BASICS_FIELDS.some((key) => !String(state.basics[key] || '').trim());
     if (hasEmptyBasics) {
       setOpenIds((o) => ({ ...o, basics: true }));
@@ -432,6 +441,7 @@ const CandidateProfileEdit = () => {
 
     setSaving(true);
     try {
+      const saved = savedRef.current || savedCopyOf(await getMyCandidate());
       await updateMyCandidate({
         name: state.basics.name,
         roleTitle: state.basics.role,
@@ -442,25 +452,21 @@ const CandidateProfileEdit = () => {
         linkedin: state.basics.linkedin,
         photoHidden: !!state.basics.photoHidden,
       });
-      const resolvedLinks = await syncCandidateLinks(originalLinksRef.current, state.basics.links);
-      originalLinksRef.current = resolvedLinks;
+      const resolvedLinks = await syncCandidateLinks(saved.links, state.basics.links);
 
       const resolvedByType = {};
       for (const { type, sync } of DEDICATED_LIST_RESOURCES) {
         const sec = state.sections.find((s) => s.type === type);
         // A section taken out of the CV takes its entries with it: companies and Search no longer see them.
-        const resolved = await sync(originalListRefs.current[type] || [], sec ? sec.entries : []);
-        resolvedByType[type] = resolved;
-        originalListRefs.current[type] = resolved;
+        resolvedByType[type] = await sync(saved.lists[type] || [], sec ? sec.entries : []);
       }
 
       const customSections = state.sections.filter(isCustomBackedSection);
-      const resolvedCustomSections = await syncCandidateCustomSections(originalCustomSectionsRef.current, customSections);
-      originalCustomSectionsRef.current = resolvedCustomSections;
+      const resolvedCustomSections = await syncCandidateCustomSections(saved.customSections, customSections);
 
       const prefsSec = state.sections.find((s) => s.type === 'preferences');
       if (prefsSec && preferencesIsComplete(prefsSec.data)) {
-        originalPreferencesRef.current = await updateMyCandidatePreferences(prefsSec.data).then(preferencesToFrontend);
+        await updateMyCandidatePreferences(prefsSec.data);
       }
 
       // Each section with what the backend now holds (a new custom section has its id from there).
@@ -479,15 +485,19 @@ const CandidateProfileEdit = () => {
         draft.basics.links = resolvedLinks;
         draft.sections = withSaved(draft.sections);
       });
-      await refetchCandidate();
+      // The CV as the backend now holds it: the next save compares with that (the load effect).
+      // It's saved even if this doesn't load; the next save then reads it first.
+      await refetchCandidate().catch(() => {
+        savedRef.current = null;
+      });
     } catch (err) {
+      savedRef.current = null;
       pushToast(err?.response?.data?.message || 'Could not save your profile — please try again.');
       return;
     } finally {
       setSaving(false);
     }
 
-    saveProfile(user?.id, state);
     setDirty(false);
     setSavedMode(true);
     scrollPageToTop('smooth');
@@ -560,7 +570,13 @@ const CandidateProfileEdit = () => {
                 <I name="back" />
                 Back to profile
               </button>
-              <button type="button" className="btn btn-gold" onClick={handleSaveAndView} disabled={saving}>
+              <button
+                type="button"
+                className="btn btn-gold"
+                onClick={handleSaveAndView}
+                // Locked while the CV loads; if it doesn't load, a click says so and offers Try again.
+                disabled={saving || (!candidate && candidateLoading)}
+              >
                 <I name="eyeFilled" />
                 {saving ? 'Saving…' : 'Save and view'}
               </button>

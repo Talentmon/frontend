@@ -6,15 +6,15 @@ import CvSections from '../cv/CvSections';
 /**
  * The CV being edited, as it reads (the one My CV and the company's drawer show):
  * "self" in full, "company" as a company sees it before the unlock.
- * `fit`, `card` and `pad` as CvSheet's: the saved view is a 730 card, the live preview 712
- * inside its own frame.
+ * `fit`, `labelSize`, `valueSize`, `card` and `pad` as CvSheet's: the saved view is a 730
+ * card, the live preview 712 inside its own frame.
  */
-const CvPreview = ({ state, mode = 'self', fit, card = false, pad = false }) => {
+const CvPreview = ({ state, mode = 'self', fit, labelSize, valueSize, card = false, pad = false }) => {
   const { basics: b, sections } = state;
   const anonymous = mode !== 'self';
 
   return (
-    <CvSheet fit={fit} card={card} pad={pad}>
+    <CvSheet fit={fit} labelSize={labelSize} valueSize={valueSize} card={card} pad={pad}>
       <CvHeader
         anonymous={anonymous}
         // A photo hidden from the CV leaves the initials.

@@ -145,11 +145,29 @@ const DESIGN_WIDTH = 976;
  * The CV's column. `fit` is how wide it is where it shows: the whole design shrinks to it in
  * proportion (788 on My CV and in the drawer). `card` gives it the paper around it (My CV, the
  * saved view, the drawer); `pad` only the paper's room (the editor's preview, in its own frame).
+ * `labelSize` and `valueSize`: the preferences' labels (WORK MODE …) and values (Hybrid …) in
+ * screen px, not shrunk with the rest.
  */
-export const CvSheet = ({ fit = DESIGN_WIDTH, card = false, pad = false, className, style, children, ...rest }) => (
+export const CvSheet = ({
+  fit = DESIGN_WIDTH,
+  labelSize = 9.5,
+  valueSize = 15,
+  card = false,
+  pad = false,
+  className,
+  style,
+  children,
+  ...rest
+}) => (
   <div
     className={cx(s.sheet, card && s.card, pad && s.pad, className)}
-    style={{ '--cv-zoom': fit / DESIGN_WIDTH, ...style }}
+    // The zoom shrinks these too, so they are set that much bigger.
+    style={{
+      '--cv-zoom': fit / DESIGN_WIDTH,
+      '--cv-label': `${((labelSize * DESIGN_WIDTH) / fit).toFixed(2)}px`,
+      '--cv-value': `${((valueSize * DESIGN_WIDTH) / fit).toFixed(2)}px`,
+      ...style,
+    }}
     {...rest}
   >
     {children}

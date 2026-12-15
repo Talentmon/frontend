@@ -405,10 +405,12 @@ $phone-max: 767px;
     background: linear-gradient(160deg, #fffbf2 0%, #fdf3e1 100%);
   }
 
+  // Not shrunk with the rest: as many screen px as CvSheet's labelSize says (9.5 on My CV, in the
+  // drawer and the saved view, 8.5 in the editor's preview).
   .prefLabel {
     font-family: $mono;
-    font-size: 10.5px;
-    line-height: 13px;
+    font-size: var(--cv-label, 10.5px);
+    line-height: 1.24;
     font-weight: 600;
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -419,12 +421,14 @@ $phone-max: 767px;
     color: $gold-label;
   }
 
+  // Round screen px as CvSheet's valueSize says (15 on My CV and in the drawer, 14 in the
+  // editor), not shrunk with the rest; phones keep the design's 19 (17 on a narrow one, below).
   .prefValue {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     column-gap: 5px;
-    font-size: 19px;
+    font-size: var(--cv-value, 19px);
     line-height: 24px;
     font-weight: 800;
     letter-spacing: -0.01em;
@@ -432,6 +436,10 @@ $phone-max: 767px;
 
     span {
       white-space: nowrap;
+    }
+
+    @media (max-width: $phone-max) {
+      font-size: 19px;
     }
   }
 
@@ -1171,6 +1179,13 @@ $phone-max: 767px;
   @container (max-width: 380px) {
     .tiles {
       grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  // Phones show the CV unzoomed: the labels as the design has them.
+  @media (max-width: $phone-max) {
+    .prefLabel {
+      font-size: 10.5px;
     }
   }
 }

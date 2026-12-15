@@ -460,7 +460,7 @@ const CompanyHelp = () => {
                   Search is where you'll spend most of your time. Set the filters on the left, such as position, city,
                   skills or salary, and click <b>Apply filters</b> (or press Enter in a field you typed in). The number
                   of matching candidates is shown above the results; <b>Load more candidates</b> at the bottom adds
-                  the next 20.
+                  the next 12.
                 </p>
               </div>
               <Figure

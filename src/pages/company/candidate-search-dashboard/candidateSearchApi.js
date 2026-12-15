@@ -123,7 +123,7 @@ export function savedFilterView(filters = {}) {
  * `filterView`: the salary view the applied salary range was typed in;
  * `sortView`: the one the cards are shown in, what sorting by salary uses.
  */
-export function searchCandidates({ filters, sort, offset = 0, limit = 20, filterView = DEFAULT_SALARY_VIEW, sortView = filterView } = {}) {
+export function searchCandidates({ filters, sort, offset = 0, limit = 12, filterView = DEFAULT_SALARY_VIEW, sortView = filterView } = {}) {
   const backendFilters = filtersToBackend(filters, filterView);
   const params = { offset, limit, salaryBasis: sortView.basis, salaryPeriod: sortView.period };
   if (sort) params.sort = sort;

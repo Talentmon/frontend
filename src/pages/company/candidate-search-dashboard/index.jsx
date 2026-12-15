@@ -26,7 +26,8 @@ import {
 } from './candidateSearchApi';
 
 const UNLOCK_COST = 1;
-const PAGE_SIZE = 20;
+// Cards per batch: 12 fill whole rows in 2 or 3 columns.
+const PAGE_SIZE = 12;
 
 // Hiding / showing the filters (toggleFilters): they roll up to their title
 // (or down from it), and the title changes into the toolbar's Filters button
@@ -185,7 +186,7 @@ const CandidateSearchDashboard = () => {
   // A new search (Apply, a sort, a saved filter) counts the total and starts
   // a new generation: only the latest may touch the results, so a slow reply
   // to an earlier search, or its "Load more", never lands over a newer one.
-  // "Load more" asks for the next 20 after the cards already shown, without a count.
+  // "Load more" asks for the next PAGE_SIZE after the cards already shown, without a count.
   const runSearch = ({ append = false } = {}) => {
     if (!append) {
       searchGeneration.current += 1;

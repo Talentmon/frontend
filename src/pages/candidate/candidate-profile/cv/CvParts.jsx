@@ -146,12 +146,15 @@ const DESIGN_WIDTH = 976;
  * proportion (788 on My CV and in the drawer). `card` gives it the paper around it (My CV, the
  * saved view, the drawer); `pad` only the paper's room (the editor's preview, in its own frame).
  * `labelSize` and `valueSize`: the preferences' labels (WORK MODE …) and values (Hybrid …) in
- * screen px, not shrunk with the rest.
+ * screen px, not shrunk with the rest. `contactSize` and `contactHeight`: the contacts' text and
+ * height in screen px, the same way.
  */
 export const CvSheet = ({
   fit = DESIGN_WIDTH,
   labelSize = 9.5,
   valueSize = 15,
+  contactSize = 12.5,
+  contactHeight = 34,
   card = false,
   pad = false,
   className,
@@ -166,6 +169,8 @@ export const CvSheet = ({
       '--cv-zoom': fit / DESIGN_WIDTH,
       '--cv-label': `${((labelSize * DESIGN_WIDTH) / fit).toFixed(2)}px`,
       '--cv-value': `${((valueSize * DESIGN_WIDTH) / fit).toFixed(2)}px`,
+      '--cv-contact': `${((contactSize * DESIGN_WIDTH) / fit).toFixed(2)}px`,
+      '--cv-contact-h': `${((contactHeight * DESIGN_WIDTH) / fit).toFixed(2)}px`,
       ...style,
     }}
     {...rest}
@@ -191,14 +196,20 @@ const yearsText = (years) => {
 
 /**
  * The contacts, as the design groups them: how to reach the candidate (email, phone), then
- * where to read about them (LinkedIn, their links). Only what was given.
+ * where to read about them (LinkedIn, their links). Only what was given. LinkedIn reads just
+ * "LinkedIn", as GitHub and Portfolio do, so the contacts fit in one row; the address is the
+ * link and its tooltip.
  */
 export function contactGroups({ email, phone, linkedin, links = [] }) {
   const reach = [];
   if (email) reach.push({ key: 'email', icon: 'mail', text: email, href: `mailto:${email}` });
   if (phone) reach.push({ key: 'phone', icon: 'phone', text: phone, href: `tel:${String(phone).replace(/[^\d+]/g, '')}` });
   const read = [];
-  if (linkedin) read.push({ key: 'linkedin', icon: 'linkedin', text: bare(linkedin), href: asLink(linkedin), external: true });
+  if (linkedin) {
+    const href = asLink(linkedin);
+    // Not a web address: the text as it was typed, since there is no link to open.
+    read.push({ key: 'linkedin', icon: 'linkedin', text: href ? 'LinkedIn' : bare(linkedin), title: bare(linkedin), href, external: true });
+  }
   links
     .filter((lk) => lk && (lk.url || lk.label))
     .forEach((lk, i) => {
@@ -206,6 +217,7 @@ export function contactGroups({ email, phone, linkedin, links = [] }) {
         key: lk.id || `link-${i}`,
         icon: /github\.com/i.test(lk.url || '') ? 'github' : 'link',
         text: lk.label || bare(lk.url),
+        title: bare(lk.url) || lk.label,
         href: asLink(lk.url),
         external: true,
       });
@@ -221,13 +233,14 @@ const Contact = ({ item }) => {
       <span>{item.text}</span>
     </>
   );
-  if (!item.href) return <span className={s.contact}>{inner}</span>;
+  const title = item.title || item.text;
+  if (!item.href) return <span className={s.contact} title={title}>{inner}</span>;
   return item.external ? (
-    <a className={s.contact} href={item.href} target="_blank" rel="noopener noreferrer nofollow" title={item.text}>
+    <a className={s.contact} href={item.href} target="_blank" rel="noopener noreferrer nofollow" title={title}>
       {inner}
     </a>
   ) : (
-    <a className={s.contact} href={item.href} title={item.text}>
+    <a className={s.contact} href={item.href} title={title}>
       {inner}
     </a>
   );

@@ -320,30 +320,34 @@ $phone-max: 767px;
     border-top: 1px solid $line-soft;
   }
 
+  // Reach (email, phone) on the left, read (LinkedIn, links) on the right: one white strip each.
   .contactGroup {
     flex: 0 1 auto;
     min-width: 0;
     max-width: 100%;
     display: inline-flex;
     align-items: center;
-    border-radius: 12px;
+    border-radius: calc(var(--cv-contact-h, 38px) * 0.316);
     background: #fff;
     border: 1px solid $line;
     box-shadow: 0 1px 2px rgba(11, 26, 44, 0.04);
     overflow: hidden;
   }
 
+  // Not shrunk with the rest: text and height in the screen px CvSheet's contactSize and
+  // contactHeight say (12.5 / 34 on My CV and in the drawer, 12 / 32 in the editor's preview and
+  // the saved view). The icon, gap and padding follow the text, in the design's proportions.
   .contact {
     flex: 0 1 auto;
     min-width: 0;
-    height: 38px;
+    height: var(--cv-contact-h, 38px);
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    padding: 0 13px;
+    gap: 0.52em;
+    padding: 0 0.96em;
     color: $ink;
-    font-size: 13.5px;
-    line-height: 16px;
+    font-size: var(--cv-contact, 13.5px);
+    line-height: 1.2;
     font-weight: 500;
     text-decoration: none;
     white-space: nowrap;
@@ -354,6 +358,8 @@ $phone-max: 767px;
     }
 
     svg {
+      width: 1.11em;
+      height: 1.11em;
       color: $muted;
       transition: color 0.15s ease;
     }
@@ -1182,10 +1188,19 @@ $phone-max: 767px;
     }
   }
 
-  // Phones show the CV unzoomed: the labels as the design has them.
+  // Phones show the CV unzoomed: the labels and contacts as the design has them.
   @media (max-width: $phone-max) {
     .prefLabel {
       font-size: 10.5px;
+    }
+
+    .contactGroup {
+      border-radius: 12px;
+    }
+
+    .contact {
+      height: 38px;
+      font-size: 13.5px;
     }
   }
 }

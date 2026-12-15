@@ -625,10 +625,10 @@ const CandidateProfileEdit = () => {
                   <div className="col-head">
                     <div className="pv-toggle">
                       <button type="button" className={previewMode === 'self' ? 'on' : ''} onClick={() => setPreviewMode('self')}>
-                        My view
+                        Unlocked CV
                       </button>
                       <button type="button" className={previewMode === 'company' ? 'on' : ''} onClick={() => setPreviewMode('company')}>
-                        Company view
+                        Locked CV
                       </button>
                     </div>
                   </div>
@@ -638,14 +638,14 @@ const CandidateProfileEdit = () => {
                         <>
                           <I name="eyeFilled" />
                           <span>
-                            Full preview — <b>everything included</b>, as if you were unlocked
+                            Unlocked CV — <b>everything included</b>, as a company sees it after unlocking you
                           </span>
                         </>
                       ) : (
                         <>
-                          <I name="building" />
+                          <I name="lock" />
                           <span>
-                            Company view — <b>name, photo, and contact</b> hidden until unlocked
+                            Locked CV — <b>name, photo, contact and employers</b> stay hidden until a company unlocks you
                           </span>
                         </>
                       )}

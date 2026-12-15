@@ -340,6 +340,10 @@ $phone-max: 767px;
   padding: 34px 38px 38px;
   // The preferences row asks how wide the CV itself is (.prefs), not the window.
   container: cv / inline-size;
+  // Back from the screen-tall sheet (.paperFill) when the CV that came is shorter
+  // (0, not auto, so it can glide).
+  min-height: 0;
+  transition: min-height 0.3s $ease;
 
   @media (max-width: $phone-max) {
     border-radius: 14px;
@@ -450,30 +454,126 @@ $phone-max: 767px;
   @include rich-text;
 }
 
-// Search: the rest of the CV (jobs, education, languages) on its way, or not loaded.
-.cvLoading {
+// ----- Search: the rest of the CV on its way (the header, work preferences and Summary show
+// at once). The sheet is as tall as the screen meanwhile; the loader sits in the middle of its
+// empty part, and the sections come in one after another when the CV does. -----
+.paperFill {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  padding: 14px 16px;
-  border: 1px dashed $line;
-  border-radius: $r-sm;
-  font-size: 0.88rem;
-  color: $slate;
+  flex-direction: column;
+  min-height: 100%;
+  // Straight to full height; the way back (a CV shorter than the screen) glides (.paper).
+  transition: none;
 }
 
-.cvSpinner {
-  width: 16px;
-  height: 16px;
-  flex: none;
+.cvWait {
+  flex: 1 0 auto;
+  min-height: 260px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 24px;
+}
+
+.cvLoader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  animation: cvLoaderIn 0.24s $ease both;
+}
+
+.cvLoaderOut {
+  animation: cvLoaderOut 0.12s ease-in both;
+}
+
+// A gold arc whose tail fades into a pale track, with a round head (::after).
+.cvRing {
+  position: relative;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  border: 2px solid $amber-bg;
-  border-top-color: $gold;
-  animation: cvSpin 0.8s linear infinite;
+  background:
+    conic-gradient(from 0deg, rgba(230, 169, 60, 0) 0deg, rgba(230, 169, 60, 0.35) 120deg, $gold 340deg, $gold 360deg),
+    $amber-bg;
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px));
+  animation: cvSpin 0.85s linear infinite;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 3.5px;
+    height: 3.5px;
+    margin-left: -1.75px;
+    border-radius: 50%;
+    background: $gold;
+  }
 
   @media (prefers-reduced-motion: reduce) {
     animation-duration: 2.4s;
+  }
+}
+
+.cvLoaderText {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.22em;
+  // The spacing after the last letter, put before the first too, so the word sits centred.
+  padding-left: 0.22em;
+  text-transform: uppercase;
+  color: $slate-2;
+  animation: cvBreathe 1.6s ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+.cvFailed {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  font-size: 0.92rem;
+  color: $slate;
+  animation: cvLoaderIn 0.24s $ease both;
+}
+
+.cvRetry {
+  height: 40px;
+  padding: 0 18px;
+  border: 1.5px solid $line;
+  border-radius: $r-sm;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: $ink;
+  background: $white;
+  transition: 0.2s;
+
+  &:hover {
+    border-color: $gold;
+    color: $gold-deep;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $gold;
+    outline-offset: 2px;
+  }
+}
+
+// The sections, one after another: up 8px and in.
+.cvReveal > * {
+  animation: cvRise 0.24s $ease both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation-name: cvFade;
+  }
+}
+
+@for $i from 2 through 8 {
+  .cvReveal > :nth-child(#{$i}) {
+    animation-delay: ($i - 1) * 45ms;
   }
 }
 
@@ -483,14 +583,41 @@ $phone-max: 767px;
   }
 }
 
-.cvRetry {
-  font-weight: 700;
-  color: $gold-deep;
-  text-decoration: underline;
-  text-underline-offset: 2px;
+@keyframes cvBreathe {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
 
-  &:hover {
-    color: $ink;
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes cvLoaderIn {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+@keyframes cvLoaderOut {
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes cvRise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes cvFade {
+  from {
+    opacity: 0;
   }
 }
 

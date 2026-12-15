@@ -20,6 +20,53 @@ const monthYear = (iso) =>
 // Rich text with any words in it (an emptied editor leaves "<p><br></p>").
 const hasText = (html) => /\S/.test(String(html || '').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' '));
 
+// Search: the header, work preferences and Summary show at once; the rest of the CV waits for
+// its request, in whatever order it comes, on a sheet as tall as the screen.
+const LOADER_DELAY_MS = 150; // a quicker answer never flashes the loader
+const LOADER_MIN_MS = 350; // once shown, the loader stays this long
+const LOADER_OUT_MS = 120; // it fades out ...
+const REVEAL_MS = 450; // ... and the sections come in one after another (.cvReveal)
+
+/**
+ * What shows under the Summary:
+ * 'ready'   the CV is here: all of it, no animation (mostly: it loaded while the pointer rested on the card);
+ * 'blank'   on its way, its first LOADER_DELAY_MS: the empty sheet;
+ * 'loading' still on its way: the loader in the middle of the empty sheet;
+ * 'leaving' it came: the loader fades out;
+ * 'reveal'  the sections come in;
+ * 'failed'  it didn't come: the message and Try again in the middle.
+ */
+function useRestPhase(cvStatus, candidateId, isOpen) {
+  // The loader's steps for one candidate; another candidate's are ignored.
+  const [anim, setAnim] = useState({ id: null, stage: null, shownAt: 0 });
+  const own = anim.id === candidateId ? anim.stage : null;
+
+  useEffect(() => {
+    // A closing drawer keeps what it shows; the steps start over on the next open.
+    if (!isOpen) {
+      const reset = setTimeout(() => setAnim({ id: null, stage: null, shownAt: 0 }), 400);
+      return () => clearTimeout(reset);
+    }
+    let timer;
+    if (cvStatus === 'loading' && !own) {
+      timer = setTimeout(() => setAnim({ id: candidateId, stage: 'shown', shownAt: Date.now() }), LOADER_DELAY_MS);
+    } else if (cvStatus === 'ready' && own === 'shown') {
+      const wait = Math.max(0, LOADER_MIN_MS - (Date.now() - anim.shownAt));
+      timer = setTimeout(() => setAnim((a) => ({ ...a, stage: 'leaving' })), wait);
+    } else if (own === 'leaving') {
+      timer = setTimeout(() => setAnim((a) => ({ ...a, stage: 'reveal' })), LOADER_OUT_MS);
+    } else if (own === 'reveal') {
+      timer = setTimeout(() => setAnim({ id: null, stage: null, shownAt: 0 }), REVEAL_MS);
+    }
+    return () => clearTimeout(timer);
+  }, [cvStatus, candidateId, isOpen, own, anim.shownAt]);
+
+  if (cvStatus === 'failed') return 'failed';
+  if (cvStatus === 'loading') return own ? 'loading' : 'blank';
+  if (own === 'shown') return 'loading';
+  return own || 'ready';
+}
+
 const CandidatePreviewDrawer = ({
   candidates = [],
   activeId = null,
@@ -49,9 +96,9 @@ const CandidatePreviewDrawer = ({
   // instead of overlaying it with the scrim — must match that page's own
   // push breakpoint so the scrim doesn't stay dimmed after the push kicks in.
   pushBreakpoint = 1502,
-  // Search: the card's own data shows at once; the rest of the CV (jobs,
-  // education, languages) is still on its way ('loading'), or didn't come
-  // ('failed', with `onRetry`). Other pages have the whole CV already.
+  // Search: the rest of the CV (below the Summary) is still on its way
+  // ('loading'), or didn't come ('failed', with `onRetry`); see useRestPhase.
+  // Other pages have the whole CV already.
   cvStatus = 'ready',
   onRetry = () => {}
 }) => {
@@ -82,7 +129,11 @@ const CandidatePreviewDrawer = ({
     if (liveCandidate) setDisplayCandidate(liveCandidate);
   }, [liveCandidate]);
 
-  const candidate = displayCandidate;
+  // The live one while open: the last-known one is set after the paint, so it would show
+  // the card's data for a frame after the whole CV came.
+  const candidate = liveCandidate || displayCandidate;
+  const restPhase = useRestPhase(cvStatus, activeId, isOpen);
+  const restShown = restPhase === 'ready' || restPhase === 'reveal';
 
   useEffect(() => {
     // The previewed candidate can drop out of the result set (unlocked, or
@@ -165,7 +216,7 @@ const CandidatePreviewDrawer = ({
         </button>
 
         <div className={styles.body} ref={bodyRef}>
-          <div className={styles.paper}>
+          <div className={`${styles.paper} ${restPhase !== 'ready' ? styles.paperFill : ''}`} aria-busy={!restShown}>
             <div className={styles.banner}>
               <Icon name="Lock" size={15} />
               <span>The candidate's <b>name, photo, contact info, and employers</b> stay hidden until you unlock them.</span>
@@ -257,102 +308,106 @@ const CandidatePreviewDrawer = ({
               </div>
             )}
 
-            {cvStatus === 'loading' && (
-              <div className={styles.sec} role="status">
-                <div className={styles.cvLoading}>
-                  <span className={styles.cvSpinner} aria-hidden="true" />
-                  Loading experience, education and languages…
-                </div>
-              </div>
-            )}
-
-            {cvStatus === 'failed' && (
-              <div className={styles.sec} role="alert">
-                <div className={styles.cvLoading}>
-                  Couldn't load the rest of this CV.
-                  <button type="button" className={styles.cvRetry} onClick={onRetry}>Try again</button>
-                </div>
-              </div>
-            )}
-
-            {candidate?.experiences?.length > 0 && (
-              <div className={styles.sec}>
-                <div className={styles.secHead}><b>Experience</b></div>
-                {candidate.experiences.map((job) => (
-                  <div className={styles.xp} key={job.id}>
-                    <span className={styles.xpRole}>{job.role}</span>
-                    <span className={styles.xpDate}>
-                      {[monthYear(job.startDate), job.endDate ? monthYear(job.endDate) : 'Present'].filter(Boolean).join(' — ')}
-                    </span>
-                    <div className={styles.xpCo}>
-                      {/* Striped bar until unlocked, the employer's name after. */}
-                      <span className={styles.priv}>{isRevealed ? job.company : ''}</span>
-                      {job.location ? ` · ${job.location}` : ''}
-                    </div>
-                    {hasText(job.description) && (
-                      // Sanitized rich text (the backend's sanitizeRichText on save).
-                      <div className={styles.xpDesc} dangerouslySetInnerHTML={{ __html: job.description }} />
-                    )}
-                    {job.tags?.length > 0 && (
-                      <div className={styles.xpTags}>
-                        {job.tags.map((tag) => (
-                          <span key={tag} className={styles.tag}>{tag}</span>
-                        ))}
-                      </div>
-                    )}
+            {!restShown && (
+              // The rest of the sheet, empty until the CV comes; the loader or the error in its middle.
+              <div className={styles.cvWait}>
+                {restPhase === 'failed' && (
+                  <div className={styles.cvFailed} role="alert">
+                    <span>Couldn't load this CV.</span>
+                    <button type="button" className={styles.cvRetry} onClick={onRetry}>Try again</button>
                   </div>
-                ))}
-              </div>
-            )}
-
-            {candidate?.education && (
-              <div className={styles.sec}>
-                <div className={styles.secHead}><b>Education</b></div>
-                {isEducationObject ? (
-                  <div className={styles.edu}>
-                    <div>
-                      <div className={styles.eduName}>{candidate?.education?.degree}</div>
-                      {candidate?.education?.institution && (
-                        <div className={styles.eduSub}>{candidate?.education?.institution}</div>
-                      )}
-                    </div>
-                    {candidate?.education?.year && (
-                      <div className={styles.eduDate}>{candidate?.education?.year}</div>
-                    )}
-                  </div>
-                ) : (
-                  <div className={styles.edu}>
-                    <span className={styles.eduName}>{educationLabels?.[candidate?.education] || candidate?.education}</span>
+                )}
+                {(restPhase === 'loading' || restPhase === 'leaving') && (
+                  <div className={`${styles.cvLoader} ${restPhase === 'leaving' ? styles.cvLoaderOut : ''}`} role="status">
+                    <span className={styles.cvRing} aria-hidden="true" />
+                    <span className={styles.cvLoaderText}>Loading</span>
                   </div>
                 )}
               </div>
             )}
 
-            {candidate?.skills?.length > 0 && (
-              <div className={styles.sec}>
-                <div className={styles.secHead}><b>Skills</b></div>
-                <div className={styles.skills}>
-                  {candidate?.skills?.map((skill) => (
-                    <span key={skill} className={styles.tag}>{skill}</span>
-                  ))}
-                </div>
-              </div>
-            )}
+            {restShown && (
+              <div className={restPhase === 'reveal' ? styles.cvReveal : undefined}>
+                {candidate?.experiences?.length > 0 && (
+                  <div className={styles.sec}>
+                    <div className={styles.secHead}><b>Experience</b></div>
+                    {candidate.experiences.map((job) => (
+                      <div className={styles.xp} key={job.id}>
+                        <span className={styles.xpRole}>{job.role}</span>
+                        <span className={styles.xpDate}>
+                          {[monthYear(job.startDate), job.endDate ? monthYear(job.endDate) : 'Present'].filter(Boolean).join(' — ')}
+                        </span>
+                        <div className={styles.xpCo}>
+                          {/* Striped bar until unlocked, the employer's name after. */}
+                          <span className={styles.priv}>{isRevealed ? job.company : ''}</span>
+                          {job.location ? ` · ${job.location}` : ''}
+                        </div>
+                        {hasText(job.description) && (
+                          // Sanitized rich text (the backend's sanitizeRichText on save).
+                          <div className={styles.xpDesc} dangerouslySetInnerHTML={{ __html: job.description }} />
+                        )}
+                        {job.tags?.length > 0 && (
+                          <div className={styles.xpTags}>
+                            {job.tags.map((tag) => (
+                              <span key={tag} className={styles.tag}>{tag}</span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
 
-            {candidate?.languages?.length > 0 && (
-              <div className={styles.sec}>
-                <div className={styles.secHead}><b>Languages</b></div>
-                <div className={styles.langs}>
-                  {candidate.languages.map((lang) => (
-                    <div className={styles.lang} key={lang?.name}>
-                      <span className={styles.ln}>{lang?.name}</span>
-                      <span className={styles.lvwrap}>
-                        <span className={styles.lv}>{lang?.level}</span>
-                        {lang?.note && <span className={styles.lnote}><span className={styles.dot} />{lang.note}</span>}
-                      </span>
+                {candidate?.education && (
+                  <div className={styles.sec}>
+                    <div className={styles.secHead}><b>Education</b></div>
+                    {isEducationObject ? (
+                      <div className={styles.edu}>
+                        <div>
+                          <div className={styles.eduName}>{candidate?.education?.degree}</div>
+                          {candidate?.education?.institution && (
+                            <div className={styles.eduSub}>{candidate?.education?.institution}</div>
+                          )}
+                        </div>
+                        {candidate?.education?.year && (
+                          <div className={styles.eduDate}>{candidate?.education?.year}</div>
+                        )}
+                      </div>
+                    ) : (
+                      <div className={styles.edu}>
+                        <span className={styles.eduName}>{educationLabels?.[candidate?.education] || candidate?.education}</span>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {candidate?.skills?.length > 0 && (
+                  <div className={styles.sec}>
+                    <div className={styles.secHead}><b>Skills</b></div>
+                    <div className={styles.skills}>
+                      {candidate?.skills?.map((skill) => (
+                        <span key={skill} className={styles.tag}>{skill}</span>
+                      ))}
                     </div>
-                  ))}
-                </div>
+                  </div>
+                )}
+
+                {candidate?.languages?.length > 0 && (
+                  <div className={styles.sec}>
+                    <div className={styles.secHead}><b>Languages</b></div>
+                    <div className={styles.langs}>
+                      {candidate.languages.map((lang) => (
+                        <div className={styles.lang} key={lang?.name}>
+                          <span className={styles.ln}>{lang?.name}</span>
+                          <span className={styles.lvwrap}>
+                            <span className={styles.lv}>{lang?.level}</span>
+                            {lang?.note && <span className={styles.lnote}><span className={styles.dot} />{lang.note}</span>}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             )}
           </div>

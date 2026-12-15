@@ -2,11 +2,13 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 're
 import { formatLocation } from 'utils/countries';
 import { useNavigate } from 'react-router';
 import Icon from 'components/AppIcon';
+import Select from 'components/ui/Select';
 import { loadProfile } from './profileStore';
 import { EMPTY_PREFERENCES, createEmptyState, initials, srPlural, salaryRow, DEFAULT_PHONE_CODE } from './edit/data';
 import {
   candidateToBasics,
   DEDICATED_LIST_RESOURCES,
+  getMyReach,
   mergeCustomSections,
   preferencesToFrontend,
   statusToBackend,
@@ -50,6 +52,14 @@ const STATUS_OPTIONS = [
     desc: 'Hidden from search',
     icon: <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />,
   },
+];
+
+// The periods "Your reach" can show (the backend's reach.ts), each number counting companies.
+const REACH_PERIODS = [
+  { value: '30d', label: 'Last 30 days' },
+  { value: '6m', label: 'Last 6 months' },
+  { value: '1y', label: 'Last year' },
+  { value: 'all', label: 'All time' },
 ];
 
 // Circumference of the Profile strength ring (r = 25 in its 62 × 62 viewBox).
@@ -116,6 +126,13 @@ const CandidateProfile = () => {
   const [preview, setPreview] = useState(false);
   const [status, setStatus] = useState(profile.basics.status || 'open');
   const [currentEmployer, setCurrentEmployer] = useState(profile.basics.currentEmployer || '');
+  // "Your reach": every period's numbers come at once, so switching period asks nothing more.
+  const [reach, setReach] = useState(null);
+  const [reachPeriod, setReachPeriod] = useState('30d');
+
+  useEffect(() => {
+    getMyReach().then(setReach).catch(() => {});
+  }, []);
 
   // Merge real basics + links + experience + education from the backend once
   // loaded — other sections stay local/mock until their own wiring step.
@@ -777,12 +794,20 @@ const CandidateProfile = () => {
               <section className="sb-card">
                 <div className="sb-row">
                   <h2>Your reach</h2>
-                  <span className="sb-chip">Last 30 days</span>
+                  <Select
+                    className="sb-period"
+                    value={reachPeriod}
+                    onChange={setReachPeriod}
+                    options={REACH_PERIODS}
+                    aria-label="Reach period"
+                    fitOptions
+                  />
                 </div>
+                {/* Companies: each counts once however often it opened, saved or unlocked the CV. */}
                 <div className="sb-stats">
-                  <div className="sb-stat"><span className="n">38</span><span className="l">Views</span></div>
-                  <div className="sb-stat"><span className="n">5</span><span className="l">Unlocks</span></div>
-                  <div className="sb-stat"><span className="n">12</span><span className="l">Saved</span></div>
+                  <div className="sb-stat"><span className="n">{reach?.[reachPeriod]?.views ?? '–'}</span><span className="l">Views</span></div>
+                  <div className="sb-stat"><span className="n">{reach?.[reachPeriod]?.unlocks ?? '–'}</span><span className="l">Unlocks</span></div>
+                  <div className="sb-stat"><span className="n">{reach?.[reachPeriod]?.saves ?? '–'}</span><span className="l">Saved</span></div>
                 </div>
                 <p className="sb-foot">
                   <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 3l18 18" /><path d="M10.6 5.6A10 10 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-3 3.8M6.6 6.6A16.5 16.5 0 0 0 2.5 12S6 18.5 12 18.5a9.6 9.6 0 0 0 4.4-1.1" /><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" /></svg>

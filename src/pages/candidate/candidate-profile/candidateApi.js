@@ -39,6 +39,12 @@ export function updateMyCandidate(patch) {
   return apiClient.patch('/candidates/me', patch).then((r) => r.data);
 }
 
+// "Your reach" on My CV: how many companies opened, saved and unlocked the CV,
+// for each period: { '30d' | '6m' | '1y' | 'all': { views, saves, unlocks } }.
+export function getMyReach() {
+  return apiClient.get('/candidates/me/reach').then((r) => r.data);
+}
+
 export function addMyCandidateLink(link) {
   return apiClient.post('/candidates/me/links', link).then((r) => r.data);
 }

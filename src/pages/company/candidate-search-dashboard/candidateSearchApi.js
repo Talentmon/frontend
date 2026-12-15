@@ -2,6 +2,7 @@ import apiClient from 'lib/apiClient';
 import { DEFAULT_SALARY_VIEW, expectedSalaryFrom, rangeView } from 'lib/salaryView';
 import { formatLocation, splitLocation } from 'utils/countries';
 import { experienceToBackend, toExperienceRange } from 'utils/experienceRange';
+import { sectionsFromBackend } from '../../candidate/candidate-profile/candidateApi';
 
 // ---- Enum <-> dashboard filter-value maps ----
 // FilterSidebar.jsx keeps the same kebab-case values the page has always
@@ -243,6 +244,8 @@ export function candidateToFrontend(raw) {
     travelReady: !!prefs?.travelReady,
     // All four amounts (net/gross, month/year) and each in EUR; see lib/salaryView.
     expectedSalary: expectedSalaryFrom(prefs),
+    // The whole CV (not a search card): its sections in the candidate's order, as the CV editor holds them.
+    ...(raw.experiences ? { cvSections: sectionsFromBackend(raw) } : {}),
   };
 }
 
@@ -256,8 +259,10 @@ export function revealedToFrontend(snapshot = {}) {
     phone: snapshot.phone || undefined,
     linkedin: snapshot.linkedin || undefined,
     company: snapshot.currentEmployerName || undefined,
-    // The same jobs, now with the employers' names.
-    ...(snapshot.experiences ? { experiences: experiencesFrom(snapshot.experiences) } : {}),
+    // The same jobs, now with the employers' names (and the CV's sections with them).
+    ...(snapshot.experiences
+      ? { experiences: experiencesFrom(snapshot.experiences), cvSections: sectionsFromBackend(snapshot) }
+      : {}),
   };
 }
 

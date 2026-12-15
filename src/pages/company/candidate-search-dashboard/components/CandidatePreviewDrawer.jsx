@@ -4,7 +4,6 @@ import Image from 'components/AppImage';
 import { hasPhoto, initialsOf } from 'utils/personInitials';
 import { isRichText } from 'utils/richText';
 import {
-  educationLabels,
   availabilityLabels,
   jobTypeLabels,
   candidateCode
@@ -12,10 +11,7 @@ import {
 import { basisWord, formatSalaryAmount, periodWord, salaryForView, useSalaryView } from 'lib/salaryView';
 import styles from '../styles/drawer.module.scss';
 import { UnsaveMark } from './CandidateCardParts';
-
-// "Apr 2021" — dates are stored as the 1st of the month at UTC midnight.
-const monthYear = (iso) =>
-  iso ? new Date(iso).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }) : '';
+import CvSectionList from './CvSectionList';
 
 // Rich text with any words in it (an emptied editor leaves "<p><br></p>").
 const hasText = (html) => /\S/.test(String(html || '').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' '));
@@ -191,7 +187,9 @@ const CandidatePreviewDrawer = ({
     ? (availabilityLabels?.[candidate?.availability] || candidate?.availability)
     : candidate?.notice;
   const salary = salaryForView(candidate?.expectedSalary, salaryView);
-  const isEducationObject = candidate?.education && typeof candidate?.education === 'object';
+  // The work preferences and the Summary are always on top; the other sections follow in the
+  // candidate's order.
+  const restSections = (candidate?.cvSections || []).filter((sec) => sec.type !== 'preferences' && sec.type !== 'summary');
 
   return (
     <>
@@ -328,86 +326,8 @@ const CandidatePreviewDrawer = ({
 
             {restShown && (
               <div className={restPhase === 'reveal' ? styles.cvReveal : undefined}>
-                {candidate?.experiences?.length > 0 && (
-                  <div className={styles.sec}>
-                    <div className={styles.secHead}><b>Experience</b></div>
-                    {candidate.experiences.map((job) => (
-                      <div className={styles.xp} key={job.id}>
-                        <span className={styles.xpRole}>{job.role}</span>
-                        <span className={styles.xpDate}>
-                          {[monthYear(job.startDate), job.endDate ? monthYear(job.endDate) : 'Present'].filter(Boolean).join(' — ')}
-                        </span>
-                        <div className={styles.xpCo}>
-                          {/* Striped bar until unlocked, the employer's name after. */}
-                          <span className={styles.priv}>{isRevealed ? job.company : ''}</span>
-                          {job.location ? ` · ${job.location}` : ''}
-                        </div>
-                        {hasText(job.description) && (
-                          // Sanitized rich text (the backend's sanitizeRichText on save).
-                          <div className={styles.xpDesc} dangerouslySetInnerHTML={{ __html: job.description }} />
-                        )}
-                        {job.tags?.length > 0 && (
-                          <div className={styles.xpTags}>
-                            {job.tags.map((tag) => (
-                              <span key={tag} className={styles.tag}>{tag}</span>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                {candidate?.education && (
-                  <div className={styles.sec}>
-                    <div className={styles.secHead}><b>Education</b></div>
-                    {isEducationObject ? (
-                      <div className={styles.edu}>
-                        <div>
-                          <div className={styles.eduName}>{candidate?.education?.degree}</div>
-                          {candidate?.education?.institution && (
-                            <div className={styles.eduSub}>{candidate?.education?.institution}</div>
-                          )}
-                        </div>
-                        {candidate?.education?.year && (
-                          <div className={styles.eduDate}>{candidate?.education?.year}</div>
-                        )}
-                      </div>
-                    ) : (
-                      <div className={styles.edu}>
-                        <span className={styles.eduName}>{educationLabels?.[candidate?.education] || candidate?.education}</span>
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {candidate?.skills?.length > 0 && (
-                  <div className={styles.sec}>
-                    <div className={styles.secHead}><b>Skills</b></div>
-                    <div className={styles.skills}>
-                      {candidate?.skills?.map((skill) => (
-                        <span key={skill} className={styles.tag}>{skill}</span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {candidate?.languages?.length > 0 && (
-                  <div className={styles.sec}>
-                    <div className={styles.secHead}><b>Languages</b></div>
-                    <div className={styles.langs}>
-                      {candidate.languages.map((lang) => (
-                        <div className={styles.lang} key={lang?.name}>
-                          <span className={styles.ln}>{lang?.name}</span>
-                          <span className={styles.lvwrap}>
-                            <span className={styles.lv}>{lang?.level}</span>
-                            {lang?.note && <span className={styles.lnote}><span className={styles.dot} />{lang.note}</span>}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
+                {/* Everything else, in the order the candidate gave it in the CV editor. */}
+                <CvSectionList sections={restSections} revealed={isRevealed} />
               </div>
             )}
           </div>

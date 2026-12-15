@@ -1,7 +1,7 @@
 import apiClient from '../../../lib/apiClient';
 import { splitLocation } from 'utils/countries';
 import { ACCEPTED_IMAGE_TYPES, resizeImageToWebp } from '../../../utils/resizeImage';
-import { DEFAULT_PHONE_CODE } from './edit/data';
+import { CATALOG, DEFAULT_PHONE_CODE, EMPTY_PREFERENCES, createId } from './edit/data';
 import { endMonthYearToIso, isoToMonthYear, isoToYear, monthYearToIso } from './dateUtils';
 
 /** Backend CandidateStatus <-> frontend status key ('active' | 'open' | 'off'). */
@@ -554,32 +554,7 @@ export async function syncCandidateCustomSections(originalSections, currentSecti
   return resolved;
 }
 
-/**
- * Reconciles the locally-known sections against the backend's custom-section
- * list on load: sections already known locally (matched by real backend id,
- * or by type for the always-present "summary" section) get refreshed content;
- * any backend section with no local counterpart (e.g. added from another
- * device/browser) is appended so it isn't silently dropped.
- */
-export function mergeCustomSections(prevSections, backendSections) {
-  const backendById = new Map(backendSections.map((s) => [s.id, s]));
-  const localIds = new Set(prevSections.map((s) => s.id));
-  const hasSummaryLocally = prevSections.some((s) => s.type === 'summary');
-
-  const updated = prevSections.map((sec) => {
-    let match = backendById.get(sec.id);
-    if (!match && sec.type === 'summary') match = backendSections.find((b) => b.type === 'summary');
-    if (!match) return sec;
-    const fe = customSectionToFrontend(match);
-    return { ...fe, kind: sec.kind === 'skill' ? 'skill' : fe.kind };
-  });
-
-  const missing = backendSections
-    .filter((b) => !localIds.has(b.id) && !(b.type === 'summary' && hasSummaryLocally))
-    .map(customSectionToFrontend);
-
-  return [...updated, ...missing];
-}
+// (Loading the sections back from the backend: sectionsFromBackend, at the end of this file.)
 
 // ---------------- WORK PREFERENCES ----------------
 
@@ -1018,3 +993,119 @@ export const DEDICATED_LIST_RESOURCES = [
   { type: 'publications', candidateField: 'publications', toFrontend: publicationToFrontend, sync: syncCandidatePublications },
   { type: 'website', candidateField: 'websites', toFrontend: websiteToFrontend, sync: syncCandidateWebsites },
 ];
+
+// ---------------- SECTION LAYOUT (which sections, their order, names and icons) ----------------
+// Kept on the backend (Candidate.sectionLayout), so the CV editor shows the same sections on
+// every device, and companies see the CV in the order the candidate gave it.
+
+/** Each section as it starts out: the work preferences, then the Add section list's. */
+const SECTION_DEFAULTS = Object.fromEntries(
+  [{ type: 'preferences', kind: 'prefs', icon: 'prefs', title: 'Work preferences' }, ...CATALOG]
+    .filter((item) => item.type !== 'custom')
+    .map(({ desc, ...section }) => [section.type, section]),
+);
+
+// A CV saved before the layout was kept: the order a new CV starts in (createEmptyState), then the Add section list's.
+const DEFAULT_SECTION_ORDER = [
+  ...new Set(['experience', 'education', 'skills', 'languages', 'certificates', ...CATALOG.map((item) => item.type)]),
+].filter((type) => !['summary', 'custom'].includes(type));
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** A section saved on the backend has its id from there; a draft only has the editor's own ("e12"). */
+const isSavedId = (id) => UUID.test(String(id || ''));
+
+/** What the backend keeps of the editor's sections, in order (a custom section only once it's saved). */
+export function sectionLayoutFrom(sections) {
+  return sections
+    .filter((sec) => !isCustomBackedSection(sec) || isSavedId(sec.id))
+    .map((sec) =>
+      isCustomBackedSection(sec)
+        ? { type: sec.type, id: sec.id }
+        : { type: sec.type, ...(sec.title ? { title: String(sec.title).slice(0, 80) } : {}), ...(sec.icon ? { icon: sec.icon } : {}) },
+    );
+}
+
+/**
+ * The CV's sections from the backend, in the candidate's order, each with its entries, name and
+ * icon (as the CV editor holds them). `prevSections`, the editor's last local copy, keeps the ids
+ * the editor already uses and the drafts not saved yet, and orders a CV saved before the layout
+ * was kept. Nothing saved is left out: a section the layout doesn't list comes after the rest.
+ * Companies' CV view passes no `prevSections`.
+ */
+export function sectionsFromBackend(candidate, prevSections = []) {
+  const layout = Array.isArray(candidate?.sectionLayout) ? candidate.sectionLayout : null;
+  const customRows = candidate?.customSections || [];
+  const entriesByType = {};
+  for (const { type, candidateField, toFrontend } of DEDICATED_LIST_RESOURCES) {
+    entriesByType[type] = (candidate?.[candidateField] || []).map(toFrontend);
+  }
+
+  const out = [];
+  const seen = new Set();
+  // Experience, education, ..., the work preferences: the entries from the backend; the id, name
+  // and icon as the candidate left them.
+  const addDedicated = (type, saved = {}) => {
+    const def = SECTION_DEFAULTS[type];
+    if (!def || isCustomBackedSection(def) || seen.has(type)) return;
+    seen.add(type);
+    const local = prevSections.find((s) => s.type === type);
+    out.push({
+      ...def,
+      id: local?.id || createId(),
+      title: saved.title || local?.title || def.title,
+      icon: saved.icon || local?.icon || def.icon,
+      ...(type === 'preferences'
+        ? { data: { ...EMPTY_PREFERENCES, ...(preferencesToFrontend(candidate?.preferences) || {}) } }
+        : { entries: entriesByType[type] || [] }),
+    });
+  };
+  // The summary and the candidate's own sections: one CandidateCustomSection each.
+  const addCustom = (row) => {
+    if (!row || seen.has(row.id)) return;
+    seen.add(row.id);
+    const section = customSectionToFrontend(row);
+    const local = prevSections.find((s) => s.id === row.id) || (row.type === 'summary' ? prevSections.find((s) => s.type === 'summary') : null);
+    out.push({ ...section, icon: section.icon || SECTION_DEFAULTS[section.type]?.icon || 'custom', kind: local?.kind === 'skill' ? 'skill' : section.kind });
+  };
+  const isDraft = (sec) => isCustomBackedSection(sec) && !isSavedId(sec.id);
+
+  if (layout) {
+    for (const item of layout) {
+      if (item?.id) addCustom(customRows.find((row) => row.id === item.id));
+      else if (item?.type) addDedicated(item.type, item);
+    }
+  } else {
+    for (const sec of prevSections) {
+      if (!isCustomBackedSection(sec)) {
+        addDedicated(sec.type);
+        continue;
+      }
+      const row = customRows.find((r) => r.id === sec.id) || (sec.type === 'summary' ? customRows.find((r) => r.type === 'summary') : null);
+      if (row) addCustom(row);
+      // What the backend doesn't have yet: a draft stays where it was; the summary shows empty.
+      else if (isDraft(sec)) out.push(sec.type === 'summary' ? { ...sec, text: '' } : sec);
+    }
+  }
+
+  // Saved but not in the layout (saved before it was kept, or on an older page): after the rest.
+  DEFAULT_SECTION_ORDER.forEach((type) => entriesByType[type]?.length && addDedicated(type));
+  customRows.forEach(addCustom);
+  if (layout) out.push(...prevSections.filter((sec) => isDraft(sec) && sec.type !== 'summary'));
+
+  // Every CV has its work preferences and a summary (on top, unless the candidate moved them).
+  if (!seen.has('preferences')) {
+    addDedicated('preferences');
+    out.unshift(out.pop());
+  }
+  if (!out.some((s) => s.type === 'summary')) {
+    const local = prevSections.find((s) => s.type === 'summary');
+    out.splice(out.findIndex((s) => s.type === 'preferences') + 1, 0, {
+      ...SECTION_DEFAULTS.summary,
+      id: local && !isSavedId(local.id) ? local.id : createId(),
+      title: local?.title || SECTION_DEFAULTS.summary.title,
+      icon: local?.icon || SECTION_DEFAULTS.summary.icon,
+      text: '',
+    });
+  }
+  return out;
+}

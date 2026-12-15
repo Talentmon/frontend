@@ -61,6 +61,8 @@ const SectionShell = ({
             <input
               ref={inputRef}
               className="title-input"
+              // The backend keeps 80 characters of a section's name (Candidate.sectionLayout).
+              maxLength={80}
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => {

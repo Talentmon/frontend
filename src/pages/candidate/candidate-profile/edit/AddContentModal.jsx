@@ -2,7 +2,9 @@ import { useEffect } from 'react';
 import { SecIcon, I } from './icons';
 import { CATALOG } from './data';
 
-const AddContentModal = ({ open, onClose, onPick }) => {
+// `taken`: the types the CV already has. Each section comes once (one Projects, one Courses, ...);
+// only Custom can be added again and again.
+const AddContentModal = ({ open, onClose, onPick, taken = [] }) => {
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (e) => {
@@ -23,7 +25,7 @@ const AddContentModal = ({ open, onClose, onPick }) => {
         <h2 id="addModalTitle">Add section</h2>
         <p className="modal-sub">Choose what to add to your CV. You can rename, move, or delete the section later.</p>
         <div className="catalog-grid">
-          {CATALOG.map((item) => (
+          {CATALOG.filter((item) => item.type === 'custom' || !taken.includes(item.type)).map((item) => (
             <button key={item.type} type="button" className={`cat-card${item.type === 'custom' ? ' custom' : ''}`} onClick={() => onPick(item)}>
               <span className="ct">
                 <SecIcon kind={item.icon} />

@@ -3,17 +3,18 @@ import { useNavigate } from 'react-router';
 import AppLayout from 'components/ui/AppLayout';
 import { scrollPageToTop } from 'components/ui/appScroll';
 import { I } from './icons';
-import { EMPTY_PREFERENCES, createEmptyState, createId, schemaOf } from './data';
+import { createEmptyState, createId, schemaOf } from './data';
 import { loadProfile, saveProfile } from '../profileStore';
 import {
   candidateToBasics,
   customSectionToFrontend,
   DEDICATED_LIST_RESOURCES,
   isCustomBackedSection,
-  mergeCustomSections,
   preferencesIsComplete,
   preferencesToFrontend,
   removeCandidatePhoto,
+  sectionLayoutFrom,
+  sectionsFromBackend,
   syncCandidateCustomSections,
   syncCandidateLinks,
   updateMyCandidate,
@@ -75,28 +76,17 @@ const CandidateProfileEdit = () => {
     originalCustomSectionsRef.current = backendCustomSections.map(customSectionToFrontend);
     originalPreferencesRef.current = backendPreferences;
 
-    const listEntriesByType = {};
     for (const { type, candidateField, toFrontend } of DEDICATED_LIST_RESOURCES) {
-      const entries = (candidate[candidateField] || []).map(toFrontend);
-      listEntriesByType[type] = entries;
-      originalListRefs.current[type] = entries;
+      originalListRefs.current[type] = (candidate[candidateField] || []).map(toFrontend);
     }
 
-    // What the backend doesn't have is shown empty, not kept from an earlier local copy.
-    const hasBackendSummary = backendCustomSections.some((s) => s.type === 'summary');
-    setState((prev) => {
-      const mergedSections = mergeCustomSections(prev.sections, backendCustomSections).map((sec) => {
-        if (listEntriesByType[sec.type]) return { ...sec, entries: listEntriesByType[sec.type] };
-        if (sec.type === 'preferences') return { ...sec, data: { ...EMPTY_PREFERENCES, ...(backendPreferences || {}) } };
-        if (sec.type === 'summary' && !hasBackendSummary) return { ...sec, text: '' };
-        return sec;
-      });
-      return {
-        ...prev,
-        basics: { ...prev.basics, ...basics, photo: prev.basics.photo || basics.photo },
-        sections: mergedSections,
-      };
-    });
+    // The sections as saved (which ones, their order, names and icons), with the backend's
+    // entries; what the backend doesn't have is shown empty, not kept from an earlier local copy.
+    setState((prev) => ({
+      ...prev,
+      basics: { ...prev.basics, ...basics, photo: prev.basics.photo || basics.photo },
+      sections: sectionsFromBackend(candidate, prev.sections),
+    }));
   }, [candidate, user?.email]);
 
   const updateState = (mutator) => {
@@ -458,7 +448,8 @@ const CandidateProfileEdit = () => {
       const resolvedByType = {};
       for (const { type, sync } of DEDICATED_LIST_RESOURCES) {
         const sec = state.sections.find((s) => s.type === type);
-        const resolved = sec ? await sync(originalListRefs.current[type] || [], sec.entries) : [];
+        // A section taken out of the CV takes its entries with it: companies and Search no longer see them.
+        const resolved = await sync(originalListRefs.current[type] || [], sec ? sec.entries : []);
         resolvedByType[type] = resolved;
         originalListRefs.current[type] = resolved;
       }
@@ -472,14 +463,21 @@ const CandidateProfileEdit = () => {
         originalPreferencesRef.current = await updateMyCandidatePreferences(prefsSec.data).then(preferencesToFrontend);
       }
 
-      updateState((draft) => {
-        draft.basics.links = resolvedLinks;
+      // Each section with what the backend now holds (a new custom section has its id from there).
+      const withSaved = (sections) => {
         let ci = 0;
-        draft.sections = draft.sections.map((sec) => {
+        return sections.map((sec) => {
           if (resolvedByType[sec.type]) return { ...sec, entries: resolvedByType[sec.type] };
           if (isCustomBackedSection(sec)) return resolvedCustomSections[ci++] || sec;
           return sec;
         });
+      };
+      // Which sections, in what order, with their names and icons: every device and every company sees them so.
+      await updateMyCandidate({ sectionLayout: sectionLayoutFrom(withSaved(state.sections)) });
+
+      updateState((draft) => {
+        draft.basics.links = resolvedLinks;
+        draft.sections = withSaved(draft.sections);
       });
       await refetchCandidate();
     } catch (err) {
@@ -678,7 +676,7 @@ const CandidateProfileEdit = () => {
       </AppLayout>
 
       <ToastHost toasts={toasts} onAction={handleToastAction} />
-      <AddContentModal open={modalOpen} onClose={() => setModalOpen(false)} onPick={addSection} />
+      <AddContentModal open={modalOpen} onClose={() => setModalOpen(false)} onPick={addSection} taken={state.sections.map((s) => s.type)} />
     </div>
   );
 };

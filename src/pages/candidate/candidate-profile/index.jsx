@@ -4,13 +4,11 @@ import { useNavigate } from 'react-router';
 import Icon from 'components/AppIcon';
 import Select from 'components/ui/Select';
 import { loadProfile } from './profileStore';
-import { EMPTY_PREFERENCES, createEmptyState, initials, srPlural, salaryRow, DEFAULT_PHONE_CODE } from './edit/data';
+import { createEmptyState, initials, srPlural, salaryRow, DEFAULT_PHONE_CODE } from './edit/data';
 import {
   candidateToBasics,
-  DEDICATED_LIST_RESOURCES,
   getMyReach,
-  mergeCustomSections,
-  preferencesToFrontend,
+  sectionsFromBackend,
   statusToBackend,
   updateMyCandidate,
 } from './candidateApi';
@@ -139,23 +137,12 @@ const CandidateProfile = () => {
   useEffect(() => {
     if (!candidate) return;
     const realBasics = candidateToBasics(candidate, user?.email);
-    const backendCustomSections = candidate.customSections || [];
-    const backendPreferences = preferencesToFrontend(candidate.preferences);
-    const listEntriesByType = {};
-    for (const { type, candidateField, toFrontend } of DEDICATED_LIST_RESOURCES) {
-      listEntriesByType[type] = (candidate[candidateField] || []).map(toFrontend);
-    }
-    // What the backend doesn't have is shown empty, not kept from an earlier local copy.
-    const hasBackendSummary = backendCustomSections.some((s) => s.type === 'summary');
+    // The sections as saved (which ones, their order, names and icons), with the backend's
+    // entries; what the backend doesn't have is shown empty, not kept from an earlier local copy.
     setProfile((prev) => ({
       ...prev,
       basics: { ...prev.basics, ...realBasics, photo: prev.basics.photo || realBasics.photo },
-      sections: mergeCustomSections(prev.sections, backendCustomSections).map((sec) => {
-        if (listEntriesByType[sec.type]) return { ...sec, entries: listEntriesByType[sec.type] };
-        if (sec.type === 'preferences') return { ...sec, data: { ...EMPTY_PREFERENCES, ...(backendPreferences || {}) } };
-        if (sec.type === 'summary' && !hasBackendSummary) return { ...sec, text: '' };
-        return sec;
-      }),
+      sections: sectionsFromBackend(candidate, prev.sections),
     }));
     setStatus(realBasics.status);
     setCurrentEmployer(realBasics.currentEmployer);

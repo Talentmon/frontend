@@ -22,6 +22,7 @@ import {
   listBookmarkIds,
   createBookmark,
   removeBookmark,
+  recordCvView,
 } from './candidateSearchApi';
 
 const UNLOCK_COST = 1;
@@ -430,8 +431,10 @@ const CandidateSearchDashboard = () => {
     });
   };
 
+  // Opens the CV and counts a view in the candidate's "Your reach".
   const handlePreviewCandidate = (candidateId) => {
     setPreviewId(candidateId);
+    recordCvView(candidateId);
   };
 
   const handleClosePreview = () => {

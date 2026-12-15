@@ -143,6 +143,22 @@ export function getSearchCandidate(id) {
   return apiClient.get(`/candidates/search/${id}`).then((r) => r.data);
 }
 
+// The CVs already told about today, so going back and forth between cards sends nothing more.
+const viewsSent = new Set();
+
+/**
+ * Preview CV was opened (Search or Bookmarked): a view in the candidate's "Your
+ * reach". The backend keeps one per company and day; this never holds the preview
+ * up, and a failure goes unnoticed. Not on getSearchCandidate, which also runs
+ * ahead of a preview while the pointer rests on a card.
+ */
+export function recordCvView(id) {
+  const key = `${id}:${new Date().toISOString().slice(0, 10)}`;
+  if (!id || viewsSent.has(key)) return;
+  viewsSent.add(key);
+  apiClient.post(`/candidates/search/${id}/view`).catch(() => viewsSent.delete(key));
+}
+
 function highestEducation(education = []) {
   const best = [...education].sort((a, b) => (EDUCATION_LEVEL_RANK[b.level] || 0) - (EDUCATION_LEVEL_RANK[a.level] || 0))[0];
   return best ? EDUCATION_BACKEND_TO_FILTER[best.level] : undefined;

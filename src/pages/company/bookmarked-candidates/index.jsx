@@ -33,6 +33,7 @@ import {
   bulkUnlockBookmarks,
   unlockCandidate,
   revealedToFrontend,
+  recordCvView,
   UNLOCK_COST,
 } from './bookmarksApi';
 import styles from './styles/bookmarked.module.scss';
@@ -415,8 +416,10 @@ const BookmarkedCandidatesPage = () => {
     setFilters(newFilters);
   };
 
+  // Opens the CV and counts a view in the candidate's "Your reach".
   const handlePreviewCandidate = (candidateId) => {
     setPreviewId(candidateId);
+    recordCvView(candidateId);
   };
 
   const handleClosePreview = () => {

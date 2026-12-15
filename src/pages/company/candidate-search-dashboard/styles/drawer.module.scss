@@ -156,13 +156,13 @@ $phone-max: 767px;
   }
 }
 
-// ----- The CV: the shared sheet (candidate-profile/cv), its paper as wide as on My CV. -----
+// ----- The CV (candidate-profile/cv) on its paper, as wide as on My CV; the CV shrinks the
+// design to it (CvSheet fit). -----
 .paper {
   position: relative;
   width: 788px;
   max-width: 100%;
   margin: 0 auto;
-  overflow: hidden;
   // Back from the screen-tall sheet (.paperFill) when the CV that came is shorter
   // (0, not auto, so it can glide).
   min-height: 0;
@@ -178,6 +178,10 @@ $phone-max: 767px;
   min-height: 100%;
   // Straight to full height; the way back (a CV shorter than the screen) glides (.paper).
   transition: none;
+
+  > .cv {
+    flex: 1 0 auto;
+  }
 }
 
 .cvWait {

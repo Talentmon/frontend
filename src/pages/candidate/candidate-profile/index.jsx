@@ -176,7 +176,7 @@ const CandidateProfile = () => {
           {/* DASH */}
           <div className="dash">
             {/* ===== CV DOCUMENT ===== */}
-            <CvSheet card id="cv">
+            <CvSheet card fit={788} id="cv">
               {preview && (
                 <CvBanner>
                   This is the anonymous view. Your <strong>name, photo, contact and current employer</strong> stay hidden until a company spends a credit to unlock you.

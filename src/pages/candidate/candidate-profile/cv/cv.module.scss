@@ -1,9 +1,15 @@
 // The CV, one look wherever it shows: My CV, the CV editor's preview and saved view, and the
 // company's Preview CV / Open CV drawer. Per the 2026-12-15 CandCV5 (full) and CandCVLocked5
-// (anonymous) designs, in the app's font (Inter), at the width each place already has.
+// (anonymous) designs, in the app's font (Inter).
 //
-// Every rule sits under .sheet: the pages' own h1/h2/h3/a rules (.cp-page h1 …) don't reach
-// in, and every text sets its own line height (index.css gives each element `normal`).
+// Every size below is the design's, on its 976px-wide CV. Each place shows that CV at its own
+// width and shrinks all of it in proportion: CvSheet's `fit` sets the zoom (788 / 976 on My CV
+// and in the drawer). Container queries read the design's sizes too (Chrome measures a zoomed
+// container in its own px), so their widths below are the design's. Phones show it unzoomed.
+//
+// Every rule sits under .sheet: the pages' own h1/h2/h3/a rules and resets (.cp-page h1,
+// .cp-page * { padding: 0 } …) don't reach in, and every text sets its own line height
+// (index.css gives each element `normal`).
 
 $ink: #0b1a2c;
 $text: #2b3541;
@@ -25,23 +31,9 @@ $bullet: #a3adb8;
 $mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 $phone-max: 767px;
 
-// A paper card around the CV (My CV, the saved view, the drawer).
-.card {
-  padding: 36px 40px 40px;
-  background: #fff;
-  border: 1px solid $line;
-  border-radius: 26px;
-  box-shadow:
-    0 1px 2px rgba(11, 26, 44, 0.04),
-    0 24px 48px -36px rgba(11, 26, 44, 0.35);
-
-  @media (max-width: $phone-max) {
-    padding: 28px 18px;
-    border-radius: 18px;
-  }
-}
-
 .sheet {
+  // The design shrunk to the width it has here (CvSheet's `fit`).
+  zoom: var(--cv-zoom, 1);
   // The parts below ask how wide the CV is (prefs, languages), not the window.
   container-type: inline-size;
   display: flex;
@@ -52,6 +44,36 @@ $phone-max: 767px;
   font-variant-numeric: tabular-nums;
   color: $ink;
   text-align: left;
+
+  // A paper card around the CV (My CV, the saved view, the drawer).
+  &.card {
+    padding: 36px 40px 40px;
+    background: #fff;
+    border: 1px solid $line;
+    border-radius: 26px;
+    box-shadow:
+      0 1px 2px rgba(11, 26, 44, 0.04),
+      0 24px 48px -36px rgba(11, 26, 44, 0.35);
+  }
+
+  // The card's room without the card (the editor's preview sits in its own frame).
+  &.pad {
+    padding: 36px 40px 40px;
+  }
+
+  // Phones: the CV fills the screen as it is, not shrunk.
+  @media (max-width: $phone-max) {
+    zoom: 1;
+
+    &.card {
+      padding: 28px 18px;
+      border-radius: 18px;
+    }
+
+    &.pad {
+      padding: 24px 18px 28px;
+    }
+  }
 
   // Inline text takes its line's height (a class below that sets its own wins).
   span,
@@ -368,8 +390,9 @@ $phone-max: 767px;
     overflow: hidden;
   }
 
+  // Shares as the design's columns (1 : 1 : 1.3 : 1), never narrower than what's in them.
   .pref {
-    flex: 1 1 auto;
+    flex: 1 1 0%;
     display: flex;
     flex-direction: column;
     gap: 7px;
@@ -1051,9 +1074,9 @@ $phone-max: 767px;
     text-underline-offset: 3px;
   }
 
-  // ===== Narrower CVs =====
+  // ===== Narrower CVs (the design's px: a narrow drawer, phones) =====
   // The preferences: two by two; a lone last one takes the whole row.
-  @container (max-width: 560px) {
+  @container (max-width: 600px) {
     .prefs {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -229,58 +229,60 @@ const CandidatePreviewDrawer = ({
         </button>
 
         <div className={styles.body} ref={bodyRef}>
-          <CvSheet card className={`${styles.paper} ${restPhase !== 'ready' ? styles.paperFill : ''}`} aria-busy={!restShown}>
-            {!isRevealed && (
-              <CvBanner>
-                The candidate&apos;s <strong>name, photo, contact info and employers</strong> stay hidden until you unlock them.
-              </CvBanner>
-            )}
+          <div className={`${styles.paper} ${restPhase !== 'ready' ? styles.paperFill : ''}`}>
+            <CvSheet card fit={788} className={styles.cv} aria-busy={!restShown}>
+              {!isRevealed && (
+                <CvBanner>
+                  The candidate&apos;s <strong>name, photo, contact info and employers</strong> stay hidden until you unlock them.
+                </CvBanner>
+              )}
 
-            <CvHeader
-              anonymous={!isRevealed}
-              photo={hasPhoto(candidate?.avatar) ? candidate.avatar : null}
-              initials={initialsOf(candidate?.name)}
-              name={candidate?.name}
-              role={candidate?.position}
-              years={candidate?.experience}
-              location={candidate?.locationFull || candidate?.location}
-              contacts={contactGroups(contact)}
-              lockText={unlockText(unlockCost)}
-            />
+              <CvHeader
+                anonymous={!isRevealed}
+                photo={hasPhoto(candidate?.avatar) ? candidate.avatar : null}
+                initials={initialsOf(candidate?.name)}
+                name={candidate?.name}
+                role={candidate?.position}
+                years={candidate?.experience}
+                location={candidate?.locationFull || candidate?.location}
+                contacts={contactGroups(contact)}
+                lockText={unlockText(unlockCost)}
+              />
 
-            <CvPrefs items={prefs} />
+              <CvPrefs items={prefs} />
 
-            {hasText(candidate?.description) && (
-              <CvSection title={summaryTitle}>
-                <CvText html={candidate.description} />
-              </CvSection>
-            )}
+              {hasText(candidate?.description) && (
+                <CvSection title={summaryTitle}>
+                  <CvText html={candidate.description} />
+                </CvSection>
+              )}
 
-            {!restShown && (
-              // The rest of the sheet, empty until the CV comes; the loader or the error in its middle.
-              <div className={styles.cvWait}>
-                {restPhase === 'failed' && (
-                  <div className={styles.cvFailed} role="alert">
-                    <span>Couldn't load this CV.</span>
-                    <button type="button" className={styles.cvRetry} onClick={onRetry}>Try again</button>
-                  </div>
-                )}
-                {(restPhase === 'loading' || restPhase === 'leaving') && (
-                  <div className={`${styles.cvLoader} ${restPhase === 'leaving' ? styles.cvLoaderOut : ''}`} role="status">
-                    <span className={styles.cvRing} aria-hidden="true" />
-                    <span className={styles.cvLoaderText}>Loading</span>
-                  </div>
-                )}
-              </div>
-            )}
+              {!restShown && (
+                // The rest of the sheet, empty until the CV comes; the loader or the error in its middle.
+                <div className={styles.cvWait}>
+                  {restPhase === 'failed' && (
+                    <div className={styles.cvFailed} role="alert">
+                      <span>Couldn't load this CV.</span>
+                      <button type="button" className={styles.cvRetry} onClick={onRetry}>Try again</button>
+                    </div>
+                  )}
+                  {(restPhase === 'loading' || restPhase === 'leaving') && (
+                    <div className={`${styles.cvLoader} ${restPhase === 'leaving' ? styles.cvLoaderOut : ''}`} role="status">
+                      <span className={styles.cvRing} aria-hidden="true" />
+                      <span className={styles.cvLoaderText}>Loading</span>
+                    </div>
+                  )}
+                </div>
+              )}
 
-            {restShown && (
-              <div className={`${styles.cvRest} ${restPhase === 'reveal' ? styles.cvReveal : ''}`}>
-                {/* Everything else, in the order the candidate gave it in the CV editor. */}
-                <CvSections sections={restSections} anonymous={!isRevealed} />
-              </div>
-            )}
-          </CvSheet>
+              {restShown && (
+                <div className={`${styles.cvRest} ${restPhase === 'reveal' ? styles.cvReveal : ''}`}>
+                  {/* Everything else, in the order the candidate gave it in the CV editor. */}
+                  <CvSections sections={restSections} anonymous={!isRevealed} />
+                </div>
+              )}
+            </CvSheet>
+          </div>
         </div>
 
         {variant === 'purchased' ? (

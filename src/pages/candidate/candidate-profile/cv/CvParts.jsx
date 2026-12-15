@@ -131,9 +131,20 @@ export const HiddenChip = ({ children, title }) => (
 
 // ---------- The sheet ----------
 
-/** The CV's column; `card` gives it the paper around it (My CV, the saved view, the drawer). */
-export const CvSheet = ({ card = false, className, children, ...rest }) => (
-  <div className={cx(s.sheet, card && s.card, className)} {...rest}>
+// How wide the design's CV is: every size in cv.module.scss is for this width.
+const DESIGN_WIDTH = 976;
+
+/**
+ * The CV's column. `fit` is how wide it is where it shows: the whole design shrinks to it in
+ * proportion (788 on My CV and in the drawer). `card` gives it the paper around it (My CV, the
+ * saved view, the drawer); `pad` only the paper's room (the editor's preview, in its own frame).
+ */
+export const CvSheet = ({ fit = DESIGN_WIDTH, card = false, pad = false, className, style, children, ...rest }) => (
+  <div
+    className={cx(s.sheet, card && s.card, pad && s.pad, className)}
+    style={{ '--cv-zoom': fit / DESIGN_WIDTH, ...style }}
+    {...rest}
+  >
     {children}
   </div>
 );

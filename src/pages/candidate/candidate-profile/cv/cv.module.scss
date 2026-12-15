@@ -1,0 +1,1123 @@
+// The CV, one look wherever it shows: My CV, the CV editor's preview and saved view, and the
+// company's Preview CV / Open CV drawer. Per the 2026-12-15 CandCV5 (full) and CandCVLocked5
+// (anonymous) designs, in the app's font (Inter), at the width each place already has.
+//
+// Every rule sits under .sheet: the pages' own h1/h2/h3/a rules (.cp-page h1 …) don't reach
+// in, and every text sets its own line height (index.css gives each element `normal`).
+
+$ink: #0b1a2c;
+$text: #2b3541;
+$slate: #5b6573;
+$slate-2: #6b7482;
+$muted: #8693a0;
+$line: #e4e7ea;
+$line-soft: #eef0f3;
+$chip: #f1f3f6;
+$chip-text: #3d4652;
+$gold: #f0ae2e;
+$gold-ring: #e6a93c;
+$gold-soft: #fdf3e1;
+$gold-bd: #f3e1b8;
+$gold-text: #9a6410;
+$gold-label: #b08a4a;
+$sep: #c5ccd6;
+$bullet: #a3adb8;
+$mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+$phone-max: 767px;
+
+// A paper card around the CV (My CV, the saved view, the drawer).
+.card {
+  padding: 36px 40px 40px;
+  background: #fff;
+  border: 1px solid $line;
+  border-radius: 26px;
+  box-shadow:
+    0 1px 2px rgba(11, 26, 44, 0.04),
+    0 24px 48px -36px rgba(11, 26, 44, 0.35);
+
+  @media (max-width: $phone-max) {
+    padding: 28px 18px;
+    border-radius: 18px;
+  }
+}
+
+.sheet {
+  // The parts below ask how wide the CV is (prefs, languages), not the window.
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-width: 0;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: $ink;
+  text-align: left;
+
+  // Inline text takes its line's height (a class below that sets its own wins).
+  span,
+  strong,
+  b,
+  a {
+    line-height: inherit;
+  }
+
+  a:focus-visible {
+    outline: 2px solid $gold-ring;
+    outline-offset: 2px;
+  }
+
+  svg {
+    display: block;
+    flex: none;
+  }
+
+  // ===== Anonymous view: the dark note on top =====
+  .banner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 18px;
+    border-radius: 14px;
+    background: $ink;
+    color: #d5dce4;
+    font-size: 13.5px;
+    line-height: 20px;
+
+    span,
+    strong {
+      line-height: inherit;
+    }
+
+    strong {
+      font-weight: 700;
+      color: #f5c76a;
+    }
+  }
+
+  .bannerIcon {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: rgba(240, 174, 46, 0.16);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  // ===== Header: photo, name (or role), location, contacts =====
+  .header {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .who {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+  }
+
+  .avatar {
+    position: relative;
+    flex: none;
+    width: 88px;
+    height: 88px;
+    border-radius: 24px;
+  }
+
+  .avatarInitials {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(145deg, #5e8fb8 0%, #2f5878 100%);
+    color: #fff;
+    font-size: 32px;
+    line-height: 1;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+      0 14px 26px -16px rgba(47, 88, 120, 0.8);
+  }
+
+  .avatarPhoto {
+    overflow: hidden;
+    background: $chip;
+    box-shadow: 0 14px 26px -16px rgba(11, 26, 44, 0.55);
+
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  .avatarLocked {
+    background: linear-gradient(160deg, #e6ebf1 0%, #c3cdd8 100%);
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.6),
+      0 10px 22px -16px rgba(11, 26, 44, 0.55);
+  }
+
+  .silhouette {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+
+    svg {
+      filter: blur(0.5px);
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0) 40%, rgba(195, 205, 216, 0.35) 100%);
+    }
+  }
+
+  .avatarLock {
+    position: absolute;
+    right: -8px;
+    bottom: -8px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: $gold;
+    border: 3px solid #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 14px -6px rgba(154, 100, 16, 0.65);
+  }
+
+  .whoText {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .name {
+    margin: 0;
+    font-family: inherit;
+    font-size: 32px;
+    line-height: 38px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: $ink;
+    overflow-wrap: anywhere;
+  }
+
+  // Anonymous: the role is the title, the years beside it.
+  .nameRole {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 6px;
+  }
+
+  .role {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    font-size: 16px;
+    line-height: 22px;
+    font-weight: 600;
+    color: $ink;
+  }
+
+  .years {
+    flex: none;
+    height: 24px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 9px;
+    border-radius: 999px;
+    background: $gold-soft;
+    border: 1px solid $gold-bd;
+    color: $gold-text;
+    font-size: 12.5px;
+    line-height: 14px;
+    font-weight: 700;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+
+  .nameRole .years {
+    height: 26px;
+    padding: 0 10px;
+    font-size: 13px;
+  }
+
+  .loc {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    line-height: 18px;
+    color: $slate;
+  }
+
+  .lockPill {
+    align-self: flex-start;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 4px;
+    padding: 0 12px 0 10px;
+    border-radius: 999px;
+    background: $gold-soft;
+    border: 1px solid $gold-bd;
+    color: $gold-text;
+    font-size: 12.5px;
+    line-height: 14px;
+    font-weight: 700;
+
+    svg {
+      margin-top: -2px;
+    }
+  }
+
+  .contacts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 12px;
+    padding-top: 20px;
+    border-top: 1px solid $line-soft;
+  }
+
+  .contactGroup {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    display: inline-flex;
+    align-items: center;
+    border-radius: 12px;
+    background: #fff;
+    border: 1px solid $line;
+    box-shadow: 0 1px 2px rgba(11, 26, 44, 0.04);
+    overflow: hidden;
+  }
+
+  .contact {
+    flex: 0 1 auto;
+    min-width: 0;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0 13px;
+    color: $ink;
+    font-size: 13.5px;
+    line-height: 16px;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.15s ease;
+
+    & + .contact {
+      border-left: 1px solid $line-soft;
+    }
+
+    svg {
+      color: $muted;
+      transition: color 0.15s ease;
+    }
+
+    span {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: inherit;
+    }
+
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+  }
+
+  a.contact:hover {
+    background: #fffbf3;
+
+    svg {
+      color: $gold-text;
+    }
+  }
+
+  // ===== Work preferences: one strip of four =====
+  // The 1px gaps show the strip's own colour: the lines between the cells, in a row or a grid.
+  .prefs {
+    display: flex;
+    gap: 1px;
+    background: $line-soft;
+    border: 1px solid $line;
+    border-radius: 16px;
+    box-shadow: 0 1px 2px rgba(11, 26, 44, 0.04);
+    overflow: hidden;
+  }
+
+  .pref {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 16px 22px;
+    background: #fff;
+  }
+
+  .prefGold {
+    flex-grow: 1.3;
+    background: linear-gradient(160deg, #fffbf2 0%, #fdf3e1 100%);
+  }
+
+  .prefLabel {
+    font-family: $mono;
+    font-size: 10.5px;
+    line-height: 13px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: $muted;
+  }
+
+  .prefGold .prefLabel {
+    color: $gold-label;
+  }
+
+  .prefValue {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 5px;
+    font-size: 19px;
+    line-height: 24px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: $ink;
+
+    span {
+      white-space: nowrap;
+    }
+  }
+
+  .prefGold .prefValue {
+    color: $gold-text;
+  }
+
+  .prefUnit {
+    font-size: 13px;
+    line-height: 16px;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: $gold-label;
+  }
+
+  // The other salary the candidate gave (gross under net), smaller.
+  .prefMore {
+    margin-top: -3px;
+    font-size: 12.5px;
+    line-height: 16px;
+    font-weight: 600;
+    color: $gold-label;
+  }
+
+  // ===== Sections =====
+  .section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  .sectionLoose {
+    gap: 20px;
+  }
+
+  .sectionTight {
+    gap: 14px;
+  }
+
+  .sectionTitle {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: $mono;
+    font-size: 14px;
+    line-height: 18px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: $ink;
+
+    &::after {
+      content: "";
+      flex: 1 1 24px;
+      height: 1px;
+      background: $line;
+    }
+  }
+
+  // The candidate's rich text (the CV editor's; sanitized by the backend on save):
+  // paragraphs, bold, links and lists with small grey dots.
+  .rich {
+    overflow-wrap: anywhere;
+
+    * {
+      line-height: inherit;
+    }
+
+    p,
+    div,
+    ul,
+    ol {
+      margin: 0;
+    }
+
+    > * + * {
+      margin-top: 8px;
+    }
+
+    strong,
+    b {
+      font-weight: 700;
+      color: $ink;
+    }
+
+    a {
+      color: $gold-text;
+      text-decoration: underline;
+      text-decoration-color: $gold-bd;
+      text-underline-offset: 3px;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    ul > li {
+      position: relative;
+      padding-left: 16px;
+
+      &::before {
+        content: "";
+        position: absolute;
+        left: 2px;
+        top: 9px;
+        top: calc(0.5lh - 2.5px);
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: $bullet;
+      }
+    }
+
+    ol {
+      padding-left: 1.3em;
+      list-style: decimal;
+    }
+  }
+
+  // Older CVs hold plain text, with their own line breaks.
+  .plain {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  .text {
+    font-size: 15px;
+    line-height: 25px;
+    color: $text;
+
+    &.rich > * + * {
+      margin-top: 10px;
+    }
+  }
+
+  .desc {
+    font-size: 14.5px;
+    line-height: 22px;
+    color: $text;
+  }
+
+  .note {
+    font-size: 14.5px;
+    line-height: 22px;
+    color: $text;
+    overflow-wrap: anywhere;
+
+    b,
+    span {
+      line-height: inherit;
+    }
+
+    b {
+      font-weight: 700;
+      color: $ink;
+    }
+  }
+
+  // ===== Experience: a timeline =====
+  .timeline {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+    padding-left: 30px;
+
+    &::before {
+      content: "";
+      position: absolute;
+      left: 5px;
+      top: 10px;
+      bottom: 6px;
+      width: 2px;
+      border-radius: 2px;
+      background: $line-soft;
+    }
+  }
+
+  // Projects, organizations, publications, the candidate's own sections: the same entry, no line.
+  .items {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .entry {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .dot {
+    position: absolute;
+    left: -28px;
+    top: 5px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid $sep;
+  }
+
+  .dotNow {
+    left: -29px;
+    top: 4px;
+    width: 12px;
+    height: 12px;
+    border: none;
+    background: $gold;
+    box-shadow: 0 0 0 4px $gold-soft;
+  }
+
+  .entryHead {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .entryMain {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .entryTitle {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    font-family: inherit;
+    font-size: 16.5px;
+    line-height: 21px;
+    font-weight: 800;
+    letter-spacing: 0;
+    color: $ink;
+    overflow-wrap: anywhere;
+  }
+
+  .now {
+    flex: none;
+    height: 20px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 8px;
+    border-radius: 999px;
+    background: #f1faf5;
+    border: 1px solid #cdebdc;
+    color: #1c6b45;
+    font-size: 11px;
+    line-height: 12px;
+    font-weight: 700;
+  }
+
+  .entrySub {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 6px;
+    font-size: 13.5px;
+    line-height: 18px;
+    color: $slate;
+  }
+
+  .company {
+    font-weight: 600;
+    color: $gold-text;
+  }
+
+  .sep {
+    color: $sep;
+  }
+
+  // An employer or a personal site before the unlock.
+  .hidden {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 24px;
+    padding: 0 10px 0 8px;
+    border-radius: 7px;
+    background: repeating-linear-gradient(135deg, #1a2b40 0 6px, #22354c 6px 12px);
+    color: #c9d2dd;
+    font-size: 11.5px;
+    line-height: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    user-select: none;
+
+    svg {
+      margin-top: -2px;
+    }
+  }
+
+  .date {
+    flex: none;
+    font-family: $mono;
+    font-size: 12px;
+    line-height: 21px;
+    font-weight: 500;
+    color: $slate-2;
+    white-space: nowrap;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .entry .tags {
+    margin-top: 2px;
+  }
+
+  .tag {
+    height: 26px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 10px;
+    border-radius: 8px;
+    background: $chip;
+    border: 1px solid $line;
+    color: $chip-text;
+    font-size: 12.5px;
+    line-height: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 16px;
+  }
+
+  // ===== Education =====
+  .eduList {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .edu {
+    display: flex;
+    gap: 14px;
+  }
+
+  .eduIcon {
+    flex: none;
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: $chip;
+    border: 1px solid $line;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: $slate;
+  }
+
+  .eduBody {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .eduTop {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .eduName {
+    margin: 0;
+    font-family: inherit;
+    font-size: 15.5px;
+    line-height: 20px;
+    font-weight: 800;
+    letter-spacing: 0;
+    color: $ink;
+    overflow-wrap: anywhere;
+  }
+
+  .eduDate {
+    flex: none;
+    font-family: $mono;
+    font-size: 12px;
+    line-height: 16px;
+    color: $slate-2;
+    white-space: nowrap;
+  }
+
+  .eduSchool {
+    font-size: 13.5px;
+    line-height: 19px;
+    color: $slate;
+  }
+
+  .eduDesc {
+    font-size: 13px;
+    line-height: 19px;
+    color: $slate;
+  }
+
+  // ===== Languages and interests: tiles, three in a row =====
+  .tiles {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .lang {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 12px 14px;
+    border-radius: 13px;
+    background: #f8f9fa;
+    border: 1px solid $line-soft;
+  }
+
+  .langTop {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 10px;
+    flex-wrap: wrap;
+  }
+
+  .langName {
+    font-size: 14px;
+    line-height: 18px;
+    font-weight: 700;
+    color: $ink;
+  }
+
+  .langLevel {
+    font-size: 12.5px;
+    line-height: 16px;
+    color: $slate-2;
+
+    strong {
+      font-weight: 700;
+      color: $ink;
+      line-height: inherit;
+    }
+  }
+
+  .bars {
+    display: flex;
+    gap: 3px;
+  }
+
+  .bar {
+    flex: 1;
+    height: 5px;
+    border-radius: 999px;
+    background: $line;
+  }
+
+  .barOn {
+    background: $gold;
+  }
+
+  .interest {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 11px 13px;
+    border-radius: 13px;
+    background: #f8f9fa;
+    border: 1px solid $line-soft;
+    min-width: 0;
+  }
+
+  .interestText {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .interestName {
+    font-size: 14px;
+    line-height: 18px;
+    font-weight: 700;
+    color: $ink;
+    overflow-wrap: anywhere;
+  }
+
+  .interestDesc {
+    font-size: 12.5px;
+    line-height: 17px;
+    color: $slate-2;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  // ===== Certificates, courses, awards, websites: rows with a dashed line between =====
+  .rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 0 10px;
+    background-image: repeating-linear-gradient(90deg, #dde1e6 0 5px, transparent 5px 9px);
+    background-size: 100% 1px;
+    background-repeat: no-repeat;
+    background-position: left top;
+
+    &:first-child {
+      padding-top: 10px;
+      background-image: none;
+    }
+  }
+
+  .goldIcon {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: $gold-soft;
+    border: 1px solid $gold-bd;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: $gold-text;
+
+    svg {
+      width: 15px;
+      height: 15px;
+    }
+  }
+
+  .rowBody {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .rowLine {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    column-gap: 8px;
+    row-gap: 2px;
+  }
+
+  .rowName {
+    font-size: 14px;
+    line-height: 19px;
+    font-weight: 700;
+    color: $ink;
+    overflow-wrap: anywhere;
+
+    a {
+      color: inherit;
+      text-decoration: none;
+      line-height: inherit;
+
+      &:hover {
+        text-decoration: underline;
+        text-decoration-color: $gold-ring;
+        text-underline-offset: 3px;
+      }
+    }
+  }
+
+  .meta {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 6px;
+    font-size: 12.5px;
+    line-height: 17px;
+    color: $slate-2;
+
+    span {
+      line-height: inherit;
+    }
+  }
+
+  .rowSub {
+    font-size: 12.5px;
+    line-height: 17px;
+    color: $slate-2;
+  }
+
+  // A credential ID or a link at the end of a row ("ID AWS-DVA-58213 ↗").
+  .idLink {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: $mono;
+    font-size: 11.5px;
+    line-height: 14px;
+    color: $slate;
+    text-decoration: none;
+    white-space: nowrap;
+
+    svg {
+      color: $gold-text;
+    }
+  }
+
+  a.idLink:hover {
+    color: $ink;
+    text-decoration: underline;
+    text-decoration-color: $gold-ring;
+    text-underline-offset: 3px;
+  }
+
+  // ===== Narrower CVs =====
+  // The preferences: two by two; a lone last one takes the whole row.
+  @container (max-width: 560px) {
+    .prefs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .pref:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+
+    .tiles {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @container (max-width: 480px) {
+    .who {
+      gap: 16px;
+    }
+
+    .avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+    }
+
+    .avatarInitials {
+      font-size: 24px;
+    }
+
+    .avatarLock {
+      width: 30px;
+      height: 30px;
+      right: -7px;
+      bottom: -7px;
+    }
+
+    .name {
+      font-size: 25px;
+      line-height: 30px;
+    }
+
+    .pref {
+      padding: 14px 16px;
+    }
+
+    .prefValue {
+      font-size: 17px;
+      line-height: 22px;
+    }
+
+    // The dates go under the title.
+    .entryHead {
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .date {
+      line-height: 17px;
+    }
+  }
+
+  @container (max-width: 380px) {
+    .tiles {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

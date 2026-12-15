@@ -1,0 +1,367 @@
+import { Fragment } from 'react';
+import { fmtNum, srPlural } from '../edit/data';
+import s from './cv.module.scss';
+
+// The CV's parts, shared by My CV, the CV editor and the company's CV drawer
+// (2026-12-15 CandCV5 / CandCVLocked5 design). The sections are in CvSections.
+
+export const cx = (...names) => names.filter(Boolean).join(' ');
+
+/** A web address only: anything else (a "javascript:" one) never becomes a link. */
+export const webUrl = (url) => (/^https?:\/\/\S+$/i.test(String(url || '').trim()) ? String(url).trim() : null);
+
+// "linkedin.com/in/x" as it's typed: a link to https://…, shown without the scheme and "www.".
+const asLink = (value) => {
+  const v = String(value || '').trim();
+  if (!v) return null;
+  return webUrl(v) || (/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(v) ? `https://${v}` : null);
+};
+const bare = (value) =>
+  String(value || '')
+    .trim()
+    .replace(/^https?:\/\//i, '')
+    .replace(/^www\./i, '')
+    .replace(/\/$/, '');
+
+// ---------- Icons (the design's, on a 24 grid) ----------
+const Svg = ({ size = 15, stroke = 'currentColor', width = 1.9, children }) => (
+  <svg
+    aria-hidden="true"
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke={stroke}
+    strokeWidth={width}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    {children}
+  </svg>
+);
+
+export const Glyph = {
+  pin: () => (
+    <Svg stroke="#8693a0">
+      <path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z" />
+      <circle cx="12" cy="11" r="2.2" />
+    </Svg>
+  ),
+  mail: () => (
+    <Svg>
+      <rect x="3" y="5" width="18" height="14" rx="2.5" />
+      <path d="M4 7l8 6 8-6" />
+    </Svg>
+  ),
+  phone: () => (
+    <Svg>
+      <path d="M5 4h3.5l1.8 4.5-2.3 1.4a11 11 0 0 0 6.1 6.1l1.4-2.3L20 15.5V19a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" />
+    </Svg>
+  ),
+  linkedin: () => (
+    <Svg>
+      <rect x="3" y="3" width="18" height="18" rx="3.5" />
+      <path d="M8 10.5V16M8 7.6v.01M11.5 16v-3.2a2.2 2.2 0 0 1 4.4 0V16M11.5 10.5V16" />
+    </Svg>
+  ),
+  github: () => (
+    <Svg>
+      <path d="M9 19c-4 1.3-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6.2 0C6.6 2.8 5.6 3.1 5.6 3.1a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21" />
+    </Svg>
+  ),
+  link: () => (
+    <Svg>
+      <path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1" />
+      <path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1" />
+    </Svg>
+  ),
+  lock: ({ stroke = 'currentColor', size = 13, width = 2.2 }) => (
+    <Svg size={size} stroke={stroke} width={width}>
+      <rect x="5" y="11" width="14" height="10" rx="2" />
+      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+    </Svg>
+  ),
+  // The gold lock on a hidden employer or site.
+  lockHidden: () => (
+    <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24">
+      <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="#E6A93C" strokeWidth="2.6" strokeLinecap="round" />
+      <rect x="4.5" y="10" width="15" height="11.5" rx="3" fill="rgba(240,174,46,0.22)" stroke="#E6A93C" strokeWidth="2.2" />
+      <path d="M12 14v3.2" stroke="#E6A93C" strokeWidth="2.4" strokeLinecap="round" />
+    </svg>
+  ),
+  cap: () => (
+    <Svg size={18} width={1.8}>
+      <path d="M2.5 9 12 4.5 21.5 9 12 13.5z" />
+      <path d="M6.5 11v5c0 1.4 2.5 3 5.5 3s5.5-1.6 5.5-3v-5" />
+      <path d="M21.5 9v5" />
+    </Svg>
+  ),
+  medal: () => (
+    <Svg>
+      <circle cx="12" cy="9" r="5.5" />
+      <path d="M9 13.8 7.5 21l4.5-2.3 4.5 2.3-1.5-7.2" />
+      <path d="M12 6.8l.8 1.5 1.6.2-1.2 1.1.3 1.6-1.5-.8-1.5.8.3-1.6-1.2-1.1 1.6-.2z" />
+    </Svg>
+  ),
+  external: () => (
+    <Svg size={12} width={2.2}>
+      <path d="M14 4h6v6M20 4l-9 9" />
+      <path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4" />
+    </Svg>
+  ),
+};
+
+/** A link that opens in a new tab, or just the text when there's no web address. */
+export const OutLink = ({ href, className, children }) =>
+  href ? (
+    <a className={className} href={href} target="_blank" rel="noopener noreferrer nofollow">
+      {children}
+    </a>
+  ) : (
+    <span className={className}>{children}</span>
+  );
+
+/** The striped "Company hidden" chip: what a company sees before the unlock. */
+export const HiddenChip = ({ children, title }) => (
+  <span className={s.hidden} title={title}>
+    <Glyph.lockHidden />
+    <span>{children}</span>
+  </span>
+);
+
+// ---------- The sheet ----------
+
+/** The CV's column; `card` gives it the paper around it (My CV, the saved view, the drawer). */
+export const CvSheet = ({ card = false, className, children, ...rest }) => (
+  <div className={cx(s.sheet, card && s.card, className)} {...rest}>
+    {children}
+  </div>
+);
+
+/** The dark note on top of the anonymous view. */
+export const CvBanner = ({ children }) => (
+  <div className={s.banner}>
+    <span className={s.bannerIcon} aria-hidden="true">
+      <Glyph.lock stroke="#F0AE2E" size={15} width={2.1} />
+    </span>
+    <span>{children}</span>
+  </div>
+);
+
+const yearsText = (years) => {
+  const n = Number(years);
+  return Number.isFinite(n) && n > 0 ? `${n} ${n === 1 ? 'year' : 'years'}` : '';
+};
+
+/**
+ * The contacts, as the design groups them: how to reach the candidate (email, phone), then
+ * where to read about them (LinkedIn, their links). Only what was given.
+ */
+export function contactGroups({ email, phone, linkedin, links = [] }) {
+  const reach = [];
+  if (email) reach.push({ key: 'email', icon: 'mail', text: email, href: `mailto:${email}` });
+  if (phone) reach.push({ key: 'phone', icon: 'phone', text: phone, href: `tel:${String(phone).replace(/[^\d+]/g, '')}` });
+  const read = [];
+  if (linkedin) read.push({ key: 'linkedin', icon: 'linkedin', text: bare(linkedin), href: asLink(linkedin), external: true });
+  links
+    .filter((lk) => lk && (lk.url || lk.label))
+    .forEach((lk, i) => {
+      read.push({
+        key: lk.id || `link-${i}`,
+        icon: /github\.com/i.test(lk.url || '') ? 'github' : 'link',
+        text: lk.label || bare(lk.url),
+        href: asLink(lk.url),
+        external: true,
+      });
+    });
+  return [reach, read].filter((group) => group.length);
+}
+
+const Contact = ({ item }) => {
+  const IconOf = Glyph[item.icon];
+  const inner = (
+    <>
+      <IconOf />
+      <span>{item.text}</span>
+    </>
+  );
+  if (!item.href) return <span className={s.contact}>{inner}</span>;
+  return item.external ? (
+    <a className={s.contact} href={item.href} target="_blank" rel="noopener noreferrer nofollow" title={item.text}>
+      {inner}
+    </a>
+  ) : (
+    <a className={s.contact} href={item.href} title={item.text}>
+      {inner}
+    </a>
+  );
+};
+
+/**
+ * Photo, name, role and years, location; the contacts under a line.
+ * Anonymous (a company before the unlock): a locked silhouette, the role as the title,
+ * the unlock pill, and no name or contacts.
+ */
+export function CvHeader({ anonymous = false, photo, initials, name, role, years, location, contacts = [], lockText }) {
+  const yearsPill = yearsText(years) && <span className={s.years}>{yearsText(years)}</span>;
+
+  let avatar;
+  if (anonymous) {
+    avatar = (
+      <span className={cx(s.avatar, s.avatarLocked)} aria-hidden="true">
+        <span className={s.silhouette}>
+          <svg width="72" height="72" viewBox="0 0 24 24">
+            <circle cx="12" cy="9" r="4.4" fill="#F7F9FB" fillOpacity="0.92" />
+            <path d="M3 24.5c0-5.2 4-9 9-9s9 3.8 9 9z" fill="#F7F9FB" fillOpacity="0.92" />
+          </svg>
+        </span>
+        <span className={s.avatarLock}>
+          <svg width="17" height="17" viewBox="0 0 24 24">
+            <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="#0b1a2c" strokeWidth="2.8" strokeLinecap="round" />
+            <rect x="4.5" y="10" width="15" height="11.5" rx="3" fill="#0b1a2c" />
+            <circle cx="12" cy="15.6" r="1.7" fill="#F6C35A" />
+          </svg>
+        </span>
+      </span>
+    );
+  } else if (photo) {
+    avatar = (
+      <span className={cx(s.avatar, s.avatarPhoto)}>
+        <img src={photo} alt="" />
+      </span>
+    );
+  } else {
+    avatar = (
+      <span className={cx(s.avatar, s.avatarInitials)} aria-hidden="true">
+        {initials}
+      </span>
+    );
+  }
+
+  return (
+    <header className={s.header}>
+      <div className={s.who}>
+        {avatar}
+        <div className={s.whoText}>
+          {anonymous ? (
+            <h2 className={cx(s.name, s.nameRole)}>
+              {role || 'Candidate'}
+              {yearsPill}
+            </h2>
+          ) : (
+            <>
+              <h2 className={s.name}>{name || 'No name'}</h2>
+              {(role || yearsPill) && (
+                <span className={s.role}>
+                  {role}
+                  {yearsPill}
+                </span>
+              )}
+            </>
+          )}
+          {location && (
+            <span className={s.loc}>
+              <Glyph.pin />
+              {location}
+            </span>
+          )}
+          {anonymous && lockText && (
+            <span className={s.lockPill}>
+              <Glyph.lock stroke="#9A6410" />
+              <span>{lockText}</span>
+            </span>
+          )}
+        </div>
+      </div>
+      {!anonymous && contacts.length > 0 && (
+        <div className={s.contacts}>
+          {contacts.map((group) => (
+            <div className={s.contactGroup} key={group[0].key}>
+              {group.map((item) => (
+                <Contact key={item.key} item={item} />
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
+    </header>
+  );
+}
+
+/** "Name & contact unlock for 1 credit". */
+export const unlockText = (cost = 1) => `Name & contact unlock for ${cost} ${cost === 1 ? 'credit' : 'credits'}`;
+
+// ---------- Work preferences ----------
+
+/**
+ * The candidate's work preferences (the CV editor's) as the strip's cells: the salary is the
+ * net one with "net / month" beside it, and the gross under it when both are given.
+ */
+export function prefsFromData(d = {}) {
+  const period = d.salaryPeriod === 'year' ? 'year' : 'month';
+  const amount = (v) => `${fmtNum(v)} ${d.salaryCurrency || ''}`.trim();
+  const main = d.salaryNet ? ['net', d.salaryNet] : d.salaryGross ? ['gross', d.salaryGross] : null;
+  const n = String(d.noticeNum ?? '').trim() === '' ? NaN : parseInt(d.noticeNum, 10);
+  let notice = '';
+  if (n === 0) notice = 'Immediately';
+  else if (n > 0) notice = `${n} ${srPlural(n, d.noticeUnit || '')}`;
+  return [
+    d.mode && { label: 'Work mode', value: d.mode },
+    d.type && { label: 'Type', value: d.type },
+    main && {
+      label: 'Salary minimum',
+      value: amount(main[1]),
+      unit: `${main[0]} / ${period}`,
+      more: d.salaryNet && d.salaryGross ? `${amount(d.salaryGross)} gross` : '',
+      gold: true,
+    },
+    notice && { label: 'Availability', value: notice },
+  ].filter(Boolean);
+}
+
+/** Work mode, type, salary (gold), availability: one strip, two by two on a narrow CV. */
+export const CvPrefs = ({ items = [] }) =>
+  items.length > 0 && (
+    <div className={s.prefs}>
+      {items.map((item) => (
+        <div key={item.label} className={cx(s.pref, item.gold && s.prefGold)}>
+          <span className={s.prefLabel}>{item.label}</span>
+          <span className={s.prefValue}>
+            <span>{item.value}</span>
+            {item.unit && <span className={s.prefUnit}>{item.unit}</span>}
+          </span>
+          {item.more && <span className={s.prefMore}>{item.more}</span>}
+        </div>
+      ))}
+    </div>
+  );
+
+// ---------- Sections ----------
+
+/** A section: its name in capitals with a line after it, then what's in it. */
+export const CvSection = ({ title, gap, children }) => (
+  <section className={cx(s.section, gap === 'loose' && s.sectionLoose, gap === 'tight' && s.sectionTight)}>
+    {title && <h3 className={s.sectionTitle}>{title}</h3>}
+    {children}
+  </section>
+);
+
+/** "Org · Level · 2024": the parts given, a grey dot between. */
+export const Dotted = ({ parts, className }) => {
+  const list = parts.filter(Boolean);
+  if (!list.length) return null;
+  return (
+    <span className={className}>
+      {list.map((part, i) => (
+        <Fragment key={i}>
+          {i > 0 && (
+            <span className={s.sep} aria-hidden="true">
+              ·
+            </span>
+          )}
+          {part}
+        </Fragment>
+      ))}
+    </span>
+  );
+};

@@ -651,9 +651,7 @@ const CandidateProfileEdit = () => {
                       )}
                     </div>
                     <div className="pv-scroll">
-                      <div className="cv">
-                        <CvPreview state={state} mode={previewMode} anonCode={candidate?.anonCode} />
-                      </div>
+                      <CvPreview state={state} mode={previewMode} className="pv-cv" />
                     </div>
                   </div>
                 </div>
@@ -665,11 +663,7 @@ const CandidateProfileEdit = () => {
                 <I name="check" strokeWidth={2.4} />
                 Your changes have been saved to your CV.
               </div>
-              <div className="saved-card">
-                <div className="cv">
-                  <CvPreview state={state} mode="self" />
-                </div>
-              </div>
+              <CvPreview state={state} mode="self" card />
             </div>
           )}
         </main>

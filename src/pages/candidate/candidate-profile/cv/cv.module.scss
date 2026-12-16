@@ -1147,9 +1147,11 @@ $phone-max: 767px;
     gap: 10px;
   }
 
+  // The icon and the name centred in the card (user, 2026-12-17).
   .interest {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 11px;
     padding: 12px 14px;
     border-radius: 14px;

@@ -110,7 +110,8 @@ const SectionShell = ({
             </button>
           )}
           {!renaming && (
-            <span className="chev" onClick={onToggleOpen}>
+            // Clicks on the arrow reach the header-wide toggle (.sec-toggle::before) under it.
+            <span className="chev" aria-hidden="true">
               <I name="chev" strokeWidth={2.4} />
             </span>
           )}

@@ -312,6 +312,9 @@
     border-radius: 7px;
     flex: none;
     touch-action: none;
+    /* above the header-wide toggle layer (.sec-toggle::before) */
+    position: relative;
+    z-index: 1;
     &:hover {
       background: var(--cpe-mist);
       color: var(--cpe-ink);
@@ -326,6 +329,7 @@
     }
   }
   .sec-head {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -343,6 +347,12 @@
     text-align: left;
     padding: 0;
     border-radius: 9px;
+    /* The whole header opens and closes the card, edge to edge; only the grip and the pencil sit above it. */
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
     .ic {
       width: 34px;
       height: 34px;
@@ -373,7 +383,6 @@
     .chev {
       margin-left: auto;
       color: var(--cpe-slate-2);
-      cursor: pointer;
       transition:
         transform 0.25s var(--cpe-ease),
         color 0.2s var(--cpe-ease);
@@ -381,9 +390,10 @@
         width: 20px;
         height: 20px;
       }
-      &:hover {
-        color: var(--cpe-gold);
-      }
+    }
+    /* The arrow lights up wherever a click would open or close the card. */
+    .sec-toggle:hover ~ .htools .chev {
+      color: var(--cpe-gold);
     }
   }
   .sec.open .sec-head .chev {
@@ -1113,6 +1123,9 @@
     display: grid;
     place-items: center;
     color: var(--cpe-slate-2);
+    /* above the header-wide toggle layer (.sec-toggle::before) */
+    position: relative;
+    z-index: 1;
     svg {
       width: 15px;
       height: 15px;

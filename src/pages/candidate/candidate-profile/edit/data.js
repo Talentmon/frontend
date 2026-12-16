@@ -548,7 +548,8 @@ export const SCHEMAS = {
   },
   interests: {
     noun: 'interest',
-    blank: () => ({ id: createId(), icon: '', name: '', desc: '', visible: true }),
+    // An icon and a name, nothing more (user, 2026-12-16: no Short Description).
+    blank: () => ({ id: createId(), icon: '', name: '', visible: true }),
     summary: (e) => ({
       title: e.name || 'New interest',
       sub: '',
@@ -557,7 +558,6 @@ export const SCHEMAS = {
     fields: [
       { k: 'icon', label: 'Icon', t: 'icon', opts: INTEREST_ICON_GROUPS, half: 1 },
       { k: 'name', label: 'Interest Name', t: 'text', ph: 'e.g. Rock climbing', required: true, half: 1 },
-      { k: 'desc', label: 'Short Description', t: 'textarea', ph: 'A sentence or two…', full: 1 },
     ],
   },
   projects: {

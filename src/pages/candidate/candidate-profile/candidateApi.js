@@ -649,12 +649,13 @@ const validUrl = (v) => (v && /^https?:\/\/.+/i.test(String(v).trim()) ? String(
 
 // ---------------- INTERESTS ----------------
 
+// An icon and a name: the CV editor no longer asks for a description (2026-12-16), so the
+// backend's `description` is neither read nor sent.
 export function interestToFrontend(i) {
   return {
     id: i.id,
     icon: i.icon || '',
     name: i.name || '',
-    desc: i.description || '',
     visible: i.visible !== false,
   };
 }
@@ -663,7 +664,6 @@ function interestToPayload(entry) {
   return {
     icon: entry.icon || undefined,
     name: entry.name || '',
-    description: entry.desc || undefined,
     visible: entry.visible !== false,
   };
 }

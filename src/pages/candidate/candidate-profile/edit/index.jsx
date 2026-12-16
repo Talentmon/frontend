@@ -667,7 +667,7 @@ const CandidateProfileEdit = () => {
                       )}
                     </div>
                     <div className="pv-scroll">
-                      <CvPreview state={state} mode={previewMode} pad fit={712} labelSize={8.5} valueSize={14} />
+                      <CvPreview state={state} mode={previewMode} pad fit={712} valueSize={14} />
                     </div>
                   </div>
                 </div>

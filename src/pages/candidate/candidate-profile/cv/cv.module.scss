@@ -7,9 +7,23 @@
 // and in the drawer). Container queries read the design's sizes too (Chrome measures a zoomed
 // container in its own px), so their widths below are the design's. Phones show it unzoomed.
 //
+// The text is the exception (user, 2026-12-15): the name, role, location, section titles and
+// everything in the sections read at the old CV's sizes, in screen px, while the spacing, icons
+// and photo shrink with the rest. t() sizes them up by 1 / zoom; the second size is the old
+// editor's, for the editor's preview and saved view (CvSheet `compact`). The work preferences
+// and the contacts take theirs from CvSheet.
+//
 // Every rule sits under .sheet: the pages' own h1/h2/h3/a rules and resets (.cp-page h1,
 // .cp-page * { padding: 0 } …) don't reach in, and every text sets its own line height
 // (index.css gives each element `normal`).
+
+// $size on My CV and in the drawer, $compact in the editor, both as many px on the screen.
+@function t($size, $compact: $size) {
+  @if $compact == $size {
+    @return calc(#{$size} * var(--cv-text, 1));
+  }
+  @return calc((#{$size} - #{$size - $compact} * var(--cv-compact, 0)) * var(--cv-text, 1));
+}
 
 $ink: #0b1a2c;
 $text: #2b3541;
@@ -34,6 +48,10 @@ $phone-max: 767px;
 .sheet {
   // The design shrunk to the width it has here (CvSheet's `fit`).
   zoom: var(--cv-zoom, 1);
+  // What t() sizes the text up by, so the zoom brings it back to its screen px.
+  --cv-text: calc(1 / var(--cv-zoom, 1));
+  // A job title's line: its date shares it, its timeline dot sits in its middle.
+  --cv-title-lh: #{t(21.2px, 20px)};
   // The parts below ask how wide the CV is (prefs, languages), not the window.
   container-type: inline-size;
   display: flex;
@@ -64,6 +82,7 @@ $phone-max: 767px;
   // Phones: the CV fills the screen as it is, not shrunk.
   @media (max-width: $phone-max) {
     zoom: 1;
+    --cv-text: 1;
 
     &.card {
       padding: 28px 18px;
@@ -102,8 +121,8 @@ $phone-max: 767px;
     border-radius: 14px;
     background: $ink;
     color: #d5dce4;
-    font-size: 13.5px;
-    line-height: 20px;
+    font-size: t(14.08px, 13.6px);
+    line-height: 1.48;
 
     span,
     strong {
@@ -229,21 +248,24 @@ $phone-max: 767px;
   .name {
     margin: 0;
     font-family: inherit;
-    font-size: 32px;
-    line-height: 38px;
+    font-size: t(27.2px, 22.72px);
+    line-height: 1.19;
     font-weight: 800;
     letter-spacing: -0.02em;
     color: $ink;
     overflow-wrap: anywhere;
   }
 
-  // Anonymous: the role is the title, the years beside it.
-  .nameRole {
+  // Anonymous: the role is the title, the years beside it; 18.4px wherever it shows (user,
+  // 2026-12-15: the old "Candidate · code" title's size). Over .name's narrow-CV size below too.
+  .name.nameRole {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     column-gap: 12px;
     row-gap: 6px;
+    font-size: t(18.4px);
+    line-height: 1.3;
   }
 
   .role {
@@ -251,58 +273,53 @@ $phone-max: 767px;
     flex-wrap: wrap;
     align-items: center;
     gap: 6px 10px;
-    font-size: 16px;
-    line-height: 22px;
+    font-size: t(16.64px, 15.2px);
+    line-height: 1.375;
     font-weight: 600;
     color: $ink;
   }
 
+  // The pills grow with their text (em), in the design's proportions.
   .years {
     flex: none;
-    height: 24px;
+    height: 1.92em;
     display: inline-flex;
     align-items: center;
-    padding: 0 9px;
+    padding: 0 0.72em;
     border-radius: 999px;
     background: $gold-soft;
     border: 1px solid $gold-bd;
     color: $gold-text;
-    font-size: 12.5px;
-    line-height: 14px;
+    font-size: t(12.5px, 12px);
+    line-height: 1.12;
     font-weight: 700;
     letter-spacing: 0;
     white-space: nowrap;
-  }
-
-  .nameRole .years {
-    height: 26px;
-    padding: 0 10px;
-    font-size: 13px;
   }
 
   .loc {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-size: 14px;
-    line-height: 18px;
+    font-size: t(14.4px, 13.44px);
+    line-height: 1.29;
     color: $slate;
   }
 
   .lockPill {
     align-self: flex-start;
-    height: 28px;
+    height: 2.24em;
     display: inline-flex;
     align-items: center;
-    gap: 7px;
+    gap: 0.56em;
     margin-top: 4px;
-    padding: 0 12px 0 10px;
+    padding: 0 0.96em 0 0.8em;
     border-radius: 999px;
     background: $gold-soft;
     border: 1px solid $gold-bd;
     color: $gold-text;
-    font-size: 12.5px;
-    line-height: 14px;
+    font-size: t(12.8px, 12.48px);
+    line-height: 1.12;
     font-weight: 700;
 
     svg {
@@ -335,8 +352,9 @@ $phone-max: 767px;
   }
 
   // Not shrunk with the rest: text and height in the screen px CvSheet's contactSize and
-  // contactHeight say (12.5 / 34 on My CV and in the drawer, 12 / 32 in the editor's preview and
-  // the saved view). The icon, gap and padding follow the text, in the design's proportions.
+  // contactHeight say (the old CV's 13.76 text, 37 tall, on My CV and in the drawer; 13.12 / 35
+  // in the editor's preview and the saved view). The icon, gap and padding follow the text, in
+  // the design's proportions.
   .contact {
     flex: 0 1 auto;
     min-width: 0;
@@ -411,8 +429,7 @@ $phone-max: 767px;
     background: linear-gradient(160deg, #fffbf2 0%, #fdf3e1 100%);
   }
 
-  // Not shrunk with the rest: as many screen px as CvSheet's labelSize says (9.5 on My CV, in the
-  // drawer and the saved view, 8.5 in the editor's preview).
+  // Not shrunk with the rest: as many screen px as CvSheet's labelSize says (10, everywhere).
   .prefLabel {
     font-family: $mono;
     font-size: var(--cv-label, 10.5px);
@@ -516,8 +533,8 @@ $phone-max: 767px;
     align-items: center;
     gap: 12px;
     font-family: $mono;
-    font-size: 14px;
-    line-height: 18px;
+    font-size: t(11.84px, 10.88px);
+    line-height: 1.286;
     font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -547,8 +564,9 @@ $phone-max: 767px;
       margin: 0;
     }
 
+    // The room between paragraphs and list items follows the text (em).
     > * + * {
-      margin-top: 8px;
+      margin-top: 0.55em;
     }
 
     strong,
@@ -569,12 +587,12 @@ $phone-max: 767px;
       padding: 0;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 0.41em;
     }
 
     ul > li {
       position: relative;
-      padding-left: 16px;
+      padding-left: 1.1em;
 
       &::before {
         content: "";
@@ -602,24 +620,24 @@ $phone-max: 767px;
   }
 
   .text {
-    font-size: 15px;
-    line-height: 25px;
+    font-size: t(15.2px, 14.4px);
+    line-height: 1.667;
     color: $text;
 
     &.rich > * + * {
-      margin-top: 10px;
+      margin-top: 0.667em;
     }
   }
 
   .desc {
-    font-size: 14.5px;
-    line-height: 22px;
+    font-size: t(14.4px, 13.76px);
+    line-height: 1.517;
     color: $text;
   }
 
   .note {
-    font-size: 14.5px;
-    line-height: 22px;
+    font-size: t(14.4px, 13.76px);
+    line-height: 1.517;
     color: $text;
     overflow-wrap: anywhere;
 
@@ -650,7 +668,7 @@ $phone-max: 767px;
       position: absolute;
       left: var(--axis);
       transform: translateX(-50%);
-      top: 10px;
+      top: calc(var(--cv-title-lh) / 2);
       bottom: 6px;
       width: 2px;
       border-radius: 2px;
@@ -673,12 +691,12 @@ $phone-max: 767px;
     min-width: 0;
   }
 
-  // On the axis, its middle level with the title's first line (10px down); the entry starts
-  // 30px in (the timeline's padding).
+  // On the axis, its middle level with the title's first line; the entry starts 30px in (the
+  // timeline's padding).
   .dot {
     position: absolute;
     left: calc(var(--axis) - 30px);
-    top: 10px;
+    top: calc(var(--cv-title-lh) / 2);
     transform: translate(-50%, -50%);
     box-sizing: border-box;
     width: 10px;
@@ -717,8 +735,8 @@ $phone-max: 767px;
     align-items: center;
     gap: 4px 8px;
     font-family: inherit;
-    font-size: 16.5px;
-    line-height: 21px;
+    font-size: t(16.64px, 15.68px);
+    line-height: var(--cv-title-lh);
     font-weight: 800;
     letter-spacing: 0;
     color: $ink;
@@ -727,16 +745,16 @@ $phone-max: 767px;
 
   .now {
     flex: none;
-    height: 20px;
+    height: 1.82em;
     display: inline-flex;
     align-items: center;
-    padding: 0 8px;
+    padding: 0 0.73em;
     border-radius: 999px;
     background: #f1faf5;
     border: 1px solid #cdebdc;
     color: #1c6b45;
-    font-size: 11px;
-    line-height: 12px;
+    font-size: t(11px, 10.5px);
+    line-height: 1.09;
     font-weight: 700;
   }
 
@@ -745,8 +763,8 @@ $phone-max: 767px;
     flex-wrap: wrap;
     align-items: center;
     gap: 4px 6px;
-    font-size: 13.5px;
-    line-height: 18px;
+    font-size: t(14.4px, 13.76px);
+    line-height: 1.333;
     color: $slate;
   }
 
@@ -764,14 +782,14 @@ $phone-max: 767px;
     flex: none;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    height: 24px;
-    padding: 0 10px 0 8px;
+    gap: 0.52em;
+    height: 2.09em;
+    padding: 0 0.87em 0 0.7em;
     border-radius: 7px;
     background: repeating-linear-gradient(135deg, #1a2b40 0 6px, #22354c 6px 12px);
     color: #c9d2dd;
-    font-size: 11.5px;
-    line-height: 13px;
+    font-size: t(11.5px, 11px);
+    line-height: 1.13;
     font-weight: 600;
     white-space: nowrap;
     user-select: none;
@@ -784,8 +802,8 @@ $phone-max: 767px;
   .date {
     flex: none;
     font-family: $mono;
-    font-size: 12px;
-    line-height: 21px;
+    font-size: t(12.48px, 11.84px);
+    line-height: var(--cv-title-lh);
     font-weight: 500;
     color: $slate-2;
     white-space: nowrap;
@@ -802,16 +820,16 @@ $phone-max: 767px;
   }
 
   .tag {
-    height: 26px;
+    height: 2.08em;
     display: inline-flex;
     align-items: center;
-    padding: 0 10px;
+    padding: 0 0.8em;
     border-radius: 8px;
     background: $chip;
     border: 1px solid $line;
     color: $chip-text;
-    font-size: 12.5px;
-    line-height: 14px;
+    font-size: t(12.16px, 11.84px);
+    line-height: 1.12;
     font-weight: 500;
     white-space: nowrap;
   }
@@ -866,8 +884,8 @@ $phone-max: 767px;
   .eduName {
     margin: 0;
     font-family: inherit;
-    font-size: 15.5px;
-    line-height: 20px;
+    font-size: t(15.68px, 14.72px);
+    line-height: 1.29;
     font-weight: 800;
     letter-spacing: 0;
     color: $ink;
@@ -877,21 +895,21 @@ $phone-max: 767px;
   .eduDate {
     flex: none;
     font-family: $mono;
-    font-size: 12px;
-    line-height: 16px;
+    font-size: t(12.48px, 11.84px);
+    line-height: 1.333;
     color: $slate-2;
     white-space: nowrap;
   }
 
   .eduSchool {
-    font-size: 13.5px;
-    line-height: 19px;
+    font-size: t(13.76px, 13.12px);
+    line-height: 1.407;
     color: $slate;
   }
 
   .eduDesc {
-    font-size: 13px;
-    line-height: 19px;
+    font-size: t(13.44px);
+    line-height: 1.46;
     color: $slate;
   }
 
@@ -924,15 +942,15 @@ $phone-max: 767px;
   }
 
   .langName {
-    font-size: 14px;
-    line-height: 18px;
+    font-size: t(14.72px, 14.08px);
+    line-height: 1.286;
     font-weight: 700;
     color: $ink;
   }
 
   .langLevel {
-    font-size: 12.5px;
-    line-height: 16px;
+    font-size: t(12.8px);
+    line-height: 1.28;
     color: $slate-2;
 
     strong {
@@ -977,16 +995,16 @@ $phone-max: 767px;
   }
 
   .interestName {
-    font-size: 14px;
-    line-height: 18px;
+    font-size: t(13.76px);
+    line-height: 1.286;
     font-weight: 700;
     color: $ink;
     overflow-wrap: anywhere;
   }
 
   .interestDesc {
-    font-size: 12.5px;
-    line-height: 17px;
+    font-size: t(12.16px);
+    line-height: 1.36;
     color: $slate-2;
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -1054,8 +1072,8 @@ $phone-max: 767px;
   }
 
   .rowName {
-    font-size: 14px;
-    line-height: 19px;
+    font-size: t(14.72px, 14.08px);
+    line-height: 1.357;
     font-weight: 700;
     color: $ink;
     overflow-wrap: anywhere;
@@ -1078,8 +1096,8 @@ $phone-max: 767px;
     flex-wrap: wrap;
     align-items: baseline;
     gap: 0 6px;
-    font-size: 12.5px;
-    line-height: 17px;
+    font-size: t(13.44px, 12.8px);
+    line-height: 1.36;
     color: $slate-2;
 
     span {
@@ -1088,8 +1106,8 @@ $phone-max: 767px;
   }
 
   .rowSub {
-    font-size: 12.5px;
-    line-height: 17px;
+    font-size: t(12.8px, 12.16px);
+    line-height: 1.36;
     color: $slate-2;
   }
 
@@ -1100,8 +1118,8 @@ $phone-max: 767px;
     align-items: center;
     gap: 5px;
     font-family: $mono;
-    font-size: 11.5px;
-    line-height: 14px;
+    font-size: t(12.4px, 11.8px);
+    line-height: 1.22;
     color: $slate;
     text-decoration: none;
     white-space: nowrap;
@@ -1157,9 +1175,9 @@ $phone-max: 767px;
       bottom: -7px;
     }
 
+    // The old CV's name on a phone.
     .name {
-      font-size: 25px;
-      line-height: 30px;
+      font-size: t(22.4px);
     }
 
     .pref {
@@ -1178,7 +1196,7 @@ $phone-max: 767px;
     }
 
     .date {
-      line-height: 17px;
+      line-height: 1.42;
     }
   }
 
@@ -1188,10 +1206,10 @@ $phone-max: 767px;
     }
   }
 
-  // Phones show the CV unzoomed: the labels and contacts as the design has them.
+  // Phones show the CV unzoomed: the labels and contacts at the same px as everywhere else.
   @media (max-width: $phone-max) {
     .prefLabel {
-      font-size: 10.5px;
+      font-size: 10px;
     }
 
     .contactGroup {
@@ -1200,7 +1218,7 @@ $phone-max: 767px;
 
     .contact {
       height: 38px;
-      font-size: 13.5px;
+      font-size: 13.76px;
     }
   }
 }

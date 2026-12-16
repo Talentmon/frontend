@@ -147,14 +147,17 @@ const DESIGN_WIDTH = 976;
  * saved view, the drawer); `pad` only the paper's room (the editor's preview, in its own frame).
  * `labelSize` and `valueSize`: the preferences' labels (WORK MODE …) and values (Hybrid …) in
  * screen px, not shrunk with the rest. `contactSize` and `contactHeight`: the contacts' text and
- * height in screen px, the same way.
+ * height in screen px, the same way. The rest of the text is at the old CV's sizes, in screen px
+ * too (cv.module.scss); `compact` takes the old editor's, a little smaller (Summary 14.4px, not
+ * 15.2px), for the editor's preview and saved view.
  */
 export const CvSheet = ({
   fit = DESIGN_WIDTH,
-  labelSize = 9.5,
+  labelSize = 10,
   valueSize = 15,
-  contactSize = 12.5,
-  contactHeight = 34,
+  contactSize = 13.76,
+  contactHeight = 37,
+  compact = false,
   card = false,
   pad = false,
   className,
@@ -171,6 +174,7 @@ export const CvSheet = ({
       '--cv-value': `${((valueSize * DESIGN_WIDTH) / fit).toFixed(2)}px`,
       '--cv-contact': `${((contactSize * DESIGN_WIDTH) / fit).toFixed(2)}px`,
       '--cv-contact-h': `${((contactHeight * DESIGN_WIDTH) / fit).toFixed(2)}px`,
+      ...(compact && { '--cv-compact': 1 }),
       ...style,
     }}
     {...rest}

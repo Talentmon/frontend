@@ -7,8 +7,8 @@ import CvSections from '../cv/CvSections';
  * The CV being edited, as it reads (the one My CV and the company's drawer show):
  * "self" in full, "company" as a company sees it before the unlock.
  * `fit`, `labelSize`, `valueSize`, `card` and `pad` as CvSheet's: the saved view is a 730
- * card, the live preview 712 inside its own frame. Both narrower than My CV, so the contacts are
- * a little smaller there (12px text, 32px tall) and still fit in one row.
+ * card, the live preview 712 inside its own frame. The text there is at the old editor's sizes
+ * (`compact`), the contacts too (13.12px text, 35px tall).
  */
 const CvPreview = ({ state, mode = 'self', fit, labelSize, valueSize, card = false, pad = false }) => {
   const { basics: b, sections } = state;
@@ -19,8 +19,9 @@ const CvPreview = ({ state, mode = 'self', fit, labelSize, valueSize, card = fal
       fit={fit}
       labelSize={labelSize}
       valueSize={valueSize}
-      contactSize={12}
-      contactHeight={32}
+      contactSize={13.12}
+      contactHeight={35}
+      compact
       card={card}
       pad={pad}
     >

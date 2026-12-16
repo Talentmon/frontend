@@ -2208,3 +2208,41 @@
     color: var(--cpe-gold-deep);
   }
 }
+
+/* ColorPicker (an interest's colour): IconPicker's dropdown, the colours as filled circles. */
+.color-picker-grid {
+  width: auto;
+}
+.color-picker-swatches {
+  display: grid;
+  grid-template-columns: repeat(5, 36px);
+  gap: 4px;
+}
+// The colour's soft fill and thin ring (inline), the check in its icon colour.
+.color-swatch {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+// In the field: as tall as the icon in IconPicker's field beside it.
+.icon-picker-trigger .color-swatch {
+  width: 18px;
+  height: 18px;
+}
+.color-picker-label {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.9rem;
+  color: var(--cpe-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

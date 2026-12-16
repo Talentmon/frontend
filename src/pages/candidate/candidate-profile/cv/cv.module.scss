@@ -1159,17 +1159,18 @@ $phone-max: 767px;
     min-width: 0;
   }
 
+  // In the interest's colour (CvSections sets --tone-*, from INTEREST_COLORS); gold without one.
   .interestIcon {
     flex: none;
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    background: $gold-soft;
-    box-shadow: inset 0 0 0 1px $gold-bd;
+    background: var(--tone-bg, #{$gold-soft});
+    box-shadow: inset 0 0 0 1px var(--tone-ring, #{$gold-bd});
     display: flex;
     align-items: center;
     justify-content: center;
-    color: $gold-text;
+    color: var(--tone-ink, #{$gold-text});
 
     svg {
       width: 18px;

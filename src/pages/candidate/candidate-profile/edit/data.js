@@ -23,6 +23,24 @@ export const ORGANIZATION_TYPES = ['Volunteer', 'Professional', 'Student', 'Comm
 export const PUBLICATION_TYPES = ['Article', 'Research Paper', 'Book', 'Blog', 'Whitepaper', 'Patent'];
 export const WEBSITE_TYPES = ['Portfolio', 'Blog', 'GitHub Pages', 'Company', 'Other'];
 
+// The soft colours of an interest's round icon on the CV (user, 2026-12-16), as pale as the
+// gold one: the circle's fill (bg), its thin ring and the icon (ink). The backend accepts
+// these keys only (candidate-interests/interest-colors.ts); no colour is gold.
+export const INTEREST_COLORS = [
+  { key: 'gold', label: 'Gold', bg: '#FDF3E1', ring: '#F3E1B8', ink: '#9A6410' },
+  { key: 'orange', label: 'Orange', bg: '#FDEEE3', ring: '#F6D6C0', ink: '#A4521D' },
+  { key: 'rose', label: 'Rose', bg: '#FCECEC', ring: '#F3D0D2', ink: '#A4373F' },
+  { key: 'pink', label: 'Pink', bg: '#FBEBF3', ring: '#F1CFE1', ink: '#9C3A6E' },
+  { key: 'purple', label: 'Purple', bg: '#F2EEFB', ring: '#DDD3F2', ink: '#6142A3' },
+  { key: 'blue', label: 'Blue', bg: '#E9F1FB', ring: '#CBDDF2', ink: '#2D5D8F' },
+  { key: 'teal', label: 'Teal', bg: '#E5F4F2', ring: '#C2E3DF', ink: '#18706A' },
+  { key: 'green', label: 'Green', bg: '#EAF6EE', ring: '#CBE7D5', ink: '#22693F' },
+  { key: 'slate', label: 'Slate', bg: '#EEF1F5', ring: '#D9DFE7', ink: '#4A596C' },
+];
+
+/** An interest's colour by its key; gold when it has none (or one no longer on the list). */
+export const interestColor = (key) => INTEREST_COLORS.find((c) => c.key === key) || INTEREST_COLORS[0];
+
 // Curated Lucide icon names (see src/components/AppIcon.jsx) for the Interests
 // icon picker, grouped by category so IconPicker can render them under sticky
 // headers in a scrollable list rather than one flat undifferentiated grid.
@@ -548,16 +566,20 @@ export const SCHEMAS = {
   },
   interests: {
     noun: 'interest',
-    // An icon and a name, nothing more (user, 2026-12-16: no Short Description).
-    blank: () => ({ id: createId(), icon: '', name: '', visible: true }),
+    // A colour, an icon and a name, nothing more (user, 2026-12-16: no Short Description; the
+    // colour before the icon).
+    blank: () => ({ id: createId(), color: '', icon: '', name: '', visible: true }),
     summary: (e) => ({
       title: e.name || 'New interest',
       sub: '',
       icon: e.icon || undefined,
+      // The icon in the list in its colour, as on the CV (gold without one).
+      iconColor: interestColor(e.color).ink,
     }),
     fields: [
+      { k: 'color', label: 'Color', t: 'color', opts: INTEREST_COLORS, half: 1 },
       { k: 'icon', label: 'Icon', t: 'icon', opts: INTEREST_ICON_GROUPS, half: 1 },
-      { k: 'name', label: 'Interest Name', t: 'text', ph: 'e.g. Rock climbing', required: true, half: 1 },
+      { k: 'name', label: 'Interest Name', t: 'text', ph: 'e.g. Rock climbing', required: true, full: 1 },
     ],
   },
   projects: {

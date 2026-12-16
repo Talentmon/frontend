@@ -7,6 +7,7 @@ import TagEditor from './TagEditor';
 import ComboField from './ComboField';
 import Dropdown from './Dropdown';
 import IconPicker from './IconPicker';
+import ColorPicker from './ColorPicker';
 import { I } from './icons';
 
 const hasValue = (v) => (Array.isArray(v) ? v.length > 0 : !!(v && String(v).trim()));
@@ -162,7 +163,7 @@ const EntryRow = ({ schema, entry, editingId, setEditingId, onUpdateEntry, onTog
         <div className="ee-main">
           <div className="ee-title">
             {sm.icon && (
-              <span className="ee-icon">
+              <span className="ee-icon" style={sm.iconColor ? { color: sm.iconColor } : undefined}>
                 <Icon name={sm.icon} size={16} />
               </span>
             )}
@@ -305,6 +306,14 @@ const EntryRow = ({ schema, entry, editingId, setEditingId, onUpdateEntry, onTog
                       value={fl.readOnly ? (entry[fl.k] || '') : (isDisabled ? '' : (entry[fl.k] || ''))}
                       disabled={isDisabled || fl.readOnly}
                       onChange={(e) => applyChange(fl.k, e.target.value)}
+                    />
+                  )}
+                  {fl.t === 'color' && (
+                    <ColorPicker
+                      value={entry[fl.k] || ''}
+                      options={fl.opts}
+                      ariaLabel={fl.label}
+                      onChange={(v) => applyChange(fl.k, v)}
                     />
                   )}
                   {fl.t === 'icon' && (

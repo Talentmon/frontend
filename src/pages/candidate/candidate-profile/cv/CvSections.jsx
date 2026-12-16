@@ -2,6 +2,7 @@ import { Fragment } from 'react';
 import Icon from 'components/AppIcon';
 import { LEVELS, LEVEL_NOTES } from 'utils/languages';
 import { isRichText } from 'utils/richText';
+import { interestColor } from '../edit/data';
 import { CvPrefs, CvSection, Dotted, Glyph, HiddenChip, OutLink, bare, cx, prefsFromData, webUrl } from './CvParts';
 import s from './cv.module.scss';
 
@@ -318,19 +319,27 @@ function sectionBody(sec, anonymous) {
       );
 
     case 'interests':
-      // The icon and the name, nothing more (user, 2026-12-16: no description).
+      // The icon in its soft colour and the name, nothing more (user, 2026-12-16: no
+      // description; the candidate picks the colour, gold by default).
       return (
         <ul className={s.interests}>
-          {entries.map((e) => (
-            <li className={s.interest} key={e.id}>
-              {e.icon && (
-                <span className={s.interestIcon} aria-hidden="true">
-                  <Icon name={e.icon} size={18} />
-                </span>
-              )}
-              <span className={s.interestName}>{e.name}</span>
-            </li>
-          ))}
+          {entries.map((e) => {
+            const tone = interestColor(e.color);
+            return (
+              <li className={s.interest} key={e.id}>
+                {e.icon && (
+                  <span
+                    className={s.interestIcon}
+                    aria-hidden="true"
+                    style={{ '--tone-bg': tone.bg, '--tone-ring': tone.ring, '--tone-ink': tone.ink }}
+                  >
+                    <Icon name={e.icon} size={18} />
+                  </span>
+                )}
+                <span className={s.interestName}>{e.name}</span>
+              </li>
+            );
+          })}
         </ul>
       );
 

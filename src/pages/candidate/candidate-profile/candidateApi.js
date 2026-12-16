@@ -649,11 +649,12 @@ const validUrl = (v) => (v && /^https?:\/\/.+/i.test(String(v).trim()) ? String(
 
 // ---------------- INTERESTS ----------------
 
-// An icon and a name: the CV editor no longer asks for a description (2026-12-16), so the
-// backend's `description` is neither read nor sent.
+// A colour, an icon and a name: the CV editor no longer asks for a description (2026-12-16),
+// so the backend's `description` is neither read nor sent. No colour = gold.
 export function interestToFrontend(i) {
   return {
     id: i.id,
+    color: i.color || '',
     icon: i.icon || '',
     name: i.name || '',
     visible: i.visible !== false,
@@ -662,6 +663,7 @@ export function interestToFrontend(i) {
 
 function interestToPayload(entry) {
   return {
+    color: entry.color || undefined,
     icon: entry.icon || undefined,
     name: entry.name || '',
     visible: entry.visible !== false,

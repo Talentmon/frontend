@@ -411,7 +411,9 @@ const SalaryCell = ({ item }) => {
 
 /**
  * Work mode, type, salary (gold), availability: one strip, two by two on a narrow CV.
- * A salary item is `{ label, options: [{ value, unit, basis }], gold }`; the others `{ label, value }`.
+ * Items are `{ label, value, unit, gold }`. The candidate's own CV gives the salary as
+ * `{ label, options: [{ value, unit, basis }], gold }` instead: with net and gross both, a click
+ * swaps them. The company's drawer gives one amount, in its Salary view, never clickable.
  */
 export const CvPrefs = ({ items = [] }) =>
   items.length > 0 && (

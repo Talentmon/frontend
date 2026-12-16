@@ -1,14 +1,14 @@
+import { Fragment } from 'react';
 import Icon from 'components/AppIcon';
 import { LEVELS, LEVEL_NOTES } from 'utils/languages';
 import { isRichText } from 'utils/richText';
-import { SecIcon } from '../edit/icons';
-import { CvPrefs, CvSection, Dotted, Glyph, HiddenChip, OutLink, cx, prefsFromData, webUrl } from './CvParts';
+import { CvPrefs, CvSection, Dotted, Glyph, HiddenChip, OutLink, bare, cx, prefsFromData, webUrl } from './CvParts';
 import s from './cv.module.scss';
 
 // The CV's sections in the order the candidate gave them (sectionsFromBackend), every kind the
 // CV editor has. `anonymous` is what a company sees before the unlock: nothing on it points at
-// the candidate, so employers and personal sites are hidden chips, and no link, credential ID
-// or co-author shows.
+// the candidate, so employers and personal sites are hidden chips, and no link, credential ID,
+// DOI or co-author shows. The sections from Projects on follow the 2026-12-16 CandCV6 design.
 
 const shown = (entries) => (entries || []).filter((e) => e.visible !== false);
 // Rich text with any words in it (an emptied editor leaves "<p><br></p>").
@@ -50,14 +50,19 @@ const IdLink = ({ id, url, label }) => {
   );
 };
 
-// A job, a project, an organization, a publication, a custom entry.
-const Entry = ({ dot, now, title, when, sub, children }) => (
-  <article className={s.entry}>
+/** A pill after an entry's title: its type in grey ("Article"), "Featured" in gold. */
+const Pill = ({ gold, children }) => <span className={cx(s.pill, gold && s.pillGold)}>{children}</span>;
+
+// A job, a project, an organization, a publication, a website, a custom entry. `pills` go
+// after the title, before "Current".
+const Entry = ({ dot, now, title, pills, when, sub, className, children }) => (
+  <article className={cx(s.entry, className)}>
     {dot && <span aria-hidden="true" className={cx(s.dot, now && s.dotNow)} />}
     <div className={s.entryHead}>
       <div className={s.entryMain}>
         <h4 className={s.entryTitle}>
           {title}
+          {pills}
           {now && <span className={s.now}>Current</span>}
         </h4>
         {sub}
@@ -70,9 +75,18 @@ const Entry = ({ dot, now, title, when, sub, children }) => (
 
 const Sub = ({ parts }) => <Dotted parts={parts} className={s.entrySub} />;
 
-// A certificate, a course, an award, a website: a gold icon, the name and what's known about it.
-const Row = ({ icon, name, meta, end, children }) => (
-  <li className={s.row}>
+/** A part of an entry's sub-line with a small grey icon before it (a publisher, a place). */
+const WithIcon = ({ icon, children }) => (
+  <span className={s.subPart}>
+    {icon}
+    {children}
+  </span>
+);
+
+// A certificate, a course, an award: a gold icon, the name and what's known about it.
+// `iconTop`: the icon stays by the first line when there are more (courses, awards).
+const Row = ({ icon, iconTop, name, meta, end, children }) => (
+  <li className={cx(s.row, iconTop && s.rowTop)}>
     <span className={s.goldIcon} aria-hidden="true">
       {icon}
     </span>
@@ -219,7 +233,8 @@ function sectionBody(sec, anonymous) {
           {entries.map((e) => (
             <Row
               key={e.id}
-              icon={<SecIcon kind="courses" />}
+              iconTop
+              icon={<Glyph.book />}
               name={e.name}
               meta={[
                 e.provider,
@@ -230,7 +245,11 @@ function sectionBody(sec, anonymous) {
               end={!anonymous && <IdLink id={e.certificateId} url={e.certificateUrl} label="Certificate" />}
             >
               {hasText(e.desc) && <RichText html={e.desc} className={s.rowSub} />}
-              {e.skills?.length > 0 && <span className={s.rowSub}>Skills: {e.skills.join(' · ')}</span>}
+              {e.skills?.length > 0 && (
+                <span className={s.rowSub}>
+                  <span className={s.rowLabel}>Skills:</span> {e.skills.join(' · ')}
+                </span>
+              )}
             </Row>
           ))}
         </ul>
@@ -242,7 +261,8 @@ function sectionBody(sec, anonymous) {
           {entries.map((e) => (
             <Row
               key={e.id}
-              icon={<SecIcon kind="awards" />}
+              iconTop
+              icon={<Glyph.trophy />}
               name={e.name}
               meta={[e.organization, e.level, e.date]}
               end={!anonymous && <IdLink url={e.link} label="View" />}
@@ -255,41 +275,60 @@ function sectionBody(sec, anonymous) {
 
     case 'website':
       return (
-        <ul className={s.rows}>
-          {entries.map((e) => (
-            <Row
-              key={e.id}
-              icon={<SecIcon kind="web" />}
-              // The site's name points at the candidate: hidden until the unlock.
-              name={
-                anonymous ? (
-                  <HiddenChip title="Unlock to see the website">Website hidden</HiddenChip>
-                ) : (
-                  <OutLink href={webUrl(e.url)}>{e.name || e.url}</OutLink>
-                )
-              }
-              meta={[e.type, e.featured && 'Featured']}
-            >
-              {hasText(e.desc) && <RichText html={e.desc} className={s.rowSub} />}
-            </Row>
-          ))}
-        </ul>
+        <div className={s.stack}>
+          {entries.map((e) => {
+            const href = webUrl(e.url);
+            const address = bare(e.url);
+            const name = String(e.name || '').trim();
+            return (
+              <Entry
+                key={e.id}
+                // The site's name and address point at the candidate: hidden until the unlock.
+                title={
+                  anonymous ? (
+                    <HiddenChip title="Unlock to see the website">Website hidden</HiddenChip>
+                  ) : (
+                    <OutLink href={href} className={s.siteLink}>
+                      {name || address}
+                      {href && <Glyph.external />}
+                    </OutLink>
+                  )
+                }
+                pills={[e.type && <Pill key="type">{e.type}</Pill>, e.featured && <Pill key="featured" gold>Featured</Pill>]}
+                // The address under the name, unless the name is the address.
+                sub={
+                  !anonymous &&
+                  address &&
+                  address.toLowerCase() !== name.toLowerCase() && (
+                    <Sub
+                      parts={[
+                        <WithIcon key="address" icon={<Glyph.globe />}>
+                          {address}
+                        </WithIcon>,
+                      ]}
+                    />
+                  )
+                }
+              >
+                {hasText(e.desc) && <RichText html={e.desc} className={s.desc} />}
+              </Entry>
+            );
+          })}
+        </div>
       );
 
     case 'interests':
+      // The icon and the name, nothing more (user, 2026-12-16: no description).
       return (
-        <ul className={s.tiles}>
+        <ul className={s.interests}>
           {entries.map((e) => (
             <li className={s.interest} key={e.id}>
               {e.icon && (
-                <span className={s.goldIcon} aria-hidden="true">
-                  <Icon name={e.icon} size={15} />
+                <span className={s.interestIcon} aria-hidden="true">
+                  <Icon name={e.icon} size={18} />
                 </span>
               )}
-              <div className={s.interestText}>
-                {e.name && <span className={s.interestName}>{e.name}</span>}
-                {hasText(e.desc) && <RichText html={e.desc} className={s.interestDesc} />}
-              </div>
+              <span className={s.interestName}>{e.name}</span>
             </li>
           ))}
         </ul>
@@ -297,50 +336,59 @@ function sectionBody(sec, anonymous) {
 
     case 'projects':
       return (
-        <div className={s.items}>
-          {entries.map((e) => (
-            <Entry
-              key={e.id}
-              now={!!e.currentlyWorking}
-              title={e.name}
-              when={range(e.start, e.currentlyWorking ? 'Present' : e.end)}
-              sub={<Sub parts={[e.role]} />}
-            >
-              {hasText(e.desc) && <RichText html={e.desc} className={s.desc} />}
-              {[
-                ['Challenge', e.challenge],
-                ['Solution', e.solution],
-                ['Impact', e.impact],
-              ].map(
-                ([label, html]) =>
-                  hasText(html) && (
-                    <p key={label} className={s.note}>
-                      <b>{label}: </b>
-                      <span dangerouslySetInnerHTML={{ __html: html }} />
-                    </p>
-                  ),
-              )}
-              <Tags tags={[...new Set([...(e.technologies || []), ...(e.skills || [])])]} />
-              {!anonymous && webUrl(e.githubUrl) && (
-                <div className={s.links}>
-                  <IdLink url={e.githubUrl} label="Repository" />
-                </div>
-              )}
-            </Entry>
-          ))}
+        <div className={s.stack}>
+          {entries.map((e) => {
+            const notes = [
+              ['Challenge', e.challenge],
+              ['Solution', e.solution],
+              ['Impact', e.impact],
+            ].filter(([, html]) => hasText(html));
+            const tags = [...new Set([...(e.technologies || []), ...(e.skills || [])])];
+            const repo = !anonymous && webUrl(e.githubUrl);
+            return (
+              <Entry
+                key={e.id}
+                now={!!e.currentlyWorking}
+                title={e.name}
+                when={range(e.start, e.currentlyWorking ? 'Present' : e.end)}
+                sub={<Sub parts={[e.role]} />}
+              >
+                {hasText(e.desc) && <RichText html={e.desc} className={s.desc} />}
+                {notes.length > 0 && (
+                  <div className={s.notes}>
+                    {notes.map(([label, html]) => (
+                      <div key={label} className={s.noteRow}>
+                        <span className={s.noteLabel}>{label}</span>
+                        <RichText html={html} className={s.noteText} />
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {(tags.length > 0 || repo) && (
+                  <div className={s.foot}>
+                    <Tags tags={tags} />
+                    {repo && <IdLink url={e.githubUrl} label="Repository" />}
+                  </div>
+                )}
+              </Entry>
+            );
+          })}
         </div>
       );
 
     case 'organisations':
+      // Cards, no icons.
       return (
-        <div className={s.items}>
+        <div className={s.cards}>
           {entries.map((e) => (
             <Entry
               key={e.id}
+              className={s.orgCard}
               now={!!e.currentlyActive}
               title={e.name}
+              pills={e.type && <Pill>{e.type}</Pill>}
               when={range(e.start, e.currentlyActive ? 'Present' : e.end)}
-              sub={<Sub parts={[e.role, e.type]} />}
+              sub={<Sub parts={[e.role]} />}
             >
               {hasText(e.desc) && <RichText html={e.desc} className={s.desc} />}
               {hasText(e.achievements) && <RichText html={e.achievements} className={s.desc} />}
@@ -351,28 +399,82 @@ function sectionBody(sec, anonymous) {
 
     case 'publications':
       return (
-        <div className={s.items}>
-          {entries.map((e) => (
-            <Entry key={e.id} title={e.title} when={e.date} sub={<Sub parts={[e.type, e.publisher]} />}>
-              {hasText(e.desc) && <RichText html={e.desc} className={s.desc} />}
-              {!anonymous && (e.doi || webUrl(e.url)) && (
-                <div className={s.links}>
-                  {e.doi && <span className={s.idLink}>DOI {e.doi}</span>}
-                  <IdLink url={e.url} label="View publication" />
-                </div>
-              )}
-              {!anonymous && <Tags tags={e.coAuthors} />}
-            </Entry>
-          ))}
+        <div className={s.stack}>
+          {entries.map((e) => {
+            const doi = !anonymous && String(e.doi || '').trim();
+            const url = !anonymous && webUrl(e.url);
+            const authors = anonymous ? [] : (e.coAuthors || []).filter(Boolean);
+            return (
+              <Entry
+                key={e.id}
+                title={e.title}
+                pills={e.type && <Pill>{e.type}</Pill>}
+                when={e.date}
+                sub={
+                  e.publisher && (
+                    <Sub
+                      parts={[
+                        <WithIcon key="publisher" icon={<Glyph.doc />}>
+                          {e.publisher}
+                        </WithIcon>,
+                      ]}
+                    />
+                  )
+                }
+              >
+                {hasText(e.desc) && <RichText html={e.desc} className={s.desc} />}
+                {(doi || url || authors.length > 0) && (
+                  <div className={s.pubFoot}>
+                    {(doi || url) && (
+                      <span className={s.pubLinks}>
+                        {doi && <span className={s.doi}>DOI {doi}</span>}
+                        {url && <IdLink url={url} label="View publication" />}
+                      </span>
+                    )}
+                    {authors.length > 0 && (
+                      <span className={s.authors}>
+                        <Glyph.people />
+                        <span>
+                          with{' '}
+                          {authors.map((name, i) => (
+                            <Fragment key={`${name}-${i}`}>
+                              {i > 0 && ', '}
+                              <strong>{name}</strong>
+                            </Fragment>
+                          ))}
+                        </span>
+                      </span>
+                    )}
+                  </div>
+                )}
+              </Entry>
+            );
+          })}
         </div>
       );
 
     default:
       // The candidate's own sections (title, subtitle, dates, location, text, tags).
       return (
-        <div className={s.items}>
+        <div className={s.stack}>
           {entries.map((e) => (
-            <Entry key={e.id} title={e.title} when={range(e.start, e.end)} sub={<Sub parts={[e.subtitle, e.location]} />}>
+            <Entry
+              key={e.id}
+              title={e.title}
+              when={range(e.start, e.end)}
+              sub={
+                <Sub
+                  parts={[
+                    e.subtitle,
+                    e.location && (
+                      <WithIcon key="location" icon={<Glyph.pin />}>
+                        {e.location}
+                      </WithIcon>
+                    ),
+                  ]}
+                />
+              }
+            >
               {hasText(e.desc) && <RichText html={e.desc} className={s.desc} />}
               <Tags tags={e.tags} />
             </Entry>
@@ -382,11 +484,27 @@ function sectionBody(sec, anonymous) {
   }
 }
 
-// How far apart a section's name and its content sit (the design: 20 on the timeline, 14 on lists).
+// How far apart a section's name and its content sit, as in the design: 20 on the timeline,
+// 14 on certificates and tiles, 18 over entries with a line between, 6 over courses and awards
+// (their rows start with room of their own), 16 elsewhere.
 const gapOf = (sec) => {
-  if (sec.schema === 'experience') return 'loose';
   if (sec.kind === 'skill' || sec.kind === 'lang') return 'tight';
-  return ['certificates', 'courses', 'awards', 'website', 'interests'].includes(sec.schema) ? 'tight' : undefined;
+  if (sec.kind !== 'list') return undefined;
+  switch (sec.schema) {
+    case 'experience':
+      return 'loose';
+    case 'certificates':
+    case 'interests':
+      return 'tight';
+    case 'courses':
+    case 'awards':
+      return 'rows';
+    case 'education':
+    case 'organisations':
+      return undefined;
+    default:
+      return 'mid';
+  }
 };
 
 /**

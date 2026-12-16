@@ -528,8 +528,16 @@ $phone-max: 767px;
     gap: 20px;
   }
 
+  .sectionMid {
+    gap: 18px;
+  }
+
   .sectionTight {
     gap: 14px;
+  }
+
+  .sectionRows {
+    gap: 6px;
   }
 
   .sectionTitle {
@@ -640,23 +648,6 @@ $phone-max: 767px;
     color: $text;
   }
 
-  .note {
-    font-size: t(14.4px, 13.76px);
-    line-height: 1.517;
-    color: $text;
-    overflow-wrap: anywhere;
-
-    b,
-    span {
-      line-height: inherit;
-    }
-
-    b {
-      font-weight: 700;
-      color: $ink;
-    }
-  }
-
   // ===== Experience: a timeline =====
   // The line and every dot are centred on one axis (--axis from the left), so they line up
   // whatever their sizes and however the zoom rounds them (the design's own were 1px apart).
@@ -681,11 +672,32 @@ $phone-max: 767px;
     }
   }
 
-  // Projects, organizations, publications, the candidate's own sections: the same entry, no line.
-  .items {
+  // Projects, publications, websites, the candidate's own sections: the same entry, no
+  // timeline, a dashed line between two.
+  .stack {
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: 22px;
+
+    > .entry:not(:last-child) {
+      padding-bottom: 22px;
+      border-bottom: 1px dashed $line;
+    }
+  }
+
+  // Organizations: each entry a white card, no icon.
+  .cards {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .orgCard {
+    padding: 18px 22px;
+    border-radius: 16px;
+    background: #fff;
+    border: 1px solid $line;
+    box-shadow: 0 1px 2px rgba(11, 26, 44, 0.04);
   }
 
   .entry {
@@ -748,7 +760,9 @@ $phone-max: 767px;
     overflow-wrap: anywhere;
   }
 
-  .now {
+  // The pills after a title: "Current" in green, a type in grey ("Article"), "Featured" in gold.
+  .now,
+  .pill {
     flex: none;
     height: 1.82em;
     display: inline-flex;
@@ -761,6 +775,40 @@ $phone-max: 767px;
     font-size: t(11px, 10.5px);
     line-height: 1.09;
     font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .pill {
+    background: $chip;
+    border-color: $line;
+    color: $slate;
+  }
+
+  .pillGold {
+    background: $gold-soft;
+    border-color: $gold-bd;
+    color: $gold-text;
+  }
+
+  // A website's name: the link to it, the gold arrow after it.
+  .siteLink {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42em;
+    color: inherit;
+    text-decoration: none;
+
+    svg {
+      width: 0.84em;
+      height: 0.84em;
+      color: $gold-text;
+    }
+  }
+
+  a.siteLink:hover {
+    text-decoration: underline;
+    text-decoration-color: $gold-ring;
+    text-underline-offset: 3px;
   }
 
   .entrySub {
@@ -776,6 +824,19 @@ $phone-max: 767px;
   .company {
     font-weight: 600;
     color: $gold-text;
+  }
+
+  // A publisher, a website's address, a place: a small grey icon before it, at the text's size.
+  .subPart {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.44em;
+
+    svg {
+      width: 1.04em;
+      height: 1.04em;
+      color: $muted;
+    }
   }
 
   .sep {
@@ -839,11 +900,101 @@ $phone-max: 767px;
     white-space: nowrap;
   }
 
-  .links {
+  // A project's Challenge / Solution / Impact: a grey box, the labels in a gold column. The
+  // column is as wide for its label as in the design (88 for a 10.5px label).
+  .notes {
+    --note-label: #{t(10.4px, 10px)};
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: #f8f9fa;
+    border: 1px solid $line-soft;
+  }
+
+  .noteRow {
+    display: grid;
+    grid-template-columns: calc(var(--note-label) * 8.4) minmax(0, 1fr);
+    gap: 12px;
+    align-items: baseline;
+  }
+
+  .noteLabel {
+    font-family: $mono;
+    font-size: var(--note-label);
+    line-height: 1.33;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: $gold-text;
+  }
+
+  .noteText {
+    font-size: t(13.76px, 13.12px);
+    line-height: 1.5;
+    color: $text;
+  }
+
+  // A project's tags, its repository at the right.
+  .foot {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px 16px;
+    justify-content: space-between;
+    gap: 12px;
+
+    .idLink {
+      margin-left: auto;
+    }
+  }
+
+  // A publication's DOI and link on the left, its co-authors on the right, in a grey strip.
+  .pubFoot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 11px;
+    background: #f8f9fa;
+    border: 1px solid $line-soft;
+  }
+
+  .pubLinks {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+  }
+
+  .doi {
+    font-family: $mono;
+    font-size: t(12.4px, 11.8px);
+    line-height: 1.22;
+    color: $slate-2;
+    overflow-wrap: anywhere;
+  }
+
+  .authors {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.46em;
+    font-size: t(13.76px, 13.12px);
+    line-height: 1.31;
+    color: $slate;
+
+    svg {
+      width: 1.08em;
+      height: 1.08em;
+      color: $muted;
+    }
+
+    strong {
+      font-weight: 600;
+      color: $ink;
+    }
   }
 
   // ===== Education =====
@@ -923,7 +1074,7 @@ $phone-max: 767px;
     color: $slate;
   }
 
-  // ===== Languages and interests: tiles, three in a row =====
+  // ===== Languages: tiles, three in a row =====
   .tiles {
     margin: 0;
     padding: 0;
@@ -986,43 +1137,56 @@ $phone-max: 767px;
     background: $gold;
   }
 
+  // ===== Interests: white cards, four in a row, a gold round icon and the name =====
+  .interests {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+
   .interest {
     display: flex;
     align-items: center;
     gap: 11px;
-    padding: 11px 13px;
-    border-radius: 13px;
-    background: #f8f9fa;
-    border: 1px solid $line-soft;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: #fff;
+    border: 1px solid $line;
+    box-shadow: 0 1px 2px rgba(11, 26, 44, 0.04);
     min-width: 0;
   }
 
-  .interestText {
+  .interestIcon {
+    flex: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: $gold-soft;
+    box-shadow: inset 0 0 0 1px $gold-bd;
     display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
+    align-items: center;
+    justify-content: center;
+    color: $gold-text;
+
+    svg {
+      width: 18px;
+      height: 18px;
+    }
   }
 
   .interestName {
+    min-width: 0;
     font-size: t(13.76px);
-    line-height: 1.286;
+    line-height: 1.31;
     font-weight: 700;
     color: $ink;
     overflow-wrap: anywhere;
   }
 
-  .interestDesc {
-    font-size: t(12.16px);
-    line-height: 1.36;
-    color: $slate-2;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  // ===== Certificates, courses, awards, websites: rows with a dashed line between =====
+  // ===== Certificates, courses, awards: rows with a dashed line between =====
   .rows {
     margin: 0;
     padding: 0;
@@ -1065,12 +1229,18 @@ $phone-max: 767px;
     }
   }
 
+  // Courses and awards: the icon by the first line, however many lines follow.
+  .rowTop .goldIcon {
+    align-self: flex-start;
+    margin-top: 1px;
+  }
+
   .rowBody {
     flex: 1;
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 2px;
   }
 
   .rowLine {
@@ -1118,7 +1288,12 @@ $phone-max: 767px;
   .rowSub {
     font-size: t(12.8px, 12.16px);
     line-height: 1.36;
-    color: $slate-2;
+    color: $slate;
+  }
+
+  // "Skills:" before a course's skills.
+  .rowLabel {
+    color: $muted;
   }
 
   // A credential ID or a link at the end of a row ("ID AWS-DVA-58213 ↗").
@@ -1167,7 +1342,8 @@ $phone-max: 767px;
       grid-column: 1 / -1;
     }
 
-    .tiles {
+    .tiles,
+    .interests {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }

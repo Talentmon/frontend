@@ -16,7 +16,7 @@ const asLink = (value) => {
   if (!v) return null;
   return webUrl(v) || (/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(v) ? `https://${v}` : null);
 };
-const bare = (value) =>
+export const bare = (value) =>
   String(value || '')
     .trim()
     .replace(/^https?:\/\//i, '')
@@ -101,6 +101,44 @@ export const Glyph = {
       <circle cx="12" cy="9" r="5.5" />
       <path d="M9 13.8 7.5 21l4.5-2.3 4.5 2.3-1.5-7.2" />
       <path d="M12 6.8l.8 1.5 1.6.2-1.2 1.1.3 1.6-1.5-.8-1.5.8.3-1.6-1.2-1.1 1.6-.2z" />
+    </Svg>
+  ),
+  // A course.
+  book: () => (
+    <Svg>
+      <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z" />
+      <path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" />
+      <path d="M8 7.5h8M8 11h6" />
+    </Svg>
+  ),
+  // An award.
+  trophy: () => (
+    <Svg>
+      <path d="M7 4h10v4.5a5 5 0 0 1-10 0z" />
+      <path d="M7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5A3.5 3.5 0 0 1 16.5 11" />
+      <path d="M12 13.5V17M8.5 21h7M9.5 17h5v4h-5z" />
+    </Svg>
+  ),
+  // A publication's publisher.
+  doc: () => (
+    <Svg>
+      <path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" />
+      <path d="M14 3v5h5M9 13h6M9 17h6" />
+    </Svg>
+  ),
+  // A website's address.
+  globe: () => (
+    <Svg>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" />
+    </Svg>
+  ),
+  // A publication's co-authors.
+  people: () => (
+    <Svg>
+      <circle cx="9" cy="8" r="3.2" />
+      <path d="M3.5 19c0-3 2.5-5.2 5.5-5.2s5.5 2.2 5.5 5.2" />
+      <path d="M16 5.2a3 3 0 0 1 0 5.6M17.5 13.9c1.9.6 3 2.4 3 5.1" />
     </Svg>
   ),
   // Two arrows: the salary swaps between net and gross.
@@ -433,9 +471,20 @@ export const CvPrefs = ({ items = [] }) =>
 
 // ---------- Sections ----------
 
-/** A section: its name in capitals with a line after it, then what's in it. */
+/**
+ * A section: its name in capitals with a line after it, then what's in it. `gap` is the room
+ * between the two: loose 20, mid 18, (none) 16, tight 14, rows 6.
+ */
 export const CvSection = ({ title, gap, children }) => (
-  <section className={cx(s.section, gap === 'loose' && s.sectionLoose, gap === 'tight' && s.sectionTight)}>
+  <section
+    className={cx(
+      s.section,
+      gap === 'loose' && s.sectionLoose,
+      gap === 'mid' && s.sectionMid,
+      gap === 'tight' && s.sectionTight,
+      gap === 'rows' && s.sectionRows,
+    )}
+  >
     {title && <h3 className={s.sectionTitle}>{title}</h3>}
     {children}
   </section>

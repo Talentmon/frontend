@@ -906,7 +906,12 @@ $phone-max: 767px;
     white-space: nowrap;
   }
 
+  // "School · City": the parts in a row with the grey dot between, as in the other sub-lines.
   .eduSchool {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 6px;
     font-size: t(13.76px, 13.12px);
     line-height: 1.407;
     color: $slate;

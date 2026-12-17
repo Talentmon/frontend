@@ -518,10 +518,12 @@ const gapOf = (sec) => {
 
 /**
  * The sections, in the candidate's order. The work preferences are the strip; right under
- * the header (the first section) it needs no name.
+ * the header (the first section) it needs no name. A section the candidate hid from the CV
+ * (the editor's section menu) isn't there; companies don't even get it.
  */
 const CvSections = ({ sections = [], anonymous = false }) =>
   sections.map((sec, i) => {
+    if (sec.hidden) return null;
     if (sec.kind === 'prefs') {
       const items = prefsFromData(sec.data);
       if (!items.length) return null;

@@ -1020,15 +1020,30 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** A section saved on the backend has its id from there; a draft only has the editor's own ("e12"). */
 const isSavedId = (id) => UUID.test(String(id || ''));
 
-/** What the backend keeps of the editor's sections, in order (a custom section only once it's saved). */
+/**
+ * What the backend keeps of the editor's sections, in order (a custom section only once it's
+ * saved). A section hidden from the CV says so: companies don't get it and Search doesn't read
+ * it (backend hidden-sections.ts).
+ */
 export function sectionLayoutFrom(sections) {
   return sections
     .filter((sec) => !isCustomBackedSection(sec) || isSavedId(sec.id))
-    .map((sec) =>
-      isCustomBackedSection(sec)
+    .map((sec) => ({
+      ...(isCustomBackedSection(sec)
         ? { type: sec.type, id: sec.id }
-        : { type: sec.type, ...(sec.title ? { title: String(sec.title).slice(0, 80) } : {}), ...(sec.icon ? { icon: sec.icon } : {}) },
-    );
+        : { type: sec.type, ...(sec.title ? { title: String(sec.title).slice(0, 80) } : {}), ...(sec.icon ? { icon: sec.icon } : {}) }),
+      ...(sec.hidden ? { hidden: true } : {}),
+    }));
+}
+
+/**
+ * The work preferences first and the summary right after them; the rest keep their order. Both
+ * stay where they are on every CV (user, 2026-12-17): the editor can't move them.
+ */
+export function pinTopSections(sections) {
+  const prefs = sections.filter((s) => s.type === 'preferences');
+  const summary = sections.filter((s) => s.type === 'summary');
+  return [...prefs, ...summary, ...sections.filter((s) => s.type !== 'preferences' && s.type !== 'summary')];
 }
 
 /**
@@ -1036,6 +1051,7 @@ export function sectionLayoutFrom(sections) {
  * icon (as the CV editor holds them). `prevSections`, the editor's last local copy, keeps the ids
  * the editor already uses and the drafts not saved yet, and orders a CV saved before the layout
  * was kept. Nothing saved is left out: a section the layout doesn't list comes after the rest.
+ * A section the candidate hid keeps `hidden: true` (companies' copy leaves it out altogether).
  * Companies' CV view passes no `prevSections`.
  */
 export function sectionsFromBackend(candidate, prevSections = []) {
@@ -1060,24 +1076,30 @@ export function sectionsFromBackend(candidate, prevSections = []) {
       id: local?.id || createId(),
       title: saved.title || local?.title || def.title,
       icon: saved.icon || local?.icon || def.icon,
+      ...(saved.hidden ? { hidden: true } : {}),
       ...(type === 'preferences'
         ? { data: { ...EMPTY_PREFERENCES, ...(preferencesToFrontend(candidate?.preferences) || {}) } }
         : { entries: entriesByType[type] || [] }),
     });
   };
   // The summary and the candidate's own sections: one CandidateCustomSection each.
-  const addCustom = (row) => {
+  const addCustom = (row, saved = {}) => {
     if (!row || seen.has(row.id)) return;
     seen.add(row.id);
     const section = customSectionToFrontend(row);
     const local = prevSections.find((s) => s.id === row.id) || (row.type === 'summary' ? prevSections.find((s) => s.type === 'summary') : null);
-    out.push({ ...section, icon: section.icon || SECTION_DEFAULTS[section.type]?.icon || 'custom', kind: local?.kind === 'skill' ? 'skill' : section.kind });
+    out.push({
+      ...section,
+      icon: section.icon || SECTION_DEFAULTS[section.type]?.icon || 'custom',
+      kind: local?.kind === 'skill' ? 'skill' : section.kind,
+      ...(saved.hidden ? { hidden: true } : {}),
+    });
   };
   const isDraft = (sec) => isCustomBackedSection(sec) && !isSavedId(sec.id);
 
   if (layout) {
     for (const item of layout) {
-      if (item?.id) addCustom(customRows.find((row) => row.id === item.id));
+      if (item?.id) addCustom(customRows.find((row) => row.id === item.id), item);
       else if (item?.type) addDedicated(item.type, item);
     }
   } else {
@@ -1095,23 +1117,21 @@ export function sectionsFromBackend(candidate, prevSections = []) {
 
   // Saved but not in the layout (saved before it was kept, or on an older page): after the rest.
   DEFAULT_SECTION_ORDER.forEach((type) => entriesByType[type]?.length && addDedicated(type));
-  customRows.forEach(addCustom);
+  customRows.forEach((row) => addCustom(row));
   if (layout) out.push(...prevSections.filter((sec) => isDraft(sec) && sec.type !== 'summary'));
 
-  // Every CV has its work preferences and a summary (on top, unless the candidate moved them).
-  if (!seen.has('preferences')) {
-    addDedicated('preferences');
-    out.unshift(out.pop());
-  }
+  // Every CV has its work preferences and a summary, on top (pinTopSections).
+  if (!seen.has('preferences')) addDedicated('preferences');
   if (!out.some((s) => s.type === 'summary')) {
     const local = prevSections.find((s) => s.type === 'summary');
-    out.splice(out.findIndex((s) => s.type === 'preferences') + 1, 0, {
+    out.push({
       ...SECTION_DEFAULTS.summary,
       id: local && !isSavedId(local.id) ? local.id : createId(),
       title: local?.title || SECTION_DEFAULTS.summary.title,
       icon: local?.icon || SECTION_DEFAULTS.summary.icon,
+      ...(local?.hidden ? { hidden: true } : {}),
       text: '',
     });
   }
-  return out;
+  return pinTopSections(out);
 }

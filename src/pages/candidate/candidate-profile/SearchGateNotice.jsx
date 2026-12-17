@@ -6,7 +6,8 @@ import './searchGate.scss';
 const PARTS = [
   { key: 'basics', title: 'Basics', detail: 'name, position, city, country and phone' },
   { key: 'preferences', title: 'Work preferences', detail: 'work mode, type, salary minimum and notice period' },
-  { key: 'summary', title: 'Summary', detail: 'a few sentences about you' },
+  // A hidden summary (the CV editor's section menu) doesn't count, nor a hidden language or job.
+  { key: 'summary', title: 'Summary', detail: 'a few sentences about you, shown on the CV' },
   { key: 'language', title: 'A language', detail: 'at least one, shown on the CV' },
   { key: 'experience', title: 'A job', detail: 'at least one, shown on the CV' },
 ];

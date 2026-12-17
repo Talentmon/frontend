@@ -780,20 +780,20 @@ export function schemaOf(sec) {
 
 // ---------- ADD-CONTENT CATALOG ----------
 export const CATALOG = [
-  { type: 'summary', kind: 'text', icon: 'summary', title: 'Summary', desc: 'A brief overview of your strengths, experience, and goals.' },
+  { type: 'summary', kind: 'text', icon: 'summary', title: 'Summary', desc: 'A brief overview of your strengths, experience and goals.' },
   { type: 'education', kind: 'list', schema: 'education', icon: 'education', title: 'Education', desc: 'Degrees and schools — major, awards, exchanges.' },
   { type: 'experience', kind: 'list', schema: 'experience', icon: 'experience', title: 'Experience', desc: 'Professional roles and employers, including internships.' },
   { type: 'skills', kind: 'skill', icon: 'skills', title: 'Skills', desc: 'Technical and soft skills that set you apart.' },
-  { type: 'languages', kind: 'lang', icon: 'languages', title: 'Languages', desc: 'Languages and proficiency level — your communication range.' },
+  { type: 'languages', kind: 'lang', icon: 'languages', title: 'Languages', desc: 'Languages and proficiency level.' },
   { type: 'certificates', kind: 'list', schema: 'certificates', icon: 'certificates', title: 'Certificates', desc: 'Certificates and licenses — issuer and date.' },
   { type: 'interests', kind: 'list', schema: 'interests', icon: 'interests', title: 'Interests', desc: 'Personal interests that support your story.' },
-  { type: 'projects', kind: 'list', schema: 'projects', icon: 'projects', title: 'Projects', desc: 'Key projects — challenge, role, and impact.' },
+  { type: 'projects', kind: 'list', schema: 'projects', icon: 'projects', title: 'Projects', desc: 'Key projects — challenge, role and impact.' },
   { type: 'courses', kind: 'list', schema: 'courses', icon: 'courses', title: 'Courses', desc: 'Online or in-person courses and training.' },
   { type: 'awards', kind: 'list', schema: 'awards', icon: 'awards', title: 'Awards', desc: 'Awards and recognition from industry or academia.' },
   { type: 'organisations', kind: 'list', schema: 'organisations', icon: 'orgs', title: 'Organizations', desc: 'Memberships or volunteering and your role.' },
-  { type: 'publications', kind: 'list', schema: 'publications', icon: 'pubs', title: 'Publications', desc: 'Articles, papers, or books you have written.' },
-  { type: 'website', kind: 'list', schema: 'website', icon: 'web', title: 'Personal website', desc: 'Link and short description of your site or portfolio.' },
-  { type: 'custom', kind: 'list', icon: 'custom', title: 'Custom', desc: 'Anything else — choose your own name, icon, and type.' },
+  { type: 'publications', kind: 'list', schema: 'publications', icon: 'pubs', title: 'Publications', desc: 'Articles, papers or books you have written.' },
+  { type: 'website', kind: 'list', schema: 'website', icon: 'web', title: 'Personal website', desc: 'Link and short description of your site.' },
+  { type: 'custom', kind: 'list', icon: 'custom', title: 'Custom', desc: 'Anything else — choose your own name, icon and type.' },
 ];
 
 // ---------- INITIAL STATE ----------

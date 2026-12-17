@@ -1266,18 +1266,19 @@
     }
   }
 
-  /* modal */
-  .modal-overlay {
+  /* Add section modal (2026-12-17 CandAddSection design; the editor's fonts, not the design's Onest).
+     No scroll (user): spacing a little tighter than the design and 1080 wide, not 1040, so every
+     description stays on one line and the whole modal (819px) fits a 1080p screen's window.
+     Only a window under ~870px tall still scrolls the list inside; the header and footer stay. */
+  .as-overlay {
     position: fixed;
     inset: 0;
     z-index: 90;
-    background: rgba(11, 26, 44, 0.55);
-    backdrop-filter: blur(3px);
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: center;
-    padding: 48px 18px;
-    overflow: auto;
+    padding: 24px 70px;
+    background: rgba(11, 26, 44, 0.42);
     animation: cpe-fade 0.2s var(--cpe-ease);
   }
   @keyframes cpe-fade {
@@ -1285,15 +1286,21 @@
       opacity: 0;
     }
   }
-  .modal {
-    position: relative;
+  .as-modal {
     width: 100%;
-    max-width: 1060px;
+    max-width: 1080px;
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
     background: var(--cpe-white);
-    border-radius: var(--cpe-r-lg);
-    box-shadow: 0 40px 90px -30px rgba(11, 26, 44, 0.7);
-    padding: 34px 34px 38px;
+    border-radius: 24px;
+    box-shadow: 0 40px 90px -30px rgba(11, 26, 44, 0.6);
+    overflow: hidden;
     animation: cpe-rise 0.25s var(--cpe-ease);
+    svg {
+      flex: none;
+      display: block;
+    }
   }
   @keyframes cpe-rise {
     from {
@@ -1301,96 +1308,319 @@
       opacity: 0;
     }
   }
-  .modal h2 {
-    font-size: 1.7rem;
+  .as-head {
+    flex: none;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 22px 28px 16px;
+    h2 {
+      font-size: 24px;
+      line-height: 30px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--cpe-ink);
+    }
+    p {
+      margin-top: 4px;
+      font-size: 14px;
+      line-height: 20px;
+      color: #6b7482;
+    }
   }
-  .modal-sub {
-    color: var(--cpe-slate);
-    font-size: 0.92rem;
-    margin: 6px 0 22px;
-    max-width: 620px;
-  }
-  .modal-x {
-    position: absolute;
-    top: 20px;
-    right: 20px;
+  .as-x {
+    flex: none;
     width: 38px;
     height: 38px;
-    border-radius: 10px;
-    display: grid;
-    place-items: center;
-    color: var(--cpe-slate);
-    transition: 0.18s;
-    svg {
-      width: 20px;
-      height: 20px;
-    }
-    &:hover {
-      background: var(--cpe-mist);
-      color: var(--cpe-ink);
-    }
-  }
-  .catalog-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
-  }
-  .cat-card {
-    text-align: left;
-    border: 1.5px solid var(--cpe-line);
-    border-radius: var(--cpe-r-md);
-    padding: 15px 16px;
-    transition:
-      transform 0.18s var(--cpe-ease),
-      border-color 0.18s,
-      box-shadow 0.18s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--cpe-line);
+    border-radius: 11px;
     background: var(--cpe-white);
-    &:not(:disabled):hover {
-      border-color: var(--cpe-gold);
-      transform: translateY(-2px);
-      box-shadow: 0 16px 30px -22px rgba(11, 26, 44, 0.5);
-    }
-    // already on the CV: still listed, faded, no hover, no click
-    &:disabled {
-      opacity: 0.5;
-      cursor: default;
-    }
-    .ct {
-      display: flex;
-      align-items: center;
-      gap: 0.5em;
-      font-family: "Bricolage Grotesque";
-      font-weight: 700;
-      font-size: 1rem;
+    color: #5b6573;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
+    &:hover {
+      background: #f1f3f6;
       color: var(--cpe-ink);
-      margin-bottom: 5px;
-      svg {
-        width: 17px;
-        height: 17px;
-        color: var(--cpe-gold-deep);
-        flex: none;
+    }
+  }
+  .as-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 0 28px 20px;
+  }
+  .as-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .as-group-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    line-height: 14px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--cpe-slate-2);
+    span {
+      flex: 1;
+      height: 1px;
+      background: #eef0f3;
+    }
+  }
+  .as-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .as-opt {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px 10px 12px;
+    border: 1px solid var(--cpe-line);
+    border-radius: 14px;
+    background: var(--cpe-white);
+    text-align: left;
+    color: var(--cpe-ink);
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease,
+      transform 0.15s ease;
+    &:not(:disabled):hover {
+      border-color: #ebc983;
+      box-shadow: 0 10px 24px -16px rgba(11, 26, 44, 0.35);
+      transform: translateY(-1px);
+      .as-plus {
+        background: #f0ae2e;
+        border-color: #f0ae2e;
+        color: var(--cpe-ink);
       }
     }
-    .cd {
-      font-size: 0.8rem;
-      color: var(--cpe-slate);
-      line-height: 1.45;
-    }
-    &.custom {
-      border-style: dashed;
+    // Already on the CV: still listed, greyed, an "Added" pill, no hover, no click.
+    &:disabled {
+      border-color: #eef0f3;
+      background: #fbfbfc;
+      cursor: default;
+      .as-opt-icon {
+        background: #f4f5f7;
+        border-color: #e8ebef;
+        color: #a3adb8;
+      }
+      .as-opt-title {
+        color: #5b6573;
+      }
+      .as-opt-desc {
+        color: var(--cpe-slate-2);
+      }
     }
   }
-  @media (max-width: 900px) {
-    .catalog-grid {
-      grid-template-columns: repeat(2, 1fr);
+  .as-opt-icon {
+    flex: none;
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #f3e1b8;
+    border-radius: 11px;
+    background: #fdf3e1;
+    color: #9a6410;
+  }
+  .as-opt-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .as-opt-title {
+    font-family: "Bricolage Grotesque";
+    font-size: 14.5px;
+    line-height: 19px;
+    font-weight: 700;
+  }
+  .as-opt-desc {
+    font-size: 12.5px;
+    line-height: 17px;
+    color: #6b7482;
+  }
+  .as-added {
+    flex: none;
+    height: 26px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0 10px 0 8px;
+    border: 1px solid #cdebdc;
+    border-radius: 999px;
+    background: #f1faf5;
+    color: #1c6b45;
+    font-size: 12px;
+    line-height: 14px;
+    font-weight: 700;
+    svg {
+      color: #2e9e63;
+    }
+  }
+  // A section that can still be added: a "+" that turns gold with the card's hover.
+  .as-plus {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--cpe-line);
+    border-radius: 9px;
+    color: var(--cpe-slate-2);
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      color 0.15s ease;
+  }
+  .as-custom {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 18px 13px 16px;
+    border: 1.5px dashed var(--cpe-gold);
+    border-radius: 16px;
+    background: linear-gradient(160deg, #fffbf2 0%, #fdf3e1 100%);
+    text-align: left;
+    color: var(--cpe-ink);
+    transition:
+      box-shadow 0.15s ease,
+      transform 0.15s ease;
+    &:hover {
+      box-shadow: 0 14px 30px -18px rgba(154, 100, 16, 0.55);
+      transform: translateY(-1px);
+    }
+  }
+  .as-custom-icon {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #f3e1b8;
+    border-radius: 13px;
+    background: var(--cpe-white);
+    color: #9a6410;
+  }
+  .as-custom-title {
+    font-family: "Bricolage Grotesque";
+    font-size: 16px;
+    line-height: 21px;
+    font-weight: 800;
+  }
+  .as-custom-desc {
+    font-size: 13px;
+    line-height: 18px;
+    color: #7a6a4f;
+  }
+  .as-create {
+    flex: none;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0 16px 0 14px;
+    border-radius: 11px;
+    background: #f0ae2e;
+    color: var(--cpe-ink);
+    font-family: "Bricolage Grotesque";
+    font-size: 14px;
+    line-height: 16px;
+    font-weight: 800;
+    box-shadow: 0 6px 14px -8px rgba(230, 169, 60, 0.9);
+  }
+  .as-foot {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 28px;
+    border-top: 1px solid #eef0f3;
+    background: #fbfbfc;
+  }
+  .as-foot-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    line-height: 18px;
+    color: #5b6573;
+    svg {
+      color: #2e9e63;
+    }
+  }
+  .as-cancel {
+    flex: none;
+    height: 38px;
+    padding: 0 16px;
+    border: 1px solid #dde1e6;
+    border-radius: 10px;
+    background: var(--cpe-white);
+    color: #3d4652;
+    font-size: 13.5px;
+    line-height: 16px;
+    font-weight: 600;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
+    &:hover {
+      background: #f1f3f6;
+      color: var(--cpe-ink);
+    }
+  }
+  @media (max-width: 860px) {
+    .as-overlay {
+      padding: 24px;
+    }
+  }
+  @media (max-width: 720px) {
+    .as-grid {
+      grid-template-columns: 1fr;
     }
   }
   @media (max-width: 560px) {
-    .catalog-grid {
-      grid-template-columns: 1fr;
+    .as-overlay {
+      padding: 12px;
     }
-    .modal {
-      padding: 26px 20px 30px;
+    .as-modal {
+      border-radius: 18px;
+    }
+    .as-head {
+      padding: 20px 18px 16px;
+      h2 {
+        font-size: 21px;
+        line-height: 26px;
+      }
+    }
+    .as-body {
+      padding: 0 18px 18px;
+    }
+    .as-foot {
+      padding: 12px 18px;
+    }
+    .as-custom-desc {
+      display: none;
     }
   }
 

@@ -11,6 +11,7 @@ import {
   DEDICATED_LIST_RESOURCES,
   getMyCandidate,
   isCustomBackedSection,
+  pinTopSections,
   preferencesIsComplete,
   removeCandidatePhoto,
   sectionLayoutFrom,
@@ -35,6 +36,9 @@ import './styles.scss';
 const SUMMARY_MIN_LENGTH = 200;
 const REQUIRED_BASICS_FIELDS = ['name', 'role', 'location', 'country', 'phone'];
 
+/** Every section but the work preferences and the summary moves (those two stay on top: pinTopSections). */
+const isMovableSection = (sec) => sec.type !== 'preferences' && sec.type !== 'summary';
+
 /**
  * What the backend holds of the CV, in the editor's shape. Save compares the editor with it:
  * an entry only the editor has gets created, one only the backend has gets deleted.
@@ -52,14 +56,27 @@ const CandidateProfileEdit = () => {
   const { user } = useCurrentUser();
   const { candidate, loading: candidateLoading, refetch: refetchCandidate } = useMyCandidateProfile();
   // Blank until the backend answers (never the sample profile, which Save would have stored as real).
-  const [state, setState] = useState(() => loadProfile(user?.id) || createEmptyState());
+  const [state, setState] = useState(() => {
+    const local = loadProfile(user?.id) || createEmptyState();
+    return { ...local, sections: pinTopSections(local.sections || []) };
+  });
   const [saving, setSaving] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(false);
   // savedCopyOf the CV as it loaded. Null again after a save that broke off halfway (part of it
   // may be on the backend already): the next save reads the backend first, so nothing is created twice.
   const savedRef = useRef(null);
   const [openIds, setOpenIds] = useState({});
-  const [editingId, setEditingId] = useState(null);
+  const [editingId, setEditingIdRaw] = useState(null);
+  // An entry just added, while its form is still open: Cancel takes it away again.
+  const [freshEntryId, setFreshEntryId] = useState(null);
+  const setEditingId = (id) => {
+    setEditingIdRaw(id);
+    setFreshEntryId((fresh) => (fresh && fresh === id ? fresh : null));
+  };
+  const openFreshEntry = (id) => {
+    setEditingIdRaw(id);
+    setFreshEntryId(id);
+  };
   const [renamingId, setRenamingId] = useState(null);
   const [previewMode, setPreviewMode] = useState('self');
   const [modalOpen, setModalOpen] = useState(false);
@@ -143,6 +160,7 @@ const CandidateProfileEdit = () => {
     setRenamingId(null);
   };
 
+  // Deleting asks first (the section menu); Undo still brings it back.
   const deleteSection = (sectionId) => {
     const secNow = state.sections.find((s) => s.id === sectionId);
     const removedIndex = state.sections.indexOf(secNow);
@@ -153,7 +171,16 @@ const CandidateProfileEdit = () => {
     pushToast(`Section deleted: ${secNow.title}`, 'Undo', () => {
       updateState((draft) => {
         draft.sections.splice(Math.min(removedIndex, draft.sections.length), 0, secNow);
+        draft.sections = pinTopSections(draft.sections);
       });
+    });
+  };
+  // Hidden from the CV: the preview leaves it out at once; companies and Search once it's saved.
+  const toggleSectionHidden = (sectionId) => {
+    updateState((draft) => {
+      const sec = draft.sections.find((s) => s.id === sectionId);
+      if (sec.hidden) delete sec.hidden;
+      else sec.hidden = true;
     });
   };
 
@@ -166,15 +193,19 @@ const CandidateProfileEdit = () => {
       let to = arr.findIndex((s) => s.id === toId);
       if (to < 0) to = arr.length;
       arr.splice(after ? to + 1 : to, 0, item);
+      draft.sections = pinTopSections(arr);
     });
   };
-  const moveSectionByKeyboard = (id, dir) => {
+  // One place up or down among the sections that move (Move up / Move down, or the grip's arrow keys).
+  const moveSection = (id, dir) => {
     updateState((draft) => {
-      const arr = draft.sections;
-      const i = arr.findIndex((s) => s.id === id);
+      const fixed = draft.sections.filter((s) => !isMovableSection(s));
+      const movable = draft.sections.filter(isMovableSection);
+      const i = movable.findIndex((s) => s.id === id);
       const j = i + dir;
-      if (i < 0 || j < 0 || j >= arr.length) return;
-      arr.splice(j, 0, arr.splice(i, 1)[0]);
+      if (i < 0 || j < 0 || j >= movable.length) return;
+      movable.splice(j, 0, movable.splice(i, 1)[0]);
+      draft.sections = pinTopSections([...fixed, ...movable]);
     });
   };
 
@@ -216,7 +247,7 @@ const CandidateProfileEdit = () => {
     onGripKeyDown: (e) => {
       if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
         e.preventDefault();
-        moveSectionByKeyboard(sectionId, e.key === 'ArrowDown' ? 1 : -1);
+        moveSection(sectionId, e.key === 'ArrowDown' ? 1 : -1);
       }
     },
   });
@@ -247,10 +278,10 @@ const CandidateProfileEdit = () => {
       sec.entries.push(blankEntry);
     }
     updateState((draft) => {
-      draft.sections.push(sec);
+      draft.sections = pinTopSections([...draft.sections, sec]);
     });
     setOpenIds((o) => ({ ...o, [sectionId]: true }));
-    if (blankEntry) setEditingId(blankEntry.id);
+    if (blankEntry) openFreshEntry(blankEntry.id);
     if (item.type === 'custom') setRenamingId(sectionId);
     setModalOpen(false);
   };
@@ -304,7 +335,22 @@ const CandidateProfileEdit = () => {
     updateState((draft) => {
       draft.sections.find((s) => s.id === sectionId).entries.push(blank);
     });
-    setEditingId(blank.id);
+    openFreshEntry(blank.id);
+  };
+  // Cancel in an entry's form: the entry as it was when the form opened; one just added goes away.
+  const cancelEntry = (sectionId, entryId, snapshot) => {
+    const current = state.sections.find((s) => s.id === sectionId)?.entries.find((e) => e.id === entryId);
+    const isFresh = entryId === freshEntryId;
+    if (current && (isFresh || JSON.stringify(current) !== JSON.stringify(snapshot))) {
+      updateState((draft) => {
+        const entries = draft.sections.find((s) => s.id === sectionId).entries;
+        const i = entries.findIndex((e) => e.id === entryId);
+        if (i < 0) return;
+        if (isFresh) entries.splice(i, 1);
+        else entries[i] = snapshot;
+      });
+    }
+    setEditingId(null);
   };
   const updateEntryField = (sectionId, entryId, fn) => {
     updateState((draft) => {
@@ -432,7 +478,8 @@ const CandidateProfileEdit = () => {
       pushToast('Fill in all required fields in the "Basics" section.');
       return;
     }
-    const summarySec = state.sections.find((s) => s.type === 'summary');
+    // A hidden summary isn't on the CV, so its length doesn't matter.
+    const summarySec = state.sections.find((s) => s.type === 'summary' && !s.hidden);
     if (summarySec) {
       const plain = (summarySec.text || '').replace(/<[^>]*>/g, '').trim();
       if (plain.length < SUMMARY_MIN_LENGTH) {
@@ -477,7 +524,10 @@ const CandidateProfileEdit = () => {
         let ci = 0;
         return sections.map((sec) => {
           if (resolvedByType[sec.type]) return { ...sec, entries: resolvedByType[sec.type] };
-          if (isCustomBackedSection(sec)) return resolvedCustomSections[ci++] || sec;
+          if (isCustomBackedSection(sec)) {
+            const saved = resolvedCustomSections[ci++];
+            return saved ? { ...saved, ...(sec.hidden ? { hidden: true } : {}) } : sec;
+          }
           return sec;
         });
       };
@@ -510,14 +560,33 @@ const CandidateProfileEdit = () => {
     scrollPageToTop('smooth');
   };
 
+  const movableIds = state.sections.filter(isMovableSection).map((s) => s.id);
+  // The section menu (⋯): the work preferences have none; the summary only hides and deletes.
+  const menuFor = (sec) => {
+    if (sec.type === 'preferences') return null;
+    const menu = {
+      hidden: !!sec.hidden,
+      onToggleHidden: () => toggleSectionHidden(sec.id),
+      onDelete: () => deleteSection(sec.id),
+      deleteTitle: sec.title,
+    };
+    if (!isMovableSection(sec)) return menu;
+    const i = movableIds.indexOf(sec.id);
+    return {
+      ...menu,
+      onMoveUp: i > 0 ? () => moveSection(sec.id, -1) : null,
+      onMoveDown: i < movableIds.length - 1 ? () => moveSection(sec.id, 1) : null,
+    };
+  };
+
   const renderSection = (sec) => {
     const common = {
       open: !!openIds[sec.id],
       renaming: renamingId === sec.id,
+      menu: menuFor(sec),
       onToggleOpen: () => toggleSectionOpen(sec.id),
       onStartRename: () => startRenameSection(sec.id),
       onRenameCommit: (v) => commitRenameSection(sec.id, v),
-      onDeleteSection: () => deleteSection(sec.id),
       sectionDragProps: sectionDragPropsFor(sec.id),
       sectionDragClassName: sectionDragClassFor(sec.id),
     };
@@ -534,10 +603,12 @@ const CandidateProfileEdit = () => {
         schema={schemaOf(sec)}
         {...common}
         editingId={editingId}
+        freshEntryId={freshEntryId}
         setEditingId={setEditingId}
         onSetKind={(kind) => setSectionKind(sec.id, kind)}
         onAddEntry={() => addEntry(sec.id)}
         onUpdateEntry={(entryId, fn) => updateEntryField(sec.id, entryId, fn)}
+        onCancelEntry={(entryId, snapshot) => cancelEntry(sec.id, entryId, snapshot)}
         onToggleVisible={(entryId) => toggleEntryVisible(sec.id, entryId)}
         onDeleteEntry={(entry) => deleteEntry(sec.id, entry)}
         onReorderEntries={(fromId, toId, after) => reorderEntries(sec.id, fromId, toId, after)}
@@ -631,12 +702,10 @@ const CandidateProfileEdit = () => {
                       onTogglePhotoHidden={() => updateState((draft) => { draft.basics.photoHidden = !draft.basics.photoHidden; })}
                     />
                     {state.sections.map(renderSection)}
-                    <div className="add-content-wrap">
-                      <button type="button" className="add-content" onClick={() => setModalOpen(true)}>
-                        <I name="plus" />
-                        Add section
-                      </button>
-                    </div>
+                    <button type="button" className="add-content" onClick={() => setModalOpen(true)}>
+                      <I name="plus" strokeWidth={2.6} />
+                      Add section
+                    </button>
                   </div>
                 </div>
 

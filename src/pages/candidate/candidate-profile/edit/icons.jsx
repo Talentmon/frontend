@@ -38,6 +38,7 @@ export const SEC_ICON_PATHS = {
 };
 
 export function SecIcon({ kind, ...rest }) {
+  // `strokeWidth` and `className` pass through to Icon.
   return <Icon paths={SEC_ICON_PATHS[kind] || SEC_ICON_PATHS.custom} {...rest} />;
 }
 
@@ -69,6 +70,16 @@ export const ICON_PATHS = {
   download: '<path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/>',
   brand: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/>',
   save: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/>',
+  // The 2026-12-17 CandEditProfile design's section menu, rename pencil and notes.
+  more: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
+  arrowUp: '<path d="M12 19V5"/><path d="M6 11l6-6 6 6"/>',
+  arrowDown: '<path d="M12 5v14"/><path d="M18 13l-6 6-6-6"/>',
+  pencilAlt: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+  trashAlt: '<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  camera: '<path d="M4 8.5A1.5 1.5 0 0 1 5.5 7H8l1.5-2h5L16 7h2.5A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.5"/>',
+  sparkle: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',
+  checkCircle: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/>',
 };
 
 export function I({ name, strokeWidth, className }) {

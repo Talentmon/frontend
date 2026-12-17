@@ -4,45 +4,58 @@ import { I } from './icons';
 
 const SUMMARY_MIN_LENGTH = 200;
 
-const TextSection = ({ sec, open, renaming, onToggleOpen, onStartRename, onRenameCommit, onChangeText, onDeleteSection, sectionDragProps, sectionDragClassName }) => {
+/**
+ * The summary: always right under the work preferences (it doesn't move), with the section
+ * menu's Hide and Delete. Under the text: whether it's long enough, and its length.
+ */
+const TextSection = ({ sec, open, renaming, menu, onToggleOpen, onStartRename, onRenameCommit, onChangeText }) => {
   const plain = (sec.text || '').replace(/<[^>]*>/g, '').trim();
   const isSummary = sec.type === 'summary';
   const tooShort = isSummary && plain.length < SUMMARY_MIN_LENGTH;
-  const count = plain ? `${plain.length}${isSummary ? `/${SUMMARY_MIN_LENGTH}` : ''} characters` : 'empty';
+  const meta = isSummary ? 'Shown at the top of your CV' : plain ? `${plain.length} characters` : 'Empty';
 
   return (
     <SectionShell
       sectionKey={sec.id}
       icon={sec.icon}
       title={sec.title}
-      count={count}
+      meta={meta}
       renamable
-      movable
+      movable={!isSummary}
+      hidden={!!sec.hidden}
+      menu={
+        menu && {
+          ...menu,
+          deleteText: isSummary
+            ? 'This removes your summary from your profile. You can add it again later.'
+            : 'This removes the section. You can add it again later.',
+        }
+      }
       open={open}
       renaming={renaming}
       onToggleOpen={onToggleOpen}
       onStartRename={onStartRename}
       onRename={onRenameCommit}
-      dragProps={sectionDragProps}
-      dragClassName={sectionDragClassName}
     >
-      <div className="simple-body">
-        <div className="field full">
-          <label>Text</label>
-          <RichTextEditor html={sec.text || ''} placeholder="A few sentences…" onChange={onChangeText} />
-          {tooShort && (
-            <span className="field-hint error">
-              Summary must be at least {SUMMARY_MIN_LENGTH} characters (currently {plain.length}).
+      <RichTextEditor html={sec.text || ''} placeholder="A few sentences…" onChange={onChangeText} />
+      {isSummary && (
+        <div className="text-foot">
+          {tooShort ? (
+            <span className="tf-state short">
+              <I name="info" strokeWidth={2} />
+              At least {SUMMARY_MIN_LENGTH} characters
+            </span>
+          ) : (
+            <span className="tf-state ok">
+              <I name="checkCircle" strokeWidth={2} />
+              Long enough for a strong CV
             </span>
           )}
+          <span className="tf-count">
+            {plain.length} / {SUMMARY_MIN_LENGTH} min
+          </span>
         </div>
-        <div className="sec-foot">
-          <span className="spacer" />
-          <button type="button" className="sec-del" aria-label="Delete section" title="Delete section" onClick={onDeleteSection}>
-            <I name="trash" />
-          </button>
-        </div>
-      </div>
+      )}
     </SectionShell>
   );
 };

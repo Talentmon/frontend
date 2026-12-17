@@ -1,13 +1,162 @@
 import { useEffect, useRef, useState } from 'react';
 import { SecIcon, I } from './icons';
 
+// The six-dot handle of the 2026-12-17 CandEditProfile design (sections and entries).
+export const Grip = () => (
+  <svg className="grip-dots" width="10" height="16" viewBox="0 0 10 16" aria-hidden="true">
+    <g fill="currentColor">
+      <circle cx="2.5" cy="3" r="1.4" />
+      <circle cx="7.5" cy="3" r="1.4" />
+      <circle cx="2.5" cy="8" r="1.4" />
+      <circle cx="7.5" cy="8" r="1.4" />
+      <circle cx="2.5" cy="13" r="1.4" />
+      <circle cx="7.5" cy="13" r="1.4" />
+    </g>
+  </svg>
+);
+
+/**
+ * The section menu (⋯): Rename section, Hide / Show section, Move up, Move down, Delete section.
+ * Delete asks first, inside the menu. Move up / down leave it open, so a section can go several
+ * places. `menu`: { hidden, onToggleHidden, onMoveUp, onMoveDown, onDelete, deleteTitle, deleteText };
+ * no onMoveUp / onMoveDown keys = a section that doesn't move (the summary), null = can't go further.
+ * `onRename`: the name can be changed (user 2026-12-17: in the menu, not a pencil by the name).
+ */
+const SectionMenu = ({ menu, onRename }) => {
+  const [open, setOpen] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const wrapRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const shut = () => {
+      setOpen(false);
+      setConfirming(false);
+    };
+    const onDown = (e) => {
+      if (!wrapRef.current?.contains(e.target)) shut();
+    };
+    const onKey = (e) => {
+      if (e.key === 'Escape') shut();
+    };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  const close = () => {
+    setOpen(false);
+    setConfirming(false);
+  };
+  const movable = 'onMoveUp' in menu;
+
+  return (
+    <div className="sec-menu-wrap" ref={wrapRef}>
+      <button
+        type="button"
+        className={`sec-ib sec-more${open ? ' on' : ''}`}
+        aria-label="Section options"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => {
+          if (open) close();
+          else setOpen(true);
+        }}
+      >
+        <I name="more" strokeWidth={1.9} />
+      </button>
+      {open && (
+        <div className="sec-menu" role="menu">
+          {confirming ? (
+            <div className="sec-confirm">
+              <span className="sc-title">Delete “{menu.deleteTitle}”?</span>
+              <span className="sc-text">{menu.deleteText}</span>
+              <span className="sc-btns">
+                <button type="button" className="sc-cancel" onClick={close}>
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className="sc-delete"
+                  onClick={() => {
+                    close();
+                    menu.onDelete();
+                  }}
+                >
+                  Delete
+                </button>
+              </span>
+            </div>
+          ) : (
+            <>
+              {onRename && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="mi"
+                  onClick={() => {
+                    close();
+                    onRename();
+                  }}
+                >
+                  <I name="pencilAlt" strokeWidth={1.9} />
+                  Rename section
+                </button>
+              )}
+              <button
+                type="button"
+                role="menuitem"
+                className="mi"
+                onClick={() => {
+                  close();
+                  menu.onToggleHidden();
+                }}
+              >
+                <I name={menu.hidden ? 'eye' : 'eyeoff'} strokeWidth={1.9} />
+                {menu.hidden ? 'Show section' : 'Hide section'}
+              </button>
+              {movable && (
+                <>
+                  <button type="button" role="menuitem" className="mi" disabled={!menu.onMoveUp} onClick={() => menu.onMoveUp?.()}>
+                    <I name="arrowUp" strokeWidth={1.9} />
+                    Move up
+                  </button>
+                  <button type="button" role="menuitem" className="mi" disabled={!menu.onMoveDown} onClick={() => menu.onMoveDown?.()}>
+                    <I name="arrowDown" strokeWidth={1.9} />
+                    Move down
+                  </button>
+                </>
+              )}
+              <span className="mi-sep" />
+              <button type="button" role="menuitem" className="mi del" onClick={() => setConfirming(true)}>
+                <I name="trash" strokeWidth={1.9} />
+                Delete section
+              </button>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+
+/**
+ * One section card of the CV editor (2026-12-17 CandEditProfile design): the header opens and
+ * closes it (the whole header, the arrow lights up), the body slides open and shut. A hidden
+ * section is greyed with a dashed edge and a Show button; companies don't get it (on Save).
+ */
 const SectionShell = ({
   sectionKey,
   icon,
   title,
-  count,
+  meta,
   renamable,
   movable,
+  hidden = false,
+  menu,
   open,
   renaming,
   onToggleOpen,
@@ -20,6 +169,9 @@ const SectionShell = ({
 }) => {
   const inputRef = useRef(null);
   const [draft, setDraft] = useState(title);
+  // The body is built the first time the card opens and kept, so it can slide shut.
+  const [built, setBuilt] = useState(open);
+  if (open && !built) setBuilt(true);
 
   useEffect(() => {
     if (renaming) {
@@ -34,12 +186,12 @@ const SectionShell = ({
 
   return (
     <section
-      className={`sec${open ? ' open' : ''}${dragClassName ? ` ${dragClassName}` : ''} ${className}`.trim()}
+      className={`sec${open ? ' open' : ''}${hidden ? ' is-hidden' : ''}${dragClassName ? ` ${dragClassName}` : ''} ${className}`.trim()}
       data-sid={sectionKey}
       {...(movable ? dragProps?.sectionDrag : {})}
     >
       <div className="sec-head">
-        {movable && (
+        {movable ? (
           <button
             type="button"
             className="sec-grip"
@@ -49,18 +201,21 @@ const SectionShell = ({
             onMouseUp={dragProps?.onGripMouseUp}
             onKeyDown={dragProps?.onGripKeyDown}
           >
-            <I name="grip" strokeWidth={2.2} />
+            <Grip />
           </button>
+        ) : (
+          <span className="sec-grip-space" />
         )}
 
         {renaming ? (
-          <>
-            <span className="ic" style={{ width: 34, height: 34, borderRadius: 10, background: 'var(--cpe-mist)', display: 'grid', placeItems: 'center', color: 'var(--cpe-ink-3)', flex: 'none' }}>
-              <SecIcon kind={icon} />
+          <div className="sec-rename">
+            <span className="sec-ic">
+              <SecIcon kind={icon} strokeWidth={1.9} />
             </span>
             <input
               ref={inputRef}
               className="title-input"
+              aria-label="Section name"
               // The backend keeps 80 characters of a section's name (Candidate.sectionLayout).
               maxLength={80}
               value={draft}
@@ -75,49 +230,45 @@ const SectionShell = ({
               }}
               onBlur={cancel}
             />
-            <button
-              type="button"
-              className="renameBtn saveBtn"
-              aria-label="Save name"
-              title="Save name"
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={commit}
-            >
-              <I name="save" />
+            <button type="button" className="rn-save" aria-label="Save name" title="Save name" onMouseDown={(e) => e.preventDefault()} onClick={commit}>
+              <I name="check" strokeWidth={2.6} />
             </button>
-          </>
+            <button type="button" className="rn-cancel" aria-label="Cancel rename" title="Cancel" onMouseDown={(e) => e.preventDefault()} onClick={cancel}>
+              <I name="x" strokeWidth={2.2} />
+            </button>
+          </div>
         ) : (
-          <button type="button" className="sec-toggle" aria-expanded={open} onClick={onToggleOpen}>
-            <span className="ic">
-              <SecIcon kind={icon} />
-            </span>
-            {title ? (
-              <span>
-                <span className="st">{title}</span>
-                <br />
-                <span className="cnt">{count || ''}</span>
+          <>
+            <button type="button" className="sec-toggle" aria-expanded={open} onClick={onToggleOpen}>
+              <span className="sec-ic">
+                <SecIcon kind={icon} strokeWidth={1.9} />
               </span>
-            ) : (
-              <span className="cnt cnt-only">{count || ''}</span>
-            )}
-          </button>
-        )}
-
-        <span className="htools">
-          {renamable && !renaming && (
-            <button type="button" className="renameBtn" aria-label="Rename section" title="Rename" onClick={onStartRename}>
-              <I name="pencil" />
+              <span className="sec-txt">
+                <span className="sec-title">{title}</span>
+                <span className="sec-meta">{hidden ? 'Hidden from CV' : meta}</span>
+              </span>
             </button>
-          )}
-          {!renaming && (
-            // Clicks on the arrow reach the header-wide toggle (.sec-toggle::before) under it.
-            <span className="chev" aria-hidden="true">
-              <I name="chev" strokeWidth={2.4} />
+            <span className="sec-fill" />
+            {hidden && menu && (
+              <button type="button" className="sec-show" onClick={menu.onToggleHidden}>
+                <I name="eye" strokeWidth={1.9} />
+                Show
+              </button>
+            )}
+            {menu && <SectionMenu menu={menu} onRename={renamable ? onStartRename : null} />}
+            {/* Clicks on the arrow reach the header-wide toggle (.sec-toggle::before) under it. */}
+            <span className="sec-chev" aria-hidden="true">
+              <I name="chev" strokeWidth={1.9} />
             </span>
-          )}
-        </span>
+          </>
+        )}
       </div>
-      <div className="sec-body">{open ? children : null}</div>
+      {/* 0fr → 1fr slides it; the clip has no padding, so it can close all the way. */}
+      <div className="sec-collapse" inert={!open}>
+        <div className="sec-clip">
+          <div className="sec-body">{built ? children : null}</div>
+        </div>
+      </div>
     </section>
   );
 };

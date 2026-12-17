@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import Icon from 'components/AppIcon';
 import { catalogSkillName, skillSuggestions } from 'utils/skillMatch';
-import SectionShell from './SectionShell';
+import { LEVEL_NOTES } from 'utils/languages';
+import SectionShell, { Grip } from './SectionShell';
 import RichTextEditor from './RichTextEditor';
 import TagEditor from './TagEditor';
 import ComboField from './ComboField';
@@ -11,6 +12,8 @@ import ColorPicker from './ColorPicker';
 import { I } from './icons';
 
 const hasValue = (v) => (Array.isArray(v) ? v.length > 0 : !!(v && String(v).trim()));
+const isEntryValid = (schema, entry) => schema.fields.every((fl) => !fl.required || hasValue(entry[fl.k]));
+const isShown = (entry) => entry.visible !== false;
 
 const skillKey = (name) => String(catalogSkillName(name) ?? name ?? '').trim().toLowerCase();
 
@@ -19,6 +22,30 @@ const withoutTagged = (dismissed = [], tags = []) => {
   const tagged = new Set(tags.map(skillKey));
   return dismissed.filter((name) => !tagged.has(skillKey(name)));
 };
+
+/** Skills found in a job's description that aren't among its "Skills / tools" yet (none for other entries). */
+const useSuggestions = (schema, entry) => {
+  const suggestField = schema.fields.find((fl) => fl.suggestFrom);
+  const text = suggestField ? entry[suggestField.suggestFrom] : '';
+  const tags = suggestField ? entry[suggestField.k] : undefined;
+  return useMemo(
+    () =>
+      suggestField
+        ? skillSuggestions({ description: text, tags: tags || [], dismissed: entry.dismissedSkills || [] })
+        : { suggested: [], dismissed: [] },
+    [suggestField, text, tags, entry.dismissedSkills]
+  );
+};
+
+// A summary's sub line ("Employer  ·  03/2022 – Present  ·  Belgrade") with light dots between.
+const SubLine = ({ parts }) =>
+  parts.map((part, i) => (
+    <Fragment key={i}>
+      {i > 0 && <span className="dot"> · </span>}
+      {part}
+    </Fragment>
+  ));
+const subParts = (sm) => [sm.companyText, ...String(sm.sub || '').split('  ·  ')].filter(Boolean);
 
 /**
  * Skills found in a job's description that aren't among its "Skills / tools" yet.
@@ -104,31 +131,24 @@ const TabbedTextGroup = ({ tabs, entry, activeKey, onTabChange, onChange }) => {
   );
 };
 
-const EntryRow = ({ schema, entry, editingId, setEditingId, onUpdateEntry, onToggleVisible, onDeleteEntry, dragHandlers, dragClassName }) => {
-  const isEditing = editingId === entry.id;
-  const sm = schema.summary(entry);
+/**
+ * An entry's form, from the moment it opens: its fields, then Cancel (the entry as it was when
+ * the form opened; a new one goes away) and Done (only once every required field is filled in).
+ * `attempted`: Done was pressed with a required field empty.
+ */
+const EntryEditor = ({ schema, entry, attempted, compact = false, onUpdateEntry, onDone, onCancel }) => {
   const firstFieldRef = useRef(null);
-  const [attemptedSave, setAttemptedSave] = useState(false);
+  // The entry as the form found it, for Cancel.
+  const [snapshot] = useState(() => structuredClone(entry));
   const [activeTabByField, setActiveTabByField] = useState({});
+  const isValid = isEntryValid(schema, entry);
 
   useEffect(() => {
-    if (isEditing) firstFieldRef.current?.focus();
-    else setAttemptedSave(false);
-  }, [isEditing]);
+    firstFieldRef.current?.focus();
+  }, []);
 
-  const isValid = schema.fields.every((fl) => !fl.required || hasValue(entry[fl.k]));
-
-  // Experience: skills found in the description (see SkillSuggestions).
   const suggestField = schema.fields.find((fl) => fl.suggestFrom);
-  const suggestText = suggestField ? entry[suggestField.suggestFrom] : '';
-  const suggestTags = suggestField ? entry[suggestField.k] : undefined;
-  const { suggested, dismissed } = useMemo(
-    () =>
-      suggestField
-        ? skillSuggestions({ description: suggestText, tags: suggestTags || [], dismissed: entry.dismissedSkills || [] })
-        : { suggested: [], dismissed: [] },
-    [suggestField, suggestText, suggestTags, entry.dismissedSkills]
-  );
+  const { suggested, dismissed } = useSuggestions(schema, entry);
   const addSkills = (names) =>
     onUpdateEntry(entry.id, (en) => {
       const have = new Set((en[suggestField.k] || []).map(skillKey));
@@ -144,228 +164,335 @@ const EntryRow = ({ schema, entry, editingId, setEditingId, onUpdateEntry, onTog
       en.dismissedSkills = (en.dismissedSkills || []).filter((d) => skillKey(d) !== skillKey(name));
     });
 
-  const requestClose = () => {
-    if (isValid) setEditingId(null);
-    else setAttemptedSave(true);
-  };
-
   return (
-    <div
-      className={`ed-entry${entry.visible ? '' : ' hidden-item'}${isEditing ? ' editing' : ''}${dragClassName ? ` ${dragClassName}` : ''}`}
-      data-id={entry.id}
-      draggable={!isEditing}
-      {...dragHandlers}
-    >
-      <div className="ee-row">
-        <button className="ee-grip" aria-label="Reorder — up/down arrows" onKeyDown={dragHandlers?.onGripKeyDown}>
-          <I name="grip" strokeWidth={2.2} />
-        </button>
-        <div className="ee-main">
-          <div className="ee-title">
-            {sm.icon && (
-              <span className="ee-icon" style={sm.iconColor ? { color: sm.iconColor } : undefined}>
-                <Icon name={sm.icon} size={16} />
-              </span>
-            )}
-            {sm.title}
-            {sm.companyText && <span className="co"> · {sm.companyText}</span>}
-          </div>
-          {sm.sub && <div className="ee-sub">{sm.sub}</div>}
-          {!isEditing && suggested.length > 0 && (
-            <button type="button" className="ee-suggest" onClick={() => setEditingId(entry.id)}>
-              <Icon name="Sparkles" size={13} />
-              {suggested.length} {suggested.length === 1 ? 'skill' : 'skills'} found in the description
-            </button>
-          )}
-        </div>
-        <div className="ee-acts">
-          <button
-            type="button"
-            className={`iconbtn eyeBtn${entry.visible ? '' : ' is-hidden'}`}
-            aria-label={entry.visible ? 'Hide from CV' : 'Show on CV'}
-            onClick={() => onToggleVisible(entry.id)}
-          >
-            <I name={entry.visible ? 'eye' : 'eyeoff'} />
-          </button>
-          <button
-            type="button"
-            className="iconbtn editBtn"
-            aria-label="Edit"
-            onClick={() => (isEditing ? requestClose() : setEditingId(entry.id))}
-          >
-            <I name="pencil" />
-          </button>
-          <button type="button" className="iconbtn danger delBtn" aria-label="Delete" onClick={() => onDeleteEntry(entry)}>
-            <I name="trash" />
-          </button>
-        </div>
-      </div>
-
-      {isEditing && (
-        <div className="ee-form">
-          <div className="fgrid">
-            {schema.fields.map((fl, fi) => {
-              const opts = typeof fl.opts === 'function' ? fl.opts(entry) : fl.opts;
-              const isMissing = attemptedSave && fl.required && !hasValue(entry[fl.k]);
-              const isDisabled = !!fl.disabledWhen?.(entry);
-              const applyChange = (k, value) => onUpdateEntry(entry.id, (en) => {
-                en[k] = value;
-                fl.resets?.forEach((rk) => { en[rk] = ''; });
-                if (fl.autoFill) Object.assign(en, fl.autoFill(value, en));
+    <div className={`ee-form${compact ? ' compact' : ''}`}>
+      <div className="fgrid">
+        {schema.fields.map((fl, fi) => {
+          const opts = typeof fl.opts === 'function' ? fl.opts(entry) : fl.opts;
+          const isMissing = attempted && fl.required && !hasValue(entry[fl.k]);
+          const isDisabled = !!fl.disabledWhen?.(entry);
+          const applyChange = (k, value) =>
+            onUpdateEntry(entry.id, (en) => {
+              en[k] = value;
+              fl.resets?.forEach((rk) => {
+                en[rk] = '';
               });
-              return (
-                <div className={`field${fl.full ? ' full' : ''}${isMissing ? ' invalid' : ''}`} key={fl.k}>
-                  {fl.t !== 'checkbox' && fl.t !== 'tabs' && (
-                    <label>
-                      {fl.label}
-                      {fl.required && <span className="req">*</span>}
-                    </label>
-                  )}
-                  {fl.t === 'textarea' && (
-                    <RichTextEditor html={entry[fl.k] || ''} placeholder={fl.ph} onChange={(html) => applyChange(fl.k, html)} />
-                  )}
-                  {fl.t === 'select' && (
-                    <Dropdown
-                      ref={fi === 0 ? firstFieldRef : undefined}
-                      value={entry[fl.k] || ''}
-                      options={opts}
-                      placeholder={fl.ph || 'Select…'}
-                      disabledPlaceholder="Select industry first"
-                      onChange={(v) => applyChange(fl.k, v)}
-                    />
-                  )}
-                  {fl.t === 'combobox' && (
-                    <ComboField
-                      inputRef={fi === 0 ? firstFieldRef : undefined}
-                      value={entry[fl.k] || ''}
-                      options={opts || []}
-                      placeholder={fl.ph}
-                      onChange={(text) => applyChange(fl.k, text)}
-                    />
-                  )}
-                  {fl.t === 'checkbox' && (
-                    <label className={`field-checkbox${!fl.full ? ' align-input' : ''}`}>
-                      <input
-                        type="checkbox"
-                        checked={!!entry[fl.k]}
-                        onChange={(e) => applyChange(fl.k, e.target.checked)}
-                      />
-                      {fl.label}
-                    </label>
-                  )}
-                  {fl.t === 'tags' && (
-                    <TagEditor
-                      tags={entry[fl.k]}
-                      onChange={(tags) =>
-                        fl.suggestFrom
-                          ? onUpdateEntry(entry.id, (en) => {
-                              en[fl.k] = tags;
-                              en.dismissedSkills = withoutTagged(en.dismissedSkills, tags);
-                            })
-                          : applyChange(fl.k, tags)
-                      }
-                    />
-                  )}
-                  {fl.t === 'tags' && fl.suggestFrom && (
-                    <SkillSuggestions
-                      suggested={suggested}
-                      dismissed={dismissed}
-                      onAdd={addSkills}
-                      onDismiss={dismissSkill}
-                      onRestore={restoreSkill}
-                    />
-                  )}
-                  {fl.t === 'link' && (
-                    <div className="input-icon">
-                      <span className="ii">
-                        <I name="link" />
-                      </span>
-                      <input
-                        ref={fi === 0 ? firstFieldRef : undefined}
-                        type="url"
-                        placeholder={fl.ph || ''}
-                        value={entry[fl.k] || ''}
-                        onChange={(e) => applyChange(fl.k, e.target.value)}
-                      />
-                    </div>
-                  )}
-                  {fl.t === 'number' && (
-                    <input
-                      ref={fi === 0 ? firstFieldRef : undefined}
-                      type="number"
-                      placeholder={fl.ph || ''}
-                      value={entry[fl.k] ?? ''}
-                      onChange={(e) => applyChange(fl.k, e.target.value)}
-                    />
-                  )}
-                  {fl.t === 'text' && (
-                    <input
-                      ref={fi === 0 ? firstFieldRef : undefined}
-                      type="text"
-                      placeholder={fl.ph || ''}
-                      value={fl.readOnly ? (entry[fl.k] || '') : (isDisabled ? '' : (entry[fl.k] || ''))}
-                      disabled={isDisabled || fl.readOnly}
-                      onChange={(e) => applyChange(fl.k, e.target.value)}
-                    />
-                  )}
-                  {fl.t === 'color' && (
-                    <ColorPicker
-                      value={entry[fl.k] || ''}
-                      options={fl.opts}
-                      ariaLabel={fl.label}
-                      onChange={(v) => applyChange(fl.k, v)}
-                    />
-                  )}
-                  {fl.t === 'icon' && (
-                    <IconPicker
-                      value={entry[fl.k] || ''}
-                      options={fl.opts}
-                      ariaLabel={fl.label}
-                      onChange={(v) => applyChange(fl.k, v)}
-                    />
-                  )}
-                  {fl.t === 'tabs' && (
-                    <TabbedTextGroup
-                      tabs={fl.tabs}
-                      entry={entry}
-                      activeKey={activeTabByField[fl.k] || fl.tabs[0].k}
-                      onTabChange={(k) => setActiveTabByField((prev) => ({ ...prev, [fl.k]: k }))}
-                      onChange={(k, html) => applyChange(k, html)}
-                    />
-                  )}
-                  {isMissing && <p className="field-hint error">This field is required</p>}
+              if (fl.autoFill) Object.assign(en, fl.autoFill(value, en));
+            });
+          return (
+            <div className={`field${fl.full || compact ? ' full' : ''}${isMissing ? ' invalid' : ''}`} key={fl.k}>
+              {fl.t !== 'checkbox' && fl.t !== 'tabs' && (
+                <label>
+                  {fl.label}
+                  {fl.required && <span className="req"> *</span>}
+                </label>
+              )}
+              {fl.t === 'textarea' && (
+                <RichTextEditor html={entry[fl.k] || ''} placeholder={fl.ph} onChange={(html) => applyChange(fl.k, html)} />
+              )}
+              {fl.t === 'select' && (
+                <Dropdown
+                  ref={fi === 0 ? firstFieldRef : undefined}
+                  value={entry[fl.k] || ''}
+                  options={opts}
+                  placeholder={fl.ph || 'Select…'}
+                  disabledPlaceholder="Select industry first"
+                  onChange={(v) => applyChange(fl.k, v)}
+                />
+              )}
+              {fl.t === 'combobox' && (
+                <ComboField
+                  inputRef={fi === 0 ? firstFieldRef : undefined}
+                  value={entry[fl.k] || ''}
+                  options={opts || []}
+                  placeholder={fl.ph}
+                  onChange={(text) => applyChange(fl.k, text)}
+                />
+              )}
+              {fl.t === 'checkbox' && (
+                <label className={`field-checkbox${!fl.full ? ' align-input' : ''}`}>
+                  <input type="checkbox" checked={!!entry[fl.k]} onChange={(e) => applyChange(fl.k, e.target.checked)} />
+                  {fl.label}
+                </label>
+              )}
+              {fl.t === 'tags' && (
+                <TagEditor
+                  tags={entry[fl.k]}
+                  onChange={(tags) =>
+                    fl.suggestFrom
+                      ? onUpdateEntry(entry.id, (en) => {
+                          en[fl.k] = tags;
+                          en.dismissedSkills = withoutTagged(en.dismissedSkills, tags);
+                        })
+                      : applyChange(fl.k, tags)
+                  }
+                />
+              )}
+              {fl.t === 'tags' && fl.suggestFrom && (
+                <SkillSuggestions
+                  suggested={suggested}
+                  dismissed={dismissed}
+                  onAdd={addSkills}
+                  onDismiss={dismissSkill}
+                  onRestore={restoreSkill}
+                />
+              )}
+              {fl.t === 'link' && (
+                <div className="input-icon">
+                  <span className="ii">
+                    <I name="link" />
+                  </span>
+                  <input
+                    ref={fi === 0 ? firstFieldRef : undefined}
+                    type="url"
+                    placeholder={fl.ph || ''}
+                    value={entry[fl.k] || ''}
+                    onChange={(e) => applyChange(fl.k, e.target.value)}
+                  />
                 </div>
-              );
-            })}
-          </div>
-          <div className="form-foot">
-            {attemptedSave && !isValid && <span className="field-hint error">Fill in all required fields to save</span>}
-            <span className="spacer" />
-            <button type="button" className="btn btn-done btn-sm" onClick={requestClose}>
-              <I name="check" strokeWidth={2.6} />
-              Done
-            </button>
-          </div>
-        </div>
-      )}
+              )}
+              {fl.t === 'number' && (
+                <input
+                  ref={fi === 0 ? firstFieldRef : undefined}
+                  type="number"
+                  placeholder={fl.ph || ''}
+                  value={entry[fl.k] ?? ''}
+                  onChange={(e) => applyChange(fl.k, e.target.value)}
+                />
+              )}
+              {fl.t === 'text' && (
+                <input
+                  ref={fi === 0 ? firstFieldRef : undefined}
+                  type="text"
+                  placeholder={fl.ph || ''}
+                  value={fl.readOnly ? entry[fl.k] || '' : isDisabled ? '' : entry[fl.k] || ''}
+                  disabled={isDisabled || fl.readOnly}
+                  onChange={(e) => applyChange(fl.k, e.target.value)}
+                />
+              )}
+              {fl.t === 'color' && (
+                <ColorPicker value={entry[fl.k] || ''} options={fl.opts} ariaLabel={fl.label} onChange={(v) => applyChange(fl.k, v)} />
+              )}
+              {fl.t === 'icon' && (
+                <IconPicker value={entry[fl.k] || ''} options={fl.opts} ariaLabel={fl.label} onChange={(v) => applyChange(fl.k, v)} />
+              )}
+              {fl.t === 'tabs' && (
+                <TabbedTextGroup
+                  tabs={fl.tabs}
+                  entry={entry}
+                  activeKey={activeTabByField[fl.k] || fl.tabs[0].k}
+                  onTabChange={(k) => setActiveTabByField((prev) => ({ ...prev, [fl.k]: k }))}
+                  onChange={(k, html) => applyChange(k, html)}
+                />
+              )}
+              {isMissing && <p className="field-hint error">This field is required</p>}
+            </div>
+          );
+        })}
+      </div>
+      {attempted && !isValid && <p className="field-hint error form-error">Fill in all required fields to save</p>}
+      <div className="form-foot">
+        <button type="button" className="ed-btn ed-cancel" onClick={() => onCancel(snapshot)}>
+          Cancel
+        </button>
+        <button type="button" className="ed-btn ed-done" onClick={onDone}>
+          <I name="check" strokeWidth={2.6} />
+          Done
+        </button>
+      </div>
     </div>
   );
 };
+
+/** Done only once the required fields are filled in; `attempted` shows which are missing. */
+const useEntryClose = (schema, entry, onClose, onCancelEntry) => {
+  const [attempted, setAttempted] = useState(false);
+  return {
+    attempted,
+    requestDone: () => {
+      if (isEntryValid(schema, entry)) {
+        setAttempted(false);
+        onClose();
+      } else setAttempted(true);
+    },
+    cancel: (snapshot) => {
+      setAttempted(false);
+      onCancelEntry(entry.id, snapshot);
+    },
+  };
+};
+
+const EntryActions = ({ entry, editing, size, label, onToggleVisible, onEdit, onDeleteEntry }) => (
+  <div className={`ee-acts${size === 'sm' ? ' sm' : ''}`}>
+    <button
+      type="button"
+      className={`ee-ib${isShown(entry) ? '' : ' is-hidden'}`}
+      aria-label={label ? `${isShown(entry) ? 'Hide' : 'Show'} ${label}` : isShown(entry) ? 'Hide from CV' : 'Show on CV'}
+      title={isShown(entry) ? 'Hide from CV' : 'Show on CV'}
+      onClick={() => onToggleVisible(entry.id)}
+    >
+      <I name={isShown(entry) ? 'eye' : 'eyeoff'} strokeWidth={1.9} />
+    </button>
+    {onEdit && (
+      <button type="button" className={`ee-ib${editing ? ' on' : ''}`} aria-label={`Edit${label ? ` ${label}` : ''}`} title="Edit" onClick={onEdit}>
+        <I name="pencilAlt" strokeWidth={1.9} />
+      </button>
+    )}
+    <button type="button" className="ee-ib del" aria-label={`Delete${label ? ` ${label}` : ''}`} title="Delete" onClick={() => onDeleteEntry(entry)}>
+      <I name="trashAlt" strokeWidth={1.9} />
+    </button>
+  </div>
+);
+
+/** An entry as a row: grip, title and its line, (a language's level), eye / edit / delete; the form under it. */
+const EntryRow = ({ schema, entry, editing, levelPill, onEdit, onClose, onCancelEntry, onUpdateEntry, onToggleVisible, onDeleteEntry, dragHandlers, dragClassName }) => {
+  const sm = schema.summary(entry);
+  const { attempted, requestDone, cancel } = useEntryClose(schema, entry, onClose, onCancelEntry);
+  const { suggested } = useSuggestions(schema, entry);
+  // A language: its note (the level's, as on the CV) under the name, the level in a pill.
+  const parts = levelPill ? [entry.note || LEVEL_NOTES[entry.level]].filter(Boolean) : subParts(sm);
+  const toggle = () => (editing ? requestDone() : onEdit());
+  const { onGripKeyDown, ...drag } = dragHandlers || {};
+
+  return (
+    <li
+      className={`ee-card${isShown(entry) ? '' : ' hidden-item'}${editing ? ' editing' : ''}${dragClassName ? ` ${dragClassName}` : ''}`}
+      data-id={entry.id}
+      draggable={!editing}
+      {...drag}
+    >
+      <div className="ee-row">
+        <button type="button" className="ee-grip" aria-label="Reorder — up/down arrows" onKeyDown={onGripKeyDown}>
+          <Grip />
+        </button>
+        <button type="button" className="ee-main" onClick={toggle}>
+          <span className="ee-title">
+            {sm.icon && (
+              <span className="ee-icon" style={sm.iconColor ? { color: sm.iconColor } : undefined}>
+                <Icon name={sm.icon} size={15} />
+              </span>
+            )}
+            {sm.title}
+          </span>
+          {parts.length > 0 && (
+            <span className="ee-sub">
+              <SubLine parts={parts} />
+            </span>
+          )}
+          {!editing && suggested.length > 0 && (
+            <span className="ee-suggest">
+              <I name="sparkle" strokeWidth={2} />
+              {suggested.length} {suggested.length === 1 ? 'skill' : 'skills'} found in the description
+            </span>
+          )}
+        </button>
+        {levelPill && entry.level && <span className="ee-pill">{entry.level}</span>}
+        <EntryActions entry={entry} editing={editing} onToggleVisible={onToggleVisible} onEdit={toggle} onDeleteEntry={onDeleteEntry} />
+      </div>
+      {editing && (
+        <EntryEditor schema={schema} entry={entry} attempted={attempted} onUpdateEntry={onUpdateEntry} onDone={requestDone} onCancel={cancel} />
+      )}
+    </li>
+  );
+};
+
+/** A skill as a small card (two columns); its name opens a form inside the card. */
+const SkillCard = ({ schema, entry, editing, onEdit, onClose, onCancelEntry, onUpdateEntry, onToggleVisible, onDeleteEntry, dragHandlers, dragClassName }) => {
+  const sm = schema.summary(entry);
+  const { attempted, requestDone, cancel } = useEntryClose(schema, entry, onClose, onCancelEntry);
+  const toggle = () => (editing ? requestDone() : onEdit());
+  const { onGripKeyDown, ...drag } = dragHandlers || {};
+  return (
+    <li
+      className={`sk-card${isShown(entry) ? '' : ' hidden-item'}${editing ? ' editing' : ''}${dragClassName ? ` ${dragClassName}` : ''}`}
+      data-id={entry.id}
+      draggable={!editing}
+      {...drag}
+    >
+      <div className="sk-row">
+        <button type="button" className="ee-grip" aria-label="Reorder — up/down arrows" onKeyDown={onGripKeyDown}>
+          <Grip />
+        </button>
+        <button type="button" className="sk-name" onClick={toggle} title={sm.title}>
+          {sm.title}
+        </button>
+        <EntryActions entry={entry} editing={editing} size="sm" label={sm.title} onToggleVisible={onToggleVisible} onEdit={toggle} onDeleteEntry={onDeleteEntry} />
+      </div>
+      {editing && (
+        <EntryEditor compact schema={schema} entry={entry} attempted={attempted} onUpdateEntry={onUpdateEntry} onDone={requestDone} onCancel={cancel} />
+      )}
+    </li>
+  );
+};
+
+/** An interest as a chip: its icon in its colour and its name (opens the form under the chips), eye, remove. */
+const InterestChip = ({ schema, entry, editing, onEdit, onToggleVisible, onDeleteEntry, dragHandlers, dragClassName }) => {
+  const sm = schema.summary(entry);
+  const { onGripKeyDown, ...drag } = dragHandlers || {};
+  return (
+    <li
+      className={`in-chip${isShown(entry) ? '' : ' hidden-item'}${editing ? ' editing' : ''}${dragClassName ? ` ${dragClassName}` : ''}`}
+      data-id={entry.id}
+      draggable={!editing}
+      {...drag}
+    >
+      {/* The up / down arrows move it, as an entry's grip does. */}
+      <button type="button" className="in-main" onClick={onEdit} onKeyDown={onGripKeyDown} title="Edit">
+        {sm.icon && (
+          <span className="in-icon" style={sm.iconColor ? { color: sm.iconColor } : undefined}>
+            <Icon name={sm.icon} size={15} />
+          </span>
+        )}
+        {sm.title}
+      </button>
+      <button
+        type="button"
+        className={`ee-ib xs${isShown(entry) ? '' : ' is-hidden'}`}
+        aria-label={`${isShown(entry) ? 'Hide' : 'Show'} ${sm.title}`}
+        title={isShown(entry) ? 'Hide from CV' : 'Show on CV'}
+        onClick={() => onToggleVisible(entry.id)}
+      >
+        <I name={isShown(entry) ? 'eye' : 'eyeoff'} strokeWidth={1.9} />
+      </button>
+      <button type="button" className="ee-ib xs del" aria-label={`Remove ${sm.title}`} title="Remove" onClick={() => onDeleteEntry(entry)}>
+        <I name="x" strokeWidth={2} />
+      </button>
+    </li>
+  );
+};
+
+/** A form in its own gold-edged box: a new entry ("New entry"), or the interest being edited ("Edit “Hiking”"). */
+const EntryBox = ({ heading, icon, schema, entry, onClose, onCancelEntry, onUpdateEntry }) => {
+  const { attempted, requestDone, cancel } = useEntryClose(schema, entry, onClose, onCancelEntry);
+  return (
+    <div className="ee-box">
+      <div className="eb-head">
+        <I name={icon} strokeWidth={2.2} />
+        {heading}
+      </div>
+      <EntryEditor schema={schema} entry={entry} attempted={attempted} onUpdateEntry={onUpdateEntry} onDone={requestDone} onCancel={cancel} />
+    </div>
+  );
+};
+
+const NOUNS = { skill: ['skill', 'skills'], lang: ['language', 'languages'], interests: ['interest', 'interests'] };
 
 const ListSection = ({
   sec,
   schema,
   open,
   renaming,
+  menu,
   editingId,
+  freshEntryId,
   setEditingId,
   onToggleOpen,
   onStartRename,
   onRenameCommit,
-  onDeleteSection,
   onSetKind,
   onAddEntry,
   onUpdateEntry,
+  onCancelEntry,
   onToggleVisible,
   onDeleteEntry,
   onReorderEntries,
@@ -376,59 +503,97 @@ const ListSection = ({
   const [dragId, setDragId] = useState(null);
   const [dropInfo, setDropInfo] = useState(null);
 
-  const visN = sec.entries.filter((e) => e.visible).length;
-  const count = `${sec.entries.length} ${sec.entries.length === 1 ? 'entry' : 'entries'} · ${visN} visible`;
+  const layout = sec.kind === 'skill' ? 'grid' : sec.schema === 'interests' ? 'chips' : 'rows';
+  const [one, many] = NOUNS[sec.kind] || NOUNS[sec.schema] || ['entry', 'entries'];
+  // The entry just added, while its form is open: shown in the "New …" box under the list.
+  const fresh = sec.entries.find((e) => e.id === freshEntryId && e.id === editingId) || null;
+  const listed = fresh ? sec.entries.filter((e) => e !== fresh) : sec.entries;
+  const n = sec.entries.length;
+  const hiddenN = sec.entries.filter((e) => !isShown(e)).length;
+  const meta = n ? `${n} ${n === 1 ? one : many} · ${hiddenN ? `${hiddenN} hidden` : 'all visible'}` : `No ${many} yet`;
+  const sectionMenu = menu && {
+    ...menu,
+    deleteText: n
+      ? `This removes the section and its ${n} ${n === 1 ? one : many}. You can add it again later.`
+      : 'This removes the section. You can add it again later.',
+  };
 
-  const dragHandlersFor = (entry) => ({
-    onDragStart: (e) => {
-      if (editingId) {
-        e.preventDefault();
-        return;
-      }
-      setDragId(entry.id);
-      e.dataTransfer.effectAllowed = 'move';
-      try {
-        e.dataTransfer.setData('text/plain', entry.id);
-      } catch {
-        // some browsers restrict setData outside user gesture context — safe to ignore
-      }
-    },
-    onDragEnd: () => {
-      setDragId(null);
-      setDropInfo(null);
-    },
-    onDragOver: (e) => {
-      if (!dragId || dragId === entry.id) return;
-      e.preventDefault();
+  // Rows drop above or below; skill cards and interest chips beside each other.
+  const sideways = layout !== 'rows';
+  const dragHandlersFor = (entry) => {
+    const isAfter = (e) => {
       const r = e.currentTarget.getBoundingClientRect();
-      const after = e.clientY - r.top > r.height / 2;
-      setDropInfo({ id: entry.id, after });
-    },
-    onDrop: (e) => {
-      if (!dragId) return;
-      e.preventDefault();
-      const r = e.currentTarget.getBoundingClientRect();
-      const after = e.clientY - r.top > r.height / 2;
-      onReorderEntries(dragId, entry.id, after);
-      setDragId(null);
-      setDropInfo(null);
-    },
-    onGripKeyDown: (e) => {
-      if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      return sideways ? e.clientX - r.left > r.width / 2 : e.clientY - r.top > r.height / 2;
+    };
+    return {
+      onDragStart: (e) => {
+        if (editingId) {
+          e.preventDefault();
+          return;
+        }
+        setDragId(entry.id);
+        e.dataTransfer.effectAllowed = 'move';
+        try {
+          e.dataTransfer.setData('text/plain', entry.id);
+        } catch {
+          // some browsers restrict setData outside user gesture context — safe to ignore
+        }
+      },
+      onDragEnd: () => {
+        setDragId(null);
+        setDropInfo(null);
+      },
+      onDragOver: (e) => {
+        if (!dragId || dragId === entry.id) return;
         e.preventDefault();
-        onMoveEntry(entry.id, e.key === 'ArrowDown' ? 1 : -1);
-      }
-    },
+        setDropInfo({ id: entry.id, after: isAfter(e) });
+      },
+      onDrop: (e) => {
+        if (!dragId) return;
+        e.preventDefault();
+        onReorderEntries(dragId, entry.id, isAfter(e));
+        setDragId(null);
+        setDropInfo(null);
+      },
+      onGripKeyDown: (e) => {
+        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          onMoveEntry(entry.id, e.key === 'ArrowDown' ? 1 : -1);
+        }
+      },
+    };
+  };
+  const dragClassFor = (entry) => {
+    if (dragId === entry.id) return 'dragging';
+    if (dropInfo?.id !== entry.id) return '';
+    return `drop-${dropInfo.after ? 'after' : 'before'}`;
+  };
+
+  const itemProps = (entry) => ({
+    schema,
+    entry,
+    editing: editingId === entry.id,
+    onEdit: () => setEditingId(editingId === entry.id ? null : entry.id),
+    onClose: () => setEditingId(null),
+    onCancelEntry,
+    onUpdateEntry,
+    onToggleVisible,
+    onDeleteEntry,
+    dragHandlers: dragHandlersFor(entry),
+    dragClassName: dragClassFor(entry),
   });
+  const editingInterest = layout === 'chips' ? listed.find((e) => e.id === editingId) : null;
 
   return (
     <SectionShell
       sectionKey={sec.id}
       icon={sec.icon}
       title={sec.title}
-      count={count}
+      meta={meta}
       renamable
       movable
+      hidden={!!sec.hidden}
+      menu={sectionMenu}
       open={open}
       renaming={renaming}
       onToggleOpen={onToggleOpen}
@@ -437,48 +602,72 @@ const ListSection = ({
       dragProps={sectionDragProps}
       dragClassName={sectionDragClassName}
     >
-      <div className="simple-body">
-        {sec.type === 'custom' && (
-          <div className="type-toggle">
-            <span className="tt-label">Type:</span>
-            <button type="button" className={sec.kind !== 'skill' ? 'on' : ''} onClick={() => onSetKind('list')}>
+      {sec.type === 'custom' && (
+        <div className="display-as">
+          <span className="da-label">Display as</span>
+          <div className="ed-seg" role="radiogroup" aria-label="Display as">
+            <button type="button" role="radio" aria-checked={sec.kind !== 'skill'} className={sec.kind !== 'skill' ? 'on' : ''} onClick={() => onSetKind('list')}>
               Standard
             </button>
-            <button type="button" className={sec.kind === 'skill' ? 'on' : ''} onClick={() => onSetKind('skill')}>
+            <button type="button" role="radio" aria-checked={sec.kind === 'skill'} className={sec.kind === 'skill' ? 'on' : ''} onClick={() => onSetKind('skill')}>
               Skills
             </button>
           </div>
-        )}
+        </div>
+      )}
 
-        <div className="entries">
-          {sec.entries.map((entry) => (
-            <EntryRow
-              key={entry.id}
-              sec={sec}
-              schema={schema}
-              entry={entry}
-              editingId={editingId}
-              setEditingId={setEditingId}
-              onUpdateEntry={onUpdateEntry}
-              onToggleVisible={onToggleVisible}
-              onDeleteEntry={onDeleteEntry}
-              dragHandlers={dragHandlersFor(entry)}
-              dragClassName={dragId === entry.id ? 'dragging' : dropInfo?.id === entry.id ? (dropInfo.after ? 'drop-after' : 'drop-before') : ''}
-            />
+      {listed.length > 0 && layout === 'rows' && (
+        <ul className="entries">
+          {listed.map((entry) => (
+            <EntryRow key={entry.id} {...itemProps(entry)} levelPill={sec.kind === 'lang'} />
           ))}
-        </div>
+        </ul>
+      )}
+      {listed.length > 0 && layout === 'grid' && (
+        <ul className="entries is-grid">
+          {listed.map((entry) => (
+            <SkillCard key={entry.id} {...itemProps(entry)} />
+          ))}
+        </ul>
+      )}
+      {listed.length > 0 && layout === 'chips' && (
+        <ul className="entries is-chips">
+          {listed.map((entry) => (
+            // The chip only opens its form; Done and Cancel close it.
+            <InterestChip key={entry.id} {...itemProps(entry)} onEdit={() => setEditingId(entry.id)} />
+          ))}
+        </ul>
+      )}
+      {editingInterest && (
+        <EntryBox
+          key={editingInterest.id}
+          heading={`Edit “${schema.summary(editingInterest).title}”`}
+          icon="pencilAlt"
+          schema={schema}
+          entry={editingInterest}
+          onClose={() => setEditingId(null)}
+          onCancelEntry={onCancelEntry}
+          onUpdateEntry={onUpdateEntry}
+        />
+      )}
 
-        <div className="sec-foot">
-          <button type="button" className="add-entry" onClick={onAddEntry}>
-            <I name="plus" />
-            Add {schema.noun}
-          </button>
-          <span className="spacer" />
-          <button type="button" className="sec-del" aria-label="Delete section" title="Delete section" onClick={onDeleteSection}>
-            <I name="trash" />
-          </button>
-        </div>
-      </div>
+      {fresh ? (
+        <EntryBox
+          key={fresh.id}
+          heading={`New ${one}`}
+          icon="plus"
+          schema={schema}
+          entry={fresh}
+          onClose={() => setEditingId(null)}
+          onCancelEntry={onCancelEntry}
+          onUpdateEntry={onUpdateEntry}
+        />
+      ) : (
+        <button type="button" className="add-entry" onClick={onAddEntry}>
+          <I name="plus" strokeWidth={2.4} />
+          Add {one}
+        </button>
+      )}
     </SectionShell>
   );
 };

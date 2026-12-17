@@ -227,6 +227,9 @@ const CandidateProfileEdit = () => {
   };
 
   const addSection = (item) => {
+    // One of each section, only Custom repeats. The Add section modal already fades the used
+    // ones and won't let them be clicked; this keeps any other caller from adding a second one.
+    if (item.type !== 'custom' && state.sections.some((s) => s.type === item.type)) return;
     const sectionId = createId();
     const sec = { id: sectionId, type: item.type, kind: item.kind, icon: item.icon, title: item.title };
     if (item.kind === 'text') sec.text = '';

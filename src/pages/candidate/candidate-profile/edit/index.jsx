@@ -77,6 +77,12 @@ const CandidateProfileEdit = () => {
     setEditingIdRaw(id);
     setFreshEntryId(id);
   };
+  // Done on a new entry: it becomes a row with its form still open (no jump from the "New …"
+  // box), and a couple of frames later that form slides shut like any other.
+  const finishFreshEntry = (id) => {
+    setFreshEntryId(null);
+    requestAnimationFrame(() => requestAnimationFrame(() => setEditingIdRaw((current) => (current === id ? null : current))));
+  };
   const [renamingId, setRenamingId] = useState(null);
   const [previewMode, setPreviewMode] = useState('self');
   const [modalOpen, setModalOpen] = useState(false);
@@ -605,6 +611,7 @@ const CandidateProfileEdit = () => {
         editingId={editingId}
         freshEntryId={freshEntryId}
         setEditingId={setEditingId}
+        onFreshDone={finishFreshEntry}
         onSetKind={(kind) => setSectionKind(sec.id, kind)}
         onAddEntry={() => addEntry(sec.id)}
         onUpdateEntry={(entryId, fn) => updateEntryField(sec.id, entryId, fn)}

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { SecIcon, I } from './icons';
+import Collapse from './Collapse';
 
 // The six-dot handle of the 2026-12-17 CandEditProfile design (sections and entries).
 export const Grip = () => (
@@ -169,9 +170,6 @@ const SectionShell = ({
 }) => {
   const inputRef = useRef(null);
   const [draft, setDraft] = useState(title);
-  // The body is built the first time the card opens and kept, so it can slide shut.
-  const [built, setBuilt] = useState(open);
-  if (open && !built) setBuilt(true);
 
   useEffect(() => {
     if (renaming) {
@@ -263,12 +261,10 @@ const SectionShell = ({
           </>
         )}
       </div>
-      {/* 0fr → 1fr slides it; the clip has no padding, so it can close all the way. */}
-      <div className="sec-collapse" inert={!open}>
-        <div className="sec-clip">
-          <div className="sec-body">{built ? children : null}</div>
-        </div>
-      </div>
+      {/* Built the first time the card opens and kept, so it can slide shut (Collapse). */}
+      <Collapse open={open} keepMounted className="sec-collapse">
+        <div className="sec-body">{children}</div>
+      </Collapse>
     </section>
   );
 };

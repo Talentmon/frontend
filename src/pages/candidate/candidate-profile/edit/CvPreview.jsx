@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { formatLocation } from 'utils/countries';
 import { initials, DEFAULT_PHONE_CODE } from './data';
 import { CvHeader, CvSheet, contactGroups, unlockText } from '../cv/CvParts';
@@ -47,4 +48,5 @@ const CvPreview = ({ state, mode = 'self', fit, labelSize, valueSize, card = fal
   );
 };
 
-export default CvPreview;
+// Only when the CV itself changes: opening a card or an entry's form doesn't redraw it, so the slide stays smooth.
+export default memo(CvPreview);

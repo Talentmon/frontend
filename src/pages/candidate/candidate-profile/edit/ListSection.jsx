@@ -3,6 +3,7 @@ import Icon from 'components/AppIcon';
 import { catalogSkillName, skillSuggestions } from 'utils/skillMatch';
 import { LEVEL_NOTES } from 'utils/languages';
 import SectionShell, { Grip } from './SectionShell';
+import Collapse from './Collapse';
 import RichTextEditor from './RichTextEditor';
 import TagEditor from './TagEditor';
 import ComboField from './ComboField';
@@ -144,7 +145,8 @@ const EntryEditor = ({ schema, entry, attempted, compact = false, onUpdateEntry,
   const isValid = isEntryValid(schema, entry);
 
   useEffect(() => {
-    firstFieldRef.current?.focus();
+    // Not scrolled to: the form is still shut; it comes into view once it has slid open.
+    firstFieldRef.current?.focus({ preventScroll: true });
   }, []);
 
   const suggestField = schema.fields.find((fl) => fl.suggestFrom);
@@ -322,6 +324,9 @@ const useEntryClose = (schema, entry, onClose, onCancelEntry) => {
   };
 };
 
+/** Once a form has slid open, the page scrolls as little as it takes to show the whole card. */
+const reveal = (el) => el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+
 const EntryActions = ({ entry, editing, size, label, onToggleVisible, onEdit, onDeleteEntry }) => (
   <div className={`ee-acts${size === 'sm' ? ' sm' : ''}`}>
     <button
@@ -353,9 +358,11 @@ const EntryRow = ({ schema, entry, editing, levelPill, onEdit, onClose, onCancel
   const parts = levelPill ? [entry.note || LEVEL_NOTES[entry.level]].filter(Boolean) : subParts(sm);
   const toggle = () => (editing ? requestDone() : onEdit());
   const { onGripKeyDown, ...drag } = dragHandlers || {};
+  const cardRef = useRef(null);
 
   return (
     <li
+      ref={cardRef}
       className={`ee-card${isShown(entry) ? '' : ' hidden-item'}${editing ? ' editing' : ''}${dragClassName ? ` ${dragClassName}` : ''}`}
       data-id={entry.id}
       draggable={!editing}
@@ -379,19 +386,24 @@ const EntryRow = ({ schema, entry, editing, levelPill, onEdit, onClose, onCancel
               <SubLine parts={parts} />
             </span>
           )}
-          {!editing && suggested.length > 0 && (
-            <span className="ee-suggest">
-              <I name="sparkle" strokeWidth={2} />
-              {suggested.length} {suggested.length === 1 ? 'skill' : 'skills'} found in the description
+          {suggested.length > 0 && (
+            // Slides away while the form is open (it lists them), back when it shuts.
+            <span className={`ee-suggest-slide${editing ? '' : ' is-open'}`}>
+              <span className="ee-suggest-clip">
+                <span className="ee-suggest">
+                  <I name="sparkle" strokeWidth={2} />
+                  {suggested.length} {suggested.length === 1 ? 'skill' : 'skills'} found in the description
+                </span>
+              </span>
             </span>
           )}
         </button>
         {levelPill && entry.level && <span className="ee-pill">{entry.level}</span>}
         <EntryActions entry={entry} editing={editing} onToggleVisible={onToggleVisible} onEdit={toggle} onDeleteEntry={onDeleteEntry} />
       </div>
-      {editing && (
+      <Collapse open={editing} onOpened={() => reveal(cardRef.current)}>
         <EntryEditor schema={schema} entry={entry} attempted={attempted} onUpdateEntry={onUpdateEntry} onDone={requestDone} onCancel={cancel} />
-      )}
+      </Collapse>
     </li>
   );
 };
@@ -402,8 +414,10 @@ const SkillCard = ({ schema, entry, editing, onEdit, onClose, onCancelEntry, onU
   const { attempted, requestDone, cancel } = useEntryClose(schema, entry, onClose, onCancelEntry);
   const toggle = () => (editing ? requestDone() : onEdit());
   const { onGripKeyDown, ...drag } = dragHandlers || {};
+  const cardRef = useRef(null);
   return (
     <li
+      ref={cardRef}
       className={`sk-card${isShown(entry) ? '' : ' hidden-item'}${editing ? ' editing' : ''}${dragClassName ? ` ${dragClassName}` : ''}`}
       data-id={entry.id}
       draggable={!editing}
@@ -418,9 +432,9 @@ const SkillCard = ({ schema, entry, editing, onEdit, onClose, onCancelEntry, onU
         </button>
         <EntryActions entry={entry} editing={editing} size="sm" label={sm.title} onToggleVisible={onToggleVisible} onEdit={toggle} onDeleteEntry={onDeleteEntry} />
       </div>
-      {editing && (
+      <Collapse open={editing} onOpened={() => reveal(cardRef.current)}>
         <EntryEditor compact schema={schema} entry={entry} attempted={attempted} onUpdateEntry={onUpdateEntry} onDone={requestDone} onCancel={cancel} />
-      )}
+      </Collapse>
     </li>
   );
 };
@@ -461,17 +475,35 @@ const InterestChip = ({ schema, entry, editing, onEdit, onToggleVisible, onDelet
   );
 };
 
-/** A form in its own gold-edged box: a new entry ("New entry"), or the interest being edited ("Edit “Hiking”"). */
-const EntryBox = ({ heading, icon, schema, entry, onClose, onCancelEntry, onUpdateEntry }) => {
-  const { attempted, requestDone, cancel } = useEntryClose(schema, entry, onClose, onCancelEntry);
+/**
+ * A form in its own gold-edged box: a new entry ("New entry"), or the interest being edited
+ * ("Edit “Hiking”"). It slides open when it turns up. Cancel slides it shut first, then puts the
+ * entry back; so does Done with `exitOnDone`. Otherwise Done hands over at once: a new entry
+ * becomes a row with its form still open, which then slides shut. `onExit`: it starts leaving.
+ */
+const EntryBox = ({ heading, icon, schema, entry, exitOnDone = false, onDone, onExit, onCancelEntry, onUpdateEntry }) => {
+  // What to do once the box has slid shut: { done } or { snapshot } (Cancel).
+  const [leaving, setLeaving] = useState(null);
+  const leave = (action) => {
+    onExit?.();
+    setLeaving(action);
+  };
+  const { attempted, requestDone, cancel } = useEntryClose(
+    schema,
+    entry,
+    () => (exitOnDone ? leave({ done: true }) : onDone()),
+    (_id, snapshot) => leave({ snapshot })
+  );
   return (
-    <div className="ee-box">
-      <div className="eb-head">
-        <I name={icon} strokeWidth={2.2} />
-        {heading}
+    <Collapse appear open={!leaving} onClosed={() => (leaving?.done ? onDone() : onCancelEntry(entry.id, leaving?.snapshot))}>
+      <div className="ee-box">
+        <div className="eb-head">
+          <I name={icon} strokeWidth={2.2} />
+          {heading}
+        </div>
+        <EntryEditor schema={schema} entry={entry} attempted={attempted} onUpdateEntry={onUpdateEntry} onDone={requestDone} onCancel={cancel} />
       </div>
-      <EntryEditor schema={schema} entry={entry} attempted={attempted} onUpdateEntry={onUpdateEntry} onDone={requestDone} onCancel={cancel} />
-    </div>
+    </Collapse>
   );
 };
 
@@ -486,6 +518,7 @@ const ListSection = ({
   editingId,
   freshEntryId,
   setEditingId,
+  onFreshDone,
   onToggleOpen,
   onStartRename,
   onRenameCommit,
@@ -502,6 +535,8 @@ const ListSection = ({
 }) => {
   const [dragId, setDragId] = useState(null);
   const [dropInfo, setDropInfo] = useState(null);
+  // The new entry whose box is sliding shut: "Add …" slides back in meanwhile.
+  const [leavingFreshId, setLeavingFreshId] = useState(null);
 
   const layout = sec.kind === 'skill' ? 'grid' : sec.schema === 'interests' ? 'chips' : 'rows';
   const [one, many] = NOUNS[sec.kind] || NOUNS[sec.schema] || ['entry', 'entries'];
@@ -645,29 +680,34 @@ const ListSection = ({
           icon="pencilAlt"
           schema={schema}
           entry={editingInterest}
-          onClose={() => setEditingId(null)}
+          exitOnDone
+          onDone={() => setEditingId(null)}
           onCancelEntry={onCancelEntry}
           onUpdateEntry={onUpdateEntry}
         />
       )}
 
-      {fresh ? (
+      {fresh && (
         <EntryBox
           key={fresh.id}
           heading={`New ${one}`}
           icon="plus"
           schema={schema}
           entry={fresh}
-          onClose={() => setEditingId(null)}
+          // An interest turns into a chip, so its box slides shut first; the rest become a row.
+          exitOnDone={layout === 'chips'}
+          onDone={layout === 'chips' ? () => setEditingId(null) : () => onFreshDone(fresh.id)}
+          onExit={() => setLeavingFreshId(fresh.id)}
           onCancelEntry={onCancelEntry}
           onUpdateEntry={onUpdateEntry}
         />
-      ) : (
+      )}
+      <Collapse open={!fresh || leavingFreshId === fresh.id}>
         <button type="button" className="add-entry" onClick={onAddEntry}>
           <I name="plus" strokeWidth={2.4} />
           Add {one}
         </button>
-      )}
+      </Collapse>
     </SectionShell>
   );
 };

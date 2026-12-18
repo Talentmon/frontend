@@ -165,9 +165,7 @@ const CandidateProfile = () => {
               Edit profile
             </button>
             <span className="spacer" />
-            <span className="hint">
-              {preview ? 'Showing the anonymous view companies get before unlocking' : "You're viewing your full profile"}
-            </span>
+            {preview && <span className="hint">Showing the anonymous view companies get before unlocking</span>}
           </div>
 
           {/* Until the CV has what Search needs, companies can't find it: say what's missing. */}

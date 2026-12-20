@@ -1,6 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { useSortableItem } from 'components/ui/Sortable';
 import { SecIcon, I } from './icons';
 import Collapse from './Collapse';
+
+/**
+ * True while a section is being dragged: every card shows only its header, so the list is short
+ * and the place is easy to pick; afterwards they open again as they were (user, 2026-12-20).
+ */
+export const SectionsFoldedContext = createContext(false);
 
 // The six-dot handle of the 2026-12-17 CandEditProfile design (sections and entries).
 export const Grip = () => (
@@ -148,8 +155,18 @@ const SectionMenu = ({ menu, onRename }) => {
  * One section card of the CV editor (2026-12-17 CandEditProfile design): the header opens and
  * closes it (the whole header, the arrow lights up), the body slides open and shut. A hidden
  * section is greyed with a dashed edge and a Show button; companies don't get it (on Save).
+ * A `movable` one is dragged by its six dots (the SortableList in index.jsx), and the arrow keys
+ * on them move it a place up or down (the menu's Move up / Move down). `overlay`: the lifted copy
+ * that follows the pointer, its header only.
  */
-const SectionShell = ({
+const SectionShell = (props) => (props.movable && !props.overlay ? <MovableSection {...props} /> : <SectionCard {...props} />);
+
+const MovableSection = (props) => {
+  const sort = useSortableItem(props.sectionKey);
+  return <SectionCard {...props} sort={sort} />;
+};
+
+const SectionCard = ({
   sectionKey,
   icon,
   title,
@@ -159,17 +176,20 @@ const SectionShell = ({
   hidden = false,
   menu,
   open,
-  renaming,
+  renaming: renamingProp,
   onToggleOpen,
   onStartRename,
   onRename,
-  dragProps,
-  dragClassName,
+  overlay = false,
+  sort,
   children,
   className = '',
 }) => {
   const inputRef = useRef(null);
   const [draft, setDraft] = useState(title);
+  const folded = useContext(SectionsFoldedContext);
+  const renaming = renamingProp && !overlay;
+  const shown = open && !folded && !overlay;
 
   useEffect(() => {
     if (renaming) {
@@ -181,12 +201,29 @@ const SectionShell = ({
 
   const commit = () => onRename(draft.trim());
   const cancel = () => onRename(null);
+  const onGripKeyDown = (e) => {
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+    e.preventDefault();
+    (e.key === 'ArrowUp' ? menu?.onMoveUp : menu?.onMoveDown)?.();
+  };
+
+  const classes = [
+    'sec',
+    shown && 'open',
+    hidden && 'is-hidden',
+    folded && 'is-folded',
+    sort?.isPlaceholder && 'is-placeholder',
+    overlay && 'is-lifted',
+    className,
+  ];
 
   return (
     <section
-      className={`sec${open ? ' open' : ''}${hidden ? ' is-hidden' : ''}${dragClassName ? ` ${dragClassName}` : ''} ${className}`.trim()}
+      ref={sort?.ref}
+      style={sort?.style}
+      className={classes.filter(Boolean).join(' ')}
       data-sid={sectionKey}
-      {...(movable ? dragProps?.sectionDrag : {})}
+      aria-hidden={overlay || undefined}
     >
       <div className="sec-head">
         {movable ? (
@@ -195,9 +232,8 @@ const SectionShell = ({
             className="sec-grip"
             aria-label="Move section — up/down arrows"
             title="Drag to reorder"
-            onMouseDown={dragProps?.onGripMouseDown}
-            onMouseUp={dragProps?.onGripMouseUp}
-            onKeyDown={dragProps?.onGripKeyDown}
+            {...sort?.handle}
+            onKeyDown={onGripKeyDown}
           >
             <Grip />
           </button>
@@ -237,7 +273,7 @@ const SectionShell = ({
           </div>
         ) : (
           <>
-            <button type="button" className="sec-toggle" aria-expanded={open} onClick={onToggleOpen}>
+            <button type="button" className="sec-toggle" aria-expanded={shown} onClick={onToggleOpen}>
               <span className="sec-ic">
                 <SecIcon kind={icon} strokeWidth={1.9} />
               </span>
@@ -261,10 +297,13 @@ const SectionShell = ({
           </>
         )}
       </div>
-      {/* Built the first time the card opens and kept, so it can slide shut (Collapse). */}
-      <Collapse open={open} keepMounted className="sec-collapse">
-        <div className="sec-body">{children}</div>
-      </Collapse>
+      {/* Built the first time the card opens and kept, so it can slide shut (Collapse). Folded for
+          a drag, it's only out of sight (styles.scss), so it opens again just as it was. */}
+      {!overlay && (
+        <Collapse open={open} keepMounted className="sec-collapse">
+          <div className="sec-body">{children}</div>
+        </Collapse>
+      )}
     </section>
   );
 };

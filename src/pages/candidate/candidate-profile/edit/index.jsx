@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import AppLayout from 'components/ui/AppLayout';
 import { scrollPageToTop } from 'components/ui/appScroll';
+import { SortableList } from 'components/ui/Sortable';
 import { I } from './icons';
 import { createEmptyState, createId, schemaOf } from './data';
 import { loadProfile, saveProfile } from '../profileStore';
@@ -28,6 +29,7 @@ import BasicsSection from './BasicsSection';
 import TextSection from './TextSection';
 import PrefsSection from './PrefsSection';
 import ListSection from './ListSection';
+import { SectionsFoldedContext } from './SectionShell';
 import AddContentModal from './AddContentModal';
 import ToastHost from './ToastHost';
 import CvPreview from './CvPreview';
@@ -90,9 +92,8 @@ const CandidateProfileEdit = () => {
   const [mobilePane, setMobilePane] = useState('edit');
   const [dirty, setDirty] = useState(false);
   const [toasts, setToasts] = useState([]);
-  const [secDragId, setSecDragId] = useState(null);
-  const [secArmedId, setSecArmedId] = useState(null);
-  const [secDropInfo, setSecDropInfo] = useState(null);
+  // A section is being dragged: they all show only their headers (SectionsFoldedContext).
+  const [sectionsFolded, setSectionsFolded] = useState(false);
 
   const toastTimers = useRef({});
   const isFirstRender = useRef(true);
@@ -213,54 +214,6 @@ const CandidateProfileEdit = () => {
       movable.splice(j, 0, movable.splice(i, 1)[0]);
       draft.sections = pinTopSections([...fixed, ...movable]);
     });
-  };
-
-  const sectionDragPropsFor = (sectionId) => ({
-    sectionDrag: {
-      draggable: secArmedId === sectionId,
-      onDragStart: (e) => {
-        setSecDragId(sectionId);
-        e.dataTransfer.effectAllowed = 'move';
-        try {
-          e.dataTransfer.setData('text/plain', sectionId);
-        } catch {
-          // some browsers restrict setData outside a user gesture context — safe to ignore
-        }
-      },
-      onDragEnd: () => {
-        setSecArmedId(null);
-        setSecDragId(null);
-        setSecDropInfo(null);
-      },
-      onDragOver: (e) => {
-        if (!secDragId || secDragId === sectionId) return;
-        e.preventDefault();
-        const r = e.currentTarget.getBoundingClientRect();
-        setSecDropInfo({ id: sectionId, after: e.clientY - r.top > r.height / 2 });
-      },
-      onDrop: (e) => {
-        if (!secDragId) return;
-        e.preventDefault();
-        const r = e.currentTarget.getBoundingClientRect();
-        reorderSections(secDragId, sectionId, e.clientY - r.top > r.height / 2);
-        setSecArmedId(null);
-        setSecDragId(null);
-        setSecDropInfo(null);
-      },
-    },
-    onGripMouseDown: () => setSecArmedId(sectionId),
-    onGripMouseUp: () => setSecArmedId((id) => (id === sectionId ? null : id)),
-    onGripKeyDown: (e) => {
-      if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-        e.preventDefault();
-        moveSection(sectionId, e.key === 'ArrowDown' ? 1 : -1);
-      }
-    },
-  });
-  const sectionDragClassFor = (sectionId) => {
-    if (secDragId === sectionId) return 'sec-dragging';
-    if (secDropInfo?.id === sectionId) return secDropInfo.after ? 'sec-drop-after' : 'sec-drop-before';
-    return '';
   };
 
   const addSection = (item) => {
@@ -585,7 +538,8 @@ const CandidateProfileEdit = () => {
     };
   };
 
-  const renderSection = (sec) => {
+  // `overlay`: the lifted copy of a section that follows the pointer while it's dragged.
+  const renderSection = (sec, overlay = false) => {
     const common = {
       open: !!openIds[sec.id],
       renaming: renamingId === sec.id,
@@ -593,8 +547,7 @@ const CandidateProfileEdit = () => {
       onToggleOpen: () => toggleSectionOpen(sec.id),
       onStartRename: () => startRenameSection(sec.id),
       onRenameCommit: (v) => commitRenameSection(sec.id, v),
-      sectionDragProps: sectionDragPropsFor(sec.id),
-      sectionDragClassName: sectionDragClassFor(sec.id),
+      overlay,
     };
     if (sec.kind === 'text') {
       return <TextSection key={sec.id} sec={sec} {...common} onChangeText={(html) => setSectionText(sec.id, html)} />;
@@ -693,27 +646,44 @@ const CandidateProfileEdit = () => {
                       <p className="sub">Drag to reorder, hide with the eye icon — changes appear instantly on the right.</p>
                     </div>
                   </div>
-                  <div className="sections">
-                    <BasicsSection
-                      basics={state.basics}
-                      open={!!openIds.basics}
-                      onToggleOpen={() => toggleSectionOpen('basics')}
-                      onChangeField={setBasicsField}
-                      onPhotoUpload={setBasicsPhoto}
-                      onPhotoRemove={removeBasicsPhoto}
-                      photoBusy={photoBusy}
-                      onChangeLink={changeLink}
-                      onAddLink={addLink}
-                      onRemoveLink={removeLink}
-                      photoHidden={!!state.basics.photoHidden}
-                      onTogglePhotoHidden={() => updateState((draft) => { draft.basics.photoHidden = !draft.basics.photoHidden; })}
-                    />
-                    {state.sections.map(renderSection)}
-                    <button type="button" className="add-content" onClick={() => setModalOpen(true)}>
-                      <I name="plus" strokeWidth={2.6} />
-                      Add section
-                    </button>
-                  </div>
+                  {/* Sections are dragged by their six dots; while one is, they all fold to their
+                      headers and afterwards open again as they were (user, 2026-12-20). */}
+                  <SectionsFoldedContext.Provider value={sectionsFolded}>
+                    <SortableList
+                      ids={movableIds}
+                      onMove={reorderSections}
+                      renderOverlay={(id) => {
+                        const sec = state.sections.find((s) => s.id === id);
+                        return sec ? renderSection(sec, true) : null;
+                      }}
+                      keepInPlace
+                      onDragStart={() => setSectionsFolded(true)}
+                      onDropped={() => setSectionsFolded(false)}
+                      labelOf={(id) => state.sections.find((s) => s.id === id)?.title}
+                    >
+                      <div className="sections">
+                        <BasicsSection
+                          basics={state.basics}
+                          open={!!openIds.basics}
+                          onToggleOpen={() => toggleSectionOpen('basics')}
+                          onChangeField={setBasicsField}
+                          onPhotoUpload={setBasicsPhoto}
+                          onPhotoRemove={removeBasicsPhoto}
+                          photoBusy={photoBusy}
+                          onChangeLink={changeLink}
+                          onAddLink={addLink}
+                          onRemoveLink={removeLink}
+                          photoHidden={!!state.basics.photoHidden}
+                          onTogglePhotoHidden={() => updateState((draft) => { draft.basics.photoHidden = !draft.basics.photoHidden; })}
+                        />
+                        {state.sections.map((sec) => renderSection(sec))}
+                        <button type="button" className="add-content" onClick={() => setModalOpen(true)}>
+                          <I name="plus" strokeWidth={2.6} />
+                          Add section
+                        </button>
+                      </div>
+                    </SortableList>
+                  </SectionsFoldedContext.Provider>
                 </div>
 
                 <div className="preview-col">

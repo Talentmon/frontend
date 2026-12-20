@@ -1,5 +1,6 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Icon from 'components/AppIcon';
+import { SortableList, useSortableItem } from 'components/ui/Sortable';
 import { catalogSkillName, skillSuggestions } from 'utils/skillMatch';
 import { LEVEL_NOTES } from 'utils/languages';
 import SectionShell, { Grip } from './SectionShell';
@@ -349,27 +350,49 @@ const EntryActions = ({ entry, editing, size, label, onToggleVisible, onEdit, on
   </div>
 );
 
+/**
+ * An entry in a SortableList (rows, skill cards, interest chips): `Item` with `sort`, what it
+ * needs to be dragged. Dragging stops while a form of this section is open.
+ */
+const SortableEntry = ({ Item, disabled, ...props }) => {
+  const sort = useSortableItem(props.entry.id, { disabled });
+  return <Item {...props} sort={sort} />;
+};
+
+/** An entry's classes: hidden, being edited, the empty place while held, the lifted copy. */
+const entryClass = (base, entry, editing, sort, overlay) =>
+  [base, !isShown(entry) && 'hidden-item', editing && 'editing', sort?.isPlaceholder && 'is-placeholder', overlay && 'is-lifted']
+    .filter(Boolean)
+    .join(' ');
+
+/** Its element's ref for the card's own use (`own`) and for the drag (`sort.ref`). */
+const useCardRef = (sort) => {
+  const own = useRef(null);
+  const sortRef = sort?.ref;
+  const ref = useCallback(
+    (el) => {
+      own.current = el;
+      sortRef?.(el);
+    },
+    [sortRef],
+  );
+  return [own, ref];
+};
+
 /** An entry as a row: grip, title and its line, (a language's level), eye / edit / delete; the form under it. */
-const EntryRow = ({ schema, entry, editing, levelPill, onEdit, onClose, onCancelEntry, onUpdateEntry, onToggleVisible, onDeleteEntry, dragHandlers, dragClassName }) => {
+const EntryRow = ({ schema, entry, editing, levelPill, onEdit, onClose, onCancelEntry, onUpdateEntry, onToggleVisible, onDeleteEntry, onGripKeyDown, sort, overlay = false }) => {
   const sm = schema.summary(entry);
   const { attempted, requestDone, cancel } = useEntryClose(schema, entry, onClose, onCancelEntry);
   const { suggested } = useSuggestions(schema, entry);
   // A language: its note (the level's, as on the CV) under the name, the level in a pill.
   const parts = levelPill ? [entry.note || LEVEL_NOTES[entry.level]].filter(Boolean) : subParts(sm);
   const toggle = () => (editing ? requestDone() : onEdit());
-  const { onGripKeyDown, ...drag } = dragHandlers || {};
-  const cardRef = useRef(null);
+  const [cardRef, ref] = useCardRef(sort);
 
   return (
-    <li
-      ref={cardRef}
-      className={`ee-card${isShown(entry) ? '' : ' hidden-item'}${editing ? ' editing' : ''}${dragClassName ? ` ${dragClassName}` : ''}`}
-      data-id={entry.id}
-      draggable={!editing}
-      {...drag}
-    >
+    <li ref={ref} style={sort?.style} className={entryClass('ee-card', entry, editing, sort, overlay)} data-id={entry.id} aria-hidden={overlay || undefined}>
       <div className="ee-row">
-        <button type="button" className="ee-grip" aria-label="Reorder — up/down arrows" onKeyDown={onGripKeyDown}>
+        <button type="button" className="ee-grip" aria-label="Reorder — up/down arrows" {...sort?.handle} onKeyDown={onGripKeyDown}>
           <Grip />
         </button>
         <button type="button" className="ee-main" onClick={toggle}>
@@ -409,22 +432,15 @@ const EntryRow = ({ schema, entry, editing, levelPill, onEdit, onClose, onCancel
 };
 
 /** A skill as a small card (two columns); its name opens a form inside the card. */
-const SkillCard = ({ schema, entry, editing, onEdit, onClose, onCancelEntry, onUpdateEntry, onToggleVisible, onDeleteEntry, dragHandlers, dragClassName }) => {
+const SkillCard = ({ schema, entry, editing, onEdit, onClose, onCancelEntry, onUpdateEntry, onToggleVisible, onDeleteEntry, onGripKeyDown, sort, overlay = false }) => {
   const sm = schema.summary(entry);
   const { attempted, requestDone, cancel } = useEntryClose(schema, entry, onClose, onCancelEntry);
   const toggle = () => (editing ? requestDone() : onEdit());
-  const { onGripKeyDown, ...drag } = dragHandlers || {};
-  const cardRef = useRef(null);
+  const [cardRef, ref] = useCardRef(sort);
   return (
-    <li
-      ref={cardRef}
-      className={`sk-card${isShown(entry) ? '' : ' hidden-item'}${editing ? ' editing' : ''}${dragClassName ? ` ${dragClassName}` : ''}`}
-      data-id={entry.id}
-      draggable={!editing}
-      {...drag}
-    >
+    <li ref={ref} style={sort?.style} className={entryClass('sk-card', entry, editing, sort, overlay)} data-id={entry.id} aria-hidden={overlay || undefined}>
       <div className="sk-row">
-        <button type="button" className="ee-grip" aria-label="Reorder — up/down arrows" onKeyDown={onGripKeyDown}>
+        <button type="button" className="ee-grip" aria-label="Reorder — up/down arrows" {...sort?.handle} onKeyDown={onGripKeyDown}>
           <Grip />
         </button>
         <button type="button" className="sk-name" onClick={toggle} title={sm.title}>
@@ -440,18 +456,12 @@ const SkillCard = ({ schema, entry, editing, onEdit, onClose, onCancelEntry, onU
 };
 
 /** An interest as a chip: its icon in its colour and its name (opens the form under the chips), eye, remove. */
-const InterestChip = ({ schema, entry, editing, onEdit, onToggleVisible, onDeleteEntry, dragHandlers, dragClassName }) => {
+const InterestChip = ({ schema, entry, editing, onEdit, onToggleVisible, onDeleteEntry, onGripKeyDown, sort, overlay = false }) => {
   const sm = schema.summary(entry);
-  const { onGripKeyDown, ...drag } = dragHandlers || {};
   return (
-    <li
-      className={`in-chip${isShown(entry) ? '' : ' hidden-item'}${editing ? ' editing' : ''}${dragClassName ? ` ${dragClassName}` : ''}`}
-      data-id={entry.id}
-      draggable={!editing}
-      {...drag}
-    >
-      {/* The up / down arrows move it, as an entry's grip does. */}
-      <button type="button" className="in-main" onClick={onEdit} onKeyDown={onGripKeyDown} title="Edit">
+    <li ref={sort?.ref} style={sort?.style} className={entryClass('in-chip', entry, editing, sort, overlay)} data-id={entry.id} aria-hidden={overlay || undefined}>
+      {/* Dragged by its name (a click without moving opens it); the up / down arrows move it, as an entry's grip does. */}
+      <button type="button" className="in-main" {...sort?.handle} onClick={onEdit} onKeyDown={onGripKeyDown} title="Edit">
         {sm.icon && (
           <span className="in-icon" style={sm.iconColor ? { color: sm.iconColor } : undefined}>
             <Icon name={sm.icon} size={15} />
@@ -508,6 +518,9 @@ const EntryBox = ({ heading, icon, schema, entry, exitOnDone = false, onDone, on
 };
 
 const NOUNS = { skill: ['skill', 'skills'], lang: ['language', 'languages'], interests: ['interest', 'interests'] };
+// Entries as rows, as skill cards in two columns, or as interest chips.
+const ITEMS = { rows: EntryRow, grid: SkillCard, chips: InterestChip };
+const LIST_CLASS = { rows: '', grid: ' is-grid', chips: ' is-chips' };
 
 const ListSection = ({
   sec,
@@ -530,11 +543,8 @@ const ListSection = ({
   onDeleteEntry,
   onReorderEntries,
   onMoveEntry,
-  sectionDragProps,
-  sectionDragClassName,
+  overlay = false,
 }) => {
-  const [dragId, setDragId] = useState(null);
-  const [dropInfo, setDropInfo] = useState(null);
   // The new entry whose box is sliding shut: "Add …" slides back in meanwhile.
   const [leavingFreshId, setLeavingFreshId] = useState(null);
 
@@ -553,70 +563,36 @@ const ListSection = ({
       : 'This removes the section. You can add it again later.',
   };
 
-  // Rows drop above or below; skill cards and interest chips beside each other.
-  const sideways = layout !== 'rows';
-  const dragHandlersFor = (entry) => {
-    const isAfter = (e) => {
-      const r = e.currentTarget.getBoundingClientRect();
-      return sideways ? e.clientX - r.left > r.width / 2 : e.clientY - r.top > r.height / 2;
-    };
-    return {
-      onDragStart: (e) => {
-        if (editingId) {
-          e.preventDefault();
-          return;
-        }
-        setDragId(entry.id);
-        e.dataTransfer.effectAllowed = 'move';
-        try {
-          e.dataTransfer.setData('text/plain', entry.id);
-        } catch {
-          // some browsers restrict setData outside user gesture context — safe to ignore
-        }
-      },
-      onDragEnd: () => {
-        setDragId(null);
-        setDropInfo(null);
-      },
-      onDragOver: (e) => {
-        if (!dragId || dragId === entry.id) return;
-        e.preventDefault();
-        setDropInfo({ id: entry.id, after: isAfter(e) });
-      },
-      onDrop: (e) => {
-        if (!dragId) return;
-        e.preventDefault();
-        onReorderEntries(dragId, entry.id, isAfter(e));
-        setDragId(null);
-        setDropInfo(null);
-      },
-      onGripKeyDown: (e) => {
-        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-          e.preventDefault();
-          onMoveEntry(entry.id, e.key === 'ArrowDown' ? 1 : -1);
-        }
-      },
-    };
-  };
-  const dragClassFor = (entry) => {
-    if (dragId === entry.id) return 'dragging';
-    if (dropInfo?.id !== entry.id) return '';
-    return `drop-${dropInfo.after ? 'after' : 'before'}`;
-  };
-
+  const Item = ITEMS[layout];
+  // While a form of this section is open (a new entry's too), its entries stay where they are.
+  const formOpen = sec.entries.some((e) => e.id === editingId);
   const itemProps = (entry) => ({
     schema,
     entry,
     editing: editingId === entry.id,
-    onEdit: () => setEditingId(editingId === entry.id ? null : entry.id),
+    // A chip only opens its form; Done and Cancel close it.
+    onEdit: layout === 'chips' ? () => setEditingId(entry.id) : () => setEditingId(editingId === entry.id ? null : entry.id),
     onClose: () => setEditingId(null),
     onCancelEntry,
     onUpdateEntry,
     onToggleVisible,
     onDeleteEntry,
-    dragHandlers: dragHandlersFor(entry),
-    dragClassName: dragClassFor(entry),
+    ...(sec.kind === 'lang' && { levelPill: true }),
+    onGripKeyDown: (e) => {
+      if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+      e.preventDefault();
+      onMoveEntry(entry.id, e.key === 'ArrowDown' ? 1 : -1);
+    },
   });
+  const entryNamed = (id) => {
+    const entry = listed.find((e) => e.id === id);
+    return entry && (schema.summary(entry).title || schema.noun || '').replace(/<[^>]+>/g, '');
+  };
+  // The lifted copy that follows the pointer.
+  const liftedEntry = (id) => {
+    const entry = listed.find((e) => e.id === id);
+    return entry ? <Item {...itemProps(entry)} editing={false} overlay /> : null;
+  };
   const editingInterest = layout === 'chips' ? listed.find((e) => e.id === editingId) : null;
 
   return (
@@ -634,8 +610,7 @@ const ListSection = ({
       onToggleOpen={onToggleOpen}
       onStartRename={onStartRename}
       onRename={onRenameCommit}
-      dragProps={sectionDragProps}
-      dragClassName={sectionDragClassName}
+      overlay={overlay}
     >
       {sec.type === 'custom' && (
         <div className="display-as">
@@ -651,27 +626,22 @@ const ListSection = ({
         </div>
       )}
 
-      {listed.length > 0 && layout === 'rows' && (
-        <ul className="entries">
-          {listed.map((entry) => (
-            <EntryRow key={entry.id} {...itemProps(entry)} levelPill={sec.kind === 'lang'} />
-          ))}
-        </ul>
-      )}
-      {listed.length > 0 && layout === 'grid' && (
-        <ul className="entries is-grid">
-          {listed.map((entry) => (
-            <SkillCard key={entry.id} {...itemProps(entry)} />
-          ))}
-        </ul>
-      )}
-      {listed.length > 0 && layout === 'chips' && (
-        <ul className="entries is-chips">
-          {listed.map((entry) => (
-            // The chip only opens its form; Done and Cancel close it.
-            <InterestChip key={entry.id} {...itemProps(entry)} onEdit={() => setEditingId(entry.id)} />
-          ))}
-        </ul>
+      {listed.length > 0 && (
+        <SortableList
+          ids={listed.map((e) => e.id)}
+          layout={layout === 'rows' ? 'list' : 'grid'}
+          onMove={onReorderEntries}
+          renderOverlay={liftedEntry}
+          overlayAs="ul"
+          overlayClassName="sort-lift"
+          labelOf={entryNamed}
+        >
+          <ul className={`entries${LIST_CLASS[layout]}`}>
+            {listed.map((entry) => (
+              <SortableEntry key={entry.id} Item={Item} disabled={formOpen} {...itemProps(entry)} />
+            ))}
+          </ul>
+        </SortableList>
       )}
       {editingInterest && (
         <EntryBox

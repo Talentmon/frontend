@@ -353,19 +353,6 @@
         0 12px 28px -18px rgba(11, 26, 44, 0.3),
         0 1px 2px rgba(11, 26, 44, 0.04);
     }
-    &.sec-dragging {
-      opacity: 0.5;
-    }
-    &.sec-drop-before {
-      box-shadow:
-        0 -4px 0 -1px var(--cpe-gold),
-        0 1px 2px rgba(11, 26, 44, 0.04);
-    }
-    &.sec-drop-after {
-      box-shadow:
-        0 4px 0 -1px var(--cpe-gold),
-        0 1px 2px rgba(11, 26, 44, 0.04);
-    }
     // Hidden from the CV: greyed, a dashed edge, "Hidden from CV" and a Show button.
     &.is-hidden {
       background: #f7f8fa;
@@ -1469,30 +1456,6 @@
       }
     }
   }
-  .ee-card,
-  .sk-card,
-  .in-chip {
-    &.dragging {
-      opacity: 0.45;
-    }
-  }
-  .ee-card {
-    &.drop-before {
-      box-shadow: 0 -3px 0 -1px var(--cpe-gold);
-    }
-    &.drop-after {
-      box-shadow: 0 3px 0 -1px var(--cpe-gold);
-    }
-  }
-  .sk-card,
-  .in-chip {
-    &.drop-before {
-      box-shadow: -3px 0 0 0 var(--cpe-gold);
-    }
-    &.drop-after {
-      box-shadow: 3px 0 0 0 var(--cpe-gold);
-    }
-  }
   .ee-row {
     display: flex;
     align-items: center;
@@ -1727,6 +1690,60 @@
   }
   .in-icon {
     display: flex;
+  }
+
+  /* Drag to reorder (SortableList, user 2026-12-20): the card you hold lifts and follows the
+     pointer, the others slide apart, and the place it will land stays open as a faint dashed
+     slot. While a section is dragged they all fold to their headers, at once (nothing slides
+     under the pointer), and open again as they were once it has settled. */
+  .sec.is-folded {
+    > .sec-collapse {
+      display: none;
+    }
+    .sec-chev svg {
+      transition: none;
+    }
+  }
+  .sec,
+  .ee-card,
+  .sk-card,
+  .in-chip {
+    &.is-placeholder {
+      border-style: dashed;
+      border-color: #e3c88f;
+      background: #fdf8ee;
+      box-shadow: none;
+      > * {
+        visibility: hidden;
+      }
+    }
+    &.is-lifted {
+      border-color: #d3d9e1;
+      box-shadow:
+        0 22px 40px -16px rgba(11, 26, 44, 0.32),
+        0 4px 10px -2px rgba(11, 26, 44, 0.1);
+      &,
+      * {
+        cursor: grabbing !important;
+      }
+      .grip-dots {
+        opacity: 1;
+      }
+    }
+  }
+  // Around a lifted entry (the drag overlay is a list, as its own list is).
+  .sort-lift {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  // What you grab: a long press on a phone picks it up, without the copy / select menu.
+  .sec-grip,
+  .ee-grip,
+  .in-main {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
   }
   // A new entry, or the interest being edited: the form in its own gold-edged box.
   .ee-box {

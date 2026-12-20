@@ -8,7 +8,7 @@ const SUMMARY_MIN_LENGTH = 200;
  * The summary: always right under the work preferences (it doesn't move), with the section
  * menu's Hide and Delete. Under the text: whether it's long enough, and its length.
  */
-const TextSection = ({ sec, open, renaming, menu, onToggleOpen, onStartRename, onRenameCommit, onChangeText }) => {
+const TextSection = ({ sec, open, renaming, menu, onToggleOpen, onStartRename, onRenameCommit, onChangeText, overlay = false }) => {
   const plain = (sec.text || '').replace(/<[^>]*>/g, '').trim();
   const isSummary = sec.type === 'summary';
   const tooShort = isSummary && plain.length < SUMMARY_MIN_LENGTH;
@@ -36,6 +36,7 @@ const TextSection = ({ sec, open, renaming, menu, onToggleOpen, onStartRename, o
       onToggleOpen={onToggleOpen}
       onStartRename={onStartRename}
       onRename={onRenameCommit}
+      overlay={overlay}
     >
       <RichTextEditor html={sec.text || ''} placeholder="A few sentences…" onChange={onChangeText} />
       {isSummary && (

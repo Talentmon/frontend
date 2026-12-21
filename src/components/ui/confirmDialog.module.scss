@@ -104,17 +104,9 @@ $ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   display: flex;
   gap: 10px;
   margin-top: 22px;
-
-  // Three answers: one under another on a phone.
-  &.three {
-    @media (max-width: 560px) {
-      flex-direction: column;
-    }
-  }
 }
 
 .confirm,
-.alt,
 .cancel {
   flex: 1;
   border-radius: 9px;
@@ -139,17 +131,6 @@ $ease: cubic-bezier(0.2, 0.7, 0.2, 1);
     &:hover {
       background: #b53f3f;
     }
-  }
-}
-
-// The third answer (altLabel), e.g. Discard: red words, a red edge on hover.
-.alt {
-  border: 1.5px solid $line;
-  color: $red;
-
-  &:hover {
-    border-color: $red;
-    background: $red-bg;
   }
 }
 

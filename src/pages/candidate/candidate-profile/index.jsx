@@ -70,7 +70,8 @@ const CandidateProfile = () => {
   const { user } = useCurrentUser();
   const { candidate } = useMyCandidateProfile();
   const [profile, setProfile] = useState(() => loadProfile(user?.id) || createEmptyState());
-  const [preview, setPreview] = useState(false);
+  // Anonymous CV (what a company sees before it unlocks you) or Unlocked CV (everything, after).
+  const [anonymous, setAnonymous] = useState(false);
   const [status, setStatus] = useState(profile.basics.status || 'open');
   const [currentEmployer, setCurrentEmployer] = useState(profile.basics.currentEmployer || '');
   // "Your reach": every period's numbers come at once, so switching period asks nothing more.
@@ -157,18 +158,26 @@ const CandidateProfile = () => {
             <p>This is your CV. Keep it sharp — it&apos;s the only thing companies see.</p>
           </div>
 
-          {/* TOOLBAR */}
+          {/* TOOLBAR: the toggle on the left, Edit profile on the right where the CV ends (user, 2026-12-22). */}
           <div className="toolbar">
-            <button type="button" className="btn btn-ghost" onClick={() => setPreview((v) => !v)}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" /><circle cx="12" cy="12" r="3" /></svg>
-              <span className="lbl">{preview ? 'Back to my view' : 'Preview as a company sees it'}</span>
-            </button>
+            {/* The CV editor's Anonymous / Unlocked CV toggle (user, 2026-12-22), in the order a
+                company sees them: the anonymous CV first, the whole CV once it unlocks you. The
+                page opens on Unlocked CV. */}
+            <div className="cv-toggle" role="radiogroup" aria-label="CV view">
+              <button type="button" role="radio" className={anonymous ? 'on' : ''} aria-checked={anonymous} onClick={() => setAnonymous(true)}>
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" /></svg>
+                Anonymous CV
+              </button>
+              <button type="button" role="radio" className={anonymous ? '' : 'on'} aria-checked={!anonymous} onClick={() => setAnonymous(false)}>
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" /><circle cx="12" cy="12" r="3" /></svg>
+                Unlocked CV
+              </button>
+            </div>
+            <span className="spacer" />
             <button type="button" className="btn btn-ghost" onClick={() => navigate('/candidate-profile/edit')}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>
               Edit profile
             </button>
-            <span className="spacer" />
-            {preview && <span className="hint">Showing the anonymous view companies get before unlocking</span>}
           </div>
 
           {/* Until the CV has what Search needs, companies can't find it: say what's missing. */}
@@ -178,13 +187,15 @@ const CandidateProfile = () => {
           <div className="dash">
             {/* ===== CV DOCUMENT ===== */}
             <CvSheet card fit={788} id="cv">
-              {preview && (
+              {/* What the anonymous CV hides: CvHeader's name, photo and contacts, and CvSections'
+                  employers, websites and links. */}
+              {anonymous && (
                 <CvBanner>
-                  This is the anonymous view. Your <strong>name, photo, contact and current employer</strong> stay hidden until a company spends a credit to unlock you.
+                  This is your anonymous CV. Your <strong>name, photo, contact, employers and links</strong> stay hidden until a company spends a credit to unlock you.
                 </CvBanner>
               )}
               <CvHeader
-                anonymous={preview}
+                anonymous={anonymous}
                 photo={basics.photo}
                 initials={userInitials}
                 name={basics.name}
@@ -199,7 +210,7 @@ const CandidateProfile = () => {
                 })}
                 lockText={unlockText(1)}
               />
-              <CvSections sections={profile.sections} anonymous={preview} />
+              <CvSections sections={profile.sections} anonymous={anonymous} />
             </CvSheet>
 
             {/* ===== SIDEBAR (per the 2026-12-14 CandCVSidebar design) ===== */}

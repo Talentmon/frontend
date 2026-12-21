@@ -109,12 +109,67 @@
     gap: 10px;
     flex-wrap: wrap;
     margin-bottom: 16px;
+    // As wide as the CV, so Edit profile ends where the CV does: .dash's 326px sidebar and
+    // 22px gap left out. Under 920px the sidebar drops below and the CV takes the whole width.
+    margin-right: calc(326px + 22px);
     .spacer {
       flex: 1;
     }
-    .hint {
-      font-size: 0.82rem;
-      color: var(--cp-slate-2);
+  }
+  /* Anonymous / Unlocked CV: the CV editor's toggle (.pv-toggle, 2026-12-21 CandCVStripVariants
+     design), a navy chip with a gold icon for the one that's on. On the grey page it sits in a
+     white field with Edit profile's border, as tall as Edit profile (44px). */
+  .cv-toggle {
+    flex: none;
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    border: 1.5px solid var(--cp-line);
+    border-radius: 12px;
+    background: var(--cp-white);
+    font-family: Inter, system-ui, sans-serif;
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 35px;
+      padding: 0 14px 0 12px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      background: transparent;
+      font-size: 13.5px;
+      line-height: 16px;
+      font-weight: 700;
+      white-space: nowrap;
+      color: #5b6573;
+      transition:
+        background-color 0.15s ease,
+        color 0.15s ease,
+        box-shadow 0.15s ease;
+      svg {
+        flex: none;
+        display: block;
+        width: 15px;
+        height: 15px;
+        color: var(--cp-slate-2);
+        transition: color 0.15s ease;
+      }
+      &.on {
+        background: var(--cp-ink);
+        color: var(--cp-white);
+        box-shadow: 0 4px 10px -4px rgba(11, 26, 44, 0.5);
+        svg {
+          color: #f0ae2e;
+        }
+      }
+      // Only the one that's off reacts; the navy one is already picked.
+      &:hover:not(.on) {
+        color: var(--cp-ink);
+        svg {
+          color: #5b6573;
+        }
+      }
     }
   }
   .btn {
@@ -768,10 +823,23 @@
     .side {
       position: static;
     }
+    .toolbar {
+      margin-right: 0;
+    }
   }
   @media (max-width: 680px) {
     .greet h1 {
       font-size: 1.4rem;
+    }
+  }
+  // On a phone the toggle takes its own row, its two halves side by side (as in the CV editor);
+  // Edit profile goes under it, still on the right.
+  @media (max-width: 560px) {
+    .cv-toggle {
+      flex: 1 1 100%;
+      button {
+        flex: 1;
+      }
     }
   }
   @media (prefers-reduced-motion: reduce) {

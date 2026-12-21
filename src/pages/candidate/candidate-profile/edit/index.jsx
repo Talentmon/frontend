@@ -879,7 +879,7 @@ const CandidateProfileEdit = () => {
                   <div className="pv-strip">
                     <div className="pv-what">
                       <span className="pv-what-ic">
-                        <I name={previewMode === 'self' ? 'eye' : 'lockAlt'} />
+                        <I name={previewMode === 'self' ? 'lockOpenAlt' : 'lockAlt'} />
                       </span>
                       {/* Anonymous CV hides more than name and contact (photo, employers, links), so
                           it says who you are; each line stays one line, so the CV doesn't move when
@@ -893,7 +893,10 @@ const CandidateProfileEdit = () => {
                         </span>
                       </span>
                     </div>
-                    <div className="pv-toggle" role="radiogroup" aria-label="Preview as">
+                    {/* My CV's sliding toggle (2026-12-22 CandProfileHeaderPick design, 02; user: the
+                        same here, animation included): a white pill slides under the one that's on. */}
+                    <div className={`pv-toggle${previewMode === 'self' ? ' is-unlocked' : ''}`} role="radiogroup" aria-label="Preview as">
+                      <span className="pv-toggle-pill" aria-hidden="true" />
                       <button
                         type="button"
                         role="radio"
@@ -911,7 +914,7 @@ const CandidateProfileEdit = () => {
                         aria-checked={previewMode === 'self'}
                         onClick={() => setPreviewMode('self')}
                       >
-                        <I name="eye" />
+                        <I name="lockOpenAlt" />
                         Unlocked CV
                       </button>
                     </div>

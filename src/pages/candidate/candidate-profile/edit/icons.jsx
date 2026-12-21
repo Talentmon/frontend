@@ -87,6 +87,8 @@ export const ICON_PATHS = {
   checkCircle: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/>',
   // The preview's Anonymous CV (2026-12-21 CandCVStripVariants design).
   lockAlt: '<rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+  // Its Unlocked CV: the same padlock, open (2026-12-22 CandProfileHeaderPick design, 02).
+  lockOpenAlt: '<rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 7.6-1.7"/>',
   // The leave dialog's "Section order" row (2026-12-21 CandUnsavedChanges2 design).
   reorder: '<path d="M7 20V4M3.5 7.5 7 4l3.5 3.5"/><path d="M17 4v16M13.5 16.5 17 20l3.5-3.5"/>',
 };

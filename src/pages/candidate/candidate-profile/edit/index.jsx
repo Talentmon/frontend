@@ -756,7 +756,7 @@ const CandidateProfileEdit = () => {
               </span>
             </span>
           </span>
-          <span className="tb-title">{savedMode ? 'Profile preview' : 'Editing profile'}</span>
+          <span className="tb-title">{savedMode ? 'Your CV · preview' : 'Your CV · editor'}</span>
         </div>
         <div className="ui-header__end">
           <span className={`save-state${dirty ? ' saving' : ''}`}>

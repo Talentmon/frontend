@@ -916,30 +916,7 @@
       color: var(--cpe-ink);
     }
   }
-  /* Slides open and shut (Collapse.jsx): section bodies, entry forms, the "New …" box, "Add …".
-     One curve for all of them, easing in and out (user, 2026-12-17: smooth and even); --slide,
-     the duration, grows with the height so short and tall ones move at the same pace. The rows
-     go 0fr → 1fr; the clip has no padding, so it shuts all the way; the content fades with it. */
-  .slide {
-    display: grid;
-    grid-template-rows: 0fr;
-    transition: grid-template-rows var(--slide, 320ms) var(--cpe-slide-ease);
-    > .slide-clip {
-      min-height: 0;
-      overflow: hidden;
-      opacity: 0;
-      // Shutting, it fades out a little ahead of the slide.
-      transition: opacity calc(var(--slide, 320ms) * 0.7) var(--cpe-slide-ease);
-    }
-    &.is-open {
-      grid-template-rows: 1fr;
-      > .slide-clip {
-        opacity: 1;
-        // Opening, it fades in as it slides.
-        transition: opacity calc(var(--slide, 320ms) * 0.9) var(--cpe-slide-ease) calc(var(--slide, 320ms) * 0.1);
-      }
-    }
-  }
+  // The slide itself (rows 0fr → 1fr, the fade) is Collapse.scss.
   // In a card's body the 12px gap goes with a slide: it rides inside the clip, so nothing jumps
   // when a box or the Add button comes and goes.
   .sec-body > .slide {

@@ -16,6 +16,7 @@ import {
 import { useCurrentUser } from '../../../lib/CurrentUserContext';
 import { useMyCandidateProfile } from '../../../hooks/useMyCandidateProfile';
 import SearchGateNotice from './SearchGateNotice';
+import Collapse from './edit/Collapse';
 import './styles.scss';
 
 // Icons per the 2026-12-15 CandCVSidebar2 design: search / inbox / moon.
@@ -75,6 +76,8 @@ const CandidateProfile = () => {
   // "Your reach": every period's numbers come at once, so switching period asks nothing more.
   const [reach, setReach] = useState(null);
   const [reachPeriod, setReachPeriod] = useState('30d');
+  // Profile strength shows its ring and state; the arrow slides the tip and the steps open.
+  const [strengthOpen, setStrengthOpen] = useState(false);
 
   useEffect(() => {
     getMyReach().then(setReach).catch(() => {});
@@ -286,7 +289,7 @@ const CandidateProfile = () => {
               </section>
 
               {/* STRENGTH (per the 2026-12-15 CandProfileStrength design) */}
-              <section className={`sb-card sb-strength${strengthComplete ? ' complete' : ''}`}>
+              <section className={`sb-card sb-strength${strengthComplete ? ' complete' : ''}${strengthOpen ? ' open' : ''}`}>
                 <div className="sb-str-head">
                   <span className="sb-ring" aria-hidden="true">
                     <svg viewBox="0 0 62 62">
@@ -311,35 +314,50 @@ const CandidateProfile = () => {
                       </span>
                     )}
                   </div>
+                  {/* The arrow opens and closes the steps; its click layer covers the whole header. */}
+                  {strengthItems.length > 0 && (
+                    <button
+                      type="button"
+                      className="sb-str-toggle"
+                      aria-expanded={strengthOpen}
+                      aria-controls="sb-str-body"
+                      aria-label={strengthOpen ? 'Hide steps' : 'Show steps'}
+                      onClick={() => setStrengthOpen((v) => !v)}
+                    >
+                      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
+                    </button>
+                  )}
                 </div>
                 {strengthItems.length > 0 && (
-                  <>
-                    <div className="sb-str-tip">
-                      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" /></svg>
-                      {strengthComplete ? 'Full profiles match more searches.' : 'Finish these to show up in more searches.'}
+                  <Collapse open={strengthOpen} keepMounted>
+                    <div className="sb-str-body" id="sb-str-body">
+                      <div className="sb-str-tip">
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" /></svg>
+                        {strengthComplete ? 'Full profiles match more searches.' : 'Finish these to show up in more searches.'}
+                      </div>
+                      {/* What's still missing first, then what's done. */}
+                      <ul className="sb-str-list">
+                        {[...strengthItems].sort((a, b) => Number(a.done) - Number(b.done)).map((item) => (
+                          <li className={item.done ? 'done' : 'todo'} key={item.key}>
+                            {item.done ? (
+                              <span className="ic" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.2 4.2L19 7" /></svg>
+                              </span>
+                            ) : (
+                              <span className="ic" aria-hidden="true" />
+                            )}
+                            <span className="label">{item.label}</span>
+                            {!item.done && (
+                              <a href="/candidate-profile/edit" className="add" onClick={(e) => { e.preventDefault(); navigate('/candidate-profile/edit'); }}>
+                                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M12 5v14M5 12h14" /></svg>
+                                Add
+                              </a>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
                     </div>
-                    {/* What's still missing first, then what's done. */}
-                    <ul className="sb-str-list">
-                      {[...strengthItems].sort((a, b) => Number(a.done) - Number(b.done)).map((item) => (
-                        <li className={item.done ? 'done' : 'todo'} key={item.key}>
-                          {item.done ? (
-                            <span className="ic" aria-hidden="true">
-                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.2 4.2L19 7" /></svg>
-                            </span>
-                          ) : (
-                            <span className="ic" aria-hidden="true" />
-                          )}
-                          <span className="label">{item.label}</span>
-                          {!item.done && (
-                            <a href="/candidate-profile/edit" className="add" onClick={(e) => { e.preventDefault(); navigate('/candidate-profile/edit'); }}>
-                              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M12 5v14M5 12h14" /></svg>
-                              Add
-                            </a>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                  </>
+                  </Collapse>
                 )}
               </section>
             </aside>

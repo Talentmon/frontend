@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import './Collapse.scss';
 
 /**
  * How long a slide takes for content this tall: short ones and long ones move at about the
@@ -8,7 +9,8 @@ const durationFor = (height) => Math.round(Math.min(480, Math.max(240, 190 + Mat
 
 /**
  * Slides its content open and shut: the CV editor's section bodies, an entry's form, the
- * "New entry" box. Rows 0fr → 1fr (styles.scss .slide), the content fading with them.
+ * "New entry" box, My CV's Profile strength steps. Rows 0fr → 1fr (Collapse.scss), the content
+ * fading with them.
  * - Opening, the content is built first and the slide starts a frame later, so building it
  *   doesn't eat the first frames.
  * - `keepMounted`: the content stays once shut (a section's body); otherwise it goes when the

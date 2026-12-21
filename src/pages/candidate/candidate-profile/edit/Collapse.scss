@@ -1,0 +1,27 @@
+/* Slides open and shut (Collapse.jsx): the CV editor's section bodies, entry forms, the "New …"
+   box, "Add …", and My CV's Profile strength steps. One curve for all of them, easing in and out
+   (user, 2026-12-17: smooth and even); --slide, the duration, grows with the height so short and
+   tall ones move at the same pace. The rows go 0fr → 1fr; the clip has no padding, so it shuts
+   all the way; the content fades with it. */
+.slide {
+  // A soft start and a soft end (the editor's --cpe-slide-ease).
+  --slide-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--slide, 320ms) var(--slide-ease);
+  > .slide-clip {
+    min-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    // Shutting, it fades out a little ahead of the slide.
+    transition: opacity calc(var(--slide, 320ms) * 0.7) var(--slide-ease);
+  }
+  &.is-open {
+    grid-template-rows: 1fr;
+    > .slide-clip {
+      opacity: 1;
+      // Opening, it fades in as it slides.
+      transition: opacity calc(var(--slide, 320ms) * 0.9) var(--slide-ease) calc(var(--slide, 320ms) * 0.1);
+    }
+  }
+}

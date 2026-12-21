@@ -550,9 +550,55 @@
     }
   }
   .sb-str-head {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 14px;
+  }
+  /* The arrow (user, 2026-12-22): the tip and the steps stay shut until it's clicked. Like the
+     CV editor's cards, a click anywhere on the header counts (its ::before covers it), the
+     arrow turns gold wherever a click would land and flips while the steps slide. */
+  .sb-str-toggle {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    color: var(--cp-slate-2);
+    cursor: pointer;
+    transition: color 0.2s ease;
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+    &:hover {
+      color: var(--cp-gold);
+    }
+    svg {
+      width: 18px;
+      height: 18px;
+      transition: transform 0.36s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  }
+  .sb-strength.open .sb-str-toggle svg {
+    transform: rotate(180deg);
+  }
+  // The card's 10px gap goes with the slide (it rides inside the clip), so a shut card ends at
+  // its header and nothing jumps while it opens.
+  .sb-strength > .slide {
+    margin-top: -10px;
+  }
+  .sb-str-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 10px;
   }
   .sb-ring {
     position: relative;

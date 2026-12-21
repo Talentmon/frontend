@@ -725,33 +725,43 @@ const CandidateProfileEdit = () => {
     );
   };
 
-  // Stays on top while only the editor under it scrolls (AppLayout).
+  // Stays on top while only the editor under it scrolls (AppLayout). The app's own bar
+  // (AppHeader's ui-header: full width, the same logo and height), with the editor's title
+  // and buttons in place of the links; Back to profile is a tab like My Ratings (user 2026-12-21).
+  const backTab = (label, onClick, disabled) => (
+    <span className="tb-tray">
+      <button type="button" className="tb-back ui-header__nav-item ui-header__item--link" onClick={onClick} disabled={disabled}>
+        <I name="back" strokeWidth={2.1} />
+        <span>{label}</span>
+      </button>
+    </span>
+  );
   const topbar = (
-    <header className="topbar">
-      <div className="wrap topbar-in">
-        <span className="brand">
-          <span className="mk">
-            <img src="/assets/images/talentmon.png" alt="Talentmon" />
+    <header className="ui-header">
+      <div className="ui-header__bar">
+        <div className="ui-header__brand">
+          <span className="ui-header__home">
+            <span className="ui-header__logo">
+              <img src="/assets/images/talentmon.png" alt="Talentmon" className="ui-header__logo-img" />
+            </span>
+            <span className="ui-header__wordmark" aria-hidden="true">
+              <span className="ui-header__title">
+                Talent<span className="ui-header__title-accent">mon</span>
+              </span>
+            </span>
           </span>
-          <span>Talent<b>mon</b></span>
-        </span>
-        <span className="tb-title">{savedMode ? 'Profile preview' : 'Editing profile'}</span>
-        <div className="tb-right">
+          <span className="tb-title">{savedMode ? 'Profile preview' : 'Editing profile'}</span>
+        </div>
+        <div className="ui-header__end">
           <span className={`save-state${dirty ? ' saving' : ''}`}>
             <span className="sdot" />
             <span>{dirty ? 'Unsaved changes' : 'All saved'}</span>
           </span>
           {savedMode ? (
-            <button type="button" className="btn btn-line" onClick={handleBackToEdit}>
-              <I name="back" />
-              Back to editing
-            </button>
+            backTab('Back to editing', handleBackToEdit)
           ) : (
             <>
-              <button type="button" className="btn btn-line" onClick={handleBackToProfile} disabled={saving}>
-                <I name="back" />
-                Back to profile
-              </button>
+              {backTab('Back to profile', handleBackToProfile, saving)}
               <button
                 type="button"
                 className="btn btn-gold"

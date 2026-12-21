@@ -100,45 +100,19 @@
   }
 
   /* ===== TOP BAR ===== */
-  .topbar {
-    position: sticky;
-    top: 0;
+  // The app's bar (AppHeader's ui-header, styles/ui/_header.scss) across the whole width,
+  // with the editor's title and buttons in place of the links (user 2026-12-21).
+  .ui-header {
+    // Under the editor's toasts (80) and dialogs (90-100), as its old bar was.
     z-index: 60;
-    background: var(--cpe-ink);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
   }
-  .topbar-in {
+  // Logo on the left, the buttons on the right at every width: no middle column for links.
+  .ui-header__bar {
     display: flex;
-    align-items: center;
-    gap: 16px;
-    height: 64px;
   }
-  .brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55em;
-    font-family: "Baloo 2", "Bricolage Grotesque", sans-serif;
-    font-weight: 800;
-    text-transform: uppercase;
-    font-size: 1.06rem;
-    color: var(--cpe-text-light);
-    .mk {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      overflow: hidden;
-      display: grid;
-      place-items: center;
-      img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        display: block;
-      }
-    }
-    b {
-      color: var(--cpe-gold);
-    }
+  // A span here (the page's h1 is "Edit profile"), so a block like AppHeader's h1.
+  .ui-header__title {
+    display: block;
   }
   .tb-title {
     font-family: "JetBrains Mono", monospace;
@@ -147,14 +121,42 @@
     text-transform: uppercase;
     color: var(--cpe-text-dim);
     padding-left: 16px;
-    margin-left: 4px;
+    margin-left: 20px;
     border-left: 1px solid rgba(255, 255, 255, 0.12);
   }
-  .tb-right {
-    margin-left: auto;
+  // Back to profile / Back to editing: a tab like My Ratings in the bar's nav
+  // (.ui-header__nav tray, .ui-header__nav-item idle), in the bar's Inter.
+  .tb-tray {
     display: flex;
     align-items: center;
-    gap: 12px;
+    flex: none;
+    border: 1px solid rgb(255 255 255 / 0.06);
+    border-radius: 0.75rem;
+    background-color: rgb(43 54 70);
+    padding: 0.25rem;
+  }
+  .tb-back {
+    font-family: Inter, sans-serif;
+    color: rgb(185 195 209);
+    svg {
+      width: 16px;
+      height: 16px;
+      flex: none;
+    }
+    &:hover:not(:disabled) {
+      background-color: rgb(255 255 255 / 0.07);
+      color: rgb(255 255 255);
+    }
+    &:disabled {
+      cursor: default;
+      opacity: 0.6;
+    }
+    // The bar's focus ring (.ui-bar-focus), on the tab's own corners.
+    &:focus-visible {
+      outline: 2px solid var(--cpe-gold);
+      outline-offset: 2px;
+      border-radius: 9px;
+    }
   }
   .save-state {
     display: flex;
@@ -205,15 +207,6 @@
     box-shadow: 0 8px 20px -10px rgba(230, 169, 60, 0.7);
     &:hover {
       background: var(--cpe-gold-2);
-      transform: translateY(-1px);
-    }
-  }
-  .btn-line {
-    background: transparent;
-    border-color: rgba(255, 255, 255, 0.16);
-    color: var(--cpe-text-light);
-    &:hover {
-      border-color: rgba(255, 255, 255, 0.32);
       transform: translateY(-1px);
     }
   }

@@ -158,24 +158,25 @@ const CandidateProfile = () => {
             <p>This is your CV. Keep it sharp — it&apos;s the only thing companies see.</p>
           </div>
 
-          {/* TOOLBAR: the toggle on the left, Edit profile on the right where the CV ends (user, 2026-12-22). */}
+          {/* TOOLBAR (2026-12-22 CandProfileHeaderPick design, 02): the sliding Anonymous / Unlocked
+              CV toggle, Edit profile in soft gold right beside it. */}
           <div className="toolbar">
-            {/* The CV editor's Anonymous / Unlocked CV toggle (user, 2026-12-22), in the order a
-                company sees them: the anonymous CV first, the whole CV once it unlocks you. The
-                page opens on Unlocked CV. */}
-            <div className="cv-toggle" role="radiogroup" aria-label="CV view">
+            {/* In the order a company sees them: the anonymous CV first, the whole CV once it
+                unlocks you. The page opens on Unlocked CV. A white pill slides under the one
+                that's on. */}
+            <div className={`cv-toggle${anonymous ? '' : ' is-unlocked'}`} role="radiogroup" aria-label="CV view">
+              <span className="cv-toggle-pill" aria-hidden="true" />
               <button type="button" role="radio" className={anonymous ? 'on' : ''} aria-checked={anonymous} onClick={() => setAnonymous(true)}>
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" /></svg>
                 Anonymous CV
               </button>
               <button type="button" role="radio" className={anonymous ? '' : 'on'} aria-checked={!anonymous} onClick={() => setAnonymous(false)}>
-                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" /><circle cx="12" cy="12" r="3" /></svg>
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5" /><path d="M8 10.5V8a4 4 0 0 1 7.6-1.7" /></svg>
                 Unlocked CV
               </button>
             </div>
-            <span className="spacer" />
-            <button type="button" className="btn btn-ghost" onClick={() => navigate('/candidate-profile/edit')}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>
+            <button type="button" className="edit-btn" onClick={() => navigate('/candidate-profile/edit')}>
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z" /><path d="M13.5 6.5l4 4" /></svg>
               Edit profile
             </button>
           </div>

@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@600;700;800&display=swap");
 
 :root {
   --cp-ink: #0b1a2c;
@@ -90,15 +90,22 @@
   .page {
     padding: 30px 0; // the same space under the CV + sidebar as above "Your profile"
   }
+  /* "Your profile", the toggle and Edit profile: the 2026-12-22 CandProfileHeaderPick design (02,
+     soft gold edit, sliding toggle), in Inter like the CV editor's header, not the design's Onest. */
   .greet {
-    margin-bottom: 22px;
+    font-family: "Inter", system-ui, sans-serif;
     h1 {
-      font-size: 1.7rem;
+      font-family: inherit;
+      font-size: 32px;
+      line-height: 38px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
     }
     p {
-      color: var(--cp-slate);
-      font-size: 0.96rem;
-      margin-top: 3px;
+      margin-top: 6px;
+      color: #5b6573;
+      font-size: 15px;
+      line-height: 22px;
     }
   }
 
@@ -108,68 +115,109 @@
     align-items: center;
     gap: 10px;
     flex-wrap: wrap;
+    margin-top: 20px;
     margin-bottom: 16px;
-    // As wide as the CV, so Edit profile ends where the CV does: .dash's 326px sidebar and
-    // 22px gap left out. Under 920px the sidebar drops below and the CV takes the whole width.
-    margin-right: calc(326px + 22px);
-    .spacer {
-      flex: 1;
-    }
+    font-family: "Inter", system-ui, sans-serif;
   }
-  /* Anonymous / Unlocked CV: the CV editor's toggle (.pv-toggle, 2026-12-21 CandCVStripVariants
-     design), a navy chip with a gold icon for the one that's on. On the grey page it sits in a
-     white field with Edit profile's border, as tall as Edit profile (44px). */
+  /* Anonymous / Unlocked CV: a sunken grey track, a white pill that slides under the one that's
+     on (its text goes ink and bold, its padlock gold). 42px tall, as tall as Edit profile. */
   .cv-toggle {
+    position: relative;
     flex: none;
-    display: flex;
-    gap: 2px;
+    display: inline-flex;
     padding: 3px;
-    border: 1.5px solid var(--cp-line);
-    border-radius: 12px;
-    background: var(--cp-white);
-    font-family: Inter, system-ui, sans-serif;
+    border-radius: 13px;
+    background: #e6e9ee;
+    box-shadow: inset 0 1px 2px rgba(11, 26, 44, 0.08);
     button {
+      position: relative;
+      z-index: 1;
+      width: 152px;
+      height: 36px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
-      height: 35px;
-      padding: 0 14px 0 12px;
-      border: 1px solid transparent;
-      border-radius: 9px;
+      gap: 8px;
+      border-radius: 10px;
       background: transparent;
-      font-size: 13.5px;
+      color: #6b7482;
+      font-size: 14px;
       line-height: 16px;
-      font-weight: 700;
+      font-weight: 600;
       white-space: nowrap;
-      color: #5b6573;
-      transition:
-        background-color 0.15s ease,
-        color 0.15s ease,
-        box-shadow 0.15s ease;
+      transition: color 0.2s ease;
       svg {
         flex: none;
         display: block;
-        width: 15px;
-        height: 15px;
+        width: 16px;
+        height: 16px;
         color: var(--cp-slate-2);
-        transition: color 0.15s ease;
+        transition: color 0.2s ease;
       }
       &.on {
-        background: var(--cp-ink);
-        color: var(--cp-white);
-        box-shadow: 0 4px 10px -4px rgba(11, 26, 44, 0.5);
+        color: var(--cp-ink);
+        font-weight: 700;
         svg {
-          color: #f0ae2e;
+          color: #c98a12;
         }
       }
-      // Only the one that's off reacts; the navy one is already picked.
+      // Only the one that's off reacts; the one on the pill is already picked.
       &:hover:not(.on) {
         color: var(--cp-ink);
         svg {
           color: #5b6573;
         }
       }
+    }
+  }
+  // Half the track, less its 3px edges: as wide as one button, so translateX(100%) lands it
+  // exactly under the other one, on a phone's stretched halves too.
+  .cv-toggle-pill {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: calc(50% - 3px);
+    height: 36px;
+    border-radius: 10px;
+    background: var(--cp-white);
+    box-shadow:
+      0 1px 2px rgba(11, 26, 44, 0.1),
+      0 4px 10px -4px rgba(11, 26, 44, 0.18);
+    transition: transform 0.25s cubic-bezier(0.3, 0.7, 0.3, 1);
+  }
+  .cv-toggle.is-unlocked .cv-toggle-pill {
+    transform: translateX(100%);
+  }
+  /* Edit profile: soft gold, a gold-brown pencil, 42px tall. */
+  .edit-btn {
+    flex: none;
+    height: 42px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 17px 0 14px;
+    border: 1px solid #f3e1b8;
+    border-radius: 12px;
+    background: #fff8ea;
+    color: var(--cp-ink);
+    box-shadow: 0 1px 2px rgba(11, 26, 44, 0.05);
+    font-size: 14px;
+    line-height: 16px;
+    font-weight: 700;
+    white-space: nowrap;
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease;
+    svg {
+      flex: none;
+      display: block;
+      width: 17px;
+      height: 17px;
+      color: #9a6410;
+    }
+    &:hover {
+      background: #fdf0d4;
+      border-color: #ecd09a;
     }
   }
   .btn {
@@ -823,22 +871,21 @@
     .side {
       position: static;
     }
-    .toolbar {
-      margin-right: 0;
-    }
   }
   @media (max-width: 680px) {
     .greet h1 {
-      font-size: 1.4rem;
+      font-size: 26px;
+      line-height: 32px;
     }
   }
-  // On a phone the toggle takes its own row, its two halves side by side (as in the CV editor);
-  // Edit profile goes under it, still on the right.
+  // On a phone the toggle takes its own row, its two halves stretched side by side (the pill
+  // with them); Edit profile goes under it.
   @media (max-width: 560px) {
     .cv-toggle {
       flex: 1 1 100%;
       button {
         flex: 1;
+        width: auto;
       }
     }
   }

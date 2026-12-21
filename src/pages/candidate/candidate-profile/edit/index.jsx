@@ -881,12 +881,15 @@ const CandidateProfileEdit = () => {
                       <span className="pv-what-ic">
                         <I name={previewMode === 'self' ? 'eye' : 'lockAlt'} />
                       </span>
+                      {/* Anonymous CV hides more than name and contact (photo, employers, links), so
+                          it says who you are; each line stays one line, so the CV doesn't move when
+                          the toggle switches (user, 2026-12-22). */}
                       <span className="pv-what-text">
-                        <b>{previewMode === 'self' ? 'Everything included' : 'Name & contact hidden'}</b>
+                        <b>{previewMode === 'self' ? 'Nothing hidden' : 'Who you are stays hidden'}</b>
                         <span>
                           {previewMode === 'self'
-                            ? 'What a company sees after unlocking you'
-                            : 'What a company sees before unlocking you'}
+                            ? 'What a company sees once it unlocks you'
+                            : 'What a company sees before it unlocks you'}
                         </span>
                       </span>
                     </div>

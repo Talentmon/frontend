@@ -2794,6 +2794,8 @@
       opacity: 1;
     }
     button {
+      flex: none;
+      white-space: nowrap;
       font-weight: 700;
       color: var(--cpe-gold-2);
       font-size: 0.88rem;
@@ -2802,6 +2804,42 @@
       &:hover {
         background: rgba(255, 255, 255, 0.08);
       }
+    }
+  }
+  // The one Undo toast for everything deleted (ToastHost): a long name ends in "…".
+  .toast-undo {
+    max-width: 100%;
+    animation: cpe-toast-in 0.25s var(--cpe-ease);
+    .tu-msg {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .tu-label {
+      min-width: 0;
+      max-width: 340px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tu-more {
+      flex: none;
+      white-space: nowrap;
+      font-size: 0.84rem;
+      color: var(--cpe-text-dim);
+    }
+    .tu-btns {
+      flex: none;
+      display: flex;
+      gap: 2px;
+    }
+  }
+  @keyframes cpe-toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
     }
   }
 

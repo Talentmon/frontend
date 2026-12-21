@@ -36,6 +36,10 @@ import CvPreview from './CvPreview';
 import './styles.scss';
 
 const SUMMARY_MIN_LENGTH = 200;
+// How long a toast (Deleted …  Undo) stays.
+const TOAST_MS = 10000;
+// The Undo toast's timer (toastTimers), beside the other toasts' ids.
+const UNDO_TOAST = 'undo';
 const REQUIRED_BASICS_FIELDS = ['name', 'role', 'location', 'country', 'phone'];
 
 /** Every section but the work preferences and the summary moves (those two stay on top: pinTopSections). */
@@ -92,6 +96,8 @@ const CandidateProfileEdit = () => {
   const [mobilePane, setMobilePane] = useState('edit');
   const [dirty, setDirty] = useState(false);
   const [toasts, setToasts] = useState([]);
+  // What Undo can bring back, newest last: { id, label, restore } (the UNDO section below).
+  const [undoItems, setUndoItems] = useState([]);
   // A section is being dragged: they all show only their headers (SectionsFoldedContext).
   const [sectionsFolded, setSectionsFolded] = useState(false);
 
@@ -135,21 +141,95 @@ const CandidateProfileEdit = () => {
   // eslint-disable-next-line react-hooks/exhaustive-deps -- saves on every change of the CV; the user stays the same
   }, [state]);
 
-  // ---------- TOAST / UNDO ----------
+  // ---------- TOASTS ----------
+  // Each toast stays 10 s (user 2026-12-21: time to see a wrong trash click and Undo it), and
+  // none goes while the pointer is on one: they wait, then finish the time they had left.
+  // toastTimers: { [id]: { timer, endsAt, left, onEnd } }; hoverRef: the pointer is on a toast.
+  const hoverRef = useRef(false);
+  const clearToastTimer = (tid) => {
+    clearTimeout(toastTimers.current[tid]?.timer);
+    delete toastTimers.current[tid];
+  };
+  const startToastTimer = (tid, ms, onEnd) => {
+    clearTimeout(toastTimers.current[tid]?.timer);
+    const t = { timer: null, endsAt: 0, left: ms, onEnd };
+    if (!hoverRef.current) {
+      t.timer = setTimeout(() => {
+        delete toastTimers.current[tid];
+        onEnd();
+      }, ms);
+      t.endsAt = Date.now() + ms;
+    }
+    toastTimers.current[tid] = t;
+  };
+  const pauseToasts = () => {
+    hoverRef.current = true;
+    Object.values(toastTimers.current).forEach((t) => {
+      if (!t.timer) return;
+      clearTimeout(t.timer);
+      t.timer = null;
+      t.left = Math.max(t.endsAt - Date.now(), 0);
+    });
+  };
+  const resumeToasts = () => {
+    hoverRef.current = false;
+    Object.entries(toastTimers.current).forEach(([tid, t]) => {
+      if (!t.timer) startToastTimer(tid, t.left, t.onEnd);
+    });
+  };
+  useEffect(
+    () => () => Object.values(toastTimers.current).forEach((t) => clearTimeout(t.timer)),
+    [],
+  );
   const removeToast = (tid) => {
-    clearTimeout(toastTimers.current[tid]);
+    clearToastTimer(tid);
     setToasts((arr) => arr.filter((t) => t.id !== tid));
   };
   const pushToast = (msg, actionLabel, onAction) => {
     const tid = createId();
     setToasts((arr) => [...arr, { id: tid, msg, actionLabel, onAction, in: false }]);
     requestAnimationFrame(() => setToasts((arr) => arr.map((t) => (t.id === tid ? { ...t, in: true } : t))));
-    toastTimers.current[tid] = setTimeout(() => removeToast(tid), 4500);
+    startToastTimer(tid, TOAST_MS, () => removeToast(tid));
   };
   const handleToastAction = (tid) => {
     const t = toasts.find((x) => x.id === tid);
     removeToast(tid);
+    // The toast went from under the pointer without a mouseleave: the others go on.
+    resumeToasts();
     t?.onAction?.();
+  };
+
+  // ---------- UNDO ----------
+  // Every delete (a section or an entry) goes on one list under one toast, newest last (user
+  // 2026-12-21): Undo brings back the newest, Undo all every one, newest first, so each goes back
+  // where it was. A delete or an Undo gives the toast its 10 s again; when they're up, or on Save,
+  // the list is dropped. `restore(openForm)`: puts it back; an entry also opens its form.
+  const dropUndo = () => {
+    clearToastTimer(UNDO_TOAST);
+    setUndoItems([]);
+  };
+  const pushUndo = (label, restore) => {
+    setUndoItems((list) => [...list, { id: createId(), label, restore }]);
+    startToastTimer(UNDO_TOAST, TOAST_MS, dropUndo);
+  };
+  const undoLast = () => {
+    const last = undoItems[undoItems.length - 1];
+    if (!last) return;
+    const rest = undoItems.slice(0, -1);
+    setUndoItems(rest);
+    if (rest.length) {
+      startToastTimer(UNDO_TOAST, TOAST_MS, dropUndo);
+    } else {
+      clearToastTimer(UNDO_TOAST);
+      resumeToasts();
+    }
+    last.restore(true);
+  };
+  const undoAll = () => {
+    const all = undoItems;
+    dropUndo();
+    resumeToasts();
+    for (let i = all.length - 1; i >= 0; i -= 1) all[i].restore(false);
   };
 
   // ---------- SECTION OPS ----------
@@ -175,7 +255,7 @@ const CandidateProfileEdit = () => {
       draft.sections.splice(draft.sections.findIndex((s) => s.id === sectionId), 1);
     });
     if (renamingId === sectionId) setRenamingId(null);
-    pushToast(`Section deleted: ${secNow.title}`, 'Undo', () => {
+    pushUndo(`${secNow.title} section`, () => {
       updateState((draft) => {
         draft.sections.splice(Math.min(removedIndex, draft.sections.length), 0, secNow);
         draft.sections = pinTopSections(draft.sections);
@@ -334,13 +414,15 @@ const CandidateProfileEdit = () => {
     if (editingId === entry.id) setEditingId(null);
     const schema = schemaOf(secNow);
     const label = (schema.summary(entry).title || schema.noun).replace(/<[^>]+>/g, '');
-    pushToast(`Deleted: ${label}`, 'Undo', () => {
+    pushUndo(label, (openForm) => {
       updateState((draft) => {
         const sec = draft.sections.find((s) => s.id === sectionId);
+        // Undo goes newest first, so a section deleted after it is back already; just in case it isn't.
+        if (!sec) return;
         sec.entries.splice(Math.min(removedIndex, sec.entries.length), 0, entry);
       });
       setOpenIds((o) => ({ ...o, [sectionId]: true }));
-      setEditingId(entry.id);
+      if (openForm) setEditingId(entry.id);
     });
   };
   const reorderEntries = (sectionId, fromId, toId, after) => {
@@ -511,6 +593,8 @@ const CandidateProfileEdit = () => {
     }
 
     setDirty(false);
+    // Undo would bring back what the backend no longer has.
+    dropUndo();
     setSavedMode(true);
     scrollPageToTop('smooth');
   };
@@ -734,7 +818,20 @@ const CandidateProfileEdit = () => {
         </main>
       </AppLayout>
 
-      <ToastHost toasts={toasts} onAction={handleToastAction} />
+      <ToastHost
+        toasts={toasts}
+        onAction={handleToastAction}
+        undo={
+          undoItems.length > 0 && {
+            label: undoItems[undoItems.length - 1].label,
+            more: undoItems.length - 1,
+            onUndo: undoLast,
+            onUndoAll: undoAll,
+          }
+        }
+        onPause={pauseToasts}
+        onResume={resumeToasts}
+      />
       <AddContentModal open={modalOpen} onClose={() => setModalOpen(false)} onPick={addSection} taken={state.sections.map((s) => s.type)} />
     </div>
   );

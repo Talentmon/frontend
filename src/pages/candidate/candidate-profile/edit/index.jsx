@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import AppLayout from 'components/ui/AppLayout';
 import { scrollPageToTop } from 'components/ui/appScroll';
-import { useConfirmDialog } from 'components/ui/ConfirmDialog';
 import { SortableList } from 'components/ui/Sortable';
 import { I } from './icons';
 import { createEmptyState, createId, schemaOf } from './data';
@@ -32,6 +31,8 @@ import PrefsSection from './PrefsSection';
 import ListSection from './ListSection';
 import { SectionsFoldedContext } from './SectionShell';
 import AddContentModal from './AddContentModal';
+import UnsavedChangesDialog from './UnsavedChangesDialog';
+import { describeChanges } from './unsavedChanges';
 import ToastHost from './ToastHost';
 import CvPreview from './CvPreview';
 import './styles.scss';
@@ -91,8 +92,9 @@ const CandidateProfileEdit = () => {
     requestAnimationFrame(() => requestAnimationFrame(() => setEditingIdRaw((current) => (current === id ? null : current))));
   };
   const [renamingId, setRenamingId] = useState(null);
-  // Back to profile with unsaved changes: Save / Discard / Keep editing (LEAVING below).
-  const [leaveDialog, askLeave] = useConfirmDialog();
+  // Back to profile with unsaved changes: what they are, while the dialog asks Save / Discard /
+  // Keep editing (LEAVING below).
+  const [leaveChanges, setLeaveChanges] = useState(null);
   const [previewMode, setPreviewMode] = useState('self');
   const [modalOpen, setModalOpen] = useState(false);
   const [savedMode, setSavedMode] = useState(false);
@@ -106,6 +108,8 @@ const CandidateProfileEdit = () => {
 
   const toastTimers = useRef({});
   const isFirstRender = useRef(true);
+  // The CV as last loaded or saved: the leave dialog lists what differs from it (describeChanges).
+  const savedStateRef = useRef(null);
 
   // The CV from the backend once loaded (and again after each save) — does NOT mark `dirty`
   // (this is a load, not a user edit).
@@ -138,6 +142,7 @@ const CandidateProfileEdit = () => {
   // get there, so leaving without Save leaves nothing of them behind (user 2026-12-21). An effect,
   // not inside updateState's updater (which React/StrictMode may run more than once).
   useEffect(() => {
+    if (!dirty) savedStateRef.current = state;
     if (isFirstRender.current) {
       isFirstRender.current = false;
       return;
@@ -628,23 +633,28 @@ const CandidateProfileEdit = () => {
   };
 
   // ---------- LEAVING ----------
-  // Unsaved changes don't go without a word (user 2026-12-21): Back to profile asks Save / Discard /
-  // Keep editing, and closing or reloading the tab gets the browser's own warning. (The browser's
-  // Back button can't be stopped with this app's BrowserRouter.)
-  const handleBackToProfile = async () => {
-    if (dirty) {
-      const answer = await askLeave({
-        title: 'Unsaved changes',
-        message: "Your changes aren't on your CV yet. Save them before you leave, or discard them.",
-        confirmLabel: 'Save',
-        altLabel: 'Discard',
-        cancelLabel: 'Keep editing',
-        icon: 'AlertTriangle',
-      });
-      if (answer === false) return;
-      if (answer === true && !(await saveCv())) return;
+  // Unsaved changes don't go without a word (user 2026-12-21): Back to profile lists them and asks
+  // Save / Discard / Keep editing (UnsavedChangesDialog), and closing or reloading the tab gets the
+  // browser's own warning. (The browser's Back button can't be stopped with this app's BrowserRouter.)
+  const leaveEditor = () => navigate('/candidate-profile');
+  const handleBackToProfile = () => {
+    if (!dirty) {
+      leaveEditor();
+      return;
     }
-    navigate('/candidate-profile');
+    // Changed and changed back: the CV is as saved, nothing to lose. (Edited before the CV
+    // loaded: nothing to compare with, so it asks without a list.)
+    const changes = savedStateRef.current ? describeChanges(savedStateRef.current, state) : [];
+    if (savedStateRef.current && !changes.length) {
+      leaveEditor();
+      return;
+    }
+    setLeaveChanges(changes);
+  };
+  const handleLeaveSave = async () => {
+    if (await saveCv()) leaveEditor();
+    // Not saved: the toast says why, and the editor is there to fix it.
+    else setLeaveChanges(null);
   };
   useEffect(() => {
     if (!dirty) return undefined;
@@ -894,7 +904,15 @@ const CandidateProfileEdit = () => {
         onPause={pauseToasts}
         onResume={resumeToasts}
       />
-      {leaveDialog}
+      {leaveChanges && (
+        <UnsavedChangesDialog
+          changes={leaveChanges}
+          saving={saving}
+          onKeep={() => setLeaveChanges(null)}
+          onDiscard={leaveEditor}
+          onSave={handleLeaveSave}
+        />
+      )}
       <AddContentModal open={modalOpen} onClose={() => setModalOpen(false)} onPick={addSection} taken={state.sections.map((s) => s.type)} />
     </div>
   );

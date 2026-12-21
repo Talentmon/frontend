@@ -824,34 +824,42 @@ const CandidateProfileEdit = () => {
                   </SectionsFoldedContext.Provider>
                 </div>
 
+                {/* The toggle and what it shows sit in one bar on top of the CV, and the three stay
+                    on screen together while the editor scrolls (user, 2026-12-21). */}
                 <div className="preview-col">
-                  <div className="col-head">
-                    <div className="pv-toggle">
-                      <button type="button" className={previewMode === 'self' ? 'on' : ''} onClick={() => setPreviewMode('self')}>
-                        Unlocked CV
-                      </button>
-                      <button type="button" className={previewMode === 'company' ? 'on' : ''} onClick={() => setPreviewMode('company')}>
-                        Locked CV
-                      </button>
-                    </div>
-                  </div>
                   <div className="pv-frame">
                     <div className="pv-bar">
-                      {previewMode === 'self' ? (
-                        <>
+                      <div className="pv-toggle" role="group" aria-label="Preview as">
+                        <button
+                          type="button"
+                          className={previewMode === 'self' ? 'on' : ''}
+                          aria-pressed={previewMode === 'self'}
+                          onClick={() => setPreviewMode('self')}
+                        >
                           <I name="eyeFilled" />
-                          <span>
-                            Unlocked CV — <b>everything included</b>, as a company sees it after unlocking you
-                          </span>
-                        </>
-                      ) : (
-                        <>
+                          Unlocked CV
+                        </button>
+                        <button
+                          type="button"
+                          className={previewMode === 'company' ? 'on' : ''}
+                          aria-pressed={previewMode === 'company'}
+                          onClick={() => setPreviewMode('company')}
+                        >
                           <I name="lock" />
-                          <span>
-                            Locked CV — <b>name, photo, contact and employers</b> stay hidden until a company unlocks you
-                          </span>
-                        </>
-                      )}
+                          Locked CV
+                        </button>
+                      </div>
+                      <p className="pv-note">
+                        {previewMode === 'self' ? (
+                          <>
+                            <b>Everything included</b>, as a company sees it after unlocking you
+                          </>
+                        ) : (
+                          <>
+                            <b>Name, photo, contact and employers</b> stay hidden until a company unlocks you
+                          </>
+                        )}
+                      </p>
                     </div>
                     <div className="pv-scroll">
                       <CvPreview state={state} mode={previewMode} pad fit={712} valueSize={14} />

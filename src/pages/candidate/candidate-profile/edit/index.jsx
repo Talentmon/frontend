@@ -871,9 +871,10 @@ const CandidateProfileEdit = () => {
                   </SectionsFoldedContext.Provider>
                 </div>
 
-                {/* What the view shows and the Unlocked / Locked toggle sit in a white card of their
+                {/* What the view shows and the Anonymous / Unlocked toggle sit in a white card of their
                     own above the CV (2026-12-21 CandCVStripVariants design, no. 01); the card and the
-                    CV stay on screen together while the editor scrolls (user, 2026-12-21). */}
+                    CV stay on screen together while the editor scrolls (user, 2026-12-21). The toggle
+                    goes in the order a company sees the CV, as on My CV (user, 2026-12-22). */}
                 <div className="preview-col">
                   <div className="pv-strip">
                     <div className="pv-what">
@@ -893,22 +894,22 @@ const CandidateProfileEdit = () => {
                       <button
                         type="button"
                         role="radio"
+                        className={previewMode === 'company' ? 'on' : ''}
+                        aria-checked={previewMode === 'company'}
+                        onClick={() => setPreviewMode('company')}
+                      >
+                        <I name="lockAlt" />
+                        Anonymous CV
+                      </button>
+                      <button
+                        type="button"
+                        role="radio"
                         className={previewMode === 'self' ? 'on' : ''}
                         aria-checked={previewMode === 'self'}
                         onClick={() => setPreviewMode('self')}
                       >
                         <I name="eye" />
                         Unlocked CV
-                      </button>
-                      <button
-                        type="button"
-                        role="radio"
-                        className={previewMode === 'company' ? 'on' : ''}
-                        aria-checked={previewMode === 'company'}
-                        onClick={() => setPreviewMode('company')}
-                      >
-                        <I name="lockAlt" />
-                        Locked CV
                       </button>
                     </div>
                   </div>

@@ -83,6 +83,8 @@ export const ICON_PATHS = {
   camera: '<path d="M4 8.5A1.5 1.5 0 0 1 5.5 7H8l1.5-2h5L16 7h2.5A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.5"/>',
   sparkle: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',
   checkCircle: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/>',
+  // The preview's Locked CV (2026-12-21 CandCVStripVariants design).
+  lockAlt: '<rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
   // The leave dialog's "Section order" row (2026-12-21 CandUnsavedChanges2 design).
   reorder: '<path d="M7 20V4M3.5 7.5 7 4l3.5 3.5"/><path d="M17 4v16M13.5 16.5 17 20l3.5-3.5"/>',
 };

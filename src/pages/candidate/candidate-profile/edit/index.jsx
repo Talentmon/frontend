@@ -834,43 +834,48 @@ const CandidateProfileEdit = () => {
                   </SectionsFoldedContext.Provider>
                 </div>
 
-                {/* The toggle and what it shows sit in one bar on top of the CV, and the three stay
-                    on screen together while the editor scrolls (user, 2026-12-21). */}
+                {/* What the view shows and the Unlocked / Locked toggle sit in a white card of their
+                    own above the CV (2026-12-21 CandCVStripVariants design, no. 01); the card and the
+                    CV stay on screen together while the editor scrolls (user, 2026-12-21). */}
                 <div className="preview-col">
-                  <div className="pv-frame">
-                    <div className="pv-bar">
-                      <div className="pv-toggle" role="group" aria-label="Preview as">
-                        <button
-                          type="button"
-                          className={previewMode === 'self' ? 'on' : ''}
-                          aria-pressed={previewMode === 'self'}
-                          onClick={() => setPreviewMode('self')}
-                        >
-                          <I name="eyeFilled" />
-                          Unlocked CV
-                        </button>
-                        <button
-                          type="button"
-                          className={previewMode === 'company' ? 'on' : ''}
-                          aria-pressed={previewMode === 'company'}
-                          onClick={() => setPreviewMode('company')}
-                        >
-                          <I name="lock" />
-                          Locked CV
-                        </button>
-                      </div>
-                      <p className="pv-note">
-                        {previewMode === 'self' ? (
-                          <>
-                            <b>Everything included</b>, as a company sees it after unlocking you
-                          </>
-                        ) : (
-                          <>
-                            <b>Name, photo, contact and employers</b> stay hidden until a company unlocks you
-                          </>
-                        )}
-                      </p>
+                  <div className="pv-strip">
+                    <div className="pv-what">
+                      <span className="pv-what-ic">
+                        <I name={previewMode === 'self' ? 'eye' : 'lockAlt'} />
+                      </span>
+                      <span className="pv-what-text">
+                        <b>{previewMode === 'self' ? 'Everything included' : 'Name & contact hidden'}</b>
+                        <span>
+                          {previewMode === 'self'
+                            ? 'What a company sees after unlocking you'
+                            : 'What a company sees before unlocking you'}
+                        </span>
+                      </span>
                     </div>
+                    <div className="pv-toggle" role="radiogroup" aria-label="Preview as">
+                      <button
+                        type="button"
+                        role="radio"
+                        className={previewMode === 'self' ? 'on' : ''}
+                        aria-checked={previewMode === 'self'}
+                        onClick={() => setPreviewMode('self')}
+                      >
+                        <I name="eye" />
+                        Unlocked CV
+                      </button>
+                      <button
+                        type="button"
+                        role="radio"
+                        className={previewMode === 'company' ? 'on' : ''}
+                        aria-checked={previewMode === 'company'}
+                        onClick={() => setPreviewMode('company')}
+                      >
+                        <I name="lockAlt" />
+                        Locked CV
+                      </button>
+                    </div>
+                  </div>
+                  <div className="pv-frame">
                     <div className="pv-scroll">
                       <CvPreview state={state} mode={previewMode} pad fit={712} valueSize={14} />
                     </div>

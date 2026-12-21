@@ -2942,97 +2942,137 @@
   }
 
   /* ===== LIVE PREVIEW =====
-     One dark bar on top of the CV: the Unlocked / Locked toggle (rectangular, a white chip on a
-     dark track) and, after it, what that view shows (user, 2026-12-21). The column stays put while
-     the editor scrolls: it pins 24px under the toolbar, as far down as the page starts, and the
-     frame is never taller than the screen, so the bar and the whole CV stay in view; the CV
-     scrolls inside it. */
+     A white card above the CV (2026-12-21 CandCVStripVariants design, no. 01; Inter like the
+     editor's cards, not the design's Onest): what the view shows on the left, the Unlocked /
+     Locked toggle on the right, a navy chip with a gold icon for the one that's on. A 14px gap
+     (the editor cards' own), then the CV. The column stays put while the editor scrolls: it pins
+     24px under the toolbar, as far down as the page starts, and is never taller than the screen,
+     so the card and the whole CV stay in view; the CV scrolls inside its frame. */
   .preview-col {
     position: sticky;
     top: 24px; // the page's own top padding, from the top of the scroll area under the toolbar
-  }
-  .pv-frame {
     display: flex;
     flex-direction: column;
+    gap: 14px;
     // The scroll area under the 64px toolbar (+1px line), less 24px above and below.
     max-height: calc(100dvh - 65px - 48px);
+  }
+  .pv-strip {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 68px;
+    padding: 0 12px 0 16px;
+    background: var(--cpe-white);
+    border: 1px solid var(--cpe-line);
+    border-radius: var(--cpe-r-lg);
+    box-shadow: 0 10px 24px -18px rgba(11, 26, 44, 0.35);
+    font-family: "Inter", system-ui, sans-serif;
+  }
+  .pv-what {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .pv-what-ic {
+    flex: none;
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: #fdf3e1;
+    border: 1px solid #f3e1b8;
+    color: #9a6410;
+    svg {
+      display: block;
+      width: 18px;
+      height: 18px;
+    }
+  }
+  .pv-what-text {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    b {
+      font-size: 14.5px;
+      line-height: 19px;
+      font-weight: 700;
+      color: var(--cpe-ink);
+    }
+    span {
+      font-size: 12.5px;
+      line-height: 16px;
+      color: #6b7482;
+    }
+  }
+  .pv-toggle {
+    flex: none;
+    display: flex;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 13px;
+    background: #f1f3f6;
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 14px 0 12px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+      font-size: 13.5px;
+      line-height: 16px;
+      font-weight: 700;
+      white-space: nowrap;
+      color: #5b6573;
+      transition:
+        background-color 0.15s ease,
+        color 0.15s ease,
+        box-shadow 0.15s ease;
+      svg {
+        flex: none;
+        display: block;
+        width: 15px;
+        height: 15px;
+        color: var(--cpe-slate-2);
+        transition: color 0.15s ease;
+      }
+      &.on {
+        background: var(--cpe-ink);
+        color: var(--cpe-white);
+        box-shadow: 0 4px 10px -4px rgba(11, 26, 44, 0.5);
+        svg {
+          color: #f0ae2e;
+        }
+      }
+      // Only the one that's off reacts; the navy one is already picked.
+      &:hover:not(.on) {
+        color: var(--cpe-ink);
+        svg {
+          color: #5b6573;
+        }
+      }
+    }
+  }
+  .pv-frame {
+    // Shrinks to what's left of the column under the card; the CV scrolls inside.
+    flex: 0 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
     background: var(--cpe-white);
     border: 1px solid var(--cpe-line);
     border-radius: var(--cpe-r-lg);
     box-shadow: 0 22px 50px -34px rgba(11, 26, 44, 0.5);
     overflow: hidden;
-  }
-  .pv-bar {
-    flex: none;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    // As tall for a note of one line as of two, so the CV doesn't jump when the view changes.
-    min-height: 56px;
-    padding: 7px 16px 7px 7px;
-    background: linear-gradient(180deg, var(--cpe-ink-2), var(--cpe-ink));
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-    color: var(--cpe-text-light);
-  }
-  .pv-toggle {
-    flex: none;
-    display: flex;
-    gap: 3px;
-    padding: 3px;
-    background: rgba(0, 0, 0, 0.22);
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    border-radius: 11px; // the frame's 18px corner, less the bar's 7px
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
-    button {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      height: 34px;
-      padding: 0 14px 0 12px;
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 0.8rem;
-      white-space: nowrap;
-      color: var(--cpe-text-dim);
-      transition:
-        background-color 0.18s,
-        color 0.18s,
-        box-shadow 0.18s;
-      svg {
-        flex: none;
-        width: 15px;
-        height: 15px;
-        color: currentColor;
-        transition: color 0.18s;
-      }
-      &.on {
-        background: var(--cpe-white);
-        color: var(--cpe-ink);
-        box-shadow:
-          0 1px 2px rgba(0, 0, 0, 0.25),
-          0 6px 14px -8px rgba(0, 0, 0, 0.6);
-        svg {
-          color: var(--cpe-gold-deep);
-        }
-      }
-      &:hover:not(.on) {
-        background: rgba(255, 255, 255, 0.06);
-        color: var(--cpe-text-light);
-      }
-    }
-  }
-  .pv-note {
-    flex: 1 1 auto;
-    min-width: 0;
-    padding-left: 14px;
-    border-left: 1px solid rgba(255, 255, 255, 0.12);
-    font-size: 0.8rem;
-    line-height: 1.4;
-    color: #c3d0dc;
-    b {
-      color: var(--cpe-gold-2);
-      font-weight: 600;
-    }
   }
   .pv-scroll {
     flex: 1 1 auto;
@@ -3156,10 +3196,8 @@
     }
     .preview-col {
       position: static;
-      padding-bottom: 90px;
-    }
-    .pv-frame {
       max-height: none;
+      padding-bottom: 90px;
     }
     &.show-preview .editor-col {
       display: none;
@@ -3181,20 +3219,17 @@
     .save-state span {
       display: none;
     }
-    .pv-bar {
+    // What the view shows on top, the toggle under it, its two halves side by side.
+    .pv-strip {
       flex-wrap: wrap;
-      padding: 7px 7px 10px;
+      gap: 12px;
+      padding: 12px;
     }
     .pv-toggle {
       flex: 1 1 100%;
       button {
         flex: 1;
-        justify-content: center;
       }
-    }
-    .pv-note {
-      padding: 0 7px;
-      border-left: none;
     }
   }
   @media (prefers-reduced-motion: reduce) {

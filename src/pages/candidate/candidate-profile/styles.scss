@@ -512,9 +512,11 @@
       color: var(--cp-slate-2);
     }
   }
+  // Centred under the numbers, icon and text together (user, 2026-12-22).
   .sb-foot {
     display: flex;
     align-items: flex-start;
+    justify-content: center;
     gap: 8px;
     font-size: 12px;
     line-height: 17px;

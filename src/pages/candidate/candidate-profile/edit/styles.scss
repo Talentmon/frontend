@@ -124,8 +124,9 @@
     margin-left: 20px;
     border-left: 1px solid rgba(255, 255, 255, 0.12);
   }
-  // Back to profile / Back to editing: a tab like My Ratings in the bar's nav
-  // (.ui-header__nav tray, .ui-header__nav-item idle), in the bar's Inter.
+  // The bar's buttons: tabs like My Ratings in the bar's nav (.ui-header__nav tray,
+  // .ui-header__nav-item idle), in the bar's Inter. Save and view is gold inside, like an
+  // active tab (.ui-header__item--active) (user 2026-12-21).
   .tb-tray {
     display: flex;
     align-items: center;
@@ -135,7 +136,7 @@
     background-color: rgb(43 54 70);
     padding: 0.25rem;
   }
-  .tb-back {
+  .tb-tab {
     font-family: Inter, sans-serif;
     color: rgb(185 195 209);
     svg {
@@ -146,6 +147,14 @@
     &:hover:not(:disabled) {
       background-color: rgb(255 255 255 / 0.07);
       color: rgb(255 255 255);
+    }
+    &.tb-tab--gold {
+      background-color: var(--cpe-gold);
+      color: rgb(27 35 48);
+      &:hover:not(:disabled) {
+        background-color: var(--cpe-gold-2);
+        color: rgb(27 35 48);
+      }
     }
     &:disabled {
       cursor: default;
@@ -199,15 +208,6 @@
     svg {
       width: 1.05em;
       height: 1.05em;
-    }
-  }
-  .btn-gold {
-    background: var(--cpe-gold);
-    color: #241704;
-    box-shadow: 0 8px 20px -10px rgba(230, 169, 60, 0.7);
-    &:hover {
-      background: var(--cpe-gold-2);
-      transform: translateY(-1px);
     }
   }
   .btn-ghost {

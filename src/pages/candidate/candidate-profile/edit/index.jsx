@@ -727,11 +727,17 @@ const CandidateProfileEdit = () => {
 
   // Stays on top while only the editor under it scrolls (AppLayout). The app's own bar
   // (AppHeader's ui-header: full width, the same logo and height), with the editor's title
-  // and buttons in place of the links; Back to profile is a tab like My Ratings (user 2026-12-21).
-  const backTab = (label, onClick, disabled) => (
+  // and buttons in place of the links. Its buttons are tabs like My Ratings; Save and view is
+  // the gold one (user 2026-12-21).
+  const barTab = ({ label, icon, onClick, disabled, gold = false }) => (
     <span className="tb-tray">
-      <button type="button" className="tb-back ui-header__nav-item ui-header__item--link" onClick={onClick} disabled={disabled}>
-        <I name="back" strokeWidth={2.1} />
+      <button
+        type="button"
+        className={`tb-tab${gold ? ' tb-tab--gold' : ''} ui-header__nav-item ui-header__item--link`}
+        onClick={onClick}
+        disabled={disabled}
+      >
+        <I name={icon} strokeWidth={2.1} />
         <span>{label}</span>
       </button>
     </span>
@@ -758,20 +764,18 @@ const CandidateProfileEdit = () => {
             <span>{dirty ? 'Unsaved changes' : 'All saved'}</span>
           </span>
           {savedMode ? (
-            backTab('Back to editing', handleBackToEdit)
+            barTab({ label: 'Back to editing', icon: 'back', onClick: handleBackToEdit })
           ) : (
             <>
-              {backTab('Back to profile', handleBackToProfile, saving)}
-              <button
-                type="button"
-                className="btn btn-gold"
-                onClick={handleSaveAndView}
+              {barTab({ label: 'Back to profile', icon: 'back', onClick: handleBackToProfile, disabled: saving })}
+              {barTab({
+                label: saving ? 'Saving…' : 'Save and view',
+                icon: 'eyeFilled',
+                onClick: handleSaveAndView,
                 // Locked while the CV loads; if it doesn't load, a click says so and offers Try again.
-                disabled={saving || (!candidate && candidateLoading)}
-              >
-                <I name="eyeFilled" />
-                {saving ? 'Saving…' : 'Save and view'}
-              </button>
+                disabled: saving || (!candidate && candidateLoading),
+                gold: true,
+              })}
             </>
           )}
         </div>

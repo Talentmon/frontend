@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import AppLayout from 'components/ui/AppLayout';
 import { scrollPageToTop } from 'components/ui/appScroll';
+import { useConfirmDialog } from 'components/ui/ConfirmDialog';
 import { SortableList } from 'components/ui/Sortable';
 import { I } from './icons';
 import { createEmptyState, createId, schemaOf } from './data';
@@ -90,6 +91,8 @@ const CandidateProfileEdit = () => {
     requestAnimationFrame(() => requestAnimationFrame(() => setEditingIdRaw((current) => (current === id ? null : current))));
   };
   const [renamingId, setRenamingId] = useState(null);
+  // Back to profile with unsaved changes: Save / Discard / Keep editing (LEAVING below).
+  const [leaveDialog, askLeave] = useConfirmDialog();
   const [previewMode, setPreviewMode] = useState('self');
   const [modalOpen, setModalOpen] = useState(false);
   const [savedMode, setSavedMode] = useState(false);
@@ -120,26 +123,28 @@ const CandidateProfileEdit = () => {
     }));
   }, [candidate, user?.email]);
 
-  const updateState = (mutator) => {
+  // `markDirty: false`: a change the backend has already (the photo, uploaded or removed at once).
+  const updateState = (mutator, { markDirty = true } = {}) => {
     setState((prev) => {
       const next = structuredClone(prev);
       mutator(next);
       return next;
     });
-    setDirty(true);
+    if (markDirty) setDirty(true);
   };
 
-  // Persist whenever state changes, not inline in updateState — once saveProfile
-  // becomes a backend call, it must run as a committed effect, not inside the
-  // setState updater (which React/StrictMode may invoke more than once).
+  // The copy kept in this browser (profileStore, which My CV draws first) holds the CV only as
+  // it's saved: the backend's once it loads, the editor's after Save. Changes not saved yet never
+  // get there, so leaving without Save leaves nothing of them behind (user 2026-12-21). An effect,
+  // not inside updateState's updater (which React/StrictMode may run more than once).
   useEffect(() => {
     if (isFirstRender.current) {
       isFirstRender.current = false;
       return;
     }
-    saveProfile(user?.id, state);
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- saves on every change of the CV; the user stays the same
-  }, [state]);
+    if (!dirty) saveProfile(user?.id, state);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the user stays the same
+  }, [state, dirty]);
 
   // ---------- TOASTS ----------
   // Each toast stays 10 s (user 2026-12-21: time to see a wrong trash click and Undo it), and
@@ -453,25 +458,35 @@ const CandidateProfileEdit = () => {
     });
   const setBasicsPhoto = async (file) => {
     const preview = new FileReader();
+    // The photo goes to the backend at once (not on Save): not an unsaved change.
     preview.onload = () => {
-      updateState((draft) => {
-        draft.basics.photo = preview.result;
-      });
+      updateState(
+        (draft) => {
+          draft.basics.photo = preview.result;
+        },
+        { markDirty: false },
+      );
     };
     preview.readAsDataURL(file);
 
     setPhotoBusy(true);
     try {
       const url = await uploadCandidatePhoto(file);
-      updateState((draft) => {
-        draft.basics.photoUrl = url;
-        draft.basics.photo = draft.basics.photoHidden ? null : url;
-      });
+      updateState(
+        (draft) => {
+          draft.basics.photoUrl = url;
+          draft.basics.photo = draft.basics.photoHidden ? null : url;
+        },
+        { markDirty: false },
+      );
     } catch (err) {
       pushToast(err?.response?.data?.message || err?.message || 'Could not upload photo — please try again.');
-      updateState((draft) => {
-        draft.basics.photo = draft.basics.photoUrl || null;
-      });
+      updateState(
+        (draft) => {
+          draft.basics.photo = draft.basics.photoUrl || null;
+        },
+        { markDirty: false },
+      );
     } finally {
       setPhotoBusy(false);
     }
@@ -480,10 +495,13 @@ const CandidateProfileEdit = () => {
     setPhotoBusy(true);
     try {
       await removeCandidatePhoto();
-      updateState((draft) => {
-        draft.basics.photo = null;
-        draft.basics.photoUrl = null;
-      });
+      updateState(
+        (draft) => {
+          draft.basics.photo = null;
+          draft.basics.photoUrl = null;
+        },
+        { markDirty: false },
+      );
     } catch (err) {
       pushToast(err?.response?.data?.message || 'Could not remove photo — please try again.');
     } finally {
@@ -503,21 +521,23 @@ const CandidateProfileEdit = () => {
       draft.basics.links = draft.basics.links.filter((l) => l.id !== linkId);
     });
 
-  // ---------- SAVE & VIEW ----------
-  const handleSaveAndView = async () => {
+  // ---------- SAVE ----------
+  // Saves the CV; true once it's on the backend. If it can't, a toast says why (and a required
+  // field that's empty gets its section opened).
+  const saveCv = async () => {
     // The CV didn't load from the backend: the editor shows the copy kept in this browser, which
     // may be out of date. Saving it could undo changes made elsewhere, so the CV has to load first.
     if (!candidate) {
       pushToast("Your CV didn't load, so it can't be saved yet.", 'Try again', () =>
         refetchCandidate().catch(() => pushToast("Your CV still didn't load. Check your connection and try again.")),
       );
-      return;
+      return false;
     }
     const hasEmptyBasics = REQUIRED_BASICS_FIELDS.some((key) => !String(state.basics[key] || '').trim());
     if (hasEmptyBasics) {
       setOpenIds((o) => ({ ...o, basics: true }));
       pushToast('Fill in all required fields in the "Basics" section.');
-      return;
+      return false;
     }
     // A hidden summary isn't on the CV, so its length doesn't matter.
     const summarySec = state.sections.find((s) => s.type === 'summary' && !s.hidden);
@@ -526,7 +546,7 @@ const CandidateProfileEdit = () => {
       if (plain.length < SUMMARY_MIN_LENGTH) {
         setOpenIds((o) => ({ ...o, [summarySec.id]: true }));
         pushToast(`Summary must be at least ${SUMMARY_MIN_LENGTH} characters (currently ${plain.length}).`);
-        return;
+        return false;
       }
     }
 
@@ -587,7 +607,7 @@ const CandidateProfileEdit = () => {
     } catch (err) {
       savedRef.current = null;
       pushToast(err?.response?.data?.message || 'Could not save your profile — please try again.');
-      return;
+      return false;
     } finally {
       setSaving(false);
     }
@@ -595,6 +615,10 @@ const CandidateProfileEdit = () => {
     setDirty(false);
     // Undo would bring back what the backend no longer has.
     dropUndo();
+    return true;
+  };
+  const handleSaveAndView = async () => {
+    if (!(await saveCv())) return;
     setSavedMode(true);
     scrollPageToTop('smooth');
   };
@@ -602,6 +626,36 @@ const CandidateProfileEdit = () => {
     setSavedMode(false);
     scrollPageToTop('smooth');
   };
+
+  // ---------- LEAVING ----------
+  // Unsaved changes don't go without a word (user 2026-12-21): Back to profile asks Save / Discard /
+  // Keep editing, and closing or reloading the tab gets the browser's own warning. (The browser's
+  // Back button can't be stopped with this app's BrowserRouter.)
+  const handleBackToProfile = async () => {
+    if (dirty) {
+      const answer = await askLeave({
+        title: 'Unsaved changes',
+        message: "Your changes aren't on your CV yet. Save them before you leave, or discard them.",
+        confirmLabel: 'Save',
+        altLabel: 'Discard',
+        cancelLabel: 'Keep editing',
+        icon: 'AlertTriangle',
+      });
+      if (answer === false) return;
+      if (answer === true && !(await saveCv())) return;
+    }
+    navigate('/candidate-profile');
+  };
+  useEffect(() => {
+    if (!dirty) return undefined;
+    const warn = (e) => {
+      e.preventDefault();
+      // Older browsers ask only when this is set.
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty]);
 
   const movableIds = state.sections.filter(isMovableSection).map((s) => s.id);
   // The section menu (⋯): the work preferences have none; the summary only hides and deletes.
@@ -684,7 +738,7 @@ const CandidateProfileEdit = () => {
             </button>
           ) : (
             <>
-              <button type="button" className="btn btn-line" onClick={() => navigate('/candidate-profile')}>
+              <button type="button" className="btn btn-line" onClick={handleBackToProfile} disabled={saving}>
                 <I name="back" />
                 Back to profile
               </button>
@@ -832,6 +886,7 @@ const CandidateProfileEdit = () => {
         onPause={pauseToasts}
         onResume={resumeToasts}
       />
+      {leaveDialog}
       <AddContentModal open={modalOpen} onClose={() => setModalOpen(false)} onPick={addSection} taken={state.sections.map((s) => s.type)} />
     </div>
   );

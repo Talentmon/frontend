@@ -352,10 +352,10 @@ const EntryActions = ({ entry, editing, size, label, onToggleVisible, onEdit, on
 
 /**
  * An entry in a SortableList (rows, skill cards, interest chips): `Item` with `sort`, what it
- * needs to be dragged. Dragging stops while a form of this section is open.
+ * needs to be dragged. An open form doesn't stop it: while one is dragged, the forms fold.
  */
-const SortableEntry = ({ Item, disabled, ...props }) => {
-  const sort = useSortableItem(props.entry.id, { disabled });
+const SortableEntry = ({ Item, ...props }) => {
+  const sort = useSortableItem(props.entry.id);
   return <Item {...props} sort={sort} />;
 };
 
@@ -547,6 +547,9 @@ const ListSection = ({
 }) => {
   // The new entry whose box is sliding shut: "Add …" slides back in meanwhile.
   const [leavingFreshId, setLeavingFreshId] = useState(null);
+  // An entry is being dragged: an open form folds to its row, as the sections do (user,
+  // 2026-12-21), and opens again just as it was once the entry has settled.
+  const [entriesFolded, setEntriesFolded] = useState(false);
 
   const layout = sec.kind === 'skill' ? 'grid' : sec.schema === 'interests' ? 'chips' : 'rows';
   const [one, many] = NOUNS[sec.kind] || NOUNS[sec.schema] || ['entry', 'entries'];
@@ -564,8 +567,6 @@ const ListSection = ({
   };
 
   const Item = ITEMS[layout];
-  // While a form of this section is open (a new entry's too), its entries stay where they are.
-  const formOpen = sec.entries.some((e) => e.id === editingId);
   const itemProps = (entry) => ({
     schema,
     entry,
@@ -635,10 +636,13 @@ const ListSection = ({
           overlayAs="ul"
           overlayClassName="sort-lift"
           labelOf={entryNamed}
+          keepInPlace
+          onDragStart={() => setEntriesFolded(true)}
+          onDropped={() => setEntriesFolded(false)}
         >
-          <ul className={`entries${LIST_CLASS[layout]}`}>
+          <ul className={`entries${LIST_CLASS[layout]}${entriesFolded ? ' is-folded' : ''}`}>
             {listed.map((entry) => (
-              <SortableEntry key={entry.id} Item={Item} disabled={formOpen} {...itemProps(entry)} />
+              <SortableEntry key={entry.id} Item={Item} {...itemProps(entry)} />
             ))}
           </ul>
         </SortableList>

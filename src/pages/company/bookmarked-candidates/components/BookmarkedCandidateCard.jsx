@@ -30,9 +30,10 @@ const BookmarkedCandidateCard = ({
 }) => {
   const notes = candidate?.notes || [];
   const isUnlocked = !!candidate?.isPurchased;
-  // In select mode a click anywhere on the card selects it, so the card's own buttons step aside.
-  const mutedClass = selectionMode ? styles.mutedInSelect : '';
-  const skipTab = selectionMode ? -1 : undefined;
+  // In select mode a click anywhere on the card selects it, and while reordering the whole card
+  // is what you drag (user, 2026-12-21), so the card's own buttons step aside in both.
+  const mutedClass = selectionMode || reorderMode ? styles.mutedInSelect : '';
+  const skipTab = selectionMode || reorderMode ? -1 : undefined;
   // Reorder and select: no hover lift — in reorder only the handle moves things, in select the slot shows hover.
   const stillClass = reorderMode || selectionMode
     ? `${styles.stillCard} ${!isUnlocked && !isActive ? styles.stillCardPlain : ''}`

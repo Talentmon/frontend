@@ -5,6 +5,7 @@ import BookmarkedCandidatesFilters from './components/BookmarkedCandidatesFilter
 import BookmarkedFilterSidebar from './components/BookmarkedFilterSidebar';
 import CvSide from '../candidate-filters/CvSide';
 import BookmarkedResultsBar, { SORT_VALUES } from './components/BookmarkedResultsBar';
+import ReorderScopeModal from './components/ReorderScopeModal';
 import BulkActionsToolbar, { BulkUnlockedModal } from './components/BulkActionsToolbar';
 import BookmarkedCandidatesGrid from './components/BookmarkedCandidatesGrid';
 import EmptyBookmarksState from './components/EmptyBookmarksState';
@@ -15,6 +16,7 @@ import CandidatePreviewDrawer from '../candidate-search-dashboard/components/Can
 import Icon from 'components/AppIcon';
 import { ListSearch } from '../candidate-filters/CandidateFilterBar';
 import { COMMON_EMPTY, applyCommonFilters, commonOptions } from '../candidate-filters/commonFilters';
+import { commonFields } from '../candidate-filters/commonFields';
 import { makeTextMatcher } from 'utils/skillMatch';
 import { CV_PUSH_BREAKPOINT, useMinWidth } from '../candidate-filters/cvLayout';
 import cf from '../candidate-filters/candidateFilters.module.scss';
@@ -52,12 +54,16 @@ const BookmarkedCandidatesPage = () => {
   const [loading, setLoading] = useState(true);
   // The list couldn't be loaded: an error with Try again, not the empty-list welcome.
   const [loadError, setLoadError] = useState(false);
-  const [filteredCandidates, setFilteredCandidates] = useState([]);
   const [selectedCandidates, setSelectedCandidates] = useState([]);
   const [selectionMode, setSelectionMode] = useState(false);
-  const [reorderMode, setReorderMode] = useState(false);
-  const [hasReordered, setHasReordered] = useState(false);
-  const previousSortByRef = useRef('bookmarked-date-desc');
+  // Reordering, a mode of its own (user, 2026-12-21): null, or
+  // { scope: 'all' | 'filtered', original: Map(id → sortIndex), prevSort, moved, saving, count, pausedFilters }.
+  const [reorder, setReorder] = useState(null);
+  const reorderMode = !!reorder;
+  // "Reorder with filters on?": null, or { lines, shown, total, shownMap }.
+  const [askScope, setAskScope] = useState(null);
+  // A card is being dragged (or settling into its place): Escape is the drag's, not Cancel's.
+  const draggingRef = useRef(false);
   // Recently saved, or the Sort this member picked last (their own setting, on the server).
   const [sortBy, setSortBy] = useState('bookmarked-date-desc');
   const { balance: creditBalance } = useCreditBalance();
@@ -127,20 +133,23 @@ const BookmarkedCandidatesPage = () => {
     });
   }, [recruiterOptions]);
 
-  // Apply filters and sorting
-  useEffect(() => {
+  // Apply filters and sorting. Worked out while rendering (not in an effect), so a card dropped in
+  // a new place is drawn there in the same frame. Reordering the whole list pauses the filters.
+  const pauseFilters = reorder?.scope === 'all';
+  const filteredCandidates = useMemo(() => {
+    const shownBy = pauseFilters ? EMPTY_FILTERS : filters;
     let filtered = [...allBookmarkedCandidates];
 
-    if (filters.savedBy.length > 0) {
-      filtered = filtered.filter((candidate) => filters.savedBy.includes(candidate?.bookmarkedById));
+    if (shownBy.savedBy.length > 0) {
+      filtered = filtered.filter((candidate) => shownBy.savedBy.includes(candidate?.bookmarkedById));
     }
 
     // Search, as on the Search page: city and country by any part of the name; positions
     // (headline and jobs), skills, job descriptions and summary by whole words (utils/skillMatch).
     // (Bookmarked candidates are never unlocked - those move to Purchased - so there's no name to search.)
-    if (filters?.search?.trim()) {
-      const searchTerm = filters.search.trim().toLowerCase();
-      const matchesText = makeTextMatcher(filters.search);
+    if (shownBy?.search?.trim()) {
+      const searchTerm = shownBy.search.trim().toLowerCase();
+      const matchesText = makeTextMatcher(shownBy.search);
       filtered = filtered?.filter(candidate =>
         candidate?.location?.toLowerCase()?.includes(searchTerm) ||
         candidate?.country?.toLowerCase()?.includes(searchTerm) ||
@@ -149,7 +158,7 @@ const BookmarkedCandidatesPage = () => {
     }
 
     // Search's filters, matched as Search's backend does (candidate-filters/commonFilters.js).
-    filtered = applyCommonFilters(filtered, filters, salaryView);
+    filtered = applyCommonFilters(filtered, shownBy, salaryView);
 
     // Apply sorting
     filtered?.sort((a, b) => {
@@ -175,8 +184,10 @@ const BookmarkedCandidatesPage = () => {
       }
     });
 
-    setFilteredCandidates(filtered);
-  }, [allBookmarkedCandidates, filters, sortBy, salaryView, exchangeRates]);
+    return filtered;
+    // exchangeRates: the salary filter converts with today's rates (applyCommonFilters reads them).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [allBookmarkedCandidates, filters, pauseFilters, sortBy, salaryView, exchangeRates]);
 
   // Top up modal: null = closed, otherwise the note it shows.
   const [buyNotice, setBuyNotice] = useState(null);
@@ -364,11 +375,7 @@ const BookmarkedCandidatesPage = () => {
   const handleToggleSelectionMode = () => {
     const turningOn = !selectionMode;
     setSelectionMode(turningOn);
-    if (turningOn) {
-      setReorderMode(false);
-    } else {
-      setSelectedCandidates([]);
-    }
+    if (!turningOn) setSelectedCandidates([]);
   };
 
   // The Sort this member picked, kept with their own settings: Bookmarked opens on it next time.
@@ -380,49 +387,130 @@ const BookmarkedCandidatesPage = () => {
     rememberSort(value);
   };
 
-  // Entering reorder mode remembers the active sort so it can be restored if
-  // the user cancels without moving anything; while active, sorting is
-  // pinned to 'custom' so the sort effect doesn't fight the drag order.
-  const handleToggleReorderMode = () => {
-    if (reorderMode) {
-      setReorderMode(false);
-      setHasReordered(false);
-      setSortBy(previousSortByRef.current);
+  // ---------- REORDER (user, 2026-12-21) ----------
+  // A mode of its own: the cards' buttons, the CV preview, Sort and the filters pause until Save
+  // order or Cancel. The order is the company's, one list for the whole team (and what goes first
+  // when the shared limit drops), so each filtered view is a window on it.
+
+  // The filters that are on, for the question below: "Skills: React, TypeScript", …
+  const describeFilters = () => {
+    const lines = [];
+    if (filters.savedBy.length > 0) {
+      const names = filters.savedBy.map((id) => recruiterOptions.find((option) => option.value === id)?.label || 'a teammate');
+      lines.push({ label: 'Saved by', values: names });
+    }
+    if (filters.search?.trim()) lines.push({ label: 'Search', values: [`“${filters.search.trim()}”`] });
+    commonFields({ filters, onFiltersChange: () => {}, opts: filterOpts, idPrefix: 'bm-ask', salaryView }).forEach((field) => {
+      if (field.chips?.length) lines.push({ label: field.label, values: field.chips.map((chip) => chip.label) });
+    });
+    if (filters.hasNotes) lines.push({ label: 'With notes', values: [] });
+    return lines;
+  };
+
+  // Reorder: with filters on it asks first, the whole list or these. Only when there's a choice:
+  // two or more cards shown and some filtered out (one card alone has nothing to trade places with).
+  const handleStartReorder = () => {
+    const lines = describeFilters();
+    const shown = filteredCandidates.length;
+    const total = allBookmarkedCandidates.length;
+    if (lines.length > 0 && shown > 1 && shown < total) {
+      // Which cards of the custom order are shown, for the little lists in the question.
+      const shownIds = new Set(filteredCandidates.map((c) => c.id));
+      const shownMap = [...allBookmarkedCandidates].sort((a, b) => a.sortIndex - b.sortIndex).map((c) => shownIds.has(c.id));
+      setAskScope({ lines, shown, total, shownMap });
       return;
     }
-    previousSortByRef.current = sortBy;
+    startReorder('all', lines.length > 0);
+  };
+
+  const startReorder = (scope, pausedFilters = false) => {
+    setAskScope(null);
+    const original = new Map(allBookmarkedCandidates.map((c) => [c.id, c.sortIndex]));
+    // The custom order as it stands, numbered 0, 1, 2… (ties as the server listed them), so
+    // every card has a place of its own to trade.
+    const ranked = [...allBookmarkedCandidates].sort((a, b) => a.sortIndex - b.sortIndex);
+    const place = new Map(ranked.map((c, index) => [c.id, index]));
+    setAllBookmarkedCandidates((prev) => prev.map((c) => ({ ...c, sortIndex: place.get(c.id) ?? c.sortIndex })));
+    setReorder({
+      scope,
+      original,
+      prevSort: sortBy,
+      moved: false,
+      saving: false,
+      count: scope === 'filtered' ? filteredCandidates.length : allBookmarkedCandidates.length,
+      pausedFilters: scope === 'all' && pausedFilters,
+    });
     setSelectionMode(false);
     setSelectedCandidates([]);
-    setReorderMode(true);
-    setHasReordered(false);
+    setPreviewId(null);
     setSortBy('custom');
   };
 
-  const handleReorderCandidates = (draggedId, targetId) => {
-    if (draggedId === targetId) return;
+  // A card dropped on another one's place. The cards on screen trade the places they hold in the
+  // whole list among themselves; the ones filtered out keep theirs (A B C D E with B and D shown:
+  // swapping them gives A D C B E).
+  const handleMoveCandidate = (fromId, toId) => {
+    if (!reorder || fromId === toId) return;
+    const shown = filteredCandidates.map((c) => c.id);
+    const from = shown.indexOf(fromId);
+    const to = shown.indexOf(toId);
+    if (from < 0 || to < 0) return;
+    const next = [...shown];
+    next.splice(to, 0, next.splice(from, 1)[0]);
     setAllBookmarkedCandidates((prev) => {
-      const list = [...prev];
-      const fromIndex = list?.findIndex((c) => c?.id === draggedId);
-      const toIndex = list?.findIndex((c) => c?.id === targetId);
-      if (fromIndex === -1 || toIndex === -1) return prev;
-      const [moved] = list.splice(fromIndex, 1);
-      list.splice(toIndex, 0, moved);
-      return list.map((c, index) => ({ ...c, sortIndex: index }));
+      const byId = new Map(prev.map((c) => [c.id, c]));
+      const places = shown.map((id) => byId.get(id).sortIndex).sort((a, b) => a - b);
+      const newPlace = new Map(next.map((id, index) => [id, places[index]]));
+      return prev.map((c) => (newPlace.has(c.id) ? { ...c, sortIndex: newPlace.get(c.id) } : c));
     });
-    setHasReordered(true);
+    setReorder((r) => r && { ...r, moved: true });
   };
 
+  // Cancel (or Escape): the order as it was, and the Sort from before.
+  const handleCancelReorder = () => {
+    if (!reorder || reorder.saving) return;
+    const { original, prevSort } = reorder;
+    setAllBookmarkedCandidates((prev) => prev.map((c) => (original.has(c.id) ? { ...c, sortIndex: original.get(c.id) } : c)));
+    setSortBy(prevSort);
+    setReorder(null);
+  };
+
+  // Save order sends only the bookmarks whose place changed, so a teammate reordering other cards
+  // at the same time keeps theirs. If it fails, the mode stays open with the new order.
   const handleSaveOrder = async () => {
-    const items = allBookmarkedCandidates.map((c) => ({ id: c.bookmarkId, position: c.sortIndex }));
-    setReorderMode(false);
-    setHasReordered(false);
+    if (!reorder?.moved || reorder.saving) return;
+    const items = allBookmarkedCandidates
+      .filter((c) => c.sortIndex !== reorder.original.get(c.id))
+      .map((c) => ({ id: c.bookmarkId, position: c.sortIndex }));
+    setReorder((r) => r && { ...r, saving: true });
     try {
-      await reorderBookmarks(items);
-      showToast('Order saved as default');
+      if (items.length > 0) await reorderBookmarks(items);
+      setReorder(null);
+      // Custom order stays, and Bookmarked opens on it for them next time.
+      rememberSort('custom');
+      showToast('Order saved');
     } catch {
-      showToast('Could not save order — please try again.');
+      setReorder((r) => r && { ...r, saving: false });
+      showToast('Could not save the order — please try again.');
     }
   };
+
+  // Escape cancels the reordering, unless it's cancelling a card's drag.
+  useEffect(() => {
+    if (!reorderMode) return undefined;
+    const onKey = (e) => {
+      if (e.key !== 'Escape' || e.defaultPrevented || draggingRef.current) return;
+      handleCancelReorder();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  });
+
+  const reorderHint = !reorder
+    ? null
+    : reorder.scope === 'filtered'
+      ? `Drag the cards into the order you want, then click Save order. Only these ${reorder.count} move: they trade places among themselves, and the other cards keep theirs.`
+      : `Drag the cards into the order you want, then click Save order.${reorder.pausedFilters ? ' Filters are paused while you reorder.' : ''}`;
 
   const handleSearchCandidates = () => {
     navigate('/candidate-search-dashboard');
@@ -448,9 +536,9 @@ const BookmarkedCandidatesPage = () => {
     setFilters((prev) => ({ ...EMPTY_FILTERS, savedBy: prev.savedBy }));
   };
 
-  // "Remove some" on a full list: straight into select mode.
+  // "Remove some" on a full list: straight into select mode (an unsaved order is dropped).
   const handleRemoveSome = () => {
-    setReorderMode(false);
+    handleCancelReorder();
     setSelectionMode(true);
   };
 
@@ -468,8 +556,11 @@ const BookmarkedCandidatesPage = () => {
         sortBy={sortBy}
         onSortChange={handleSortChange}
         reorderMode={reorderMode}
-        hasReordered={hasReordered}
-        onToggleReorderMode={handleToggleReorderMode}
+        canSaveOrder={!!reorder?.moved}
+        savingOrder={!!reorder?.saving}
+        reorderHint={reorderHint}
+        onStartReorder={handleStartReorder}
+        onCancelReorder={handleCancelReorder}
         onSaveOrder={handleSaveOrder}
         selectionMode={selectionMode}
         onToggleSelectionMode={handleToggleSelectionMode}
@@ -508,7 +599,13 @@ const BookmarkedCandidatesPage = () => {
           activePreviewId={previewId}
           selectionMode={selectionMode}
           reorderMode={reorderMode}
-          onReorderCandidates={handleReorderCandidates}
+          onMoveCandidate={handleMoveCandidate}
+          onDragStart={() => {
+            draggingRef.current = true;
+          }}
+          onDropped={() => {
+            draggingRef.current = false;
+          }}
         />
       ) : (
         <div className={styles.noResults}>
@@ -584,12 +681,15 @@ const BookmarkedCandidatesPage = () => {
           </div>
         ) : (
           <>
-            <BookmarkedCandidatesFilters
-              filters={filters}
-              onFiltersChange={handleFiltersChange}
-              onClearFilters={handleClearFilters}
-              opts={filterOpts}
-            />
+            {/* Paused (the whole list) or locked (the filtered cards) while reordering. */}
+            <div className={reorderMode ? styles.filtersLocked : undefined} inert={reorderMode || undefined}>
+              <BookmarkedCandidatesFilters
+                filters={filters}
+                onFiltersChange={handleFiltersChange}
+                onClearFilters={handleClearFilters}
+                opts={filterOpts}
+              />
+            </div>
             {results}
           </>
         )}
@@ -633,6 +733,18 @@ const BookmarkedCandidatesPage = () => {
       )}
 
       {bulkUnlocked && <BulkUnlockedModal candidates={bulkUnlocked} onClose={() => setBulkUnlocked(null)} />}
+
+      {/* Reorder with filters on: the whole list (filters paused) or just these (the rest keep their places). */}
+      {askScope && (
+        <ReorderScopeModal
+          shown={askScope.shown}
+          total={askScope.total}
+          lines={askScope.lines}
+          shownMap={askScope.shownMap}
+          onPick={(scope) => startReorder(scope, true)}
+          onClose={() => setAskScope(null)}
+        />
+      )}
     </div>
   );
 };

@@ -49,6 +49,7 @@ export function addBookmarkNote(bookmarkId, text) {
   return apiClient.post(`/companies/me/bookmarks/${bookmarkId}/notes`, { text }).then((r) => r.data);
 }
 
+/** `items`: { id: bookmarkId, position } of just the bookmarks whose place changed. */
 export function reorderBookmarks(items) {
   return apiClient.patch('/companies/me/bookmarks/reorder', { items }).then((r) => r.data);
 }

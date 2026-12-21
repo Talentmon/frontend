@@ -24,6 +24,8 @@ export const SORT_VALUES = SORT_OPTIONS.map((option) => option.value);
  * team's), Sort, Reorder and Select multiple, right above the cards.
  * `compact` (beside an open CV): the tools take a row of their own, Reorder and
  * Select multiple as just their icons on the left, Saved by and Sort on the right.
+ * Reordering (user, 2026-12-21) is a mode of its own: Saved by and Sort are locked (gone on
+ * a phone), Cancel and Save order take Reorder's place, and `reorderHint` says what to do.
  */
 const BookmarkedResultsBar = ({
   shown,
@@ -31,8 +33,11 @@ const BookmarkedResultsBar = ({
   sortBy,
   onSortChange,
   reorderMode,
-  hasReordered,
-  onToggleReorderMode,
+  canSaveOrder,
+  savingOrder,
+  reorderHint,
+  onStartReorder,
+  onCancelReorder,
   onSaveOrder,
   selectionMode,
   onToggleSelectionMode,
@@ -46,11 +51,9 @@ const BookmarkedResultsBar = ({
   const picked = SORT_OPTIONS.find((option) => option.value === sortBy) || SORT_OPTIONS[0];
   const sortLabel = picked.short || picked.label;
 
-  const reorderLabel = !reorderMode ? 'Reorder' : hasReordered ? 'Save order' : 'Cancel reorder';
-  const reorderIcon = !reorderMode ? 'GripVertical' : hasReordered ? 'Check' : 'X';
-
+  // Locked while reordering: the cards show the custom order, as picked when it started.
   const menus = (
-    <div className={styles.resultsToolsGroup}>
+    <div className={`${styles.resultsToolsGroup} ${reorderMode ? styles.toolsLocked : ''}`} inert={reorderMode || undefined}>
       <TeamFilterMenu
         id="bm-saved-by"
         label="Saved by"
@@ -97,31 +100,46 @@ const BookmarkedResultsBar = ({
     </div>
   );
 
-  const actions = (
+  const actions = reorderMode ? (
+    // Both always there: Cancel puts the order back as it was, Save order once something moved.
+    <div className={styles.resultsToolsGroup}>
+      <button type="button" className={styles.toolBtn} onClick={onCancelReorder}>
+        <Icon name="X" size={16} />
+        <span>Cancel</span>
+      </button>
+      <button
+        type="button"
+        className={`${styles.toolBtn} ${styles.toolBtnOn}`}
+        onClick={onSaveOrder}
+        disabled={!canSaveOrder || savingOrder}
+      >
+        <Icon name="Check" size={16} />
+        <span>{savingOrder ? 'Saving…' : 'Save order'}</span>
+      </button>
+    </div>
+  ) : (
     <div className={styles.resultsToolsGroup}>
       {!selectionMode && (
         <button
           type="button"
-          className={`${styles.toolBtn} ${reorderMode ? styles.toolBtnOn : ''}`}
-          onClick={reorderMode && hasReordered ? onSaveOrder : onToggleReorderMode}
-          title={compact ? reorderLabel : undefined}
+          className={styles.toolBtn}
+          onClick={onStartReorder}
+          title={compact ? 'Reorder' : undefined}
         >
-          <Icon name={reorderIcon} size={16} />
-          <span className={compact ? styles.srOnly : undefined}>{reorderLabel}</span>
+          <Icon name="GripVertical" size={16} />
+          <span className={compact ? styles.srOnly : undefined}>Reorder</span>
         </button>
       )}
 
-      {!reorderMode && (
-        <button
-          type="button"
-          className={`${styles.toolBtn} ${selectionMode ? styles.toolBtnOn : ''}`}
-          onClick={onToggleSelectionMode}
-          title={compact ? (selectionMode ? 'Cancel selection' : 'Select multiple') : undefined}
-        >
-          <Icon name={selectionMode ? 'X' : 'CheckSquare'} size={16} />
-          <span className={compact ? styles.srOnly : undefined}>{selectionMode ? 'Cancel selection' : 'Select multiple'}</span>
-        </button>
-      )}
+      <button
+        type="button"
+        className={`${styles.toolBtn} ${selectionMode ? styles.toolBtnOn : ''}`}
+        onClick={onToggleSelectionMode}
+        title={compact ? (selectionMode ? 'Cancel selection' : 'Select multiple') : undefined}
+      >
+        <Icon name={selectionMode ? 'X' : 'CheckSquare'} size={16} />
+        <span className={compact ? styles.srOnly : undefined}>{selectionMode ? 'Cancel selection' : 'Select multiple'}</span>
+      </button>
     </div>
   );
 
@@ -133,7 +151,7 @@ const BookmarkedResultsBar = ({
         {compact ? (
           <>
             {actions}
-            {menus}
+            {!reorderMode && menus}
           </>
         ) : (
           <>
@@ -142,6 +160,13 @@ const BookmarkedResultsBar = ({
           </>
         )}
       </div>
+
+      {reorderMode && (
+        <p className={styles.reorderHint} role="status">
+          <Icon name="GripVertical" size={16} />
+          <span>{reorderHint}</span>
+        </p>
+      )}
     </div>
   );
 };

@@ -774,6 +774,38 @@ $push-bp: 1400px;
   box-shadow: 0 0 0 3px rgba(230, 169, 60, 0.18);
 }
 
+// Saved by and Sort while reordering: the cards show the custom order until Save or Cancel.
+.toolsLocked {
+  opacity: 0.5;
+}
+
+// Under the bar while reordering: what to do, and what the filters are doing meanwhile.
+.reorderHint {
+  flex: 1 1 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid $amber-bd;
+  border-radius: 11px;
+  background: #fdf8ee;
+  font-size: 13.5px;
+  line-height: 19px;
+  color: $ink;
+
+  svg {
+    flex: none;
+    color: $gold-deep;
+  }
+}
+
+// The filters while reordering: the whole list shows (paused) or the filtered one (locked).
+.filtersLocked {
+  opacity: 0.5;
+  transition: opacity 0.2s;
+}
+
 // Reorder / Select multiple while on.
 .toolBtnOn {
   background: $ink;
@@ -1094,10 +1126,57 @@ $push-bp: 1400px;
 
 .cardSlot {
   position: relative;
-  transition: opacity 0.15s;
+  border-radius: $r-lg;
+}
 
-  &.dragging {
-    opacity: 0.4;
+// Reordering (user, 2026-12-21): the whole card is what you grab (its buttons are paused), with
+// the gold ring Select multiple has under the pointer.
+.slotReorder {
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  &:hover > article,
+  &:focus-visible > article {
+    border-color: $gold;
+    box-shadow:
+      0 0 0 1px $gold,
+      0 16px 36px -30px rgba(11, 26, 44, 0.4);
+  }
+}
+
+// Where the held card will land: an empty dashed slot of its size.
+.slotPlaceholder {
+  outline: 1.5px dashed #e3c88f;
+  outline-offset: -1.5px;
+  background: #fdf8ee;
+
+  > * {
+    visibility: hidden;
+  }
+}
+
+// The lifted copy that follows the pointer.
+.slotLifted {
+  height: 100%;
+  cursor: grabbing;
+
+  > article {
+    height: 100%;
+    border-color: $gold;
+    box-shadow:
+      0 0 0 1px $gold,
+      0 30px 60px -24px rgba(11, 26, 44, 0.45),
+      0 6px 16px -6px rgba(11, 26, 44, 0.14);
+  }
+
+  * {
+    cursor: grabbing !important;
   }
 }
 
@@ -1202,25 +1281,19 @@ article.stillCardPlain:hover {
   background: $amber-bg;
   border: 1.5px solid $amber-bd;
   color: $gold-deep;
-  cursor: grab;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  // Only a sign: the card around it is what you grab.
+  pointer-events: none;
   transition:
     border-color 0.18s,
     background-color 0.18s,
-    color 0.18s,
-    box-shadow 0.18s,
-    transform 0.18s;
+    color 0.18s;
 
-  &:hover {
+  .slotReorder:hover &,
+  .slotLifted & {
     background: $gold;
     border-color: $gold-deep;
     color: #241704;
-    box-shadow: 0 4px 12px rgba(230, 169, 60, 0.35);
-  }
-
-  &:active {
-    cursor: grabbing;
-    transform: scale(1.06);
   }
 }
 

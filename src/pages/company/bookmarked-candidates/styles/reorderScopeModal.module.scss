@@ -1,0 +1,367 @@
+// "Reorder with filters on?" on Bookmarked, per the 2026-12-21 ReorderFiltersModal design
+// (in the app's Inter, as the other company modals).
+$ink: #0b1a2c;
+$gold: #e6a93c;
+$gold-btn: #f0ae2e;
+$line: #e4e7ea;
+$slate: #5b6573;
+$muted: #8693a0;
+$ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(11, 26, 44, 0.55);
+  backdrop-filter: blur(3px);
+
+  @media (max-width: 560px) {
+    padding: 12px;
+  }
+}
+
+.dialog {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  padding: 24px;
+  background: #ffffff;
+  border-radius: 22px;
+  box-shadow: 0 30px 80px -24px rgba(11, 26, 44, 0.6);
+  color: $ink;
+  animation: scopePop 0.25s $ease;
+
+  @media (max-width: 560px) {
+    padding: 20px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes scopePop {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: $muted;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+
+  &:hover {
+    background: #f1f3f6;
+    color: $ink;
+  }
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-right: 40px;
+}
+
+.icon {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: #fdf3e1;
+  border: 1px solid #f3e1b8;
+  color: #9a6410;
+
+  svg {
+    display: block;
+  }
+}
+
+.headText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.sub {
+  font-size: 13.5px;
+  line-height: 19px;
+  color: $slate;
+
+  strong {
+    font-weight: 700;
+    color: $ink;
+  }
+}
+
+// The filters that are on, one line each (a long one ends in "…", whole on hover).
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 18px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f6f7f9;
+}
+
+.filterLine {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+
+  svg {
+    flex: none;
+    display: block;
+    color: $muted;
+  }
+}
+
+.filterText {
+  min-width: 0;
+  font-size: 13.5px;
+  line-height: 19px;
+  color: #3d4652;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  strong {
+    font-weight: 700;
+    color: $ink;
+  }
+}
+
+// The two choices.
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.opt {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 1.5px solid $line;
+  border-radius: 16px;
+  background: #ffffff;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+
+  &:hover {
+    border-color: #d3b26a;
+  }
+}
+
+.optOn,
+.optOn:hover {
+  border-color: $gold;
+  background: #fffcf6;
+}
+
+.radio {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1.5px solid #c5ccd6;
+  background: #ffffff;
+
+  .optOn & {
+    border: 2px solid $gold;
+  }
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: transparent;
+
+  .optOn & {
+    background: $gold-btn;
+  }
+}
+
+.optText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.optTitle {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 800;
+  color: $ink;
+}
+
+.optSub {
+  font-size: 13px;
+  line-height: 18px;
+  color: $slate;
+}
+
+// The little list beside a choice: gold cards move, dashed grey ones stay where they are.
+.mini {
+  flex: none;
+  display: flex;
+  gap: 4px;
+  padding: 8px 9px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid #eef0f3;
+
+  @media (max-width: 480px) {
+    display: none;
+  }
+}
+
+.miniCard,
+.miniHidden {
+  width: 14px;
+  height: 20px;
+  box-sizing: border-box;
+  border-radius: 4px;
+}
+
+.miniCard {
+  border: 1.5px solid $gold;
+  background: #fdf3e1;
+}
+
+.miniHidden {
+  border: 1.5px dashed #c9d0d8;
+  background: #f6f7f9;
+}
+
+.note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 0;
+  font-size: 12.5px;
+  line-height: 17px;
+  color: #6b7482;
+
+  svg {
+    flex: none;
+    display: block;
+    color: $muted;
+  }
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid #eef0f3;
+
+  @media (max-width: 480px) {
+    > button {
+      flex: 1;
+      justify-content: center;
+    }
+  }
+}
+
+.cancel,
+.cta {
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 12px;
+  font-size: 14.5px;
+  white-space: nowrap;
+}
+
+.cancel {
+  padding: 0 18px;
+  border: 1px solid #dde1e6;
+  background: #ffffff;
+  color: #3d4652;
+  font-weight: 600;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+
+  &:hover {
+    background: #f1f3f6;
+    color: $ink;
+  }
+}
+
+.cta {
+  gap: 8px;
+  padding: 0 20px;
+  border: 0;
+  background: $gold-btn;
+  color: $ink;
+  font-weight: 800;
+  box-shadow: 0 8px 18px -10px rgba(230, 169, 60, 0.95);
+  transition:
+    filter 0.15s ease,
+    transform 0.15s ease;
+
+  &:hover {
+    filter: brightness(1.05);
+    transform: translateY(-1px);
+  }
+}

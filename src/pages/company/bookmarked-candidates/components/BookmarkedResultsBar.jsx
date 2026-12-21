@@ -16,6 +16,8 @@ const SORT_OPTIONS = [
   { value: 'match-score-desc', label: 'Best match first', short: 'Best match' },
   { value: 'custom', label: 'Custom order' }
 ];
+// What a member's saved Sort may be (the backend checks the same list: BOOKMARK_SORTS).
+export const SORT_VALUES = SORT_OPTIONS.map((option) => option.value);
 
 /**
  * "Showing 4 of 10 candidates" and how salaries are shown, with Saved by (a

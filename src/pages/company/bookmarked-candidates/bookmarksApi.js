@@ -53,6 +53,15 @@ export function reorderBookmarks(items) {
   return apiClient.patch('/companies/me/bookmarks/reorder', { items }).then((r) => r.data);
 }
 
+/** The Sort this member last picked on Bookmarked (null: Recently saved), from their own settings. */
+export function getBookmarksSort() {
+  return apiClient.get('/companies/me/preferences').then((r) => r.data?.bookmarksSort ?? null);
+}
+
+export function saveBookmarksSort(bookmarksSort) {
+  return apiClient.patch('/companies/me/preferences/personal', { bookmarksSort });
+}
+
 /** Best-effort on the backend — some candidates can fail (e.g. balance runs out mid-batch) while others succeed. Returns { unlocked: { candidateId, cvSnapshot }[], failed: { candidateId, reason }[] }. */
 /** `view`: the salary view the company accepted the salary clause in. */
 export function bulkUnlockBookmarks(candidateIds, view) {

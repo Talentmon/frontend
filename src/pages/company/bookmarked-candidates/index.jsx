@@ -4,7 +4,7 @@ import BookmarkedCandidatesHeader from './components/BookmarkedCandidatesHeader'
 import BookmarkedCandidatesFilters from './components/BookmarkedCandidatesFilters';
 import BookmarkedFilterSidebar from './components/BookmarkedFilterSidebar';
 import CvSide from '../candidate-filters/CvSide';
-import BookmarkedResultsBar from './components/BookmarkedResultsBar';
+import BookmarkedResultsBar, { SORT_VALUES } from './components/BookmarkedResultsBar';
 import BulkActionsToolbar, { BulkUnlockedModal } from './components/BulkActionsToolbar';
 import BookmarkedCandidatesGrid from './components/BookmarkedCandidatesGrid';
 import EmptyBookmarksState from './components/EmptyBookmarksState';
@@ -30,6 +30,8 @@ import {
   updateNote,
   deleteNote,
   reorderBookmarks,
+  getBookmarksSort,
+  saveBookmarksSort,
   bulkUnlockBookmarks,
   unlockCandidate,
   revealedToFrontend,
@@ -56,6 +58,7 @@ const BookmarkedCandidatesPage = () => {
   const [reorderMode, setReorderMode] = useState(false);
   const [hasReordered, setHasReordered] = useState(false);
   const previousSortByRef = useRef('bookmarked-date-desc');
+  // Recently saved, or the Sort this member picked last (their own setting, on the server).
   const [sortBy, setSortBy] = useState('bookmarked-date-desc');
   const { balance: creditBalance } = useCreditBalance();
   const [bookmarkLimit, setBookmarkLimit] = useState(10);
@@ -76,11 +79,15 @@ const BookmarkedCandidatesPage = () => {
   const isPushWide = useMinWidth(CV_PUSH_BREAKPOINT);
   const roomyBar = useMinWidth(768);
 
+  // The list and this member's Sort arrive together, so the cards show in that order at once.
   const loadBookmarks = () => {
     setLoading(true);
     setLoadError(false);
-    listBookmarks()
-      .then((rows) => setAllBookmarkedCandidates(rows.map(bookmarkToFrontend)))
+    Promise.all([listBookmarks(), getBookmarksSort().catch(() => null)])
+      .then(([rows, savedSort]) => {
+        setAllBookmarkedCandidates(rows.map(bookmarkToFrontend));
+        if (SORT_VALUES.includes(savedSort)) setSortBy(savedSort);
+      })
       .catch(() => setLoadError(true))
       .finally(() => setLoading(false));
   };
@@ -364,6 +371,15 @@ const BookmarkedCandidatesPage = () => {
     }
   };
 
+  // The Sort this member picked, kept with their own settings: Bookmarked opens on it next time.
+  const rememberSort = (value) => {
+    saveBookmarksSort(value).catch(() => {});
+  };
+  const handleSortChange = (value) => {
+    setSortBy(value);
+    rememberSort(value);
+  };
+
   // Entering reorder mode remembers the active sort so it can be restored if
   // the user cancels without moving anything; while active, sorting is
   // pinned to 'custom' so the sort effect doesn't fight the drag order.
@@ -450,7 +466,7 @@ const BookmarkedCandidatesPage = () => {
         shown={filteredCandidates?.length}
         total={allBookmarkedCandidates?.length}
         sortBy={sortBy}
-        onSortChange={setSortBy}
+        onSortChange={handleSortChange}
         reorderMode={reorderMode}
         hasReordered={hasReordered}
         onToggleReorderMode={handleToggleReorderMode}

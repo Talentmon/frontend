@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useId, useRef, useState } from 'react';
 import { useSortableItem } from 'components/ui/Sortable';
 import { SecIcon, I } from './icons';
 import Collapse from './Collapse';
@@ -23,11 +23,93 @@ export const Grip = () => (
   </svg>
 );
 
+// Entries named in the delete popup; past that, the first ones and "and N more".
+const DELETE_LIST_MAX = 4;
+
+/**
+ * Delete section asks first, in place of the menu under the ⋯ (2026-12-21 CandDeleteSection
+ * design): what goes with the section, its entries by name, and Hide it instead (not for a
+ * section that's hidden already). Cancel has the focus, so Enter doesn't delete by accident.
+ */
+const DeleteConfirm = ({ menu, onCancel, onDelete, onHide }) => {
+  const cancelRef = useRef(null);
+  const titleId = useId();
+  const textId = useId();
+  useEffect(() => {
+    cancelRef.current?.focus();
+  }, []);
+
+  const items = menu.deleteItems || [];
+  const listed = items.length > DELETE_LIST_MAX ? items.slice(0, DELETE_LIST_MAX - 1) : items;
+  const more = items.length - listed.length;
+
+  return (
+    <div className="sec-confirm" role="alertdialog" aria-labelledby={titleId} aria-describedby={textId}>
+      <div className="dc-head">
+        <span className="dc-ic">
+          <I name="trashAlt" strokeWidth={2} />
+        </span>
+        <span id={titleId} className="dc-title">
+          Delete {menu.deleteTitle}?
+        </span>
+      </div>
+      {/* Under the icon and the title, from the left edge (user 2026-12-21). */}
+      <p id={textId} className="dc-text">
+        The section
+        {menu.deleteWhat && (
+          <>
+            {' '}
+            and its <strong>{menu.deleteWhat}</strong>
+          </>
+        )}{' '}
+        will be removed.
+      </p>
+      {listed.length > 0 && (
+        <ul className="dc-list">
+          {/* Keyed by place: names can repeat, and the list doesn't change while it's open. */}
+          {listed.map((name, i) => (
+            <li key={i}>
+              <span className="dc-li-txt">{name}</span>
+            </li>
+          ))}
+          {more > 0 && (
+            <li className="dc-more">
+              <span className="dc-li-txt">and {more} more</span>
+            </li>
+          )}
+        </ul>
+      )}
+      <div className="dc-btns">
+        <button ref={cancelRef} type="button" className="dc-cancel" onClick={onCancel}>
+          Cancel
+        </button>
+        <button type="button" className="dc-delete" onClick={onDelete}>
+          <I name="trashAlt" strokeWidth={2} />
+          Delete
+        </button>
+      </div>
+      {onHide && (
+        <div className="dc-hide">
+          <I name="eyeoffAlt" strokeWidth={1.9} />
+          <span>
+            Just off your CV?{' '}
+            <button type="button" onClick={onHide}>
+              Hide it instead
+            </button>
+          </span>
+        </div>
+      )}
+    </div>
+  );
+};
+
 /**
  * The section menu (⋯): Rename section, Hide / Show section, Move up, Move down, Delete section.
- * Delete asks first, inside the menu. Move up / down leave it open, so a section can go several
- * places. `menu`: { hidden, onToggleHidden, onMoveUp, onMoveDown, onDelete, deleteTitle, deleteText };
- * no onMoveUp / onMoveDown keys = a section that doesn't move (the summary), null = can't go further.
+ * Delete asks first (DeleteConfirm). Move up / down leave it open, so a section can go several
+ * places. `menu`: { hidden, onToggleHidden, onMoveUp, onMoveDown, onDelete, deleteTitle, deleteWhat,
+ * deleteItems }: `deleteWhat` what goes with the section ("3 entries", "text"; none = nothing),
+ * `deleteItems` its entries' names. No onMoveUp / onMoveDown keys = a section that doesn't move
+ * (the summary), null = can't go further.
  * `onRename`: the name can be changed (user 2026-12-17: in the menu, not a pencil by the name).
  */
 const SectionMenu = ({ menu, onRename }) => {
@@ -76,75 +158,69 @@ const SectionMenu = ({ menu, onRename }) => {
       >
         <I name="more" strokeWidth={1.9} />
       </button>
-      {open && (
-        <div className="sec-menu" role="menu">
-          {confirming ? (
-            <div className="sec-confirm">
-              <span className="sc-title">Delete “{menu.deleteTitle}”?</span>
-              <span className="sc-text">{menu.deleteText}</span>
-              <span className="sc-btns">
-                <button type="button" className="sc-cancel" onClick={close}>
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  className="sc-delete"
-                  onClick={() => {
-                    close();
-                    menu.onDelete();
-                  }}
-                >
-                  Delete
-                </button>
-              </span>
-            </div>
-          ) : (
-            <>
-              {onRename && (
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="mi"
-                  onClick={() => {
-                    close();
-                    onRename();
-                  }}
-                >
-                  <I name="pencilAlt" strokeWidth={1.9} />
-                  Rename section
-                </button>
-              )}
-              <button
-                type="button"
-                role="menuitem"
-                className="mi"
-                onClick={() => {
+      {open && confirming && (
+        <DeleteConfirm
+          menu={menu}
+          onCancel={close}
+          onDelete={() => {
+            close();
+            menu.onDelete();
+          }}
+          onHide={
+            menu.hidden
+              ? null
+              : () => {
                   close();
                   menu.onToggleHidden();
-                }}
-              >
-                <I name={menu.hidden ? 'eye' : 'eyeoff'} strokeWidth={1.9} />
-                {menu.hidden ? 'Show section' : 'Hide section'}
+                }
+          }
+        />
+      )}
+      {open && !confirming && (
+        <div className="sec-menu" role="menu">
+          {onRename && (
+            <button
+              type="button"
+              role="menuitem"
+              className="mi"
+              onClick={() => {
+                close();
+                onRename();
+              }}
+            >
+              <I name="pencilAlt" strokeWidth={1.9} />
+              Rename section
+            </button>
+          )}
+          <button
+            type="button"
+            role="menuitem"
+            className="mi"
+            onClick={() => {
+              close();
+              menu.onToggleHidden();
+            }}
+          >
+            <I name={menu.hidden ? 'eye' : 'eyeoff'} strokeWidth={1.9} />
+            {menu.hidden ? 'Show section' : 'Hide section'}
+          </button>
+          {movable && (
+            <>
+              <button type="button" role="menuitem" className="mi" disabled={!menu.onMoveUp} onClick={() => menu.onMoveUp?.()}>
+                <I name="arrowUp" strokeWidth={1.9} />
+                Move up
               </button>
-              {movable && (
-                <>
-                  <button type="button" role="menuitem" className="mi" disabled={!menu.onMoveUp} onClick={() => menu.onMoveUp?.()}>
-                    <I name="arrowUp" strokeWidth={1.9} />
-                    Move up
-                  </button>
-                  <button type="button" role="menuitem" className="mi" disabled={!menu.onMoveDown} onClick={() => menu.onMoveDown?.()}>
-                    <I name="arrowDown" strokeWidth={1.9} />
-                    Move down
-                  </button>
-                </>
-              )}
-              <span className="mi-sep" />
-              <button type="button" role="menuitem" className="mi del" onClick={() => setConfirming(true)}>
-                <I name="trash" strokeWidth={1.9} />
-                Delete section
+              <button type="button" role="menuitem" className="mi" disabled={!menu.onMoveDown} onClick={() => menu.onMoveDown?.()}>
+                <I name="arrowDown" strokeWidth={1.9} />
+                Move down
               </button>
             </>
           )}
+          <span className="mi-sep" />
+          <button type="button" role="menuitem" className="mi del" onClick={() => setConfirming(true)}>
+            <I name="trash" strokeWidth={1.9} />
+            Delete section
+          </button>
         </div>
       )}
     </div>

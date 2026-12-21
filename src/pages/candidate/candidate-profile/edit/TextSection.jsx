@@ -23,14 +23,7 @@ const TextSection = ({ sec, open, renaming, menu, onToggleOpen, onStartRename, o
       renamable
       movable={!isSummary}
       hidden={!!sec.hidden}
-      menu={
-        menu && {
-          ...menu,
-          deleteText: isSummary
-            ? 'This removes your summary from your profile. You can add it again later.'
-            : 'This removes the section. You can add it again later.',
-        }
-      }
+      menu={menu && { ...menu, deleteWhat: plain ? 'text' : null }}
       open={open}
       renaming={renaming}
       onToggleOpen={onToggleOpen}

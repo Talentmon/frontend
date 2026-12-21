@@ -556,11 +556,11 @@ const ListSection = ({
   const n = sec.entries.length;
   const hiddenN = sec.entries.filter((e) => !isShown(e)).length;
   const meta = n ? `${n} ${n === 1 ? one : many} · ${hiddenN ? `${hiddenN} hidden` : 'all visible'}` : `No ${many} yet`;
+  // The delete popup names what goes with the section (SectionShell's DeleteConfirm).
   const sectionMenu = menu && {
     ...menu,
-    deleteText: n
-      ? `This removes the section and its ${n} ${n === 1 ? one : many}. You can add it again later.`
-      : 'This removes the section. You can add it again later.',
+    deleteWhat: n ? `${n} ${n === 1 ? one : many}` : null,
+    deleteItems: sec.entries.map((e) => (schema.summary(e).title || schema.noun || '').replace(/<[^>]+>/g, '')),
   };
 
   const Item = ITEMS[layout];

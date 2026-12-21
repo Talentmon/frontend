@@ -29,7 +29,7 @@ import BasicsSection from './BasicsSection';
 import TextSection from './TextSection';
 import PrefsSection from './PrefsSection';
 import ListSection from './ListSection';
-import { SectionsFoldedContext } from './SectionShell';
+import { Grip, SectionsFoldedContext } from './SectionShell';
 import AddContentModal from './AddContentModal';
 import UnsavedChangesDialog from './UnsavedChangesDialog';
 import { describeChanges } from './unsavedChanges';
@@ -805,7 +805,30 @@ const CandidateProfileEdit = () => {
                   <div className="col-head">
                     <div>
                       <h1>Edit profile</h1>
-                      <p className="sub">Drag to reorder, hide with the eye icon — changes appear instantly on the right.</p>
+                      {/* The 2026-12-21 CandEditHeaderPick design (04, inline icon keys): the
+                          cards' own six dots and section menu (⋯, where Hide section is), the
+                          gold arrow for the CV on the right. Under it, that companies get the
+                          changes only on Save (user 2026-12-21: not "live", which reads as
+                          published). */}
+                      <p className="sub sub-keys">
+                        <span>Drag</span>
+                        <span className="key">
+                          <Grip />
+                          <span className="sr">the six dots</span>
+                        </span>
+                        <span>to reorder, hide in</span>
+                        <span className="key key--more">
+                          <I name="more" strokeWidth={2.4} />
+                          <span className="sr">the section menu</span>
+                        </span>
+                        <span>· preview on the right</span>
+                        <span className="key key--gold" aria-hidden="true">
+                          <I name="arrowRight" strokeWidth={2.2} />
+                        </span>
+                      </p>
+                      <p className="sub-note">
+                        Companies see your changes after <b>Save and view</b>.
+                      </p>
                     </div>
                   </div>
                   {/* Sections are dragged by their six dots; while one is, they all fold to their

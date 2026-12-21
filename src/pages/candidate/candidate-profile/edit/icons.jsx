@@ -74,6 +74,8 @@ export const ICON_PATHS = {
   more: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
   arrowUp: '<path d="M12 19V5"/><path d="M6 11l6-6 6 6"/>',
   arrowDown: '<path d="M12 5v14"/><path d="M18 13l-6 6-6-6"/>',
+  // The 2026-12-21 CandEditHeaderPick design's "live on the right" key.
+  arrowRight: '<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>',
   pencilAlt: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
   trashAlt: '<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/>',
   // The 2026-12-21 CandDeleteSection design's "Hide it instead".

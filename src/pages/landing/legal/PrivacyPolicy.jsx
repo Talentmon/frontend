@@ -31,7 +31,8 @@ const PrivacyPolicy = () => (
       <li><b>Company data</b> — company name, logo, and details you provide in your company profile, plus its settings such as the salary view and payment currency</li>
       <li><b>Hiring data</b> — the notes a company's team writes about candidates (with who wrote or edited each one), the hiring status of unlocked candidates, the position they're considered for, and the hiring feedback a company gives</li>
       <li><b>Reviews</b> — the ratings and comments candidates leave about companies</li>
-      <li><b>Suggestions</b> — ideas companies post on the Your suggestions page and their votes. Other companies see a suggestion without the name of the company that posted it</li>
+      <li><b>Suggestions</b> — ideas companies and candidates post on the Your suggestions page and their votes. Others see a suggestion without the name of whoever posted it</li>
+      <li><b>Support requests</b> — the messages you send us through Contact support, what they are about, the browser you sent them from (to help us with problems), and our reply</li>
       <li><b>Usage data</b> — actions like searches, bookmarks, and profile unlocks, needed to operate the Service</li>
       <li><b>Visit statistics</b> — counted anonymously by Vercel Web Analytics: the page visited, the site you came from, your approximate location (country, region, city), and your browser, device and operating system</li>
     </ul>
@@ -110,7 +111,8 @@ const PrivacyPolicy = () => (
     </ul>
     <p>
       When a company account is deleted, its team members' names and emails, the copies of candidate profiles
-      it unlocked, and its notes about candidates are deleted.
+      it unlocked, and its notes about candidates are deleted. When a candidate account is deleted, its
+      messages to support and our replies are deleted too.
     </p>
 
     <h2>8. Cookies</h2>

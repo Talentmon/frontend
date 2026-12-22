@@ -157,8 +157,9 @@ const TermsOfService = () => (
 
     <h2>10. Suggestions</h2>
     <p>
-      Companies can post ideas for the Service and vote on them on the Your suggestions page. Other companies
-      see a suggestion without the name of the company that posted it; Talentmon can see who posted it. By
+      Companies and candidates can post ideas for the Service and vote on them on the Your suggestions page,
+      each on a board of their own. Others see a suggestion without the name of whoever posted it; Talentmon
+      can see who posted it. By
       posting a suggestion, you allow Talentmon to use the idea freely, without any obligation or payment to
       you. We may edit the status of a suggestion, reply to it, or remove posts that are offensive, off-topic
       or advertising.

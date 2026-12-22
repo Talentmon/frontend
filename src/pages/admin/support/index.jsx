@@ -8,9 +8,10 @@ import '../companies/companies.scss';
 import '../suggestions/suggestions.scss';
 import './support.scss';
 
-// Admin → Support: the requests sent from Help → Contact support (candidates for now,
-// companies later). The team answers each one once, which is final, or closes it
-// without a reply (and can reopen it). The sender hears about either in the bell.
+// Admin → Support: the requests sent from Help → Contact support by candidates and
+// companies (a company's request also names the team member who sent it). The team
+// answers each one once, which is final, or closes it without a reply (and can reopen
+// it). The sender hears about either in the bell (a company: the whole team).
 
 const REPLY_MAX = 2000;
 
@@ -26,8 +27,11 @@ const RequestAdminCard = ({ request, onChanged, onDeleted }) => {
   const [reply, setReply] = useState('');
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState(null);
-  const sender = request.candidate || { id: request.id, name: 'Unknown sender' };
+  // A candidate, or a company with the member who sent it.
+  const fromCompany = request.side === 'COMPANY';
+  const sender = (fromCompany ? request.company : request.candidate) || { id: request.id, name: 'Unknown sender' };
   const visual = companyVisual(sender.id, sender.name);
+  const who = fromCompany ? 'company' : 'candidate';
   const type = REQUEST_TYPE_BY_VALUE[request.type] || REQUEST_TYPE_BY_VALUE.OTHER;
   const status = REQUEST_STATUSES[request.status] || REQUEST_STATUSES.OPEN;
 
@@ -49,12 +53,12 @@ const RequestAdminCard = ({ request, onChanged, onDeleted }) => {
     const text = reply.trim();
     if (!text) return;
     if (!window.confirm('Send this reply? It is final: the request is answered and can’t get a second reply.')) return;
-    run(() => updateSupportRequest(request.id, { reply: text }), 'Sent — the candidate has been notified.');
+    run(() => updateSupportRequest(request.id, { reply: text }), `Sent — the ${who} has been notified.`);
   };
-  const close = () => run(() => updateSupportRequest(request.id, { status: 'CLOSED' }), 'Closed — the candidate has been notified.');
+  const close = () => run(() => updateSupportRequest(request.id, { status: 'CLOSED' }), `Closed — the ${who} has been notified.`);
   const reopen = () => run(() => updateSupportRequest(request.id, { status: 'OPEN' }), 'Reopened.');
   const remove = () => {
-    if (!window.confirm('Delete this request for good? The candidate won’t see it any more.')) return;
+    if (!window.confirm(`Delete this request for good? The ${who} won’t see it any more.`)) return;
     run(async () => {
       await deleteSupportRequest(request.id);
       onDeleted(request.id);
@@ -69,7 +73,11 @@ const RequestAdminCard = ({ request, onChanged, onDeleted }) => {
           <div>
             <b>{sender.name}</b>
             {sender.deletedAt && <span className="pill deleted" style={{ marginLeft: 6 }}>Deleted</span>}
-            <span className="co-sub">{sender.email || '—'}</span>
+            <span className="co-sub">
+              {fromCompany
+                ? `Company · sent by ${request.member?.name || request.member?.email || 'a former member'}${request.member?.name && request.member?.email ? ` (${request.member.email})` : ''}`
+                : `Candidate · ${sender.email || '—'}`}
+            </span>
           </div>
         </div>
         <div className="sg-meta">
@@ -92,7 +100,7 @@ const RequestAdminCard = ({ request, onChanged, onDeleted }) => {
 
       {request.status === 'OPEN' && (
         <label className="sg-field sg-reply sp-field">
-          <span>Reply to the candidate <em>(once: it answers the request)</em></span>
+          <span>Reply to the {who} <em>(once: it answers the request)</em></span>
           <TextareaField
             value={reply}
             onChange={(e) => setReply(e.target.value)}
@@ -132,9 +140,16 @@ const TABS = [
   { id: 'ALL', label: 'All requests' },
 ];
 
+const SENDERS = [
+  { id: 'ALL', label: 'Everyone' },
+  { id: 'CANDIDATE', label: 'Candidates' },
+  { id: 'COMPANY', label: 'Companies' },
+];
+
 const AdminSupport = () => {
   const [items, setItems] = useState(null);
   const [tab, setTab] = useState('OPEN');
+  const [from, setFrom] = useState('ALL');
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -143,19 +158,24 @@ const AdminSupport = () => {
       .catch(() => setError('Could not load the requests — please refresh.'));
   }, []);
 
-  const counts = useMemo(() => {
-    const list = items || [];
-    return Object.fromEntries(TABS.map((t) => [t.id, t.id === 'ALL' ? list.length : list.filter((r) => r.status === t.id).length]));
-  }, [items]);
+  const mine = useMemo(() => (items || []).filter((r) => from === 'ALL' || r.side === from), [items, from]);
+  const counts = useMemo(
+    () => Object.fromEntries(TABS.map((t) => [t.id, t.id === 'ALL' ? mine.length : mine.filter((r) => r.status === t.id).length])),
+    [mine],
+  );
+  // Open ones per sender, for the switch; the bar counts them all.
+  const openBySender = useMemo(() => Object.fromEntries(SENDERS.map((sd) => [
+    sd.id, (items || []).filter((r) => r.status === 'OPEN' && (sd.id === 'ALL' || r.side === sd.id)).length,
+  ])), [items]);
 
-  useAdminBar({ openSupport: items ? counts.OPEN : undefined });
+  useAdminBar({ openSupport: items ? openBySender.ALL : undefined });
 
   // Open ones oldest first (the longest waiting on top); the rest newest first.
   const visible = useMemo(() => {
-    const list = (items || []).filter((r) => tab === 'ALL' || r.status === tab);
+    const list = mine.filter((r) => tab === 'ALL' || r.status === tab);
     const age = (r) => new Date(r.createdAt).getTime();
     return list.sort(tab === 'OPEN' ? (a, b) => age(a) - age(b) : (a, b) => age(b) - age(a));
-  }, [items, tab]);
+  }, [mine, tab]);
 
   const changed = (updated) => setItems((list) => list.map((r) => (r.id === updated.id ? updated : r)));
   const deleted = (id) => setItems((list) => list.filter((r) => r.id !== id));
@@ -169,7 +189,18 @@ const AdminSupport = () => {
           <div className="phead">
             <div>
               <h1>Support</h1>
-              <p>Requests sent from Help → Contact support. Answer each one once, or close it without a reply.</p>
+              <p>
+                Requests sent from Help → Contact support by candidates and companies. Answer each one once, or close it
+                without a reply.
+              </p>
+            </div>
+            <div className="sg-boards" role="group" aria-label="Sender">
+              {SENDERS.map((sd) => (
+                <button key={sd.id} type="button" aria-pressed={from === sd.id} className={from === sd.id ? 'on' : ''} onClick={() => setFrom(sd.id)}>
+                  {sd.label}
+                  {openBySender[sd.id] > 0 && <span className="sg-board-new" title={`${openBySender[sd.id]} open`}>{openBySender[sd.id]}</span>}
+                </button>
+              ))}
             </div>
           </div>
 

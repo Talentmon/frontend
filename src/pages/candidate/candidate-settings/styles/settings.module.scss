@@ -75,41 +75,6 @@ $red: #cf4b4b;
 
 // ===== Unlock log =====
 // One line with a button on the right.
-// Under a row's name: one grey line about it.
-.rowSub {
-  display: block;
-  margin-top: 2px;
-  font-size: 12.5px;
-  line-height: 17px;
-  font-weight: 500;
-  color: $slate;
-}
-
-// Terms and privacy: the whole row opens the page in a new tab.
-.legalLink {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex: 1;
-  min-width: 0;
-  color: inherit;
-  text-decoration: none;
-
-  .listName { line-height: 19px; transition: color .15s; }
-
-  > svg:last-child {
-    flex: none;
-    color: $slate-2;
-    transition: color .15s, transform .15s;
-  }
-
-  &:hover {
-    .listName { color: $gold-deep; }
-    > svg:last-child { color: $gold-deep; transform: translate(1px, -1px); }
-  }
-
-  &:focus-visible { outline: 2px solid $gold; outline-offset: 2px; border-radius: 10px; }
-}
 
 .actionRow {
   display: flex;

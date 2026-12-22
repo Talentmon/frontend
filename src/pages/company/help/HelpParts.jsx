@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router';
 import Icon from 'components/AppIcon';
+import { LEGAL_SUMMARIES } from 'pages/landing/legal/legalSummaries';
 import styles from './styles/help.module.scss';
 
 // The building blocks of the Help guides: the company one (/help) and the
@@ -172,4 +173,23 @@ export const Toc = ({ sections, activeId, children }) => (
     </ul>
     {children}
   </aside>
+);
+
+/** The legal pages as cards (the guides' "Terms and …" section); each opens in a new tab. `docs`: keys of LEGAL_SUMMARIES. */
+export const LegalCards = ({ docs }) => (
+  <div className={styles.legalGrid}>
+    {docs.map((key) => {
+      const doc = LEGAL_SUMMARIES[key];
+      return (
+        <a key={key} className={styles.legalCard} href={doc.href} target="_blank" rel="noopener noreferrer">
+          <span className={styles.legalIcon}><Icon name={doc.icon} size={20} /></span>
+          <span className={styles.legalText}>
+            <b>{doc.title}</b>
+            <span>{doc.text}</span>
+          </span>
+          <Icon name="ArrowUpRight" size={18} className={styles.legalArrow} />
+        </a>
+      );
+    })}
+  </div>
 );

@@ -3,6 +3,7 @@ import Icon from 'components/AppIcon';
 import {
   Callout,
   Figure,
+  LegalCards,
   Lightbox,
   Path,
   Points,
@@ -14,8 +15,8 @@ import {
 } from 'pages/company/help/HelpParts';
 import styles from 'pages/company/help/styles/help.module.scss';
 import shell from 'styles/pageShell.module.scss';
+import { CANDIDATE_LEGAL } from 'pages/landing/legal/legalSummaries';
 import ContactSupport from './ContactSupport';
-import support from './styles/support.module.scss';
 import CANDIDATE_SHOT_SIZE from './shotSizes';
 
 // The candidate guide behind "Help & support" in the profile menu (user, 2026-12-22):
@@ -34,12 +35,6 @@ const SECTIONS = [
   { id: 'privacy', label: 'Privacy and account', icon: 'Shield' },
   { id: 'support', label: 'Contact support', icon: 'LifeBuoy' },
   { id: 'legal', label: 'Terms and privacy', icon: 'Scale' },
-];
-
-// The legal pages a candidate account is under (the Refund Policy is about credits, so companies only).
-const LEGAL = [
-  { href: '/terms-of-service', icon: 'ScrollText', title: 'Terms of Service', text: 'The rules for using Talentmon: your account, unlocks and the salary clause, reviews and suggestions.' },
-  { href: '/privacy-policy', icon: 'ShieldCheck', title: 'Privacy Policy', text: 'What we collect and why, who we share it with, how long we keep it, and your rights.' },
 ];
 
 const FLOW = [
@@ -599,18 +594,8 @@ const CandidateHelp = () => {
                 title="Terms and privacy"
                 subtitle="The rules of Talentmon and how we look after your data."
               />
-              <div className={support.legalGrid}>
-                {LEGAL.map((doc) => (
-                  <a key={doc.href} className={support.legalCard} href={doc.href} target="_blank" rel="noopener noreferrer">
-                    <span className={support.legalIcon}><Icon name={doc.icon} size={20} /></span>
-                    <span className={support.legalText}>
-                      <b>{doc.title}</b>
-                      <span>{doc.text}</span>
-                    </span>
-                    <Icon name="ArrowUpRight" size={18} className={support.legalArrow} />
-                  </a>
-                ))}
-              </div>
+              {/* The Refund Policy is about credits, so companies only. */}
+              <LegalCards docs={CANDIDATE_LEGAL} />
             </section>
 
             {/* ===== Ideas and legal ===== */}

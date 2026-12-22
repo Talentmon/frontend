@@ -75,6 +75,42 @@ $red: #cf4b4b;
 
 // ===== Unlock log =====
 // One line with a button on the right.
+// Under a row's name: one grey line about it.
+.rowSub {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  line-height: 17px;
+  font-weight: 500;
+  color: $slate;
+}
+
+// Terms and privacy: the whole row opens the page in a new tab.
+.legalLink {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+
+  .listName { line-height: 19px; transition: color .15s; }
+
+  > svg:last-child {
+    flex: none;
+    color: $slate-2;
+    transition: color .15s, transform .15s;
+  }
+
+  &:hover {
+    .listName { color: $gold-deep; }
+    > svg:last-child { color: $gold-deep; transform: translate(1px, -1px); }
+  }
+
+  &:focus-visible { outline: 2px solid $gold; outline-offset: 2px; border-radius: 10px; }
+}
+
 .actionRow {
   display: flex;
   align-items: center;
@@ -159,44 +195,6 @@ $red: #cf4b4b;
   font-size: 13px;
   color: $slate;
 }
-
-// ===== Help & legal =====
-.linkList {
-  display: flex;
-  flex-direction: column;
-}
-
-.linkRow {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 12px 10px;
-  margin: 0 -10px;
-  box-sizing: content-box;
-  border-radius: 12px;
-  font-size: 14px;
-  font-weight: 600;
-  color: $ink;
-  text-align: left;
-  text-decoration: none;
-  transition: background-color .15s;
-
-  > svg:last-child {
-    color: $slate-2;
-    transition: color .15s, transform .15s;
-  }
-
-  &:hover {
-    background: #F4F6F8;
-
-    > svg:last-child { color: $gold-deep; transform: translateX(2px); }
-  }
-
-  &:focus-visible { outline: 2px solid $gold; outline-offset: 2px; }
-}
-
-.linkLabel { flex: 1; }
 
 // ===== Sign-in history =====
 .historyTime {

@@ -13,17 +13,16 @@ import shell from 'styles/pageShell.module.scss';
 import { getAccountPreferences, updateAccountPreferences, deleteAccount } from './settingsApi';
 import AccountTab from './components/AccountTab';
 import PrivacyTab from './components/PrivacyTab';
-import HelpTab from './components/HelpTab';
 import DeleteAccountModal from './components/DeleteAccountModal';
 import s from './styles/settings.module.scss';
 
 // The company settings page's look (header, side menu, cards). A candidate
 // account is one person, so there is no team; Account settings holds what the
-// old Security tab had (devices, sign-ins, password).
+// old Security tab had (devices, sign-ins, password). Help & legal left Settings for its own
+// page, /candidate-help (user, 2026-12-22).
 const TABS = [
   { id: 'account', name: 'Account settings', icon: 'Settings', description: 'Login, security, time zone' },
   { id: 'privacy', name: 'Privacy & visibility', icon: 'Shield', description: 'Blocking, unlock log' },
-  { id: 'help', name: 'Help & legal', icon: 'LifeBuoy', description: 'Support, terms, policy' },
 ];
 
 // Old links open where that content is now; the removed tabs open Account settings.
@@ -79,9 +78,14 @@ const CandidateSettings = () => {
     if (user?.email) setLoginEmail(user.email);
   }, [user?.email]);
 
-  // The bar's Settings and Help & Support links can open a tab while this page is
-  // already open (a new location.key on every click, even to the same address).
+  // The bar's Settings link can open a tab while this page is already open (a new
+  // location.key on every click, even to the same address). The old Help & legal tab
+  // (?tab=help) is the Help page now.
   useEffect(() => {
+    if (new URLSearchParams(location.search).get('tab') === 'help') {
+      navigate('/candidate-help', { replace: true });
+      return;
+    }
     setActiveTab(tabFromSearch(location.search));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only on navigation
   }, [location.key]);
@@ -183,8 +187,6 @@ const CandidateSettings = () => {
         );
       case 'privacy':
         return <PrivacyTab fireToast={fireToast} cvEmployer={candidate?.currentEmployerName} />;
-      case 'help':
-        return <HelpTab />;
       default:
         return null;
     }

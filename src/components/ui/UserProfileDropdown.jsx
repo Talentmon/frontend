@@ -6,7 +6,7 @@ import { HEADER_FOCUS, headerTray } from './headerStyles';
 
 /**
  * The profile button at the right of the bar and its menu (company and candidate).
- * `items`: [{ name, path, icon, description }]; a path may carry a query (?tab=help).
+ * `items`: [{ name, path, icon, description }]; a path may carry a query (?tab=…).
  */
 const UserProfileDropdown = ({ initials = '', name = '', email, items = [] }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -59,7 +59,7 @@ const UserProfileDropdown = ({ initials = '', name = '', email, items = [] }) =>
     navigate(path);
   };
 
-  // An item whose path and query both match wins (Help on /candidate-settings?tab=help);
+  // An item whose path and query both match wins (an item that opens a tab, ?tab=…);
   // otherwise the item for the page itself, whatever its query.
   const here = location.pathname + location.search;
   const exact = items.find((item) => item?.path === here);

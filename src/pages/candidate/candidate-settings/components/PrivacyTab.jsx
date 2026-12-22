@@ -19,6 +19,13 @@ import {
 import UnlockLogModal from './UnlockLogModal';
 import s from '../styles/settings.module.scss';
 
+// The last card: the legal pages, also on the Help page (Terms and privacy). The Refund
+// Policy is about credits, so it's on the company side only.
+const LEGAL = [
+  { href: '/terms-of-service', icon: 'ScrollText', title: 'Terms of Service', text: 'The rules for using Talentmon' },
+  { href: '/privacy-policy', icon: 'ShieldCheck', title: 'Privacy Policy', text: 'What we collect, why, and your rights' },
+];
+
 /**
  * Every company can find the candidate except their current employer (from the
  * CV, listed here with the employers to hide from) and the ones blocked here.
@@ -218,6 +225,24 @@ const PrivacyTab = ({ fireToast, cvEmployer }) => {
             View
           </button>
         </div>
+      </div>
+
+      <div className={styles.card}>
+        <SectionHead icon="Scale" title="Terms and privacy" subtitle="The rules of Talentmon and how we look after your data." />
+        <ul className={s.rowList}>
+          {LEGAL.map((doc) => (
+            <li key={doc.href} className={s.listRow}>
+              <a className={s.legalLink} href={doc.href} target="_blank" rel="noopener noreferrer">
+                <span className={s.listIcon}><Icon name={doc.icon} size={17} /></span>
+                <span className={s.listName}>
+                  {doc.title}
+                  <span className={s.rowSub}>{doc.text}</span>
+                </span>
+                <Icon name="ArrowUpRight" size={18} />
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
 
       {showUnlockLog && <UnlockLogModal rows={unlocks || []} onClose={closeUnlockLog} />}

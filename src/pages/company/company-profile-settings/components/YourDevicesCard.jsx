@@ -46,11 +46,14 @@ const YourDevicesCard = ({ fireToast, refreshKey, limit }) => {
   }, [load, refreshKey]);
 
   const signOut = async (session) => {
+    // Read the name first: revoke() refreshes the session from Clerk's reply,
+    // which has no latestActivity, so afterwards it reads "Unknown browser".
+    const title = deviceTitle(session.latestActivity);
     setBusyId(session.id);
     try {
       await session.revoke();
       setSessions((prev) => prev.filter((s) => s.id !== session.id));
-      fireToast?.(`Signed out of ${deviceTitle(session.latestActivity)}`);
+      fireToast?.(`Signed out of ${title}`);
     } catch {
       fireToast?.('Could not sign out that device — please try again.');
     } finally {

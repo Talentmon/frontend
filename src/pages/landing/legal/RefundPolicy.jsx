@@ -13,7 +13,7 @@ const RefundPolicy = () => (
   <LegalLayout
     title="Refund Policy"
     subtitle="Credit purchases are final. Here’s what that means, and what to do if a payment goes wrong."
-    updated="November 2026"
+    updated="December 2026"
     keyPoints={KEY_POINTS}
   >
     <p>
@@ -50,9 +50,12 @@ const RefundPolicy = () => (
 
     <h2>5. How to report a billing problem</h2>
     <p>
-      Email <a href="mailto:talentmon.app@gmail.com">talentmon.app@gmail.com</a> with your account email, the
-      package you purchased and, if you have it, your Paddle receipt. Since Paddle processes the payment, you can
-      also contact Paddle directly using the receipt link from your purchase confirmation email.
+      Signed in, open <b>Help &amp; support</b> from the profile menu and send a request under <b>Contact
+      support</b>, choosing <b>Credits or payments</b>. Name the package you purchased and, if you have it, your
+      Paddle receipt; our answer appears there and in your team&apos;s notifications. You can also email{' '}
+      <a href="mailto:talentmon.app@gmail.com">talentmon.app@gmail.com</a> with your account email and the same
+      details. Since Paddle processes the payment, you can also contact Paddle directly using the receipt link from
+      your purchase confirmation email.
     </p>
 
     <h2>6. Processing time and currency</h2>

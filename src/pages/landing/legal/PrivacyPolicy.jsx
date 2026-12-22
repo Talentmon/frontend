@@ -111,8 +111,8 @@ const PrivacyPolicy = () => (
     </ul>
     <p>
       When a company account is deleted, its team members' names and emails, the copies of candidate profiles
-      it unlocked, and its notes about candidates are deleted. When a candidate account is deleted, its
-      messages to support and our replies are deleted too.
+      it unlocked, its notes about candidates, and its messages to support with our replies are deleted. When a
+      candidate account is deleted, its messages to support and our replies are deleted too.
     </p>
 
     <h2>8. Cookies</h2>

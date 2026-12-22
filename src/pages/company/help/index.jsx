@@ -1,14 +1,15 @@
 import React from 'react';
 import { Link } from 'react-router';
 import Icon from 'components/AppIcon';
-import { Callout, Figure, Lightbox, Path, Points, SectionHead, Steps, Toc, scrollToSection, useHelpPage } from './HelpParts';
+import ContactSupport from 'pages/candidate/candidate-help/ContactSupport';
+import { COMPANY_LEGAL } from 'pages/landing/legal/legalSummaries';
+import { Callout, Figure, LegalCards, Lightbox, Path, Points, SectionHead, Steps, Toc, scrollToSection, useHelpPage } from './HelpParts';
 import styles from './styles/help.module.scss';
 import shell from 'styles/pageShell.module.scss';
 
 // Company guide behind "Help & Support" in the profile menu. Screenshots live in
-// public/help and are regenerated with scripts/help-screenshots.mjs.
-
-const SUPPORT_EMAIL = 'talentmon.app@gmail.com';
+// public/help and are regenerated with scripts/help-screenshots.mjs. It ends with
+// Contact support and the legal pages (user, 2026-12-22), as the candidate guide does.
 
 const SECTIONS = [
   { id: 'profile', label: 'Company profile', icon: 'Building2' },
@@ -19,6 +20,8 @@ const SECTIONS = [
   { id: 'purchased', label: 'Purchased', icon: 'ShoppingBag' },
   { id: 'team', label: 'Team', icon: 'Users' },
   { id: 'reputation', label: 'Reputation', icon: 'Star' },
+  { id: 'support', label: 'Contact support', icon: 'LifeBuoy' },
+  { id: 'legal', label: 'Terms and policies', icon: 'Scale' },
 ];
 
 const FLOW = [
@@ -152,10 +155,10 @@ const CompanyHelp = () => {
         <div className={styles.layout}>
           {/* ===== Table of contents ===== */}
           <Toc sections={SECTIONS} activeId={activeId}>
-            <a className={styles.tocSupport} href={`mailto:${SUPPORT_EMAIL}`}>
+            <button type="button" className={styles.tocSupport} onClick={() => scrollToSection('support')}>
               <Icon name="Mail" size={15} />
               Contact support
-            </a>
+            </button>
           </Toc>
 
           <div className={styles.content}>
@@ -839,31 +842,44 @@ const CompanyHelp = () => {
               </div>
             </section>
 
-            {/* ===== Support ===== */}
-            <section id="support" className={styles.support}>
-              <span className={styles.supportIcon}><Icon name="LifeBuoy" size={26} /></span>
+            {/* ===== 9. Contact support ===== */}
+            <section id="support" className={styles.section}>
+              <SectionHead
+                num={9}
+                icon="LifeBuoy"
+                eyebrow="We're here"
+                title="Contact support"
+                subtitle="Something doesn't work, a payment went wrong, or you can't find an answer here? Write to us."
+              />
+              <ContactSupport side="COMPANY" />
+            </section>
+
+            {/* ===== 10. Terms and policies ===== */}
+            <section id="legal" className={styles.section}>
+              <SectionHead
+                num={10}
+                icon="Scale"
+                eyebrow="Legal"
+                title="Terms and policies"
+                subtitle="The rules of Talentmon, how we look after your data, and refunds."
+              />
+              <LegalCards docs={COMPANY_LEGAL} />
+            </section>
+
+            {/* ===== Ideas ===== */}
+            <section className={styles.support}>
+              <span className={styles.supportIcon}><Icon name="Lightbulb" size={26} /></span>
               <div className={styles.supportText}>
-                <h2>Still need help?</h2>
+                <h2>Have an idea for Talentmon?</h2>
                 <p>
-                  Can't find what you're looking for, or something doesn't work as described? Write to us and we'll get
-                  back to you.
+                  Post it on Your suggestions in the profile menu. Other companies can vote on it, and our team tells you
+                  what happens to it.
                 </p>
-                <p>
-                  Have an idea for Talentmon? Post it on <Link to="/suggestions">Your suggestions</Link> in the profile
-                  menu, where other companies can vote on it.
-                </p>
-                <div className={styles.legal}>
-                  <a href="/terms-of-service" target="_blank" rel="noopener noreferrer">Terms of Service</a>
-                  <span aria-hidden="true">·</span>
-                  <a href="/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
-                  <span aria-hidden="true">·</span>
-                  <a href="/refund-policy" target="_blank" rel="noopener noreferrer">Refund Policy</a>
-                </div>
               </div>
-              <a className={styles.supportBtn} href={`mailto:${SUPPORT_EMAIL}`}>
-                <Icon name="Mail" size={17} />
-                {SUPPORT_EMAIL}
-              </a>
+              <Link className={styles.supportBtn} to="/suggestions">
+                <Icon name="Lightbulb" size={17} />
+                Your suggestions
+              </Link>
             </section>
           </div>
         </div>

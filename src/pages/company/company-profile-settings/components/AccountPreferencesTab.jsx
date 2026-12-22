@@ -3,7 +3,9 @@ import { useClerk } from '@clerk/react';
 import Icon from 'components/AppIcon';
 import Select from 'components/ui/Select';
 import { getTimezoneOptions } from 'utils/timezones';
+import { COMPANY_LEGAL } from 'pages/landing/legal/legalSummaries';
 import ChangeEmailModal from './ChangeEmailModal';
+import LegalCard from './LegalCard';
 import SectionHead from './SectionHead';
 import YourDevicesCard from './YourDevicesCard';
 import { FieldError, Group, Hint } from './FormBits';
@@ -306,6 +308,9 @@ const AccountPreferencesTab = ({
           </Group>
         )}
       </div>
+
+      {/* The legal pages, also on the Help page (Terms and policies; user, 2026-12-22). */}
+      <LegalCard docs={COMPANY_LEGAL} title="Terms and policies" subtitle="The rules of Talentmon, your data, and refunds." />
 
       {/* Phones/tablets only — on desktop the page header's Save is always in view */}
       <div className={styles.saveBottom}>

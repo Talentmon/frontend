@@ -8,15 +8,16 @@ import {
   MESSAGE_MAX,
   MESSAGE_MIN,
   REQUEST_STATUSES,
-  REQUEST_TYPES,
   REQUEST_TYPE_BY_VALUE,
   listMyRequests,
   sendRequest,
+  typesFor,
 } from './supportApi';
 import styles from './styles/support.module.scss';
 
 // One request with its number, status and the team's one reply. The bell links here:
-// /candidate-help#request-<number>.
+// /candidate-help#request-<number> (companies: /help#request-<number>). On a company team,
+// `sentBy` names who sent it.
 const RequestCard = ({ request, highlighted }) => {
   const type = REQUEST_TYPE_BY_VALUE[request.type] || REQUEST_TYPE_BY_VALUE.OTHER;
   const status = REQUEST_STATUSES[request.status] || REQUEST_STATUSES.OPEN;
@@ -29,7 +30,10 @@ const RequestCard = ({ request, highlighted }) => {
           {type.short}
         </span>
         <span className={`${styles.requestStatus} ${styles[status.tone]}`}>{status.label}</span>
-        <span className={styles.requestTime}>{relativeTime(request.createdAt)}</span>
+        <span className={styles.requestTime}>
+          {request.sentBy && <>{request.sentBy} · </>}
+          {relativeTime(request.createdAt)}
+        </span>
       </div>
       <p className={styles.requestText}>{request.message}</p>
 
@@ -59,10 +63,12 @@ const RequestCard = ({ request, highlighted }) => {
 
 /**
  * Help → Contact support: pick what it's about, write, send. Our team answers once,
- * here and in the bell. Below the form: the candidate's own requests, newest first.
+ * here and in the bell. Below the form: the sender's own requests, newest first
+ * (a company's: the whole team's). `side`: CANDIDATE or COMPANY (adds Billing).
  */
-const ContactSupport = () => {
+const ContactSupport = ({ side = 'CANDIDATE' }) => {
   const location = useLocation();
+  const types = typesFor(side);
   const [type, setType] = useState(null);
   const [message, setMessage] = useState('');
   const [sending, setSending] = useState(false);
@@ -129,7 +135,7 @@ const ContactSupport = () => {
         <div role="group" aria-labelledby="support-type-label">
           <span id="support-type-label" className={styles.question}>What is it about?</span>
           <div className={styles.types}>
-            {REQUEST_TYPES.map((t) => (
+            {types.map((t) => (
               <button
                 key={t.value}
                 type="button"
@@ -163,7 +169,9 @@ const ContactSupport = () => {
         <div className={styles.foot}>
           <p className={styles.footNote}>
             <Icon name="BellRing" size={15} />
-            Our team answers here, and your bell tells you when.
+            {side === 'COMPANY'
+              ? 'Our team answers here, and your team’s bell tells you when.'
+              : 'Our team answers here, and your bell tells you when.'}
           </p>
           {sendError && <span role="alert" className={styles.footError}>{sendError}</span>}
           {!sendError && hint && <span className={styles.footHint}>{hint}</span>}
@@ -187,7 +195,13 @@ const ContactSupport = () => {
         </div>
         {loadError && <p className={styles.footError}>{loadError}</p>}
         {!requests && !loadError && <p className={styles.empty}>Loading…</p>}
-        {requests?.length === 0 && <p className={styles.empty}>Nothing sent yet. Your requests and our answers show up here.</p>}
+        {requests?.length === 0 && (
+          <p className={styles.empty}>
+            {side === 'COMPANY'
+              ? 'Nothing sent yet. Your team’s requests and our answers show up here.'
+              : 'Nothing sent yet. Your requests and our answers show up here.'}
+          </p>
+        )}
         {requests?.map((r) => <RequestCard key={r.id} request={r} highlighted={highlight === r.number} />)}
       </div>
     </div>

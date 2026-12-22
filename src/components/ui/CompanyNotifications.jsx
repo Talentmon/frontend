@@ -11,6 +11,9 @@ const TYPE_LOOK = {
   team: { icon: 'Users', bg: '#EEF1F5', fg: '#3E4C5E' },
   suggestion: { icon: 'Lightbulb', bg: '#EFEBFE', fg: '#5B3FD1' },
   'suggestion-status': { icon: 'Lightbulb', bg: '#EFEBFE', fg: '#5B3FD1' },
+  // Help → Contact support (the same looks as the candidate bell)
+  'support-reply': { icon: 'LifeBuoy', bg: '#E8F1FD', fg: '#1F5FAD' },
+  'support-closed': { icon: 'LifeBuoy', bg: '#F1F3F6', fg: '#5B6472' },
   review: { icon: 'Star', bg: '#FDF3E1', fg: '#9A6410' },
   'review-updated': { icon: 'Star', bg: '#FDF3E1', fg: '#9A6410' },
   'review-rejoinder': { icon: 'MessageSquareReply', bg: '#FDF3E1', fg: '#9A6410' },
@@ -28,6 +31,8 @@ const ACTION_LABEL = {
   'first-credits': 'Get Credits',
   suggestion: 'View suggestion',
   'suggestion-status': 'View suggestion',
+  'support-reply': 'View request',
+  'support-closed': 'View request',
   review: 'Open Reputation',
   'review-updated': 'Open Reputation',
   'review-rejoinder': 'Open Reputation',

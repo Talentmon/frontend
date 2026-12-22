@@ -1060,19 +1060,6 @@ $two-col-from: 981px;
   min-width: 0;
 }
 
-.legal {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 10px;
-  font-size: .8rem;
-  color: rgba(255, 255, 255, .45);
-
-  a {
-    color: rgba(255, 255, 255, .65);
-    &:hover { color: $gold-2; text-decoration: underline; }
-  }
-}
 
 .supportBtn {
   display: inline-flex;

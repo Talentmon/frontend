@@ -154,6 +154,22 @@ export function deleteSuggestionAdmin(id) {
   return apiClient.delete(`/admin/suggestions/${id}`).then((r) => r.data);
 }
 
+// ---- Support requests (Help → Contact support; candidates for now) ----
+/** status: OPEN, ANSWERED or CLOSED; all of them without it. */
+export function getSupportRequests(status) {
+  return apiClient.get('/admin/support', { params: status ? { status } : {} }).then((r) => r.data);
+}
+export function getOpenSupportCount() {
+  return apiClient.get('/admin/support/open-count').then((r) => r.data?.open ?? 0);
+}
+/** dto: { reply } answers it (once, final), or { status: 'CLOSED' | 'OPEN' } closes or reopens it. The sender gets a bell. */
+export function updateSupportRequest(id, dto) {
+  return apiClient.patch(`/admin/support/${id}`, dto).then((r) => r.data);
+}
+export function deleteSupportRequest(id) {
+  return apiClient.delete(`/admin/support/${id}`).then((r) => r.data);
+}
+
 // ---- Reported reviews (companies' reports of reviews that break the rules) ----
 /** status: OPEN (to decide) or RESOLVED (the last 50 decided). */
 export function getReviewReports(status = 'OPEN') {

@@ -9,14 +9,14 @@ const AdminBarContext = createContext(() => {});
 /**
  * The admin bar stays mounted between admin pages and loads its own name and
  * counts. A page that knows them better hands them over: Settings the name
- * being typed, Companies, Suggestions and Reviews their live counts. Leaving the page
+ * being typed, Companies, Suggestions, Reviews and Support their live counts. Leaving the page
  * gives the bar its own values back.
  */
-export const useAdminBar = ({ name, pendingMatches, newSuggestions, openReports }) => {
+export const useAdminBar = ({ name, pendingMatches, newSuggestions, openReports, openSupport }) => {
   const setOverrides = useContext(AdminBarContext);
   useEffect(() => {
-    setOverrides({ name, pendingMatches, newSuggestions, openReports });
-  }, [setOverrides, name, pendingMatches, newSuggestions, openReports]);
+    setOverrides({ name, pendingMatches, newSuggestions, openReports, openSupport });
+  }, [setOverrides, name, pendingMatches, newSuggestions, openReports, openSupport]);
   useEffect(() => () => setOverrides({}), [setOverrides]);
 };
 

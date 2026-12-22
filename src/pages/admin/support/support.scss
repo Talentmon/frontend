@@ -1,0 +1,55 @@
+// Admin → Support. Builds on ../styles.scss, ../companies/companies.scss and the
+// Suggestions cards (../suggestions/suggestions.scss).
+.admin-panel {
+  .sp-no {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .78rem;
+    font-weight: 700;
+    color: var(--adp-ink);
+  }
+
+  .sp-status {
+    font-size: .7rem;
+    font-weight: 700;
+    padding: .26em .6em;
+    border-radius: 99px;
+    white-space: nowrap;
+
+    &.open { color: var(--adp-gold-deep); background: var(--adp-amber-bg); }
+    &.answered { color: var(--adp-green); background: var(--adp-green-bg); }
+    &.closed { color: var(--adp-slate); background: var(--adp-mist); }
+  }
+
+  .sp-agent {
+    margin: -6px 0 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .72rem;
+    line-height: 1.5;
+    color: var(--adp-slate-2);
+    overflow-wrap: anywhere;
+  }
+
+  .sp-field { margin-bottom: 4px; }
+
+  .sp-reply {
+    margin-bottom: 6px;
+    padding: 12px 14px;
+    border-radius: var(--adp-r-sm);
+    border-left: 3px solid var(--adp-gold);
+    background: var(--adp-mist);
+
+    span {
+      font-size: .76rem;
+      font-weight: 700;
+      color: var(--adp-slate);
+    }
+
+    p {
+      margin-top: 4px;
+      font-size: .9rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+  }
+}

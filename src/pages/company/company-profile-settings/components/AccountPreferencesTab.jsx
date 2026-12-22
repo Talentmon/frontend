@@ -174,7 +174,7 @@ const AccountPreferencesTab = ({
         </div>
       </div>
 
-      <YourDevicesCard fireToast={fireToast} refreshKey={devicesKey} />
+      <YourDevicesCard fireToast={fireToast} refreshKey={devicesKey} limit={3} />
 
       {/* Data & Security */}
       <div className={styles.card}>

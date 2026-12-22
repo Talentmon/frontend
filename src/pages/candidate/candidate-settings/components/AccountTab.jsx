@@ -165,7 +165,7 @@ const AccountTab = ({
         </div>
       </div>
 
-      <YourDevicesCard fireToast={fireToast} refreshKey={devicesKey} limit={5} />
+      <YourDevicesCard fireToast={fireToast} refreshKey={devicesKey} limit={3} />
 
       <SignInHistoryCard refreshKey={devicesKey} />
 

@@ -13,9 +13,16 @@ import '../companies/companies.scss';
 import './suggestions.scss';
 
 const STATUS_OPTIONS = Object.entries(STATUSES).map(([value, meta]) => ({ value, label: meta.label }));
+
+// Companies and candidates each have their own board (user, 2026-12-22); the words that differ.
+const BOARDS = {
+  COMPANY: { label: 'Companies', who: 'company', everyone: 'every company', showTo: 'Show to companies' },
+  CANDIDATE: { label: 'Candidates', who: 'candidate', everyone: 'every candidate', showTo: 'Show to candidates' },
+};
 const REPLY_MAX = 1000;
 
 const score = (s) => s.likes - s.dislikes;
+const isNew = (s) => s.status === 'NEW' && !s.hidden;
 
 const errorText = (err, fallback) => {
   const message = err?.response?.data?.message;
@@ -27,7 +34,10 @@ const SuggestionAdminCard = ({ suggestion, onChanged, onDeleted }) => {
   const [reply, setReply] = useState(suggestion.teamReply || '');
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState(null);
-  const visual = companyVisual(suggestion.company.id, suggestion.company.name);
+  const board = BOARDS[suggestion.board] || BOARDS.COMPANY;
+  // The author: the company on the company board, the candidate on the candidate board.
+  const author = suggestion.candidate || suggestion.company || { id: suggestion.id, name: 'Unknown' };
+  const visual = companyVisual(author.id, author.name);
   const area = AREA_BY_VALUE[suggestion.area];
   // Back in step with the saved row after a save.
   useEffect(() => {
@@ -59,7 +69,7 @@ const SuggestionAdminCard = ({ suggestion, onChanged, onDeleted }) => {
     return run(async () => {
       const updated = await updateSuggestionAdmin(suggestion.id, dto);
       onChanged({ ...suggestion, ...updated });
-    }, notifies ? 'Saved — the company has been notified.' : 'Saved.');
+    }, notifies ? `Saved — the ${board.who} has been notified.` : 'Saved.');
   };
 
   const toggleHidden = () =>
@@ -69,7 +79,7 @@ const SuggestionAdminCard = ({ suggestion, onChanged, onDeleted }) => {
     });
 
   const remove = () => {
-    if (!window.confirm('Delete this suggestion for good? Its votes go with it. To only take it off the companies’ page, hide it instead.')) return;
+    if (!window.confirm('Delete this suggestion for good? Its votes go with it. To only take it off the board, hide it instead.')) return;
     run(async () => {
       await deleteSuggestionAdmin(suggestion.id);
       onDeleted(suggestion.id);
@@ -82,9 +92,9 @@ const SuggestionAdminCard = ({ suggestion, onChanged, onDeleted }) => {
         <div className="co-cell">
           <span className="co-logo" style={{ background: visual.color }}>{visual.initial}</span>
           <div>
-            <b>{suggestion.company.name}</b>
-            {suggestion.company.deletedAt && <span className="pill deleted" style={{ marginLeft: 6 }}>Deleted</span>}
-            <span className="co-sub">{suggestion.company.email}</span>
+            <b>{author.name}</b>
+            {author.deletedAt && <span className="pill deleted" style={{ marginLeft: 6 }}>Deleted</span>}
+            <span className="co-sub">{author.email}</span>
           </div>
         </div>
         <div className="sg-meta">
@@ -108,7 +118,7 @@ const SuggestionAdminCard = ({ suggestion, onChanged, onDeleted }) => {
           </select>
         </label>
         <label className="sg-field sg-reply">
-          <span>Reply from the Talentmon team <em>(shown to every company)</em></span>
+          <span>Reply from the Talentmon team <em>(shown to {board.everyone})</em></span>
           <textarea
             value={reply}
             onChange={(e) => setReply(e.target.value)}
@@ -128,7 +138,7 @@ const SuggestionAdminCard = ({ suggestion, onChanged, onDeleted }) => {
         <div className="match-btns">
           <button type="button" className="btn-del" disabled={busy} onClick={remove}>Delete</button>
           <button type="button" className="btn-no" disabled={busy} onClick={toggleHidden}>
-            {suggestion.hidden ? 'Show to companies' : 'Hide'}
+            {suggestion.hidden ? board.showTo : 'Hide'}
           </button>
           <button type="button" className="btn-yes" disabled={busy || !dirty} onClick={save}>Save</button>
         </div>
@@ -140,6 +150,7 @@ const SuggestionAdminCard = ({ suggestion, onChanged, onDeleted }) => {
 
 const AdminSuggestions = () => {
   const [items, setItems] = useState(null);
+  const [board, setBoard] = useState('COMPANY');
   const [tab, setTab] = useState('new');
   const [sort, setSort] = useState('top');
   const [error, setError] = useState('');
@@ -151,25 +162,29 @@ const AdminSuggestions = () => {
   }, []);
 
   const counts = useMemo(() => {
-    const list = items || [];
+    const list = (items || []).filter((s) => s.board === board);
     return {
-      new: list.filter((s) => s.status === 'NEW' && !s.hidden).length,
+      new: list.filter(isNew).length,
       all: list.filter((s) => !s.hidden).length,
       hidden: list.filter((s) => s.hidden).length,
     };
-  }, [items]);
+  }, [items, board]);
+  // New ones per board, for the board switch; the bar shows both together.
+  const newByBoard = useMemo(() => Object.fromEntries(
+    Object.keys(BOARDS).map((b) => [b, (items || []).filter((s) => s.board === b && isNew(s)).length]),
+  ), [items]);
 
-  useAdminBar({ newSuggestions: items ? counts.new : undefined });
+  useAdminBar({ newSuggestions: items ? newByBoard.COMPANY + newByBoard.CANDIDATE : undefined });
 
   const visible = useMemo(() => {
-    const list = (items || []).filter((s) => {
+    const list = (items || []).filter((s) => s.board === board).filter((s) => {
       if (tab === 'hidden') return s.hidden;
       if (tab === 'new') return s.status === 'NEW' && !s.hidden;
       return !s.hidden;
     });
     const newest = (a, b) => new Date(b.createdAt) - new Date(a.createdAt);
     return list.sort(sort === 'top' ? (a, b) => score(b) - score(a) || b.likes - a.likes || newest(a, b) : newest);
-  }, [items, tab, sort]);
+  }, [items, board, tab, sort]);
 
   const changed = (updated) => setItems((list) => list.map((s) => (s.id === updated.id ? updated : s)));
   const deleted = (id) => setItems((list) => list.filter((s) => s.id !== id));
@@ -189,12 +204,25 @@ const AdminSuggestions = () => {
           <div className="phead">
             <div>
               <h1>Suggestions</h1>
-              <p>Ideas companies posted on “Your suggestions”. Companies see them anonymously; you see who wrote each one.</p>
+              <p>
+                Ideas posted on “Your suggestions”. Companies and candidates each have their own board and see the ideas
+                anonymously; you see who wrote each one.
+              </p>
             </div>
-            <select className="pselect" value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort">
-              <option value="top">Most liked first</option>
-              <option value="new">Newest first</option>
-            </select>
+            <div className="sg-tools">
+              <div className="sg-boards" role="group" aria-label="Board">
+                {Object.entries(BOARDS).map(([id, b]) => (
+                  <button key={id} type="button" aria-pressed={board === id} className={board === id ? 'on' : ''} onClick={() => setBoard(id)}>
+                    {b.label}
+                    {newByBoard[id] > 0 && <span className="sg-board-new" title={`${newByBoard[id]} new`}>{newByBoard[id]}</span>}
+                  </button>
+                ))}
+              </div>
+              <select className="pselect" value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort">
+                <option value="top">Most liked first</option>
+                <option value="new">Newest first</option>
+              </select>
+            </div>
           </div>
 
           <div className="tabs">
@@ -218,8 +246,8 @@ const AdminSuggestions = () => {
 
           {tab === 'new' && visible.length > 0 && (
             <p className="csub" style={{ marginBottom: 14 }}>
-              Setting a status other than New, or writing a reply, notifies the company that posted it and locks the
-              suggestion against further edits by them.
+              Setting a status other than New, or writing a reply, notifies the {BOARDS[board].who} that posted it and
+              locks the suggestion against further edits.
             </p>
           )}
 

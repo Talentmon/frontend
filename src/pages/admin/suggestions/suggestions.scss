@@ -1,6 +1,44 @@
 // Admin → Suggestions. Builds on ../styles.scss and ../companies/companies.scss
 // (tabs with counts, flash, match-actions buttons).
 .admin-panel {
+  // The board switch (Companies | Candidates) beside the sort.
+  .sg-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+  .sg-boards {
+    display: inline-flex;
+    padding: 3px;
+    border: 1px solid var(--adp-line);
+    border-radius: 11px;
+    background: var(--adp-white);
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      gap: .45em;
+      padding: .5em .95em;
+      border-radius: 8px;
+      font-size: .86rem;
+      line-height: 1.2;
+      font-weight: 700;
+      color: var(--adp-slate);
+      transition: background-color .15s, color .15s;
+
+      &:hover:not(.on) { color: var(--adp-ink); }
+      &.on { background: var(--adp-ink); color: var(--adp-white); }
+    }
+  }
+
+  .sg-board-new {
+    min-width: 20px;
+    padding: .1em .45em;
+    border-radius: 99px;
+    background: var(--adp-gold);
+    color: var(--adp-ink);
+    font-size: .72rem;
+    line-height: 1.4;
+    text-align: center;
+  }
+
   .sg-card { margin-bottom: 14px; }
   .sg-hidden { opacity: .78; border-style: dashed; }
 

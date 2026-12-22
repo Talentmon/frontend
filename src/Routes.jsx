@@ -42,6 +42,7 @@ import CompanyList from './pages/candidate/company-list';
 import CompanyDetails from './pages/candidate/company-details';
 import CompanyDetailsReviews from './pages/candidate/company-details/reviews';
 import MyRatingsPage from './pages/candidate/my-ratings';
+import CandidateSuggestions from './pages/candidate/candidate-suggestions';
 
 const Routes = () => {
   return (
@@ -93,6 +94,7 @@ const Routes = () => {
           <Route path="/company-details/:companyId" element={<CompanyDetails />} />
           <Route path="/company-details/:companyId/reviews" element={<CompanyDetailsReviews />} />
           <Route path="/my-ratings" element={<RequireAuth roles={['CANDIDATE']}><MyRatingsPage /></RequireAuth>} />
+          <Route path="/candidate-suggestions" element={<RequireAuth roles={['CANDIDATE']}><CandidateSuggestions /></RequireAuth>} />
         </Route>
         {/* The CV editor has its own toolbar instead of the candidate bar, so it builds its shell itself. */}
         <Route path="/candidate-profile/edit" element={<RequireAuth roles={['CANDIDATE']}><CandidateProfileEdit /></RequireAuth>} />

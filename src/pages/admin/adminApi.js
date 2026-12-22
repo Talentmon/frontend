@@ -137,14 +137,16 @@ export const STRONG_MATCH_SIGNALS = new Set(['EMAIL', 'EMAIL_DOMAIN', 'WEBSITE',
 export const shortDate = (value) =>
   value ? new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
 
-// ---- Suggestions (companies' "Your suggestions" page) ----
+// ---- Suggestions ("Your suggestions": the company board and the candidate board) ----
+/** Both boards; each row has `board` (COMPANY | CANDIDATE) and its author in `company` or `candidate`. */
 export function getSuggestions() {
   return apiClient.get('/admin/suggestions').then((r) => r.data);
 }
+/** New suggestions on both boards together (the bar's count). */
 export function getNewSuggestionCount() {
   return apiClient.get('/admin/suggestions/new-count').then((r) => r.data?.new ?? 0);
 }
-/** dto: { status?, teamReply? (''/null clears), hidden? }. The author's company is notified of a new status or reply. */
+/** dto: { status?, teamReply? (''/null clears), hidden? }. The author (company or candidate) is notified of a new status or reply. */
 export function updateSuggestionAdmin(id, dto) {
   return apiClient.patch(`/admin/suggestions/${id}`, dto).then((r) => r.data);
 }

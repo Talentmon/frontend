@@ -12,6 +12,7 @@ const NAV_ITEMS = [
 const PROFILE_MENU = [
   { name: 'Settings', path: '/candidate-settings', icon: 'Settings', description: 'Account, privacy, security' },
   { name: 'Help & Support', path: '/candidate-settings?tab=help', icon: 'HelpCircle', description: 'Documentation and contact' },
+  { name: 'Your suggestions', path: '/candidate-suggestions', icon: 'Lightbulb', description: 'Bring Talentmon closer to your needs' },
 ];
 
 const MENU_LINKS = [

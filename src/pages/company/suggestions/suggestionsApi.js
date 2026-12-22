@@ -1,16 +1,30 @@
 import apiClient from 'lib/apiClient';
 
+// The same routes serve companies and candidates; the backend picks the board by the role.
+
+// Each board has its own areas (backend suggestion-areas.ts, same order); Other is on both.
 // Icons live with the page (AreaIcon in index.jsx).
-export const AREAS = [
-  { value: 'SEARCH', label: 'Search' },
-  { value: 'BOOKMARKS', label: 'Bookmarks' },
-  { value: 'PURCHASED', label: 'Purchased' },
-  { value: 'CREDITS', label: 'Credits' },
-  { value: 'TEAM', label: 'Team' },
-  { value: 'PROFILE', label: 'Company profile' },
-  { value: 'OTHER', label: 'Other' },
-];
-export const AREA_BY_VALUE = Object.fromEntries(AREAS.map((a) => [a.value, a]));
+export const AREAS_BY_BOARD = {
+  COMPANY: [
+    { value: 'SEARCH', label: 'Search' },
+    { value: 'BOOKMARKS', label: 'Bookmarks' },
+    { value: 'PURCHASED', label: 'Purchased' },
+    { value: 'CREDITS', label: 'Credits' },
+    { value: 'TEAM', label: 'Team' },
+    { value: 'PROFILE', label: 'Company profile' },
+    { value: 'OTHER', label: 'Other' },
+  ],
+  CANDIDATE: [
+    { value: 'MY_CV', label: 'My CV' },
+    { value: 'COMPANIES', label: 'Companies' },
+    { value: 'MY_RATINGS', label: 'My ratings' },
+    { value: 'PRIVACY', label: 'Privacy & settings' },
+    { value: 'NOTIFICATIONS', label: 'Notifications' },
+    { value: 'OTHER', label: 'Other' },
+  ],
+};
+/** Every area of both boards, by value (labels for the cards and the admin list). */
+export const AREA_BY_VALUE = Object.fromEntries(Object.values(AREAS_BY_BOARD).flat().map((a) => [a.value, a]));
 
 export const STATUSES = {
   NEW: { label: 'New', tone: 'stNew', text: 'Waiting for our team to read it' },

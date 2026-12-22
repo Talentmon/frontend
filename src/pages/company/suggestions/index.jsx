@@ -4,7 +4,7 @@ import Icon from 'components/AppIcon';
 import TextareaField from 'components/ui/TextareaField';
 import { relativeTime } from 'utils/formatDate';
 import {
-  AREAS,
+  AREAS_BY_BOARD,
   AREA_BY_VALUE,
   CLOSED_STATUSES,
   MAX_LENGTH,
@@ -23,6 +23,32 @@ import shell from 'styles/pageShell.module.scss';
 // "Your suggestions" in the profile menu: companies post ideas for the app,
 // anonymously, and vote on each other's (one vote per company). The Talentmon
 // team answers from the admin panel with a status and an optional reply.
+// Candidates have a board of their own with the same page (user, 2026-12-22):
+// `board="CANDIDATE"` gives their areas and words; the backend keeps the two apart.
+
+// What differs between the two boards' pages.
+const BOARD_COPY = {
+  COMPANY: {
+    lead: <>Tell us what would make Talentmon work better for <em>your</em> hiring.</>,
+    text: 'Every company can read the ideas posted here and vote on them. The ones most companies need move up our list, and our team marks each one as planned, in progress or shipped.',
+    anonymous: 'Other companies never see who wrote a suggestion.',
+    oneVote: 'One company, one vote',
+    composerSub: 'What would make Talentmon work better for your hiring?',
+    placeholder: 'e.g. Let me save a search and get a notification when a new candidate matches it.',
+    postedAnon: 'Posted anonymously. Other companies won’t see who wrote it.',
+    yoursTitle: "Only your company sees this — other companies don't know who wrote it",
+  },
+  CANDIDATE: {
+    lead: <>Tell us what would make Talentmon work better for <em>your</em> job search.</>,
+    text: 'Every candidate can read the ideas posted here and vote on them. The ones most candidates need move up our list, and our team marks each one as planned, in progress or shipped.',
+    anonymous: 'Other candidates never see who wrote a suggestion.',
+    oneVote: 'One person, one vote',
+    composerSub: 'What would make Talentmon work better for your job search?',
+    placeholder: 'e.g. Remind me to update my CV when it hasn’t changed for a few months.',
+    postedAnon: 'Posted anonymously. Other candidates won’t see who wrote it.',
+    yoursTitle: "Only you see this — other candidates don't know who wrote it",
+  },
+};
 
 const VIEWS = [
   { id: 'all', label: 'All ideas', icon: 'Lightbulb', match: () => true },
@@ -58,6 +84,12 @@ const AREA_PATHS = {
   TEAM: <><circle cx="9" cy="9" r="3.5" /><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5" /><path d="M16 5.5a3.5 3.5 0 0 1 0 7M21 20c0-2.6-1.6-4.5-4-5.2" /></>,
   PROFILE: <><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M9 7h2M13 7h2M9 11h2M13 11h2M10 21v-4h4v4" /></>,
   OTHER: <><circle cx="6" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="18" cy="12" r="1.6" /></>,
+  // The candidate board's areas
+  MY_CV: <><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" /><path d="M14 3v5h5M9 13h6M9 17h4" /></>,
+  COMPANIES: <><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M9 7h2M13 7h2M9 11h2M13 11h2M10 21v-4h4v4" /></>,
+  MY_RATINGS: <path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.1 1 5.8L12 16.9l-5.25 2.7 1-5.8L3.5 9.7l5.9-.9z" />,
+  PRIVACY: <><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z" /><path d="M9.5 12l2 2 3.5-4" /></>,
+  NOTIFICATIONS: <><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z" /><path d="M10 20.5a2 2 0 0 0 4 0" /></>,
 };
 
 const AreaIcon = ({ area, size = 14, strokeWidth = 2 }) => (
@@ -68,9 +100,9 @@ const AreaIcon = ({ area, size = 14, strokeWidth = 2 }) => (
 
 // `allowDeselect`: clicking the picked chip again clears it (the composer
 // starts with no area picked; an edit always keeps one).
-const AreaPicker = ({ value, onChange, disabled, allowDeselect = false }) => (
+const AreaPicker = ({ areas, value, onChange, disabled, allowDeselect = false }) => (
   <div className={styles.areaPicker}>
-    {AREAS.map((area) => {
+    {areas.map((area) => {
       const on = value === area.value;
       return (
         <button
@@ -182,7 +214,7 @@ const VoteButtons = ({ suggestion, busy, onVote }) => {
   );
 };
 
-const SuggestionCard = ({ suggestion, highlighted, voting, onVote, onSaved, onDeleted }) => {
+const SuggestionCard = ({ suggestion, areas, yoursTitle, highlighted, voting, onVote, onSaved, onDeleted }) => {
   const [editing, setEditing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [text, setText] = useState(suggestion.text);
@@ -242,7 +274,7 @@ const SuggestionCard = ({ suggestion, highlighted, voting, onVote, onSaved, onDe
           <span className={styles.areaDot} aria-hidden="true" />
           <StatusBadge status={suggestion.status} />
           {suggestion.mine && (
-            <span className={styles.yours} title="Only your company sees this — other companies don't know who wrote it">
+            <span className={styles.yours} title={yoursTitle}>
               <Icon name="UserRound" size={12} />
               Yours
             </span>
@@ -263,7 +295,7 @@ const SuggestionCard = ({ suggestion, highlighted, voting, onVote, onSaved, onDe
               disabled={busy}
               autoFocus
             />
-            <AreaPicker value={area} onChange={setArea} disabled={busy} />
+            <AreaPicker areas={areas} value={area} onChange={setArea} disabled={busy} />
             <div className={styles.editFoot}>
               <div className={styles.editBtns}>
                 <button type="button" className={styles.btnGhost} onClick={() => setEditing(false)} disabled={busy}>
@@ -341,8 +373,10 @@ const SuggestionCard = ({ suggestion, highlighted, voting, onVote, onSaved, onDe
 
 // ----- Page -----
 
-const Suggestions = () => {
+const Suggestions = ({ board = 'COMPANY' }) => {
   const location = useLocation();
+  const areas = AREAS_BY_BOARD[board];
+  const copy = BOARD_COPY[board];
   const [items, setItems] = useState(null);
   const [loadError, setLoadError] = useState('');
   const [view, setView] = useState('all');
@@ -367,7 +401,7 @@ const Suggestions = () => {
       .catch(() => setLoadError('Could not load suggestions — please refresh the page.'));
   }, []);
 
-  // Deep links from the bell: /suggestions#s-<id>. Clear the filters so the
+  // Deep links from the bell: /suggestions#s-<id> (candidates: /candidate-suggestions#s-<id>). Clear the filters so the
   // suggestion is on screen, scroll to it and flash it.
   useEffect(() => {
     const hash = location.hash?.slice(1);
@@ -388,9 +422,9 @@ const Suggestions = () => {
   const counts = useMemo(() => {
     const list = items || [];
     const byView = Object.fromEntries(VIEWS.map((v) => [v.id, list.filter(v.match).length]));
-    const byArea = Object.fromEntries(AREAS.map((a) => [a.value, list.filter((s) => s.area === a.value).length]));
+    const byArea = Object.fromEntries(areas.map((a) => [a.value, list.filter((s) => s.area === a.value).length]));
     return { byView, byArea, total: list.length, mine: list.filter((s) => s.mine).length };
-  }, [items]);
+  }, [items, areas]);
 
   const visible = useMemo(() => {
     const match = VIEWS.find((v) => v.id === view)?.match || (() => true);
@@ -476,23 +510,18 @@ const Suggestions = () => {
             Your suggestions
           </span>
           <h1>Help shape Talentmon</h1>
-          <p className={styles.heroLead}>
-            Tell us what would make Talentmon work better for <em>your</em> hiring.
-          </p>
-          <p className={styles.heroText}>
-            Every company can read the ideas posted here and vote on them. The ones most companies need move up our
-            list, and our team marks each one as planned, in progress or shipped.
-          </p>
+          <p className={styles.heroLead}>{copy.lead}</p>
+          <p className={styles.heroText}>{copy.text}</p>
 
           <div className={styles.pillars}>
             <div className={styles.pillar}>
               <span className={styles.pillarIcon}><Icon name="EyeOff" size={20} /></span>
               <b>Anonymous</b>
-              <span>Other companies never see who wrote a suggestion.</span>
+              <span>{copy.anonymous}</span>
             </div>
             <div className={styles.pillar}>
               <span className={styles.pillarIcon}><Icon name="ThumbsUp" size={20} /></span>
-              <b>One company, one vote</b>
+              <b>{copy.oneVote}</b>
               <span>Thumbs up what you need too, thumbs down what you don&apos;t.</span>
             </div>
             <div className={styles.pillar}>
@@ -539,7 +568,7 @@ const Suggestions = () => {
                     <span className={styles.areaCount}>{counts.total}</span>
                   </button>
                 </li>
-                {AREAS.map((a) => (
+                {areas.map((a) => (
                   <li key={a.value}>
                     <button
                       type="button"
@@ -570,7 +599,7 @@ const Suggestions = () => {
                 </span>
                 <div>
                   <h2 id="composer-title" className={styles.composerTitle}>Share a suggestion</h2>
-                  <p className={styles.composerSub}>What would make Talentmon work better for your hiring?</p>
+                  <p className={styles.composerSub}>{copy.composerSub}</p>
                 </div>
               </div>
 
@@ -586,14 +615,14 @@ const Suggestions = () => {
                     onKeyDown={(e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); post(); } }}
                     limit={MAX_LENGTH}
                     strict={false}
-                    placeholder="e.g. Let me save a search and get a notification when a new candidate matches it."
+                    placeholder={copy.placeholder}
                     disabled={posting}
                   />
                 </div>
 
                 <div role="group" aria-labelledby="area-label" className={styles.areaGroup}>
                   <span id="area-label" className={styles.areaQuestion}>Which part of Talentmon is it about?</span>
-                  <AreaPicker value={area} onChange={setArea} disabled={posting} allowDeselect />
+                  <AreaPicker areas={areas} value={area} onChange={setArea} disabled={posting} allowDeselect />
                 </div>
               </div>
 
@@ -602,7 +631,7 @@ const Suggestions = () => {
                   <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" />
                   </svg>
-                  Posted anonymously. Other companies won&rsquo;t see who wrote it.
+                  {copy.postedAnon}
                 </p>
                 {postError && <span role="alert" className={styles.footError}>{postError}</span>}
                 {!postError && hint && <span className={styles.footHint}>{hint}</span>}
@@ -712,6 +741,8 @@ const Suggestions = () => {
                   <SuggestionCard
                     key={`${s.id}-${s.editedAt || ''}`}
                     suggestion={s}
+                    areas={areas}
+                    yoursTitle={copy.yoursTitle}
                     highlighted={highlightId === s.id}
                     voting={votingId === s.id}
                     onVote={vote}

@@ -1,10 +1,13 @@
 import { nounPlural } from './data';
 
 /**
- * The editor's toasts at the bottom: messages (`toasts`), and under them the one Undo toast for
- * everything deleted, per the 2026-12-23 CandUndoToast2 design (index.jsx's UNDO section).
+ * The editor's toasts at the bottom, all in the look of the 2026-12-23 CandUndoToast2 design
+ * (index.jsx's TOASTS and UNDO sections): a dark card, an icon on the left, buttons and × on the right.
  *
- * `undo`: { items, ms, onUndo, onUndoAll, onDismiss }. `items`, newest last, are
+ * `toasts`: what went wrong (every pushToast is a problem: a required field, the CV not loaded or
+ * not saved, the photo), { id, msg, actionLabel? }: a red warning, the message, the action as an
+ * outlined button ("Try again"). `onAction(id)` / `onDismiss(id)`.
+ * `undo`, under them: { items, ms, onUndo, onUndoAll, onDismiss }. `items`, newest last, are
  * { id, name, noun, sub }: one says "Docker removed" over "From Skills · undo within 10 seconds";
  * more say "2 skills removed" ("3 items removed" when they differ) over their names, newest first,
  * with Undo (the newest) and Undo all. The gold ring round the trash runs out with the time (`ms`)
@@ -20,30 +23,57 @@ const countOf = (nouns) => {
   return `${nouns.length} ${nounPlural(same ? nouns[0] : 'item', nouns.length)}`;
 };
 
+const Svg = ({ size = 16, width = 2, children }) => (
+  <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={width} strokeLinecap="round" strokeLinejoin="round">
+    {children}
+  </svg>
+);
 const TrashIcon = () => (
-  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <Svg>
     <path d="M4 7h16" />
     <path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
     <path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12" />
-  </svg>
+  </Svg>
 );
 const UndoIcon = () => (
-  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+  <Svg width={2.3}>
     <path d="M9 14L4 9l5-5" />
     <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
-  </svg>
+  </Svg>
 );
 const CheckIcon = () => (
-  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <Svg size={17}>
     <path d="M5 12.5l4.5 4.5L19 7.5" />
-  </svg>
+  </Svg>
+);
+const AlertIcon = () => (
+  <Svg size={18}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7.5v5.2" />
+    <path d="M12 16.4h.01" />
+  </Svg>
 );
 const DismissButton = ({ onClick }) => (
-  <button type="button" className="tu-x" aria-label="Dismiss" title="Dismiss" onClick={onClick}>
-    <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+  <button type="button" className="t-x" aria-label="Dismiss" title="Dismiss" onClick={onClick}>
+    <Svg size={15} width={2.2}>
       <path d="M6 6l12 12M18 6L6 18" />
-    </svg>
+    </Svg>
   </button>
+);
+
+const ErrorToast = ({ toast, onAction, onDismiss, onPause, onResume }) => (
+  <div className="toast is-error" role="alert" onMouseEnter={onPause} onMouseLeave={onResume}>
+    <span className="t-tile is-err">
+      <AlertIcon />
+    </span>
+    <span className="t-msg">{toast.msg}</span>
+    {toast.actionLabel && (
+      <button type="button" className="t-btn" onClick={() => onAction(toast.id)}>
+        {toast.actionLabel}
+      </button>
+    )}
+    <DismissButton onClick={() => onDismiss(toast.id)} />
+  </div>
 );
 
 const UndoToast = ({ undo, onPause, onResume }) => {
@@ -51,24 +81,24 @@ const UndoToast = ({ undo, onPause, onResume }) => {
   const newest = items[items.length - 1];
   const several = items.length > 1;
   return (
-    <div className={`toast-undo${several ? ' is-several' : ''}`} role="status" onMouseEnter={onPause} onMouseLeave={onResume}>
-      <span className="tu-ring">
+    <div className={`toast is-undo${several ? ' is-several' : ''}`} role="status" onMouseEnter={onPause} onMouseLeave={onResume}>
+      <span className="t-ring">
         <svg aria-hidden="true" width="40" height="40" viewBox="0 0 40 40">
-          <circle className="tu-ring-bg" cx="20" cy="20" r="17" />
+          <circle className="t-ring-bg" cx="20" cy="20" r="17" />
           {/* Drawn again (key) each time the time starts over, so it runs out from full. */}
-          <circle key={newest.id} className="tu-ring-fg" cx="20" cy="20" r="17" style={{ animationDuration: `${ms}ms` }} />
+          <circle key={newest.id} className="t-ring-fg" cx="20" cy="20" r="17" style={{ animationDuration: `${ms}ms` }} />
         </svg>
         <TrashIcon />
       </span>
-      <span className="tu-text">
+      <span className="t-text">
         {several ? (
-          <span className="tu-title">{countOf(items.map((it) => it.noun))} removed</span>
+          <span className="t-title">{countOf(items.map((it) => it.noun))} removed</span>
         ) : (
-          <span className="tu-title">
-            <span className="tu-name">{newest.name}</span> <span className="tu-verb">removed</span>
+          <span className="t-title">
+            <span className="t-name">{newest.name}</span> <span className="t-verb">removed</span>
           </span>
         )}
-        <span className="tu-sub">
+        <span className="t-sub">
           {several
             ? items
                 .map((it) => it.name)
@@ -77,13 +107,13 @@ const UndoToast = ({ undo, onPause, onResume }) => {
             : `${newest.sub} · undo within ${Math.round(ms / 1000)} seconds`}
         </span>
       </span>
-      <span className="tu-btns">
-        <button type="button" className="tu-undo" onClick={undo.onUndo} title={several ? `Bring back ${newest.name}` : undefined}>
+      <span className="t-btns">
+        <button type="button" className="t-btn has-icon" onClick={undo.onUndo} title={several ? `Bring back ${newest.name}` : undefined}>
           <UndoIcon />
           Undo
         </button>
         {several && (
-          <button type="button" className="tu-undo-all" onClick={undo.onUndoAll}>
+          <button type="button" className="t-btn is-solid" onClick={undo.onUndoAll}>
             Undo all
           </button>
         )}
@@ -94,37 +124,25 @@ const UndoToast = ({ undo, onPause, onResume }) => {
 };
 
 const RestoredToast = ({ restored, onPause, onResume }) => (
-  <div className="toast-undo is-restored" role="status" onMouseEnter={onPause} onMouseLeave={onResume}>
-    <span className="tu-check">
+  <div className="toast is-restored" role="status" onMouseEnter={onPause} onMouseLeave={onResume}>
+    <span className="t-tile is-ok">
       <CheckIcon />
     </span>
     {restored.nouns.length > 1 ? (
-      <span className="tu-title">{countOf(restored.nouns)} restored</span>
+      <span className="t-title">{countOf(restored.nouns)} restored</span>
     ) : (
-      <span className="tu-title">
-        <span className="tu-name">{restored.name}</span> <span className="tu-verb">restored</span>
+      <span className="t-title">
+        <span className="t-name">{restored.name}</span> <span className="t-verb">restored</span>
       </span>
     )}
     <DismissButton onClick={restored.onDismiss} />
   </div>
 );
 
-const ToastHost = ({ toasts, undo, restored, onAction, onPause, onResume }) => (
+const ToastHost = ({ toasts, undo, restored, onAction, onDismiss, onPause, onResume }) => (
   <div className="toast-host">
     {toasts.map((t) => (
-      <div className={`toast${t.in ? ' in' : ''}`} key={t.id} onMouseEnter={onPause} onMouseLeave={onResume}>
-        <span>{t.msg}</span>
-        {t.actionLabel && (
-          <button
-            type="button"
-            onClick={() => {
-              onAction(t.id);
-            }}
-          >
-            {t.actionLabel}
-          </button>
-        )}
-      </div>
+      <ErrorToast key={t.id} toast={t} onAction={onAction} onDismiss={onDismiss} onPause={onPause} onResume={onResume} />
     ))}
     {undo ? (
       <UndoToast key="undo" undo={undo} onPause={onPause} onResume={onResume} />

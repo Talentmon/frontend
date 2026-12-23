@@ -3165,49 +3165,18 @@
     pointer-events: none;
     padding: 0 16px;
   }
+  // Every toast of the editor (ToastHost) in the look of the 2026-12-23 CandUndoToast2 design: a dark
+  // card, an icon on the left, buttons and × on the right. Undo: 520 wide for one, 560 for more,
+  // wider for a long name up to 680, then it ends in "…". A problem (is-error) as wide as its
+  // message, up to 680, then the message goes on a second line.
   .toast {
-    pointer-events: auto;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    background: var(--cpe-ink);
-    color: var(--cpe-text-light);
-    border-radius: var(--cpe-r-md);
-    padding: 12px 14px 12px 18px;
-    box-shadow: 0 20px 40px -16px rgba(11, 26, 44, 0.6);
-    font-size: 0.9rem;
-    transform: translateY(12px);
-    opacity: 0;
-    transition: 0.25s var(--cpe-ease);
-    &.in {
-      transform: none;
-      opacity: 1;
-    }
-    button {
-      flex: none;
-      white-space: nowrap;
-      font-weight: 700;
-      color: var(--cpe-gold-2);
-      font-size: 0.88rem;
-      padding: 0.3em 0.6em;
-      border-radius: 7px;
-      &:hover {
-        background: rgba(255, 255, 255, 0.08);
-      }
-    }
-  }
-  // The one Undo toast for everything deleted, and the "… restored" one after an Undo (ToastHost,
-  // 2026-12-23 CandUndoToast2 design): 520 wide for one, 560 for more, wider for a long name up to
-  // 680, then it ends in "…".
-  .toast-undo {
     pointer-events: auto;
     position: relative;
     display: flex;
     align-items: center;
     gap: 12px;
-    min-width: min(520px, 100%);
     max-width: min(680px, 100%);
-    height: 64px;
+    min-height: 64px;
     padding: 0 10px 0 12px;
     border-radius: 16px;
     background: linear-gradient(180deg, #102238 0%, #0b1a2c 100%);
@@ -3218,11 +3187,15 @@
     color: #ffffff;
     line-height: normal;
     animation: cpe-toast-in 0.25s var(--cpe-ease);
+    &.is-undo {
+      min-width: min(520px, 100%);
+    }
     &.is-several {
       min-width: min(560px, 100%);
     }
-    &.is-restored {
-      min-width: 0;
+    &.is-error {
+      padding-top: 12px;
+      padding-bottom: 12px;
     }
     button {
       flex: none;
@@ -3230,6 +3203,7 @@
       align-items: center;
       justify-content: center;
       border: 0;
+      white-space: nowrap;
       transition:
         background-color 0.15s ease,
         color 0.15s ease;
@@ -3239,7 +3213,7 @@
       }
     }
     // The trash in a ring that runs out with the toast's time (its length: ToastHost's `ms`).
-    .tu-ring {
+    .t-ring {
       position: relative;
       flex: none;
       width: 40px;
@@ -3258,12 +3232,12 @@
         display: block;
       }
     }
-    .tu-ring-bg {
+    .t-ring-bg {
       fill: rgba(226, 109, 109, 0.1);
       stroke: rgba(255, 255, 255, 0.08);
       stroke-width: 2.5;
     }
-    .tu-ring-fg {
+    .t-ring-fg {
       fill: none;
       stroke: #e6a93c;
       stroke-width: 2.5;
@@ -3271,22 +3245,30 @@
       stroke-dasharray: 106.8;
       animation: cpe-undo-ring 10s linear forwards;
     }
-    .tu-check {
+    // The icon tile: green check (restored), red warning (a problem).
+    .t-tile {
       flex: none;
       width: 38px;
       height: 38px;
       border-radius: 11px;
-      background: rgba(60, 196, 138, 0.14);
-      box-shadow: inset 0 0 0 1px rgba(60, 196, 138, 0.28);
-      color: #4fd49a;
       display: flex;
       align-items: center;
       justify-content: center;
       svg {
         display: block;
       }
+      &.is-ok {
+        background: rgba(60, 196, 138, 0.14);
+        box-shadow: inset 0 0 0 1px rgba(60, 196, 138, 0.28);
+        color: #4fd49a;
+      }
+      &.is-err {
+        background: rgba(226, 109, 109, 0.14);
+        box-shadow: inset 0 0 0 1px rgba(240, 138, 138, 0.3);
+        color: #f08a8a;
+      }
     }
-    .tu-text {
+    .t-text {
       flex: 1;
       min-width: 0;
       display: flex;
@@ -3295,7 +3277,7 @@
       white-space: nowrap;
     }
     // "Docker removed": the name bold, ending in "…" when it's long; "removed" stays whole.
-    .tu-title {
+    .t-title {
       display: flex;
       min-width: 0;
       overflow: hidden;
@@ -3305,21 +3287,21 @@
       color: #ffffff;
       white-space: nowrap;
     }
-    &.is-restored .tu-title {
+    &.is-restored .t-title {
       flex: 1;
     }
-    .tu-name {
+    .t-name {
       min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .tu-verb {
+    .t-verb {
       flex: none;
       margin-left: 0.28em;
       font-weight: 500;
       color: #b4bfcb;
     }
-    .tu-sub {
+    .t-sub {
       font-size: 12.5px;
       line-height: 16px;
       font-weight: 500;
@@ -3327,15 +3309,25 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .tu-btns {
+    // A problem's message: the toast's one line, or two when it's long.
+    .t-msg {
+      flex: 1 1 auto;
+      min-width: 0;
+      font-size: 14.5px;
+      line-height: 19px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+    .t-btns {
       flex: none;
       display: flex;
       gap: 6px;
     }
-    .tu-undo {
+    // Undo, Try again: gold outline, gold inside on hover. is-solid (Undo all): gold.
+    .t-btn {
       height: 38px;
       gap: 7px;
-      padding: 0 14px 0 12px;
+      padding: 0 14px;
       border-radius: 10px;
       font-size: 14px;
       font-weight: 700;
@@ -3346,20 +3338,20 @@
         background: #e6a93c;
         color: #1b2330;
       }
-    }
-    .tu-undo-all {
-      height: 38px;
-      padding: 0 14px;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 800;
-      background: #e6a93c;
-      color: #1b2330;
-      &:hover {
-        background: #edb651;
+      &.has-icon {
+        padding: 0 14px 0 12px;
+      }
+      &.is-solid {
+        font-weight: 800;
+        background: #e6a93c;
+        color: #1b2330;
+        box-shadow: none;
+        &:hover {
+          background: #edb651;
+        }
       }
     }
-    .tu-x {
+    .t-x {
       width: 32px;
       height: 32px;
       border-radius: 9px;
@@ -3372,7 +3364,7 @@
     }
   }
   // The ring waits while the pointer is on a toast, as their time does (index.jsx's pauseToasts).
-  .toast-host:has(.toast:hover, .toast-undo:hover) .tu-ring-fg {
+  .toast-host:has(.toast:hover) .t-ring-fg {
     animation-play-state: paused;
   }
   @keyframes cpe-toast-in {
@@ -3389,19 +3381,18 @@
       stroke-dashoffset: 106.8;
     }
   }
-  // Phones: Undo without its arrow and narrower buttons, so the names keep some room.
+  // Phones: Undo without its arrow and narrower buttons, so the text keeps some room.
   @media (max-width: 560px) {
-    .toast-undo {
+    .toast {
       gap: 10px;
-      padding: 0 8px 0 10px;
-      .tu-undo {
+      padding-left: 10px;
+      padding-right: 8px;
+      .t-btn,
+      .t-btn.has-icon {
         padding: 0 11px;
-        svg {
-          display: none;
-        }
       }
-      .tu-undo-all {
-        padding: 0 11px;
+      .t-btn.has-icon svg {
+        display: none;
       }
     }
   }

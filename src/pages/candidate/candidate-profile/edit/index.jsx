@@ -200,17 +200,20 @@ const CandidateProfileEdit = () => {
     clearToastTimer(tid);
     setToasts((arr) => arr.filter((t) => t.id !== tid));
   };
+  // What went wrong (ToastHost's red ones): `actionLabel` / `onAction` for a button such as Try again.
   const pushToast = (msg, actionLabel, onAction) => {
     const tid = createId();
-    setToasts((arr) => [...arr, { id: tid, msg, actionLabel, onAction, in: false }]);
-    requestAnimationFrame(() => setToasts((arr) => arr.map((t) => (t.id === tid ? { ...t, in: true } : t))));
+    setToasts((arr) => [...arr, { id: tid, msg, actionLabel, onAction }]);
     startToastTimer(tid, TOAST_MS, () => removeToast(tid));
+  };
+  // Its button or its ×: the toast went from under the pointer without a mouseleave, so the others go on.
+  const dismissToast = (tid) => {
+    removeToast(tid);
+    resumeToasts();
   };
   const handleToastAction = (tid) => {
     const t = toasts.find((x) => x.id === tid);
-    removeToast(tid);
-    // The toast went from under the pointer without a mouseleave: the others go on.
-    resumeToasts();
+    dismissToast(tid);
     t?.onAction?.();
   };
 
@@ -972,6 +975,7 @@ const CandidateProfileEdit = () => {
       <ToastHost
         toasts={toasts}
         onAction={handleToastAction}
+        onDismiss={dismissToast}
         undo={
           undoItems.length > 0 && {
             items: undoItems,

@@ -546,6 +546,12 @@ button.stepBody {
   gap: 12px;
 }
 
+.cards3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  @media (max-width: 900px) { grid-template-columns: minmax(0, 1fr); }
+}
+
 .card {
   display: flex;
   flex-direction: column;
@@ -1339,6 +1345,13 @@ button.stepBody {
   gap: 14px;
 
   @media (max-width: 680px) { grid-template-columns: minmax(0, 1fr); }
+}
+
+// The company's three (Terms, Privacy, Refund).
+.legalGrid3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  @media (max-width: 900px) { grid-template-columns: minmax(0, 1fr); }
 }
 
 .legalCard {

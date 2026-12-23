@@ -3,7 +3,8 @@ import { LEGAL_SUMMARIES } from 'pages/landing/legal/legalSummaries';
 import { cn } from 'utils/cn';
 import c from './styles/candidateHelp.module.scss';
 
-// The candidate guide's own building blocks, per the CandHelp1-3 mockups (2026-12-23).
+// The guides' building blocks, per the CandHelp1-3 mockups (2026-12-23). The company /help
+// (CoHelp1-4 mockups, the same look) uses them too, beside its own CompanyHelpParts.
 // The screenshots (Figure), "On this page" (Toc) and the lightbox stay the shared ones
 // from pages/company/help/HelpParts, as they were.
 
@@ -22,12 +23,12 @@ export const SectionHead = ({ num, eyebrow, icon, title, subtitle }) => (
 );
 
 /**
- * Icon tile and title on one line, the text under both. `columns`: 1 or 2.
+ * Icon tile and title on one line, the text under both. `columns`: 1, 2 or 3.
  * `plain`: no card frame (the statuses). `ink`: dark tiles and stronger titles (after you rate).
  * An item's `extra` goes under its text.
  */
 export const Cards = ({ items, columns = 2, plain = false, ink = false }) => (
-  <ul className={cn(c.cards, columns === 1 && c.cards1, plain && c.cardsPlain, ink && c.cardsInk)}>
+  <ul className={cn(c.cards, columns === 1 && c.cards1, columns === 3 && c.cards3, plain && c.cardsPlain, ink && c.cardsInk)}>
     {items.map((item) => (
       <li key={item.title} className={c.card}>
         <span className={c.cardHead}>
@@ -122,9 +123,9 @@ export const Stars = ({ value, size = 15 }) => (
   </span>
 );
 
-/** Terms and Privacy as cards; each opens in a new tab. `docs`: keys of LEGAL_SUMMARIES. */
+/** The legal pages as cards; each opens in a new tab. `docs`: keys of LEGAL_SUMMARIES, one card per column. */
 export const LegalCards = ({ docs }) => (
-  <div className={c.legalGrid}>
+  <div className={cn(c.legalGrid, docs.length === 3 && c.legalGrid3)}>
     {docs.map((key) => {
       const doc = LEGAL_SUMMARIES[key];
       return (

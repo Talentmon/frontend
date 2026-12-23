@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router';
 import Icon from 'components/AppIcon';
-import { LEGAL_SUMMARIES } from 'pages/landing/legal/legalSummaries';
 import styles from './styles/help.module.scss';
 
-// The building blocks of the Help guides: the company one (/help) and the
-// candidate one (/candidate-help) share them and the same look.
+// What the two Help guides share: the company one (/help) and the candidate one
+// (/candidate-help). The screenshots (Figure + Lightbox), "On this page" (Toc) and the page
+// behaviour. Each guide's sections, cards and drawings are in its own parts
+// (pages/candidate/candidate-help/CandidateHelpParts, ./CompanyHelpParts).
 
 // Pixel size of each screenshot (public/help and public/candidate-help). The browser reserves
 // the space before a lazy image loads, so nothing shifts while you read or jump from "On this
@@ -35,25 +36,19 @@ const SHOT_SIZE = {
 /** Registers the candidate guide's sizes (candidate-help/shotSizes.js) beside the company ones. */
 export const addShotSizes = (sizes) => Object.assign(SHOT_SIZE, sizes);
 
+// The company shots are taken at 1.5× (the script's SCALE). Its two modals are cut out along
+// their corners (the script prints them in CSS px) and framed the same way (Figure `radius`).
+const COMPANY_SHOT_SCALE = 1.5;
+export const MODAL_RADIUS = {
+  unlock: 22 * COMPANY_SHOT_SCALE, // UnlockConfirmModal
+  feedback: 18 * COMPANY_SHOT_SCALE, // Purchased → Hiring feedback
+};
+
 export const scrollToSection = (id) => {
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
 
-export const SectionHead = ({ num, eyebrow, title, subtitle, icon }) => (
-  <header className={styles.secHead}>
-    <span className={styles.secNum}>{num}</span>
-    <div className={styles.secText}>
-      <span className={styles.secEyebrow}>
-        <Icon name={icon} size={13} />
-        {eyebrow}
-      </span>
-      <h2>{title}</h2>
-      <p>{subtitle}</p>
-    </div>
-  </header>
-);
-
-// A shot of a modal is cut out with see-through corners (the screenshot script's cutOut).
+// A shot of a modal is cut out with see-through corners (the screenshot scripts' cutOut).
 // Its frame takes the same corners: `radius` is the corner in the shot's own pixels, turned
 // into percentages so it shrinks and grows with the picture (on the page and in the lightbox).
 const cornerStyle = (src, radius) => {
@@ -76,49 +71,6 @@ export const Figure = ({ src, alt, caption, onZoom, narrow = false, radius }) =>
     </button>
     {caption && <figcaption>{caption}</figcaption>}
   </figure>
-);
-
-export const Callout = ({ tone = 'tip', icon, title, children }) => (
-  <div className={`${styles.callout} ${styles[tone]}`}>
-    <span className={styles.calloutIcon}><Icon name={icon} size={17} /></span>
-    <div>
-      <b>{title}</b>
-      <div className={styles.calloutText}>{children}</div>
-    </div>
-  </div>
-);
-
-export const Steps = ({ items }) => (
-  <ol className={styles.steps}>
-    {items.map((item, index) => (
-      <li key={index}>
-        <span className={styles.stepNum}>{index + 1}</span>
-        <span>{item}</span>
-      </li>
-    ))}
-  </ol>
-);
-
-// Icon + bold name + explanation; used for "what's on the card" style lists.
-export const Points = ({ items, columns = 1 }) => (
-  <ul className={`${styles.points} ${columns === 2 ? styles.points2 : ''}`}>
-    {items.map((item) => (
-      <li key={item.title}>
-        <span className={styles.pointIcon}><Icon name={item.icon} size={16} /></span>
-        <span>
-          <b>{item.title}</b>
-          <span className={styles.pointText}>{item.text}</span>
-        </span>
-      </li>
-    ))}
-  </ul>
-);
-
-export const Path = ({ children }) => (
-  <span className={styles.path}>
-    <Icon name="MousePointerClick" size={14} />
-    {children}
-  </span>
 );
 
 /**
@@ -190,23 +142,4 @@ export const Toc = ({ sections, activeId, children }) => (
     </ul>
     {children}
   </aside>
-);
-
-/** The legal pages as cards (the guides' "Terms and …" section); each opens in a new tab. `docs`: keys of LEGAL_SUMMARIES. */
-export const LegalCards = ({ docs }) => (
-  <div className={styles.legalGrid}>
-    {docs.map((key) => {
-      const doc = LEGAL_SUMMARIES[key];
-      return (
-        <a key={key} className={styles.legalCard} href={doc.href} target="_blank" rel="noopener noreferrer">
-          <span className={styles.legalIcon}><Icon name={doc.icon} size={20} /></span>
-          <span className={styles.legalText}>
-            <b>{doc.title}</b>
-            <span>{doc.text}</span>
-          </span>
-          <Icon name="ArrowUpRight" size={18} className={styles.legalArrow} />
-        </a>
-      );
-    })}
-  </div>
 );

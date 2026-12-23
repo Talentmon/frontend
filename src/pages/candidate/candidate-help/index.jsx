@@ -5,7 +5,7 @@ import helpStyles from 'pages/company/help/styles/help.module.scss';
 import { CANDIDATE_LEGAL } from 'pages/landing/legal/legalSummaries';
 import { cn } from 'utils/cn';
 import ContactSupport from './ContactSupport';
-import CANDIDATE_SHOT_SIZE from './shotSizes';
+import CANDIDATE_SHOT_SIZE, { MODAL_RADIUS } from './shotSizes';
 import { Bullets, Callout, Cards, Checks, LegalCards, Path, SectionHead, ShotCol, StepRow } from './CandidateHelpParts';
 import { ChangeWindow, ContactedCard, MinimumCap, RatingWindow, UsefulReview, WhatYouRate } from './RatingParts';
 import c from './styles/candidateHelp.module.scss';
@@ -174,6 +174,7 @@ const CandidateHelp = () => {
                     src="/candidate-help/add-section.webp"
                     alt="The Add section window with the kinds of sections you can add"
                     caption="Add section: pick what to add. You can rename, move or delete it later."
+                    radius={MODAL_RADIUS}
                     onZoom={setZoomed}
                   />
                 </ShotCol>
@@ -445,6 +446,7 @@ const CandidateHelp = () => {
                     src="/candidate-help/rating-form.webp"
                     alt="The form for rating a company"
                     caption="Rating a company."
+                    radius={MODAL_RADIUS}
                     onZoom={setZoomed}
                   />
                 </ShotCol>

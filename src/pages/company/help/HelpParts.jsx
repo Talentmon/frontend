@@ -51,9 +51,24 @@ export const SectionHead = ({ num, eyebrow, title, subtitle, icon }) => (
   </header>
 );
 
-export const Figure = ({ src, alt, caption, onZoom, narrow = false }) => (
+// A shot of a modal is cut out with see-through corners (the screenshot script's cutOut).
+// Its frame takes the same corners: `radius` is the corner in the shot's own pixels, turned
+// into percentages so it shrinks and grows with the picture (on the page and in the lightbox).
+const cornerStyle = (src, radius) => {
+  const [w, h] = SHOT_SIZE[src] || [];
+  if (!radius || !w) return undefined;
+  return { borderRadius: `${(radius / w) * 100}% / ${(radius / h) * 100}%`, background: 'transparent' };
+};
+
+export const Figure = ({ src, alt, caption, onZoom, narrow = false, radius }) => (
   <figure className={`${styles.figure} ${narrow ? styles.figureNarrow : ''}`}>
-    <button type="button" className={styles.shot} onClick={() => onZoom({ src, alt })} aria-label={`Enlarge: ${alt}`}>
+    <button
+      type="button"
+      className={styles.shot}
+      style={cornerStyle(src, radius)}
+      onClick={() => onZoom({ src, alt, radius })}
+      aria-label={`Enlarge: ${alt}`}
+    >
       <img src={src} alt={alt} loading="lazy" width={SHOT_SIZE[src]?.[0]} height={SHOT_SIZE[src]?.[1]} />
       <span className={styles.zoomHint}><Icon name="ZoomIn" size={15} /></span>
     </button>
@@ -146,7 +161,7 @@ export const useHelpPage = (sections) => {
 
 export const Lightbox = ({ zoomed, onClose }) => (zoomed ? (
   <div className={styles.lightbox} onClick={onClose} role="dialog" aria-modal="true" aria-label={zoomed.alt}>
-    <img src={zoomed.src} alt={zoomed.alt} onClick={(e) => e.stopPropagation()} />
+    <img src={zoomed.src} alt={zoomed.alt} style={cornerStyle(zoomed.src, zoomed.radius)} onClick={(e) => e.stopPropagation()} />
     <button type="button" className={styles.lightboxClose} onClick={onClose} aria-label="Close">
       <Icon name="X" size={20} />
     </button>

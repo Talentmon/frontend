@@ -4,8 +4,12 @@
 // Usage: start the frontend and the backend it talks to, then run
 //   HELP_SHOTS_EMAIL=<test candidate email> HELP_SHOTS_PASSWORD=<password> [HELP_SHOTS_BASE=http://localhost:4029] \
 //     [HELP_SHOTS_API=http://localhost:3001] node scripts/candidate-help-screenshots.mjs
-// HELP_SHOTS_ONLY=cv,editor redoes just those shots (names in SHOTS at the bottom).
+// HELP_SHOTS_ONLY=cv,editor redoes just those shots (names in SHOTS at the bottom);
+// HELP_SHOTS_FILES=add-section,rating-form then writes only those images of them.
 // Then put the printed sizes into src/pages/candidate/candidate-help/shotSizes.js.
+//
+// The two modals (add-section, rating-form) are cut out with see-through corners that follow
+// their own rounding, so the Help page frames them with the app's corners (Figure `radius`).
 //
 // It logs in as a test candidate with a full CV and shows that candidate's real data,
 // with the login email swapped for a made-up one in every answer. All non-GET API
@@ -75,8 +79,10 @@ async function installApi(page) {
 
 let converter;
 const sizes = {};
+const files = process.env.HELP_SHOTS_FILES?.split(',').map((name) => name.trim());
 
 async function save(buffer, name) {
+  if (files && !files.includes(name)) return console.log(`  kept ${name}.webp (not in HELP_SHOTS_FILES)`);
   const result = await converter.evaluate(
     async ({ src, quality }) => {
       const img = new Image();
@@ -116,9 +122,39 @@ const scrollTo = (page, selector) =>
     if (el && area) area.scrollTop += el.getBoundingClientRect().top - area.getBoundingClientRect().top - 24;
   }, selector);
 
+// For a modal: everything but the element goes invisible (the dimmed backdrop and the page
+// behind it, the element's own shadow), so its rounded corners come out see-through.
+async function isolate(page, selector) {
+  await page.evaluate((sel) => {
+    const el = document.querySelector(sel);
+    el.setAttribute('data-shot-target', '');
+    for (let node = el; node.parentElement; node = node.parentElement) {
+      node.parentElement.setAttribute('data-shot-around', '');
+      for (const sibling of node.parentElement.children) if (sibling !== node) sibling.setAttribute('data-shot-hide', '');
+    }
+    const style = document.createElement('style');
+    style.id = 'shot-isolate';
+    style.textContent = `
+      [data-shot-hide] { visibility: hidden !important; }
+      [data-shot-around] { background: transparent !important; backdrop-filter: none !important; box-shadow: none !important; }
+      [data-shot-around]::before, [data-shot-around]::after { visibility: hidden !important; }
+      [data-shot-target] { box-shadow: none !important; }`;
+    document.head.appendChild(style);
+  }, selector);
+}
+
+async function unisolate(page) {
+  await page.evaluate(() => {
+    document.getElementById('shot-isolate')?.remove();
+    for (const attr of ['data-shot-target', 'data-shot-around', 'data-shot-hide']) {
+      document.querySelectorAll(`[${attr}]`).forEach((node) => node.removeAttribute(attr));
+    }
+  });
+}
+
 // An element taller than the window only gets painted where the scroll area shows it,
-// so element shots use a taller window for a moment.
-async function element(page, selector, name, { pad = 0, height = 1500 } = {}) {
+// so element shots use a taller window for a moment. `cutOut`: see isolate().
+async function element(page, selector, name, { pad = 0, height = 1500, cutOut = false } = {}) {
   const size = page.viewportSize();
   await page.setViewportSize({ width: size.width, height });
   await settle(page, 500);
@@ -127,8 +163,10 @@ async function element(page, selector, name, { pad = 0, height = 1500 } = {}) {
     await settle(page, 400);
     const box = await page.locator(selector).first().boundingBox();
     const clip = { x: Math.max(0, box.x - pad), y: Math.max(0, box.y - pad), width: box.width + pad * 2, height: box.height + pad * 2 };
-    await save(await page.screenshot({ clip }), name);
+    if (cutOut) await isolate(page, selector);
+    await save(await page.screenshot({ clip, omitBackground: cutOut }), name);
   } finally {
+    if (cutOut) await unisolate(page);
     await page.setViewportSize(size);
     await settle(page, 300);
   }
@@ -167,7 +205,7 @@ async function shotEditor(page) {
   await page.click('.add-content');
   await page.waitForSelector('.as-modal');
   await settle(page, 700);
-  await element(page, '.as-modal', 'add-section', { height: 1100 });
+  await element(page, '.as-modal', 'add-section', { height: 1100, cutOut: true });
   await page.keyboard.press('Escape');
 }
 
@@ -195,7 +233,7 @@ async function shotRatings(page) {
   const yes = page.locator('[role="dialog"] button', { hasText: /^Yes$/ }).first();
   if (await yes.count()) await yes.click();
   await settle(page, 900);
-  await element(page, '[role="dialog"] section, [role="dialog"]', 'rating-form', { height: 1700 });
+  await element(page, '[role="dialog"] section, [role="dialog"]', 'rating-form', { height: 1700, cutOut: true });
   await page.keyboard.press('Escape');
 }
 

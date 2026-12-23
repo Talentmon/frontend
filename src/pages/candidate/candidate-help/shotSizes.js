@@ -16,4 +16,11 @@ const CANDIDATE_SHOT_SIZE = {
   '/candidate-help/strength.webp': [495, 555],
 };
 
+// The script shoots at this scale (its SCALE), so a CSS length × SHOT_SCALE = the shot's pixels.
+export const SHOT_SCALE = 1.5;
+
+// The app's modals have 24px corners (Add section .as-modal, the rating modal); their shots
+// are cut out along them and framed the same way (Figure `radius`).
+export const MODAL_RADIUS = 24 * SHOT_SCALE;
+
 export default CANDIDATE_SHOT_SIZE;

@@ -10,24 +10,26 @@ import styles from './styles/help.module.scss';
 // Pixel size of each screenshot (public/help and public/candidate-help). The browser reserves
 // the space before a lazy image loads, so nothing shifts while you read or jump from "On this
 // page" (without it, images loading during the jump pushed the target down and it stopped
-// short). Update the numbers when a screenshot is replaced.
+// short). scripts/help-screenshots.mjs prints these: update them when a screenshot is replaced.
 const SHOT_SIZE = {
   '/help/bookmarks-notes.webp': [660, 1341],
   '/help/bookmarks-overview.webp': [2160, 1350],
   '/help/bookmarks-select.webp': [2160, 1350],
   '/help/credits-alert.webp': [1704, 939],
-  '/help/credits-packages.webp': [1752, 990],
+  '/help/credits-packages.webp': [1752, 910],
   '/help/credits-payment-methods.webp': [1704, 1098],
+  '/help/filter-settings-match.webp': [1278, 1262],
   '/help/profile-required.webp': [1752, 1522],
-  '/help/purchased-card.webp': [660, 1400],
-  '/help/purchased-feedback.webp': [840, 1104],
+  '/help/purchased-card.webp': [660, 1860],
+  '/help/purchased-feedback.webp': [840, 1103],
   '/help/purchased-overview.webp': [2160, 1350],
-  '/help/reputation.webp': [1278, 1046],
-  '/help/search-card.webp': [674, 701],
+  '/help/reputation.webp': [1278, 2016],
+  '/help/search-card.webp': [660, 699],
+  '/help/search-match.webp': [2160, 1350],
   '/help/search-overview.webp': [2160, 1350],
   '/help/search-preview.webp': [2160, 1350],
-  '/help/team.webp': [1278, 846],
-  '/help/unlock-modal.webp': [675, 750],
+  '/help/team.webp': [1278, 1055],
+  '/help/unlock-modal.webp': [690, 878],
 };
 
 /** Registers the candidate guide's sizes (candidate-help/shotSizes.js) beside the company ones. */

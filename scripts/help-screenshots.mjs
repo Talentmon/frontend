@@ -3,7 +3,13 @@
 //
 // Usage: start the frontend (vite on 4028) and the backend (3000), then run
 //   HELP_SHOTS_EMAIL=<test company email> HELP_SHOTS_PASSWORD=<password> node scripts/help-screenshots.mjs
-// HELP_SHOTS_ONLY=credits,payment,alert redoes just those shots (names in SHOTS at the bottom).
+// HELP_SHOTS_ONLY=credits,payment,alert redoes just those shots (names in SHOTS at the bottom);
+// HELP_SHOTS_FILES=unlock-modal,purchased-feedback then writes only those images of them.
+// Then put the printed sizes into SHOT_SIZE (src/pages/company/help/HelpParts.jsx), and the
+// printed modal corners into MODAL_RADIUS there.
+//
+// The two modals (unlock-modal, purchased-feedback) are cut out with see-through corners that
+// follow their own rounding, so the Help page frames them with the app's corners (Figure `radius`).
 //
 // It logs in as a test company and replaces the candidate, bookmark, purchase
 // and balance responses with the made-up people below, so every picture shows
@@ -23,6 +29,8 @@ const BASE = process.env.HELP_SHOTS_BASE || 'http://localhost:4028';
 const EMAIL = process.env.HELP_SHOTS_EMAIL;
 const PASSWORD = process.env.HELP_SHOTS_PASSWORD;
 const CODE = process.env.HELP_SHOTS_CODE || '424242'; // Clerk dev test code for +clerk_test emails
+// The frontend repo is public: the login email never shows in a picture, a made-up one does.
+const SHOWN_EMAIL = 'hr.nordlight@example.com';
 const SCALE = 1.5;
 const WEBP_QUALITY = 0.86;
 
@@ -464,6 +472,16 @@ const BASE_OVERRIDES = {
   'companies/me/credits/low-balance-alert': () => ({ enabled: true, thresholdCredits: 10 }),
   // A team pace of 12 unlocks a month, for the alert's suggestion and "goes off in" line.
   'companies/me/credits/usage-analytics': (real) => ({ ...real, pace: { ...real?.pace, perMonth: 12 } }),
+  // The Team tab: the owner with a name, a teammate and a pending invite, 3 of 5 seats.
+  'companies/me/team': (real) => {
+    const owner = (Array.isArray(real) && (real.find((m) => m.role === 'OWNER') || real[0])) || { id: 'help-owner', role: 'OWNER', status: 'ACTIVE', isYou: true };
+    return [
+      { ...owner, name: 'Hannah Lewis', email: SHOWN_EMAIL },
+      { id: 'help-tm-1', name: 'Daniel Reed', email: 'daniel.reed@example.com', role: 'MEMBER', status: 'ACTIVE', isYou: false, joinedAt: daysAgo(40) },
+      { id: 'help-tm-2', name: null, email: 'lena.hoffman@example.com', role: 'MEMBER', status: 'PENDING', inviteExpired: false, invitedAt: daysAgo(2), inviteExpiresAt: daysAgo(-5), isYou: false },
+    ];
+  },
+  'companies/me/team/seats': (real) => ({ ...real, used: 3, limit: 5 }),
 };
 
 const NEW_COMPANY_OVERRIDES = {
@@ -503,17 +521,23 @@ async function installApiMock(page) {
     }
     const key = new URL(req.url()).pathname.replace(/^\/api\//, '');
     const override = activeOverrides[key];
-    if (!override) return route.continue();
     const response = await route.fetch();
-    const real = await response.json().catch(() => null);
+    const text = (await response.text()).split(EMAIL).join(SHOWN_EMAIL);
+    if (!override) return route.fulfill({ response, body: text });
+    let real = null;
+    try { real = JSON.parse(text); } catch { /* not JSON */ }
     return route.fulfill({ response, json: override(real, new URL(req.url())) });
   });
 }
 
 let converter;
+const sizes = {};
+const radii = {};
+const files = process.env.HELP_SHOTS_FILES?.split(',').map((name) => name.trim());
 
 async function save(buffer, name) {
-  const dataUrl = await converter.evaluate(
+  if (files && !files.includes(name)) return console.log(`  kept ${name}.webp (not in HELP_SHOTS_FILES)`);
+  const result = await converter.evaluate(
     async ({ src, quality }) => {
       const img = new Image();
       img.src = src;
@@ -522,22 +546,57 @@ async function save(buffer, name) {
       canvas.width = img.naturalWidth;
       canvas.height = img.naturalHeight;
       canvas.getContext('2d').drawImage(img, 0, 0);
-      return canvas.toDataURL('image/webp', quality);
+      return { url: canvas.toDataURL('image/webp', quality), w: img.naturalWidth, h: img.naturalHeight };
     },
     { src: `data:image/png;base64,${buffer.toString('base64')}`, quality: WEBP_QUALITY }
   );
-  const webp = Buffer.from(dataUrl.split(',')[1], 'base64');
+  const webp = Buffer.from(result.url.split(',')[1], 'base64');
   writeFileSync(path.join(OUT, `${name}.webp`), webp);
-  console.log(`  saved ${name}.webp (${Math.round(webp.length / 1024)} KB)`);
+  sizes[`/help/${name}.webp`] = [result.w, result.h];
+  console.log(`  saved ${name}.webp ${result.w}×${result.h} (${Math.round(webp.length / 1024)} KB)`);
 }
 
 const settle = (page, ms = 700) => page.waitForTimeout(ms);
 
+// A modal cut out of the page: everything but the modal goes invisible (the dimmed backdrop and
+// the page behind it, the modal's own shadow), so its rounded corners come out see-through.
+// Prints the modal's corner for MODAL_RADIUS (src/pages/company/help/HelpParts.jsx).
+async function saveCutOut(page, locator, name) {
+  const handle = await locator.elementHandle();
+  radii[name] = await handle.evaluate((el) => parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0);
+  await handle.evaluate((el) => {
+    el.setAttribute('data-shot-target', '');
+    for (let node = el; node.parentElement; node = node.parentElement) {
+      node.parentElement.setAttribute('data-shot-around', '');
+      for (const sibling of node.parentElement.children) if (sibling !== node) sibling.setAttribute('data-shot-hide', '');
+    }
+    const style = document.createElement('style');
+    style.id = 'shot-isolate';
+    style.textContent = `
+      [data-shot-hide] { visibility: hidden !important; }
+      [data-shot-around] { background: transparent !important; backdrop-filter: none !important; box-shadow: none !important; }
+      [data-shot-around]::before, [data-shot-around]::after { visibility: hidden !important; }
+      [data-shot-target] { box-shadow: none !important; }`;
+    document.head.appendChild(style);
+  });
+  try {
+    const box = await locator.boundingBox();
+    await save(await page.screenshot({ clip: box, omitBackground: true }), name);
+  } finally {
+    await page.evaluate(() => {
+      document.getElementById('shot-isolate')?.remove();
+      for (const attr of ['data-shot-target', 'data-shot-around', 'data-shot-hide']) {
+        document.querySelectorAll(`[${attr}]`).forEach((node) => node.removeAttribute(attr));
+      }
+    });
+  }
+}
+
 // A card taller than the window only gets painted where the page's scroll area
 // shows it, so card shots use a taller window for a moment.
-async function withTallWindow(page, run) {
+async function withTallWindow(page, run, height = 1500) {
   const size = page.viewportSize();
-  await page.setViewportSize({ width: size.width, height: 1500 });
+  await page.setViewportSize({ width: size.width, height });
   await settle(page, 500);
   try {
     return await run();
@@ -604,7 +663,10 @@ async function shotProfile(page) {
     const head = document.querySelector('main h1')?.closest('div[class*="_head_"]');
     if (head) head.id = 'help-head';
   });
-  await save(await clipBetween(page, '#help-head', '#help-basic', 4), 'profile-required');
+  // Banner and Basic information are taller than the window.
+  await withTallWindow(page, async () => {
+    await save(await clipBetween(page, '#help-head', '#help-basic', 4), 'profile-required');
+  }, 1700);
   activeOverrides = BASE_OVERRIDES;
 }
 
@@ -648,14 +710,14 @@ async function shotLowBalanceAlert(page) {
 async function shotSearch(page) {
   console.log('search');
   await open(page, '/candidate-search-dashboard', 'text=Senior Frontend Developer');
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.evaluate(() => { window.scrollTo(0, 0); document.getElementById('app-scroll')?.scrollTo(0, 0); });
   await settle(page);
   await save(await page.screenshot(), 'search-overview');
 
   const firstCard = page.locator('[class*="_card_"]').filter({ has: page.locator('button', { hasText: 'Unlock' }) }).first();
   await save(await firstCard.screenshot(), 'search-card');
 
-  await firstCard.locator('button[aria-label="Preview CV"]').click();
+  await firstCard.locator('button', { hasText: 'Preview CV' }).click();
   await settle(page, 900);
   await save(await page.screenshot(), 'search-preview');
   await page.keyboard.press('Escape');
@@ -669,7 +731,7 @@ async function shotSearch(page) {
   const modal = page.locator('[role="dialog"][aria-labelledby="unlockModalTitle"]');
   await modal.waitFor();
   await settle(page, 600);
-  await save(await modal.screenshot(), 'unlock-modal');
+  await saveCutOut(page, modal, 'unlock-modal');
   await modal.locator('button', { hasText: 'Cancel' }).click();
 }
 
@@ -725,7 +787,7 @@ async function shotFilterSettings(page) {
 async function shotBookmarks(page) {
   console.log('bookmarks');
   await open(page, '/bookmarked-candidates', 'text=Senior Frontend Developer');
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.evaluate(() => { window.scrollTo(0, 0); document.getElementById('app-scroll')?.scrollTo(0, 0); });
   await settle(page);
   await save(await page.screenshot(), 'bookmarks-overview');
 
@@ -750,7 +812,7 @@ async function shotBookmarks(page) {
   const cards = page.locator('[role="checkbox"]');
   await cards.nth(0).click();
   await cards.nth(2).click();
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.evaluate(() => { window.scrollTo(0, 0); document.getElementById('app-scroll')?.scrollTo(0, 0); });
   await settle(page, 700);
   await save(await page.screenshot(), 'bookmarks-select');
 }
@@ -758,14 +820,18 @@ async function shotBookmarks(page) {
 async function shotPurchased(page) {
   console.log('purchased');
   await open(page, '/purchased-profiles', 'text=Emily Carter');
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.evaluate(() => { window.scrollTo(0, 0); document.getElementById('app-scroll')?.scrollTo(0, 0); });
   await settle(page);
   await save(await page.screenshot(), 'purchased-overview');
 
   const card = page.locator('article').filter({ hasText: 'Sarah Thompson' }).first();
   // The card is almost as tall as the window, so the fixed site header would cover its top edge.
   await page.evaluate(() => { document.querySelector('header').style.visibility = 'hidden'; });
-  // Hire tracking open: the steps, and Move to / Reject.
+  // Its note open (the button beside the name) and Hire tracking open: the steps, and Move to / Reject.
+  await card.locator('button[aria-label^="Notes"]').click();
+  await settle(page, 800);
+  // Opening puts the cursor in the new-note field; the picture shows it at rest.
+  await page.evaluate(() => document.activeElement?.blur());
   await card.locator('button', { hasText: 'Hire tracking' }).click();
   await settle(page, 600);
   await page.mouse.move(0, 0);
@@ -773,7 +839,7 @@ async function shotPurchased(page) {
     await card.evaluate((el) => el.scrollIntoView({ block: 'center' }));
     await settle(page, 400);
     await save(await card.screenshot(), 'purchased-card');
-  });
+  }, 1900);
   await page.evaluate(() => { document.querySelector('header').style.visibility = ''; });
 
   const other = page.locator('article').filter({ hasText: 'James Mitchell' }).first();
@@ -782,7 +848,7 @@ async function shotPurchased(page) {
   const modal = page.locator('[role="dialog"][aria-label="Hiring feedback"]');
   await modal.waitFor();
   await settle(page, 600);
-  await save(await modal.screenshot(), 'purchased-feedback');
+  await saveCutOut(page, modal, 'purchased-feedback');
 }
 
 async function shotSettingsTab(page, tabName, waitText, file) {
@@ -792,7 +858,17 @@ async function shotSettingsTab(page, tabName, waitText, file) {
   await page.waitForSelector(`text=${waitText}`);
   await settle(page, 1200);
   const panel = page.locator('main [class*="_panel_"]').first();
-  await save(await panel.screenshot(), file);
+  // The page head stays on top while the page scrolls: put the panel just under it, all of it in view.
+  await withTallWindow(page, async () => {
+    await panel.evaluate((el) => {
+      const head = document.querySelector('main h1')?.closest('div[class*="_head_"]');
+      const below = head ? head.getBoundingClientRect().bottom : 0;
+      document.getElementById('app-scroll').scrollTop += el.getBoundingClientRect().top - below - 16;
+    });
+    await page.mouse.move(0, 0);
+    await settle(page, 400);
+    await save(await panel.screenshot(), file);
+  }, 2000);
 }
 
 // ---------- Run ----------
@@ -834,5 +910,8 @@ try {
   process.exitCode = 1;
 }
 
+console.log('\nSizes for SHOT_SIZE:');
+for (const [src, [w, h]] of Object.entries(sizes)) console.log(`  '${src}': [${w}, ${h}],`);
+if (Object.keys(radii).length) console.log('Modal corners (CSS px, for MODAL_RADIUS):', radii);
 if (errors.length) console.log('page errors:', errors);
 await browser.close();

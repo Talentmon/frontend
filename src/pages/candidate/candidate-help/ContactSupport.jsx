@@ -3,6 +3,7 @@ import { useLocation } from 'react-router';
 import Icon from 'components/AppIcon';
 import TextareaField from 'components/ui/TextareaField';
 import { relativeTime } from 'utils/formatDate';
+import { cn } from 'utils/cn';
 import { errorMessage } from 'pages/company/suggestions/suggestionsApi';
 import {
   MESSAGE_MAX,
@@ -65,10 +66,12 @@ const RequestCard = ({ request, highlighted }) => {
  * Help → Contact support: pick what it's about, write, send. Our team answers once,
  * here and in the bell. Below the form: the sender's own requests, newest first
  * (a company's: the whole team's). `side`: CANDIDATE or COMPANY (adds Billing).
+ * The candidate guide wears the CandHelp3 mockup's look (styles.cand); the company /help keeps its own.
  */
 const ContactSupport = ({ side = 'CANDIDATE' }) => {
   const location = useLocation();
   const types = typesFor(side);
+  const isCompany = side === 'COMPANY';
   const [type, setType] = useState(null);
   const [message, setMessage] = useState('');
   const [sending, setSending] = useState(false);
@@ -130,7 +133,7 @@ const ContactSupport = ({ side = 'CANDIDATE' }) => {
   };
 
   return (
-    <div className={styles.wrap}>
+    <div className={cn(styles.wrap, !isCompany && styles.cand)}>
       <div className={styles.form}>
         <div role="group" aria-labelledby="support-type-label">
           <span id="support-type-label" className={styles.question}>What is it about?</span>
@@ -169,7 +172,7 @@ const ContactSupport = ({ side = 'CANDIDATE' }) => {
         <div className={styles.foot}>
           <p className={styles.footNote}>
             <Icon name="BellRing" size={15} />
-            {side === 'COMPANY'
+            {isCompany
               ? 'Our team answers here, and your team’s bell tells you when.'
               : 'Our team answers here, and your bell tells you when.'}
           </p>
@@ -197,7 +200,8 @@ const ContactSupport = ({ side = 'CANDIDATE' }) => {
         {!requests && !loadError && <p className={styles.empty}>Loading…</p>}
         {requests?.length === 0 && (
           <p className={styles.empty}>
-            {side === 'COMPANY'
+            {!isCompany && <span className={styles.emptyIcon}><Icon name="Inbox" size={16} strokeWidth={1.9} /></span>}
+            {isCompany
               ? 'Nothing sent yet. Your team’s requests and our answers show up here.'
               : 'Nothing sent yet. Your requests and our answers show up here.'}
           </p>

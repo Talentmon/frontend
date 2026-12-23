@@ -66,7 +66,7 @@ const RequestCard = ({ request, highlighted }) => {
  * Help → Contact support: pick what it's about, write, send. Our team answers once,
  * here and in the bell. Below the form: the sender's own requests, newest first
  * (a company's: the whole team's). `side`: CANDIDATE or COMPANY (adds Billing).
- * The candidate guide wears the CandHelp3 mockup's look (styles.cand); the company /help keeps its own.
+ * Both guides wear the CandHelp3 / CoHelp4 mockups' look (styles.guide).
  */
 const ContactSupport = ({ side = 'CANDIDATE' }) => {
   const location = useLocation();
@@ -133,7 +133,7 @@ const ContactSupport = ({ side = 'CANDIDATE' }) => {
   };
 
   return (
-    <div className={cn(styles.wrap, !isCompany && styles.cand)}>
+    <div className={cn(styles.wrap, styles.guide)}>
       <div className={styles.form}>
         <div role="group" aria-labelledby="support-type-label">
           <span id="support-type-label" className={styles.question}>What is it about?</span>
@@ -200,7 +200,7 @@ const ContactSupport = ({ side = 'CANDIDATE' }) => {
         {!requests && !loadError && <p className={styles.empty}>Loading…</p>}
         {requests?.length === 0 && (
           <p className={styles.empty}>
-            {!isCompany && <span className={styles.emptyIcon}><Icon name="Inbox" size={16} strokeWidth={1.9} /></span>}
+            <span className={styles.emptyIcon}><Icon name="Inbox" size={16} strokeWidth={1.9} /></span>
             {isCompany
               ? 'Nothing sent yet. Your team’s requests and our answers show up here.'
               : 'Nothing sent yet. Your requests and our answers show up here.'}

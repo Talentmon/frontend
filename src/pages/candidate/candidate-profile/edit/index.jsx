@@ -4,7 +4,7 @@ import AppLayout from 'components/ui/AppLayout';
 import { scrollPageToTop } from 'components/ui/appScroll';
 import { SortableList } from 'components/ui/Sortable';
 import { I } from './icons';
-import { createEmptyState, createId, schemaOf } from './data';
+import { createEmptyState, createId, nounPlural, schemaOf } from './data';
 import { loadProfile, saveProfile } from '../profileStore';
 import {
   candidateToBasics,
@@ -38,10 +38,13 @@ import CvPreview from './CvPreview';
 import './styles.scss';
 
 const SUMMARY_MIN_LENGTH = 200;
-// How long a toast (Deleted …  Undo) stays.
+// How long a toast (… removed  Undo) stays.
 const TOAST_MS = 10000;
-// The Undo toast's timer (toastTimers), beside the other toasts' ids.
+// "… restored" after an Undo: only says it's back, nothing to click, so it goes sooner.
+const RESTORED_MS = 4000;
+// The Undo toast's and the "restored" toast's timers (toastTimers), beside the other toasts' ids.
 const UNDO_TOAST = 'undo';
+const RESTORED_TOAST = 'restored';
 const REQUIRED_BASICS_FIELDS = ['name', 'role', 'location', 'country', 'phone'];
 
 /** Every section but the work preferences and the summary moves (those two stay on top: pinTopSections). */
@@ -101,8 +104,10 @@ const CandidateProfileEdit = () => {
   const [mobilePane, setMobilePane] = useState('edit');
   const [dirty, setDirty] = useState(false);
   const [toasts, setToasts] = useState([]);
-  // What Undo can bring back, newest last: { id, label, restore } (the UNDO section below).
+  // What Undo can bring back, newest last: { id, name, noun, sub, restore } (the UNDO section below).
   const [undoItems, setUndoItems] = useState([]);
+  // What the last Undo brought back, for the "… restored" toast: { id, name, nouns }.
+  const [restored, setRestored] = useState(null);
   // A section is being dragged: they all show only their headers (SectionsFoldedContext).
   const [sectionsFolded, setSectionsFolded] = useState(false);
 
@@ -212,14 +217,26 @@ const CandidateProfileEdit = () => {
   // ---------- UNDO ----------
   // Every delete (a section or an entry) goes on one list under one toast, newest last (user
   // 2026-12-21): Undo brings back the newest, Undo all every one, newest first, so each goes back
-  // where it was. A delete or an Undo gives the toast its 10 s again; when they're up, or on Save,
-  // the list is dropped. `restore(openForm)`: puts it back; an entry also opens its form.
+  // where it was. A delete or an Undo gives the toast its 10 s again; when they're up, on Save or
+  // on its ×, the list is dropped and the deletes stand. Once nothing is left to undo, a short
+  // "… restored" toast takes its place (2026-12-23 CandUndoToast2 design).
+  // An item: { name, noun, sub } for the toast (ToastHost); `restore(openForm)` puts it back, and
+  // an entry also opens its form.
+  const clearRestored = () => {
+    clearToastTimer(RESTORED_TOAST);
+    setRestored(null);
+  };
+  const showRestored = (items) => {
+    setRestored({ id: createId(), name: items[items.length - 1].name, nouns: items.map((it) => it.noun) });
+    startToastTimer(RESTORED_TOAST, RESTORED_MS, clearRestored);
+  };
   const dropUndo = () => {
     clearToastTimer(UNDO_TOAST);
     setUndoItems([]);
   };
-  const pushUndo = (label, restore) => {
-    setUndoItems((list) => [...list, { id: createId(), label, restore }]);
+  const pushUndo = (item, restore) => {
+    clearRestored();
+    setUndoItems((list) => [...list, { id: createId(), ...item, restore }]);
     startToastTimer(UNDO_TOAST, TOAST_MS, dropUndo);
   };
   const undoLast = () => {
@@ -231,6 +248,8 @@ const CandidateProfileEdit = () => {
       startToastTimer(UNDO_TOAST, TOAST_MS, dropUndo);
     } else {
       clearToastTimer(UNDO_TOAST);
+      showRestored([last]);
+      // The toast went from under the pointer without a mouseleave: the others go on.
       resumeToasts();
     }
     last.restore(true);
@@ -238,8 +257,17 @@ const CandidateProfileEdit = () => {
   const undoAll = () => {
     const all = undoItems;
     dropUndo();
+    showRestored(all);
     resumeToasts();
     for (let i = all.length - 1; i >= 0; i -= 1) all[i].restore(false);
+  };
+  const dismissUndo = () => {
+    dropUndo();
+    resumeToasts();
+  };
+  const dismissRestored = () => {
+    clearRestored();
+    resumeToasts();
   };
 
   // ---------- SECTION OPS ----------
@@ -265,7 +293,9 @@ const CandidateProfileEdit = () => {
       draft.sections.splice(draft.sections.findIndex((s) => s.id === sectionId), 1);
     });
     if (renamingId === sectionId) setRenamingId(null);
-    pushUndo(`${secNow.title} section`, () => {
+    const n = secNow.entries?.length || 0;
+    const sub = n ? `Section and its ${n} ${nounPlural(schemaOf(secNow).noun, n)}` : 'Whole section';
+    pushUndo({ name: secNow.title, noun: 'section', sub }, () => {
       updateState((draft) => {
         draft.sections.splice(Math.min(removedIndex, draft.sections.length), 0, secNow);
         draft.sections = pinTopSections(draft.sections);
@@ -423,8 +453,8 @@ const CandidateProfileEdit = () => {
     });
     if (editingId === entry.id) setEditingId(null);
     const schema = schemaOf(secNow);
-    const label = (schema.summary(entry).title || schema.noun).replace(/<[^>]+>/g, '');
-    pushUndo(label, (openForm) => {
+    const name = (schema.summary(entry).title || schema.noun).replace(/<[^>]+>/g, '');
+    pushUndo({ name, noun: schema.noun, sub: `From ${secNow.title}` }, (openForm) => {
       updateState((draft) => {
         const sec = draft.sections.find((s) => s.id === sectionId);
         // Undo goes newest first, so a section deleted after it is back already; just in case it isn't.
@@ -944,12 +974,14 @@ const CandidateProfileEdit = () => {
         onAction={handleToastAction}
         undo={
           undoItems.length > 0 && {
-            label: undoItems[undoItems.length - 1].label,
-            more: undoItems.length - 1,
+            items: undoItems,
+            ms: TOAST_MS,
             onUndo: undoLast,
             onUndoAll: undoAll,
+            onDismiss: dismissUndo,
           }
         }
+        restored={restored && { ...restored, onDismiss: dismissRestored }}
         onPause={pauseToasts}
         onResume={resumeToasts}
       />

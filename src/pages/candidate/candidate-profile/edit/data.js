@@ -447,6 +447,12 @@ export function srPlural(num, unit) {
   return n === 1 ? unit : `${unit}s`;
 }
 
+/** A schema's noun for `n` of them: "skill" → "skills", "entry" → "entries". */
+export function nounPlural(noun, n) {
+  if (n === 1) return noun;
+  return /[^aeiou]y$/.test(noun) ? `${noun.slice(0, -1)}ies` : `${noun}s`;
+}
+
 // ---------- FIELD SCHEMAS (for list sections) ----------
 export const SCHEMAS = {
   experience: {

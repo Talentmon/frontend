@@ -319,6 +319,18 @@ $split-from: 1101px;
   }
 }
 
+// A long text beside a tall screenshot (the Reputation tab): it starts at the top, its last
+// block sits at the bottom, and the screenshot gives way first when the panel narrows.
+.shotPanelTall {
+  grid-template-columns: minmax(0, 1fr) min(var(--shot), 55%);
+
+  .shotPanelText {
+    justify-content: flex-start;
+
+    > :last-child { margin-top: auto; }
+  }
+}
+
 // No frame: content | the screenshot's column, or the other way round.
 .figRow {
   display: grid;
@@ -350,7 +362,8 @@ $split-from: 1101px;
 
 @media (max-width: #{$split-from - 1px}) {
   .shotPanel,
-  .shotPanelFirst { grid-template-columns: minmax(0, 1fr); }
+  .shotPanelFirst,
+  .shotPanelTall { grid-template-columns: minmax(0, 1fr); }
 
   .shotPanelFig {
     align-items: center;
@@ -1532,8 +1545,8 @@ $split-from: 1101px;
   color: $white;
 }
 
-// ===== Purchased: Hiring feedback =====
-.feedback {
+// ===== A framed list with an icon per row (Hiring feedback, the Reputation tab) =====
+.iconList {
   display: flex;
   flex-direction: column;
   margin: 0;
@@ -1547,13 +1560,19 @@ $split-from: 1101px;
     align-items: center;
     gap: 12px;
     padding: 11px 0;
-    font-size: .9rem;
-    line-height: 1.4;
-    font-weight: 600;
-    color: $ink;
 
     & + li { border-top: 1px solid $line-soft; }
+
+    > span:last-child {
+      min-width: 0;
+      font-size: .9rem;
+      line-height: 1.4;
+      font-weight: 600;
+      color: $ink;
+    }
   }
+
+  b { font-weight: 700; }
 }
 
 .greenNote {

@@ -18,6 +18,7 @@ import {
   Notes,
   Panel,
   RatingWindow,
+  ReputationList,
   SalaryCap,
   SeatsCard,
   ShotPanel,
@@ -884,8 +885,9 @@ const CompanyHelp = () => {
                   { icon: 'Flag', title: 'Report only rule breaks', text: 'Insults, discrimination, personal data, spam or text not about you. Talentmon checks the text against these rules, not who is right.' },
                 ]}
               />
-              <FigRow
-                width={400}
+              <ShotPanel
+                tall
+                width={460}
                 figure={
                   <Figure
                     src="/help/reputation.webp"
@@ -895,16 +897,17 @@ const CompanyHelp = () => {
                   />
                 }
               >
+                <HeadTitle icon="Star">Your reviews on the Reputation tab</HeadTitle>
                 <Path>Company profile → Reputation</Path>
+                <p className={c.p}>Here you’ll find:</p>
+                <ReputationList />
                 <p className={c.p}>
-                  Here you’ll find your overall score, the star breakdown, your average per category, how many candidates
-                  recommend you, and every comment, with <b>Reply</b> and <b>Report</b> under each. The same ratings appear
-                  on your public company profile, which candidates look at before they reply.
+                  The same ratings appear on your public company profile, which candidates look at before they reply.
                 </p>
                 <Callout tone="gold" icon="Lightbulb" title="How to keep a good score">
                   Reply quickly, give candidates clear feedback, and always offer at least the salary from their profile.
                 </Callout>
-              </FigRow>
+              </ShotPanel>
             </section>
 
             {/* ===== 9. Contact support ===== */}

@@ -71,16 +71,26 @@ export const Notes = ({ items }) => (
 /**
  * A panel with text beside a screenshot's column (`width` px; it stacks on narrow screens).
  * `figureFirst`: the screenshot on the left. `bare`: the text side has no padding (cells fill it).
+ * `tall`: a long text beside a tall screenshot; it starts at the top and its last block sits at the bottom.
  * `foot` goes under both, across the panel.
  */
-export const ShotPanel = ({ figure, width = 400, figureFirst = false, bare = false, foot, children }) => (
+export const ShotPanel = ({ figure, width = 400, figureFirst = false, bare = false, tall = false, foot, children }) => (
   <Panel>
-    <div className={cn(x.shotPanel, figureFirst && x.shotPanelFirst)} style={{ '--shot': `${width}px` }}>
+    <div className={cn(x.shotPanel, figureFirst && x.shotPanelFirst, tall && x.shotPanelTall)} style={{ '--shot': `${width}px` }}>
       <div className={cn(x.shotPanelText, bare && x.shotPanelBare)}>{children}</div>
       <div className={x.shotPanelFig}>{figure}</div>
     </div>
     {foot}
   </Panel>
+);
+
+/** A framed list, an icon tile and a short line per row (Hiring feedback, the Reputation tab). */
+const IconList = ({ items }) => (
+  <ul className={x.iconList}>
+    {items.map((item) => (
+      <li key={item.icon}><Tile icon={item.icon} size={30} /><span>{item.text}</span></li>
+    ))}
+  </ul>
 );
 
 /** A screenshot's column (`width` px) beside content, no frame; it stacks on narrow screens. */
@@ -225,13 +235,7 @@ const FEEDBACK = [
 ];
 
 /** What the Hiring feedback form asks. */
-export const FeedbackList = () => (
-  <ul className={x.feedback}>
-    {FEEDBACK.map((item) => (
-      <li key={item.text}><Tile icon={item.icon} size={30} />{item.text}</li>
-    ))}
-  </ul>
-);
+export const FeedbackList = () => <IconList items={FEEDBACK} />;
 
 // ===== Team =====
 
@@ -363,3 +367,14 @@ export const SalaryCap = () => (
     </div>
   </div>
 );
+
+const REPUTATION_TAB = [
+  { icon: 'Star', text: 'Your overall score' },
+  { icon: 'ChartColumn', text: 'The star breakdown' },
+  { icon: 'Layers2', text: 'Your average per category' },
+  { icon: 'Handshake', text: 'How many candidates recommend you' },
+  { icon: 'MessageSquareText', text: <>Every comment, with <b>Reply</b> and <b>Report</b> under each</> },
+];
+
+/** What the Reputation tab shows. */
+export const ReputationList = () => <IconList items={REPUTATION_TAB} />;

@@ -1,5 +1,6 @@
 import Icon from 'components/AppIcon';
 import { cn } from 'utils/cn';
+import { CellBody, HeadTitle, Panel, PanelTop, Tile } from 'pages/company/help/HelpPanels';
 import { Stars } from './CandidateHelpParts';
 import c from './styles/candidateHelp.module.scss';
 
@@ -8,8 +9,8 @@ import c from './styles/candidateHelp.module.scss';
 
 /** Unlock → 30 days → you can rate → 6 months → the window closes; Coming up / To rate under it. */
 export const RatingWindow = () => (
-  <div className={c.timeline}>
-    <div className={c.tlTrack}>
+  <Panel>
+    <div className={cn(c.timeline, c.tlTrack)}>
       <div className={c.tlNode}>
         <span className={c.tlDot} />
         <span className={c.tlText}><b>Unlock</b><span>Shows up in My ratings</span></span>
@@ -32,38 +33,18 @@ export const RatingWindow = () => (
       </div>
     </div>
     <div className={c.tlLegend}>
-      <div className={c.tlChip}>
-        <span className={c.tlChipIcon}><Icon name="Calendar" size={16} /></span>
+      <div className={c.tlKey}>
+        <Tile icon="Calendar" />
         <b>Coming up</b>
         <span>shows the date for each company</span>
       </div>
-      <div className={cn(c.tlChip, c.tlChipGold)}>
-        <span className={c.tlChipIcon}><Icon name="Star" size={16} /></span>
+      <div className={c.tlKey}>
+        <Tile icon="Star" />
         <b>To rate</b>
         <span>the ones you can rate now</span>
       </div>
     </div>
-  </div>
-);
-
-export const ContactedCard = () => (
-  <div className={c.askCard}>
-    <span className={c.inkTile}><Icon name="Phone" size={19} /></span>
-    <div className={c.askText}>
-      <span className={c.askTitle}>
-        <b>Did they contact you?</b>
-        <span className={c.miniLabel}>Asked first</span>
-      </span>
-      <span className={c.askBody}>
-        The form asks first. If they didn’t, choose <b>Not contacted</b>: nothing is published, and you can still
-        rate them later if they get in touch.
-      </span>
-    </div>
-    <span className={c.askChoices} aria-hidden="true">
-      <span className={cn(c.askChoice, c.askChoiceOn)}>Yes</span>
-      <span className={c.askChoice}>Not contacted</span>
-    </span>
-  </div>
+  </Panel>
 );
 
 // What a review rates (backend review-rules.ts); the stars are only an example.
@@ -74,44 +55,72 @@ const RATING_CATEGORIES = [
   { name: 'Benefits', text: 'On top of the salary; skip it if they never told you', stars: 3 },
 ];
 
-export const WhatYouRate = () => (
-  <div className={c.rateCard}>
-    <div className={c.rateHead}>
-      <span className={c.tile}><Icon name="Star" size={15} strokeWidth={1.9} /></span>
-      <b>What you rate</b>
-    </div>
-    {RATING_CATEGORIES.map((cat) => (
-      <div key={cat.name} className={c.rateRow}>
-        <span className={c.rateName}>
-          <b>{cat.name}</b>
-          <span>{cat.text}</span>
-        </span>
-        <Stars value={cat.stars} />
-      </div>
-    ))}
-    <div className={c.rateFoot}>
-      <Icon name="Heart" size={15} />
-      Plus whether you’d recommend them, and a comment if you like.
-    </div>
-  </div>
-);
+/** The rating form in three parts: did they contact you, what you rate, was your minimum honored. */
+export const RatingForm = () => (
+  <Panel>
+    <PanelTop><HeadTitle icon="FileText">The rating form</HeadTitle></PanelTop>
 
-export const MinimumCap = () => (
-  <div className={c.capCard}>
-    <span className={c.goldTile}><Icon name="ShieldCheck" size={22} /></span>
-    <div className={c.capText}>
-      <b>Was your minimum honored?</b>
-      <span>
-        If the company offered you less than your salary minimum, its overall rating from you can’t go above 3,
-        however good the rest was.
+    <div className={c.formRow}>
+      <div className={c.formText}>
+        <CellBody
+          icon="Phone"
+          title="Did they contact you?"
+          text={
+            <>
+              The form asks first. If they didn’t, choose <b>Not contacted</b>: nothing is published, and you can still
+              rate them later if they get in touch.
+            </>
+          }
+        />
+      </div>
+      <span className={c.askChoices} aria-hidden="true">
+        <span className={cn(c.askChoice, c.askChoiceOn)}>Yes</span>
+        <span className={c.askChoice}>Not contacted</span>
       </span>
     </div>
-    <div className={c.capBox}>
-      <span className={c.miniLabel}>Overall</span>
-      <Stars value={3} size={20} />
-      <span className={c.capNote}>3 at most</span>
+
+    <div className={cn(c.formRow, c.formRowStack)}>
+      <CellBody
+        icon="Star"
+        title="What you rate"
+        text={
+          <span className={c.catGrid}>
+            {RATING_CATEGORIES.map((cat) => (
+              <span key={cat.name} className={c.cat}>
+                <span className={c.rateName}>
+                  <b>{cat.name}</b>
+                  <span>{cat.text}</span>
+                </span>
+                <Stars value={cat.stars} />
+              </span>
+            ))}
+          </span>
+        }
+        extra={
+          <span className={c.formNote}>
+            <Icon name="Heart" size={16} />
+            Plus whether you’d recommend them, and a comment if you like.
+          </span>
+        }
+      />
     </div>
-  </div>
+
+    <div className={cn(c.formRow, c.formRowCream)}>
+      <div className={c.formText}>
+        <CellBody
+          icon="ShieldCheck"
+          tone="white"
+          title="Was your minimum honored?"
+          text="If the company offered you less than your salary minimum, its overall rating from you can’t go above 3, however good the rest was."
+        />
+      </div>
+      <div className={c.capBox}>
+        <span className={c.miniLabel}>Overall</span>
+        <Stars value={3} size={20} />
+        <span className={c.capNote}>3 at most</span>
+      </div>
+    </div>
+  </Panel>
 );
 
 /** The chips under "Changing your review": 48 hours free → then once a year. */

@@ -1,17 +1,18 @@
 import { Link } from 'react-router';
 import Icon from 'components/AppIcon';
+import { CellRows, CellStack, CreamPanel, HeadTitle, Panel, PanelNote, PanelTop, ShotPanel } from 'pages/company/help/HelpPanels';
 import { Figure, Lightbox, Toc, addShotSizes, scrollToSection, useHelpPage } from 'pages/company/help/HelpParts';
 import helpStyles from 'pages/company/help/styles/help.module.scss';
 import { CANDIDATE_LEGAL } from 'pages/landing/legal/legalSummaries';
-import { cn } from 'utils/cn';
 import ContactSupport from './ContactSupport';
 import CANDIDATE_SHOT_SIZE, { MODAL_RADIUS } from './shotSizes';
-import { Bullets, Callout, Cards, Checks, LegalCards, Path, SectionHead, ShotCol, StepRow } from './CandidateHelpParts';
-import { ChangeWindow, ContactedCard, MinimumCap, RatingWindow, UsefulReview, WhatYouRate } from './RatingParts';
+import { LegalCards, Path, SectionHead, StepRow, TextSteps } from './CandidateHelpParts';
+import { CreamNote, CvVersions, HiringTrack, SalaryForm, StrengthSteps } from './GuideDrawings';
+import { ChangeWindow, RatingForm, RatingWindow, UsefulReview } from './RatingParts';
 import c from './styles/candidateHelp.module.scss';
 
 // The candidate guide behind "Help & support" in the profile menu (user, 2026-12-22),
-// laid out per the CandHelp1-3 mockups (2026-12-23) in the app's own fonts and sizes.
+// laid out per the CandHelp1-3 mockups (2026-12-24) in the app's own fonts and sizes.
 // The screenshots and "On this page" stay as they were (shared with the company /help).
 // Screenshots live in public/candidate-help and are made with scripts/candidate-help-screenshots.mjs.
 addShotSizes(CANDIDATE_SHOT_SIZE);
@@ -48,9 +49,9 @@ const SEARCH_MINIMUM = [
 
 // The three statuses on My CV (candidate-profile/index.jsx).
 const STATUSES = [
-  { icon: 'Search', title: 'Actively looking', text: 'Open to all companies. You show in search, and companies see that you are looking.' },
+  { icon: 'Search', tone: 'green', title: 'Actively looking', text: 'Open to all companies. You show in search, and companies see that you are looking.' },
   { icon: 'Inbox', title: 'Open to offers', text: 'Employed, but listening. You still show in search, with that status.' },
-  { icon: 'Moon', title: 'Not interested', text: 'Hidden from search, and taken off every company’s Bookmarked. Companies that already unlocked you keep your CV.' },
+  { icon: 'Moon', tone: 'grey', title: 'Not interested', text: 'Hidden from search, and taken off every company’s Bookmarked. Companies that already unlocked you keep your CV.' },
 ];
 
 const AFTER_RATING = [
@@ -146,30 +147,45 @@ const CandidateHelp = () => {
                 onZoom={setZoomed}
               />
 
-              <h3 className={c.subTitle}>The editor</h3>
-              <p className={c.p}>
-                The editor has your sections on the left and a preview of your CV on the right. Open a section to fill it
-                in; each entry has its own form with <b>Done</b> and <b>Cancel</b>. Nothing reaches companies until you
-                click <b>Save and view</b>.
-              </p>
-              <Figure
-                src="/candidate-help/editor.webp"
-                alt="The CV editor with the sections on the left and the CV preview on the right"
-                caption="The editor: sections on the left, the preview on the right."
-                onZoom={setZoomed}
-              />
-              <Cards
-                items={[
-                  { icon: 'UserRound', title: 'Basics and Work preferences', text: 'Always first: who you are, where you are, and how and for how much you want to work.' },
-                  { icon: 'Layers', title: 'Add section', text: 'Experience, education, skills, languages, certificates, courses, awards, projects, interests and more, or a custom section with your own name and icon.' },
-                  { icon: 'GripVertical', title: 'Your order', text: 'Drag a section by its six dots to move it. The summary stays right after Work preferences.' },
-                  { icon: 'Ellipsis', title: 'The section menu', text: 'Rename, hide, move up or down, or delete a section. Undo brings a deleted one back.' },
-                  { icon: 'Sparkle', title: 'Skills from your jobs', text: 'Skills you name in a job’s description are offered as tags, one click to add them.' },
-                  { icon: 'LockOpen', title: 'Preview both ways', text: 'Switch the preview between Anonymous CV and Unlocked CV to see what a company sees before and after.' },
-                ]}
-              />
-              <div className={cn(c.split, c.splitHalf)}>
-                <ShotCol half>
+              <Panel>
+                <PanelTop>
+                  <HeadTitle icon="PenLine">The editor</HeadTitle>
+                  <p className={c.p}>
+                    The editor has your sections on the left and a preview of your CV on the right. Open a section to fill
+                    it in; each entry has its own form with <b>Done</b> and <b>Cancel</b>. Nothing reaches companies until
+                    you click <b>Save and view</b>.
+                  </p>
+                  <Figure
+                    src="/candidate-help/editor.webp"
+                    alt="The CV editor with the sections on the left and the CV preview on the right"
+                    caption="The editor: sections on the left, the preview on the right."
+                    onZoom={setZoomed}
+                  />
+                </PanelTop>
+                <CellRows
+                  divided
+                  rows={[
+                    [
+                      { icon: 'UserRound', title: 'Basics and Work preferences', text: 'Always first: who you are, where you are, and how and for how much you want to work.' },
+                      { icon: 'Layers', title: 'Add section', text: 'Experience, education, skills, languages, certificates, courses, awards, projects, interests and more, or a custom section with your own name and icon.' },
+                      { icon: 'GripVertical', title: 'Your order', text: 'Drag a section by its six dots to move it. The summary stays right after Work preferences.' },
+                    ],
+                    [
+                      { icon: 'Ellipsis', title: 'The section menu', text: 'Rename, hide, move up or down, or delete a section. Undo brings a deleted one back.' },
+                      { icon: 'Sparkle', title: 'Skills from your jobs', text: 'Skills you name in a job’s description are offered as tags, one click to add them.' },
+                      { icon: 'LockOpen', title: 'Preview both ways', text: 'Switch the preview between Anonymous CV and Unlocked CV to see what a company sees before and after.' },
+                    ],
+                  ]}
+                />
+              </Panel>
+
+              <ShotPanel
+                figureFirst
+                half
+                bare
+                width={460}
+                pad={22}
+                figure={
                   <Figure
                     src="/candidate-help/add-section.webp"
                     alt="The Add section window with the kinds of sections you can add"
@@ -177,42 +193,41 @@ const CandidateHelp = () => {
                     radius={MODAL_RADIUS}
                     onZoom={setZoomed}
                   />
-                </ShotCol>
-                <div className={c.stack}>
-                  <Callout tone="blue" icon="EyeOff" title="Hiding a section">
-                    A hidden section stays in your editor but leaves your CV: companies never see it, and it doesn’t
-                    count in their search. Hiding your summary, your only job or your only language takes your CV out
-                    of search until you show it again.
-                  </Callout>
-                  <Callout tone="grey" icon="Save" title="Leaving with unsaved changes">
-                    If you leave the editor before saving, Talentmon lists what you changed and asks whether to save it.
-                    Changes you leave without saving are gone, and your CV stays as it was.
-                  </Callout>
-                </div>
-              </div>
+                }
+              >
+                <CellStack
+                  fill
+                  items={[
+                    { icon: 'EyeOff', title: 'Hiding a section', text: 'A hidden section stays in your editor but leaves your CV: companies never see it, and it doesn’t count in their search. Hiding your summary, your only job or your only language takes your CV out of search until you show it again.' },
+                    { icon: 'Save', title: 'Leaving with unsaved changes', text: 'If you leave the editor before saving, Talentmon lists what you changed and asks whether to save it. Changes you leave without saving are gone, and your CV stays as it was.' },
+                  ]}
+                />
+              </ShotPanel>
 
-              <h3 className={c.subTitle}>Profile strength</h3>
-              <div className={c.split}>
-                <div className={c.stack}>
-                  <p className={c.p}>
-                    The ring on My CV shows how complete your CV is, in seven steps: basics, a job, three jobs,
-                    education, three skills, a language, and a summary of 200 characters or more. Open it with the arrow
-                    to see what’s missing, and click <b>Add</b> to go straight there.
-                  </p>
-                  <p className={c.p}>
-                    A fuller CV matches more searches, because companies filter by skills, languages, certifications,
-                    education and experience. Profile strength itself doesn’t move you up or down in their results.
-                  </p>
-                </div>
-                <ShotCol>
+              <ShotPanel
+                width={340}
+                pad={22}
+                figure={
                   <Figure
                     src="/candidate-help/strength.webp"
                     alt="Profile strength opened, with the steps that are done"
                     caption="Profile strength, opened with its arrow."
                     onZoom={setZoomed}
                   />
-                </ShotCol>
-              </div>
+                }
+              >
+                <HeadTitle icon="Star">Profile strength</HeadTitle>
+                <p className={c.p}>
+                  The ring on My CV shows how complete your CV is, in seven steps: basics, a job, three jobs, education,
+                  three skills, a language, and a summary of 200 characters or more. Open it with the arrow to see what’s
+                  missing, and click <b>Add</b> to go straight there.
+                </p>
+                <StrengthSteps />
+                <CreamNote icon="Search">
+                  A fuller CV matches more searches, because companies filter by skills, languages, certifications,
+                  education and experience. Profile strength itself doesn’t move you up or down in their results.
+                </CreamNote>
+              </ShotPanel>
             </section>
 
             {/* ===== 2. Getting found ===== */}
@@ -230,46 +245,63 @@ const CandidateHelp = () => {
                 has the minimum below.
               </p>
               <StepRow steps={SEARCH_MINIMUM} label="What your CV needs before companies can find it" />
-              <p className={c.p}>
-                Until then, My CV says <b>Companies can’t find you yet</b> above your CV, with the parts that are still
-                missing and <b>Complete your CV</b>.
-              </p>
-              <Figure
-                src="/candidate-help/search-gate.webp"
-                alt="The notice Companies can't find you yet, with the parts that are done and missing"
-                caption="Here the summary and a language are still missing."
-                onZoom={setZoomed}
-              />
-              <Bullets>
-                <li>Companies search your headline and job titles for the position, and your skills, jobs and descriptions for skills, by whole words.</li>
-                <li>Anything you hide from your CV doesn’t count.</li>
-                <li>Your current employer, the companies you block and the employers you hide never find you (see Privacy and account).</li>
-              </Bullets>
 
-              <h3 className={c.subTitle}>Your reach</h3>
-              <div className={c.split}>
-                <div className={c.stack}>
-                  <p className={c.p}>The <b>Your reach</b> card on My CV counts the companies that took an interest in you:</p>
-                  <Bullets>
-                    <li><b>Views</b>: companies that opened your CV from their search or their Bookmarked.</li>
-                    <li><b>Unlocks</b>: companies that unlocked your profile.</li>
-                    <li><b>Saved</b>: companies that saved you to their shortlist, even if they removed you later.</li>
-                  </Bullets>
+              <Panel>
+                <PanelTop>
+                  <HeadTitle icon="EyeOff">Not in search yet</HeadTitle>
                   <p className={c.p}>
-                    Each company counts once, however often it looked. Pick the period: the last 30 days, 6 months, year
-                    or all time. Companies stay anonymous here, just like you; the ones that unlocked you are listed in
-                    Settings → Unlock log.
+                    Until then, My CV says <b>Companies can’t find you yet</b> above your CV, with the parts that are
+                    still missing and <b>Complete your CV</b>.
                   </p>
-                </div>
-                <ShotCol>
+                  <Figure
+                    src="/candidate-help/search-gate.webp"
+                    alt="The notice Companies can't find you yet, with the parts that are done and missing"
+                    caption="Here the summary and a language are still missing."
+                    onZoom={setZoomed}
+                  />
+                </PanelTop>
+                <CellRows
+                  divided
+                  rows={[[
+                    { icon: 'Search', title: 'Whole words', text: 'Companies search your headline and job titles for the position, and your skills, jobs and descriptions for skills, by whole words.' },
+                    { icon: 'EyeOff', title: 'Hidden doesn’t count', text: 'Anything you hide from your CV doesn’t count.' },
+                    { icon: 'ShieldCheck', title: 'Never found by', text: 'Your current employer, the companies you block and the employers you hide never find you (see Privacy and account).' },
+                  ]]}
+                />
+              </Panel>
+
+              <ShotPanel
+                width={380}
+                pad={28}
+                figure={
                   <Figure
                     src="/candidate-help/reach.webp"
                     alt="The Your reach card with views, unlocks and saved"
                     caption="Your reach, with its period picker."
                     onZoom={setZoomed}
                   />
-                </ShotCol>
-              </div>
+                }
+                foot={
+                  <>
+                    <CellRows
+                      divided
+                      rows={[[
+                        { icon: 'Eye', title: 'Views', text: 'Companies that opened your CV from their search or their Bookmarked.' },
+                        { icon: 'LockOpen', title: 'Unlocks', text: 'Companies that unlocked your profile.' },
+                        { icon: 'Bookmark', title: 'Saved', text: 'Companies that saved you to their shortlist, even if they removed you later.' },
+                      ]]}
+                    />
+                    <PanelNote icon="Calendar">
+                      Each company counts once, however often it looked. Pick the period: the last 30 days, 6 months, year
+                      or all time. Companies stay anonymous here, just like you; the ones that unlocked you are listed in
+                      Settings → Unlock log.
+                    </PanelNote>
+                  </>
+                }
+              >
+                <HeadTitle icon="ChartNoAxesColumn">Your reach</HeadTitle>
+                <p className={c.p}>The <b>Your reach</b> card on My CV counts the companies that took an interest in you:</p>
+              </ShotPanel>
             </section>
 
             {/* ===== 3. Anonymous and unlocked ===== */}
@@ -281,34 +313,39 @@ const CandidateHelp = () => {
                 title="Anonymous CV and Unlocked CV"
                 subtitle="Companies see two versions of your CV: before and after they unlock you."
               />
-              <div className={c.grid2}>
-                <Callout tone="green" icon="Eye" title="Anonymous CV, before the unlock">
-                  Your position, years of experience, location, status, work preferences and salary minimum, your
-                  summary, and every section of your CV, without the names of your employers.
-                </Callout>
-                <Callout tone="grey" icon="EyeOff" title="Only in the Unlocked CV">
-                  Your name, photo, phone, email and LinkedIn, the names of your employers, and your websites and links.
-                </Callout>
-              </div>
-              <p className={c.p}>
-                Use the <b>Anonymous CV / Unlocked CV</b> switch at the top of My CV (and in the editor’s preview) to see
-                your CV exactly as companies do.
-              </p>
-              <Figure
-                src="/candidate-help/anonymous-cv.webp"
-                alt="My CV switched to Anonymous CV, with the name, contacts and employers hidden"
-                caption="Anonymous CV: what a company sees before it unlocks you."
-                onZoom={setZoomed}
-              />
-              <h3 className={c.subTitle}>When a company unlocks you</h3>
-              <Checks
-                items={[
-                  'The company spends one credit and sees your Unlocked CV, with your contact details.',
-                  'Your bell tells you which company unlocked you, and it appears in My ratings.',
-                  'The company contacts you directly, by email, phone or LinkedIn. Talentmon doesn’t sit in between.',
-                  'The company keeps the CV as it was at the unlock, even if you change or delete yours later.',
-                ]}
-              />
+              <CvVersions />
+
+              <Panel>
+                <PanelTop>
+                  <HeadTitle icon="Eye">See what companies see</HeadTitle>
+                  <p className={c.p}>
+                    Use the <b>Anonymous CV / Unlocked CV</b> switch at the top of My CV (and in the editor’s preview) to
+                    see your CV exactly as companies do.
+                  </p>
+                  <Figure
+                    src="/candidate-help/anonymous-cv.webp"
+                    alt="My CV switched to Anonymous CV, with the name, contacts and employers hidden"
+                    caption="Anonymous CV: what a company sees before it unlocks you."
+                    onZoom={setZoomed}
+                  />
+                </PanelTop>
+              </Panel>
+
+              <Panel>
+                <PanelTop slim><HeadTitle icon="LockOpen">When a company unlocks you</HeadTitle></PanelTop>
+                <TextSteps
+                  bare
+                  label="When a company unlocks you"
+                  steps={[
+                    { icon: 'Coins', text: 'The company spends one credit and sees your Unlocked CV, with your contact details.' },
+                    { icon: 'Bell', text: 'Your bell tells you which company unlocked you, and it appears in My ratings.' },
+                    { icon: 'Mail', text: 'The company contacts you directly, by email, phone or LinkedIn. Talentmon doesn’t sit in between.' },
+                  ]}
+                />
+                <PanelNote icon="FileText">
+                  The company keeps the CV as it was at the unlock, even if you change or delete yours later.
+                </PanelNote>
+              </Panel>
             </section>
 
             {/* ===== 4. Your status ===== */}
@@ -320,25 +357,34 @@ const CandidateHelp = () => {
                 title="Your status"
                 subtitle="Tell companies how open you are, and stay invisible to your employer."
               />
-              <div className={c.split}>
-                <div className={cn(c.stack, c.stackLoose)}>
-                  <Cards plain columns={1} items={STATUSES} />
-                  <p className={cn(c.p, c.pAfterList)}>
-                    Under the status, type your <b>current employer</b>. Recruiters at that company never see your
-                    profile, whatever your status. Settings → Privacy & visibility lists it too, with any other employers
-                    you hide from.
-                  </p>
-                  <Path>My CV → Your status</Path>
-                </div>
-                <ShotCol>
+              <ShotPanel
+                bare
+                width={420}
+                pad={28}
+                figure={
                   <Figure
                     src="/candidate-help/status.webp"
                     alt="The Your status card with the three statuses and the current employer"
                     caption="Your status and your current employer."
                     onZoom={setZoomed}
                   />
-                </ShotCol>
-              </div>
+                }
+                foot={
+                  <CellRows
+                    divided
+                    rows={[[
+                      {
+                        icon: 'Building2',
+                        title: 'Your current employer',
+                        aside: <Path>My CV → Your status</Path>,
+                        text: <>Under the status, type your <b>current employer</b>. Recruiters at that company never see your profile, whatever your status. Settings → Privacy & visibility lists it too, with any other employers you hide from.</>,
+                      },
+                    ]]}
+                  />
+                }
+              >
+                <CellStack fill items={STATUSES} />
+              </ShotPanel>
             </section>
 
             {/* ===== 5. Salary ===== */}
@@ -350,23 +396,39 @@ const CandidateHelp = () => {
                 title="Your salary minimum"
                 subtitle="The lowest salary you’d accept, and a promise from every company that unlocks you."
               />
-              <p className={c.p}>
-                In <b>Work preferences</b>, give your salary minimum per month or per year, both <b>net</b> and{' '}
-                <b>gross</b>, in your own currency, and how many salaries a year you get (12, 13 or 14). Companies see it
-                the way they work, for example gross per year, and always in your currency.
-              </p>
-              <Callout tone="gold" icon="Coins" title="The salary clause">
-                To unlock you, a company has to accept that <b>your salary minimum is the lowest it will offer you</b>.
-                The amounts are kept with the unlock, even if you change your minimum later. If your net and gross don’t
-                match, an offer of at least the gross amount meets the clause. When you rate the company, you say whether
-                it kept to it.
-              </Callout>
-              <h3 className={c.subTitle}>Talking to companies</h3>
-              <p className={c.p}>
-                Everything after the unlock happens between you and the company: calls, interviews, offers. The company
-                tracks its side on Talentmon (contacted, interviewed, hired), and marking you <b>Hired</b> lets you rate it
-                straight away.
-              </p>
+              <CreamPanel even drawing={<SalaryForm />}>
+                <p className={c.p}>
+                  In <b>Work preferences</b>, give your salary minimum per month or per year, both <b>net</b> and{' '}
+                  <b>gross</b>, in your own currency, and how many salaries a year you get (12, 13 or 14). Companies see
+                  it the way they work, for example gross per year, and always in your currency.
+                </p>
+              </CreamPanel>
+
+              <Panel>
+                <PanelTop slim cream>
+                  <HeadTitle icon="Coins" tone="white">The salary clause</HeadTitle>
+                  <p className={c.p}>
+                    To unlock you, a company has to accept that <b>your salary minimum is the lowest it will offer
+                    you</b>.
+                  </p>
+                </PanelTop>
+                <CellRows
+                  rows={[[
+                    { icon: 'Lock', title: 'Kept with the unlock', text: 'The amounts are kept with the unlock, even if you change your minimum later.' },
+                    { icon: 'Scale', title: 'Net and gross', text: 'If your net and gross don’t match, an offer of at least the gross amount meets the clause.' },
+                    { icon: 'Star', title: 'You have the say', text: 'When you rate the company, you say whether it kept to it.' },
+                  ]]}
+                />
+              </Panel>
+
+              <CreamPanel even drawing={<HiringTrack />}>
+                <HeadTitle icon="MessageSquare">Talking to companies</HeadTitle>
+                <p className={c.p}>
+                  Everything after the unlock happens between you and the company: calls, interviews, offers. The company
+                  tracks its side on Talentmon (contacted, interviewed, hired), and marking you <b>Hired</b> lets you rate
+                  it straight away.
+                </p>
+              </CreamPanel>
             </section>
 
             {/* ===== 6. Companies ===== */}
@@ -378,30 +440,44 @@ const CandidateHelp = () => {
                 title="Companies on Talentmon"
                 subtitle="See who is hiring here and how they treat candidates."
               />
-              <p className={c.p}>
-                <b>Companies</b> in the top bar lists every company looking for people on Talentmon. Any of them could find
-                your profile, except the one you work for.
-              </p>
-              <Figure
-                src="/candidate-help/companies.webp"
-                alt="The Companies page with search, filters and company cards"
-                caption="Companies: search, filters, and each company’s rating."
-                onZoom={setZoomed}
-              />
-              <Cards
-                items={[
-                  { icon: 'Search', title: 'Search and filters', text: 'Search by name and filter by location, industry, rating and how often the company honored candidates’ salary minimums.' },
-                  { icon: 'Star', title: 'On each card', text: 'The company rating, the number of reviews, how many candidates recommend it and how often it honored the salary minimum.' },
-                  { icon: 'Building2', title: 'Company page', text: 'About: what the company does, how it works and its benefits. Reputation: its ratings and every review.' },
-                  { icon: 'MessageSquare', title: 'Reviews', text: 'Written by candidates the company unlocked, anonymously. The company can reply once to each.' },
-                ]}
-              />
-              <Figure
-                src="/candidate-help/company-details.webp"
-                alt="A company's page with its details and rating"
-                caption="A company’s page."
-                onZoom={setZoomed}
-              />
+              <Panel>
+                <PanelTop slim>
+                  <p className={c.p}>
+                    <b>Companies</b> in the top bar lists every company looking for people on Talentmon. Any of them could
+                    find your profile, except the one you work for.
+                  </p>
+                  <Figure
+                    src="/candidate-help/companies.webp"
+                    alt="The Companies page with search, filters and company cards"
+                    caption="Companies: search, filters, and each company’s rating."
+                    onZoom={setZoomed}
+                  />
+                </PanelTop>
+                <CellRows
+                  divided
+                  rows={[[
+                    { icon: 'Search', title: 'Search and filters', text: 'Search by name and filter by location, industry, rating and how often the company honored candidates’ salary minimums.' },
+                    { icon: 'Star', title: 'On each card', text: 'The company rating, the number of reviews, how many candidates recommend it and how often it honored the salary minimum.' },
+                  ]]}
+                />
+              </Panel>
+              <Panel>
+                <PanelTop slim>
+                  <Figure
+                    src="/candidate-help/company-details.webp"
+                    alt="A company's page with its details and rating"
+                    caption="A company’s page."
+                    onZoom={setZoomed}
+                  />
+                </PanelTop>
+                <CellRows
+                  divided
+                  rows={[[
+                    { icon: 'Building2', title: 'Company page', text: 'About: what the company does, how it works and its benefits. Reputation: its ratings and every review.' },
+                    { icon: 'MessageSquare', title: 'Reviews', text: 'Written by candidates the company unlocked, anonymously. The company can reply once to each.' },
+                  ]]}
+                />
+              </Panel>
             </section>
 
             {/* ===== 7. My ratings ===== */}
@@ -425,23 +501,13 @@ const CandidateHelp = () => {
                 caption="My ratings: the companies to rate, the ones coming up and your reviews."
                 onZoom={setZoomed}
               />
+              <RatingForm />
 
-              <h3 className={c.subTitle}>The rating form</h3>
-              <ContactedCard />
-              <WhatYouRate />
-              <MinimumCap />
-
-              <h3 className={c.subTitle}>After you rate</h3>
-              <div className={c.split}>
-                <div className={c.stack}>
-                  <Cards ink columns={1} items={AFTER_RATING} />
-                  <p className={cn(c.p, c.pSmall)}>
-                    One review per company. Talentmon removes a review only when it breaks the rules: insults,
-                    discrimination, personal data, spam or text that isn’t about the company. A removed review can be
-                    rewritten once.
-                  </p>
-                </div>
-                <ShotCol>
+              <ShotPanel
+                bare
+                width={420}
+                pad={28}
+                figure={
                   <Figure
                     src="/candidate-help/rating-form.webp"
                     alt="The form for rating a company"
@@ -449,8 +515,18 @@ const CandidateHelp = () => {
                     radius={MODAL_RADIUS}
                     onZoom={setZoomed}
                   />
-                </ShotCol>
-              </div>
+                }
+                foot={
+                  <PanelNote icon="Flag">
+                    One review per company. Talentmon removes a review only when it breaks the rules: insults,
+                    discrimination, personal data, spam or text that isn’t about the company. A removed review can be
+                    rewritten once.
+                  </PanelNote>
+                }
+              >
+                <PanelTop slim><HeadTitle icon="Check">After you rate</HeadTitle></PanelTop>
+                <CellStack divided fill items={AFTER_RATING} />
+              </ShotPanel>
               <UsefulReview />
             </section>
 
@@ -463,39 +539,49 @@ const CandidateHelp = () => {
                 title="Privacy and your account"
                 subtitle="Decide who can find you, and look after your login."
               />
-              <div className={c.split}>
-                <div className={c.stack}>
-                  <Path>Profile menu → Settings → Privacy & visibility</Path>
-                  <Bullets>
-                    <li>
-                      <b>Blocked companies</b>: pick any company and it can never find you in search, save you or unlock
-                      you. A company that unlocked you before keeps your CV.
-                    </li>
-                    <li>
-                      <b>Current employers you’re hiding from</b>: your current employer from My CV is always here. Add
-                      other employers by name, for example a company’s other brands.
-                    </li>
-                    <li><b>Unlock log</b>: every company that unlocked you, and when.</li>
-                  </Bullets>
-                </div>
-                <ShotCol>
+              <ShotPanel
+                bare
+                width={420}
+                figure={
                   <Figure
                     src="/candidate-help/privacy.webp"
                     alt="Privacy & visibility with blocked companies, hidden employers and the unlock log"
                     caption="Privacy & visibility in Settings."
                     onZoom={setZoomed}
                   />
-                </ShotCol>
-              </div>
-              <h3 className={c.subTitle}>Your account</h3>
-              <Cards
-                items={[
-                  { icon: 'Mail', title: 'Login email', text: 'Change it in Account settings: we send a code to the new address to confirm it.' },
-                  { icon: 'KeyRound', title: 'Password and devices', text: 'Change your password, see where you’re signed in, sign out of other devices and check your last sign-ins.' },
-                  { icon: 'CirclePause', title: 'Pause account', text: 'The same as Not interested: you leave search until you pick another status.' },
-                  { icon: 'Trash2', title: 'Delete account', text: 'Deletes your CV and your account. Companies that unlocked you keep the CV they got; your reviews stay, anonymous.' },
-                ]}
-              />
+                }
+              >
+                <PanelTop slim>
+                  <HeadTitle icon="EyeOff">Privacy & visibility</HeadTitle>
+                  <Path>Profile menu → Settings → Privacy & visibility</Path>
+                </PanelTop>
+                <CellStack
+                  divided
+                  fill
+                  items={[
+                    { icon: 'Ban', title: 'Blocked companies', text: 'Pick any company and it can never find you in search, save you or unlock you. A company that unlocked you before keeps your CV.' },
+                    { icon: 'Building2', title: 'Current employers you’re hiding from', text: 'Your current employer from My CV is always here. Add other employers by name, for example a company’s other brands.' },
+                    { icon: 'FileText', title: 'Unlock log', text: 'Every company that unlocked you, and when.' },
+                  ]}
+                />
+              </ShotPanel>
+
+              <Panel>
+                <PanelTop slim><HeadTitle icon="UserRound">Your account</HeadTitle></PanelTop>
+                <CellRows
+                  divided
+                  rows={[
+                    [
+                      { icon: 'Mail', title: 'Login email', text: 'Change it in Account settings: we send a code to the new address to confirm it.' },
+                      { icon: 'KeyRound', title: 'Password and devices', text: 'Change your password, see where you’re signed in, sign out of other devices and check your last sign-ins.' },
+                    ],
+                    [
+                      { icon: 'CirclePause', title: 'Pause account', text: 'The same as Not interested: you leave search until you pick another status.' },
+                      { icon: 'Trash2', title: 'Delete account', text: 'Deletes your CV and your account. Companies that unlocked you keep the CV they got; your reviews stay, anonymous.' },
+                    ],
+                  ]}
+                />
+              </Panel>
             </section>
 
             {/* ===== 9. Contact support ===== */}

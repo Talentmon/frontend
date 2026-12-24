@@ -3,10 +3,10 @@ import { LEGAL_SUMMARIES } from 'pages/landing/legal/legalSummaries';
 import { cn } from 'utils/cn';
 import c from './styles/candidateHelp.module.scss';
 
-// The guides' building blocks, per the CandHelp1-3 mockups (2026-12-23). The company /help
-// (CoHelp1-4 mockups, the same look) uses them too, beside its own CompanyHelpParts.
-// The screenshots (Figure), "On this page" (Toc) and the lightbox stay the shared ones
-// from pages/company/help/HelpParts, as they were.
+// The guides' building blocks, per the CandHelp1-3 mockups. The company /help (CoHelp1-4
+// mockups, the same look) uses them too, beside its own CompanyHelpParts. The panels and
+// cells are in pages/company/help/HelpPanels; the screenshots (Figure), "On this page" (Toc)
+// and the lightbox stay the shared ones from pages/company/help/HelpParts.
 
 export const SectionHead = ({ num, eyebrow, icon, title, subtitle }) => (
   <header className={c.secHead}>
@@ -24,11 +24,10 @@ export const SectionHead = ({ num, eyebrow, icon, title, subtitle }) => (
 
 /**
  * Icon tile and title on one line, the text under both. `columns`: 1, 2 or 3.
- * `plain`: no card frame (the statuses). `ink`: dark tiles and stronger titles (after you rate).
- * An item's `extra` goes under its text.
+ * `ink`: dark tiles and stronger titles (the company's Reputation).
  */
-export const Cards = ({ items, columns = 2, plain = false, ink = false }) => (
-  <ul className={cn(c.cards, columns === 1 && c.cards1, columns === 3 && c.cards3, plain && c.cardsPlain, ink && c.cardsInk)}>
+export const Cards = ({ items, columns = 2, ink = false }) => (
+  <ul className={cn(c.cards, columns === 1 && c.cards1, columns === 3 && c.cards3, ink && c.cardsInk)}>
     {items.map((item) => (
       <li key={item.title} className={c.card}>
         <span className={c.cardHead}>
@@ -36,14 +35,13 @@ export const Cards = ({ items, columns = 2, plain = false, ink = false }) => (
           <b>{item.title}</b>
         </span>
         <span className={c.cardText}>{item.text}</span>
-        {item.extra}
       </li>
     ))}
   </ul>
 );
 
-/** A tinted card: `tone` blue, grey, gold or green. */
-export const Callout = ({ tone = 'grey', icon, title, children }) => (
+/** A tinted card: `tone` blue or gold. */
+export const Callout = ({ tone, icon, title, children }) => (
   <div className={cn(c.callout, c[`tone${tone[0].toUpperCase()}${tone.slice(1)}`])}>
     <span className={c.cardHead}>
       <span className={c.tile}><Icon name={icon} size={16} strokeWidth={1.9} /></span>
@@ -59,19 +57,6 @@ export const Path = ({ children }) => (
     <Icon name="Route" size={14} />
     {children}
   </span>
-);
-
-export const Bullets = ({ children }) => <ul className={c.bullets}>{children}</ul>;
-
-export const Checks = ({ items }) => (
-  <ul className={c.checks}>
-    {items.map((text) => (
-      <li key={text}>
-        <span className={c.checkMark}><Icon name="Check" size={12} strokeWidth={2.6} /></span>
-        <span>{text}</span>
-      </li>
-    ))}
-  </ul>
 );
 
 /**
@@ -124,11 +109,6 @@ export const TextSteps = ({ steps, label, bare = false }) => (
       </li>
     ))}
   </ol>
-);
-
-/** A screenshot's column in a split: 376 wide beside text (`half`: half the row), centred when the split stacks. */
-export const ShotCol = ({ half = false, children }) => (
-  <div className={half ? c.shotHalf : c.shotAside}>{children}</div>
 );
 
 const STAR = 'M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z';

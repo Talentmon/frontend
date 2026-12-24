@@ -1,0 +1,292 @@
+// The candidate guide's own drawings and lists (GuideDrawings.jsx), per the CandHelp1-3
+// mockups (2026-12-24) in the app's fonts and text sizes.
+// src/styles/index.css sets `* { line-height: normal }`, so every text element sets its own.
+
+$ink: #0B1A2C;
+$white: #FFFFFF;
+$gold: #F0AE2E;
+$gold-text: #9A6410;
+$gold-soft: #FDF3E1;
+$gold-line: #F3E1B8;
+$cream: #FFF8EA;
+$dash: #E2C789;
+$text-2: #3D4652;
+$slate: #5B6573;
+$slate-2: #6B7482;
+$line: #E4E7EA;
+$line-soft: #EEF0F3;
+$green: #2E9E63;
+$display: 'Bricolage Grotesque', sans-serif;
+
+// ===== Profile strength =====
+.strength {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1 1 auto;
+    height: 36px;
+    padding: 0 11px;
+    border: 1px solid $line;
+    border-radius: 10px;
+    background: $white;
+    font-size: .82rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: $ink;
+    white-space: nowrap;
+  }
+}
+
+.strengthCheck {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: $gold-soft;
+  border: 1px solid $gold-line;
+  color: $gold-text;
+}
+
+.creamNote {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid $gold-line;
+  border-radius: 14px;
+  background: $cream;
+  font-size: .87rem;
+  line-height: 1.55;
+  color: $text-2;
+
+  // Centred on the first line.
+  svg {
+    flex: none;
+    margin-top: calc(.775em - 8px);
+    color: $gold-text;
+  }
+}
+
+// ===== Anonymous CV | Unlocked CV =====
+.versions {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+
+  @media (max-width: 1100px) { grid-template-columns: minmax(0, 1fr); }
+}
+
+.version {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+  padding: 26px 28px;
+
+  @media (max-width: 680px) { padding: 22px 18px; }
+}
+
+.versionHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+
+  h3 {
+    min-width: 0;
+    font-family: $display;
+    font-size: 1.02rem;
+    line-height: 1.35;
+    font-weight: 800;
+    letter-spacing: -.01em;
+    color: $ink;
+  }
+}
+
+.versionList {
+  display: grid;
+  gap: 12px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+    font-size: .9rem;
+    line-height: 1.4;
+    font-weight: 600;
+    color: $ink;
+  }
+
+  // Centred on the first line.
+  svg {
+    flex: none;
+    margin-top: calc(.7em - 7.5px);
+    color: $green;
+  }
+}
+
+.versionList2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  @media (max-width: 480px) { grid-template-columns: minmax(0, 1fr); }
+}
+
+.versionList .versionRest {
+  grid-column: 1 / -1;
+  margin-top: 6px;
+  padding-top: 14px;
+  border-top: 1px solid $line-soft;
+}
+
+.versionInk {
+  background: $ink;
+
+  h3,
+  .versionList li { color: $white; }
+  .versionList svg { color: $gold; }
+}
+
+// ===== Work preferences → Salary minimum =====
+.salary {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  padding: 18px;
+  border: 1px solid $line;
+  border-radius: 16px;
+  background: $white;
+  box-shadow: 0 10px 28px -14px rgba(11, 26, 44, .22);
+}
+
+.salaryHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 2px;
+  font-size: .87rem;
+  line-height: 1.3;
+  font-weight: 700;
+  color: $ink;
+
+  svg { flex: none; color: $gold-text; }
+}
+
+.salaryRow {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+
+  @media (max-width: 480px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+}
+
+.salaryLabel {
+  font-size: .82rem;
+  line-height: 1.3;
+  font-weight: 600;
+  color: $slate;
+}
+
+.segments {
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+  padding: 3px;
+  border-radius: 11px;
+  background: $line-soft;
+}
+
+.segment {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  border-radius: 8px;
+  font-size: .82rem;
+  line-height: 1;
+  font-weight: 600;
+  color: $slate-2;
+  white-space: nowrap;
+}
+
+.segmentOn {
+  background: $white;
+  box-shadow: 0 1px 2px rgba(11, 26, 44, .14);
+  font-weight: 700;
+  color: $ink;
+}
+
+// ===== Contacted → Interviewed → Hired → You rate it =====
+.track {
+  display: flex;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+
+    // The line to the next step, between the two circles.
+    &:not(:last-child)::before {
+      content: '';
+      position: absolute;
+      top: 19px;
+      left: calc(50% + 25px);
+      right: calc(-50% + 25px);
+      height: 2px;
+      background: $dash;
+    }
+  }
+}
+
+.trackDot {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 1px solid $gold-line;
+  border-radius: 50%;
+  background: $white;
+  color: $gold-text;
+}
+
+.trackDotGold {
+  background: $gold;
+  border-color: $gold;
+  color: $ink;
+}
+
+.trackLabel {
+  font-size: .78rem;
+  line-height: 1.3;
+  font-weight: 700;
+  color: $ink;
+}

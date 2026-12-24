@@ -1,6 +1,6 @@
 @use '../../../../styles/mixins' as *;
 
-// The candidate Help guide (/candidate-help), per the CandHelp1-3 mockups (2026-12-23):
+// The candidate Help guide (/candidate-help), per the CandHelp1-3 mockups (2026-12-24):
 // the mockups' layout and colours in the app's own fonts and text sizes (Inter, the
 // display font for headings). The screenshots and "On this page" keep the shared look
 // from pages/company/help/styles/help.module.scss.
@@ -29,7 +29,6 @@ $slate-2: #6B7482;
 $line: #E4E7EA;
 $line-soft: #EEF0F3;
 $hero-text: #AEB8C4;
-$green: #2E9E63;
 $green-bg: #F1FAF5;
 $green-line: #CDEBDC;
 $green-text: #1C6B45;
@@ -41,7 +40,6 @@ $display: 'Bricolage Grotesque', sans-serif;
 // Sticky tops and scroll margins count from the top of the scroll area under the
 // site header (components/ui/AppLayout), so the header itself is not in them.
 $two-col-from: 981px;
-$split-from: 1101px;
 
 .page {
   display: flow-root; // keeps the hero's top margin inside, so the page starts right under the header
@@ -506,58 +504,6 @@ button.stepBody {
   }
 }
 
-.pSmall {
-  font-size: .9rem;
-  line-height: 1.6;
-  color: $text-2;
-}
-
-.pAfterList { margin-top: 4px; }
-
-// ===== Splits: text beside a screenshot =====
-.split {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 376px;
-  gap: 36px;
-  align-items: start;
-}
-
-.splitHalf { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-
-.stack {
-  display: grid;
-  gap: 16px;
-  align-content: start;
-  min-width: 0;
-}
-
-.stackLoose { gap: 18px; }
-
-.shotAside,
-.shotHalf {
-  width: 100%;
-  min-width: 0;
-}
-
-@media (max-width: #{$split-from - 1px}) {
-  .split,
-  .split.splitHalf {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
-  }
-
-  .shotAside { justify-self: center; max-width: 376px; }
-  .shotHalf { justify-self: center; max-width: 460px; }
-}
-
-.grid2 {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-
-  @media (max-width: 760px) { grid-template-columns: minmax(0, 1fr); }
-}
-
 // ===== Cards: icon tile and title, the text under both =====
 .cards {
   display: grid;
@@ -624,20 +570,7 @@ button.stepBody {
   color: $slate;
 }
 
-// The statuses: no frame, one under another.
-.cardsPlain {
-  gap: 18px;
-
-  .card {
-    gap: 8px;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: none;
-  }
-}
-
-// After you rate: dark tiles, stronger titles.
+// Dark tiles, stronger titles.
 .cardsInk {
   .tile {
     border-radius: 11px;
@@ -689,89 +622,11 @@ button.stepBody {
   .tile { border-color: $blue-line; color: $blue-text; }
 }
 
-.toneGrey {
-  background: $paper-2;
-  border-color: $line;
-
-  .tile { border-color: $line; color: $slate; }
-}
-
 .toneGold {
   background: $cream;
   border-color: $gold-line;
 
   .tile { border-color: $gold-line; color: $gold-text; }
-}
-
-.toneGreen {
-  background: $green-bg;
-  border-color: $green-line;
-
-  .tile { border-color: $green-line; color: $green-text; }
-}
-
-// ===== Lists =====
-.bullets {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
-  li {
-    position: relative;
-    padding-left: 21px;
-    font-size: .92rem;
-    line-height: 1.6;
-    color: $text;
-
-    // The gold dot, centred on the first line.
-    &::before {
-      content: '';
-      position: absolute;
-      top: calc(.8em - 3px);
-      left: 4px;
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: $gold-2;
-    }
-  }
-
-  b {
-    font-weight: 700;
-    color: $ink;
-  }
-}
-
-.checks {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
-  li {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    font-size: .92rem;
-    line-height: 1.6;
-    color: $text;
-  }
-}
-
-.checkMark {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 20px;
-  height: 20px;
-  margin-top: calc(.8em - 10px);
-  border-radius: 50%;
-  background: $green-bg;
-  border: 1px solid $green-line;
-  color: $green;
 }
 
 .path {
@@ -794,12 +649,7 @@ button.stepBody {
 }
 
 // ===== My ratings: the rating window =====
-.timeline {
-  padding: 34px 24px 20px;
-  border-radius: 18px;
-  background: $paper-2;
-  border: 1px solid $line;
-}
+.timeline { padding: 48px 24px 26px; }
 
 .tlTrack {
   display: flex;
@@ -885,61 +735,46 @@ button.stepBody {
 
 .tlLabelGold { color: $gold-text; }
 
+// Under the window: Coming up | To rate.
 .tlLegend {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 20px;
-  padding-top: 18px;
-  border-top: 1px solid $line;
+  border-top: 1px solid $line-soft;
+
+  @media (max-width: 760px) { grid-template-columns: minmax(0, 1fr); }
 }
 
-.tlChip {
+.tlKey {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
-  padding: 10px 14px 10px 10px;
-  border-radius: 14px;
-  background: $white;
-  border: 1px solid $line;
+  padding: 16px 22px;
+
+  & + & { border-left: 1px solid $line-soft; }
 
   b {
     flex: none;
-    font-size: .86rem;
-    line-height: 1.3;
-    font-weight: 800;
+    font-size: .92rem;
+    line-height: 1.35;
+    font-weight: 700;
     color: $ink;
   }
 
   > span:last-child {
     min-width: 0;
-    font-size: .84rem;
-    line-height: 1.35;
+    font-size: .87rem;
+    line-height: 1.45;
     color: $slate;
   }
-}
 
-.tlChipIcon {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
-  background: $paper-3;
-  color: $slate;
-}
+  @media (max-width: 760px) {
+    padding: 14px 18px;
 
-.tlChipGold {
-  background: $cream;
-  border-color: $gold-line;
-
-  > span:last-child { color: $cream-text-2; }
-
-  .tlChipIcon {
-    background: $gold;
-    color: $ink;
+    & + & {
+      border-left: 0;
+      border-top: 1px solid $line-soft;
+    }
   }
 }
 
@@ -985,8 +820,6 @@ button.stepBody {
     left: 30px;
     transform: translateY(-50%);
   }
-
-  .tlLegend { grid-template-columns: minmax(0, 1fr); }
 }
 
 // ===== My ratings: the rating form =====
@@ -999,87 +832,61 @@ button.stepBody {
   color: $slate-2;
 }
 
-.askCard {
+// The form's rows, one under another in a panel.
+.formRow {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 18px 20px;
-  border: 1px solid $line;
-  border-radius: 18px;
-  background: $white;
+  gap: 24px;
+  padding: 20px 28px;
+  border-top: 1px solid $line-soft;
 
   @media (max-width: 680px) {
-    flex-wrap: wrap;
+    flex-direction: column;
     align-items: flex-start;
+    gap: 14px;
+    padding: 18px;
   }
 }
 
-.inkTile {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 42px;
-  height: 42px;
-  border-radius: 13px;
-  background: $ink;
-  color: $gold;
+.formRowStack {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
 }
 
-.askText {
-  display: grid;
-  gap: 3px;
+.formRowCream {
+  background: $cream;
+  border-top-color: $gold-line;
+
+  .formText > span:last-child { color: $cream-text; }
+}
+
+.formText {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   flex: 1;
   min-width: 0;
 }
 
-.askTitle {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px 10px;
-
-  b {
-    font-family: $display;
-    font-size: 1.02rem;
-    line-height: 1.3;
-    font-weight: 800;
-    color: $ink;
-  }
-
-  .miniLabel { color: $gold-text; }
-}
-
-.askBody {
-  font-size: .87rem;
-  line-height: 1.6;
-  color: $text-2;
-
-  b {
-    font-weight: 700;
-    color: $ink;
-  }
-}
-
 .askChoices {
   display: flex;
-  gap: 6px;
+  gap: 8px;
   flex: none;
-
-  @media (max-width: 680px) { padding-left: 58px; }
 }
 
 .askChoice {
   display: inline-flex;
   align-items: center;
-  height: 32px;
-  padding: 0 12px;
+  height: 34px;
+  padding: 0 14px;
   border: 1px solid #DDE1E6;
-  border-radius: 9px;
+  border-radius: 10px;
   background: $white;
   color: $text-2;
-  font-size: .78rem;
+  font-size: .82rem;
   line-height: 1;
-  font-weight: 600;
+  font-weight: 700;
   white-space: nowrap;
 }
 
@@ -1087,7 +894,43 @@ button.stepBody {
   background: $ink;
   border-color: $ink;
   color: $white;
-  font-weight: 700;
+}
+
+.catGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid $line;
+  border-radius: 14px;
+  overflow: hidden;
+
+  @media (max-width: 760px) { grid-template-columns: minmax(0, 1fr); }
+}
+
+.cat {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 13px 16px;
+
+  &:nth-child(even) { border-left: 1px solid $line-soft; }
+  &:nth-child(n + 3) { border-top: 1px solid $line-soft; }
+
+  @media (max-width: 760px) {
+    &:nth-child(even) { border-left: 0; }
+    & + & { border-top: 1px solid $line-soft; }
+  }
+}
+
+.formNote {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: .87rem;
+  line-height: 1.45;
+  color: $slate;
+
+  svg { flex: none; color: $gold-text; }
 }
 
 .rateCard {
@@ -1106,11 +949,6 @@ button.stepBody {
   padding: 14px 16px;
   background: $paper-4;
   border-bottom: 1px solid $line-soft;
-
-  .tile {
-    width: 32px;
-    height: 32px;
-  }
 
   b {
     font-family: $display;
@@ -1253,7 +1091,6 @@ button.stepBody {
   align-items: center;
   flex-wrap: wrap;
   gap: 6px;
-  margin-top: -2px;
 
   > svg { flex: none; color: #A3ADB8; }
 }

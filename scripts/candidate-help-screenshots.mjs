@@ -202,11 +202,30 @@ async function shotSearchGate(page) {
 async function shotEditor(page) {
   await open(page, '/candidate-profile/edit', '.add-content');
   await viewport(page, 'editor');
+}
+
+// The Add section window of a CV with the Core sections and Certificates (user 2026-12-24: with
+// every section "Added", it looked as if a CV had to have them all).
+async function shotAddSection(page) {
+  const kept = ['preferences', 'summary', 'experience', 'education', 'skills', 'languages', 'certificates'];
+  overrides = {
+    'candidates/me': (me) => ({
+      ...me,
+      ...Object.fromEntries(['interests', 'projects', 'courses', 'awards', 'organizations', 'publications', 'websites'].map((field) => [field, []])),
+      customSections: me.customSections.filter((section) => section.type === 'summary'),
+      sectionLayout: me.sectionLayout.filter((section) => kept.includes(section.type)),
+    }),
+  };
+  await open(page, '/candidate-profile/edit', '.add-content');
   await page.click('.add-content');
   await page.waitForSelector('.as-modal');
+  await page.mouse.move(0, 0); // no card under the pointer, so none is lit
   await settle(page, 700);
   await element(page, '.as-modal', 'add-section', { height: 1100, cutOut: true });
+  const added = await page.locator('.as-opt:disabled .as-opt-title').allTextContents();
+  console.log('  Added:', added.join(', ') || 'none');
   await page.keyboard.press('Escape');
+  overrides = {};
 }
 
 async function shotCompanies(page) {
@@ -258,6 +277,7 @@ const SHOTS = {
   cv: shotMyCv,
   gate: shotSearchGate,
   editor: shotEditor,
+  'add-section': shotAddSection,
   companies: shotCompanies,
   ratings: shotRatings,
   privacy: shotPrivacy,

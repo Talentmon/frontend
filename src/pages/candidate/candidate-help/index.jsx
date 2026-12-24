@@ -171,7 +171,7 @@ const CandidateHelp = () => {
                       { icon: 'GripVertical', title: 'Your order', text: 'Drag a section by its six dots to move it. The summary stays right after Work preferences.' },
                     ],
                     [
-                      { icon: 'Ellipsis', title: 'The section menu', text: 'Rename, hide, move up or down, or delete a section. Undo brings a deleted one back.' },
+                      { icon: 'Ellipsis', title: 'The section menu', text: 'Rename, hide, move up or down, or delete a section.' },
                       { icon: 'Sparkle', title: 'Skills from your jobs', text: 'Skills you name in a job’s description are offered as tags, one click to add them.' },
                       { icon: 'LockOpen', title: 'Preview both ways', text: 'Switch the preview between Anonymous CV and Unlocked CV to see what a company sees before and after.' },
                     ],
@@ -185,6 +185,14 @@ const CandidateHelp = () => {
                 bare
                 width={460}
                 pad={22}
+                foot={
+                  <CellRows
+                    divided
+                    rows={[[
+                      { icon: 'Save', title: 'Leaving with unsaved changes', text: 'If you leave the editor before saving, Talentmon lists what you changed and asks whether to save it. Changes you leave without saving are gone, and your CV stays as it was.' },
+                    ]]}
+                  />
+                }
                 figure={
                   <Figure
                     src="/candidate-help/add-section.webp"
@@ -199,7 +207,7 @@ const CandidateHelp = () => {
                   fill
                   items={[
                     { icon: 'EyeOff', title: 'Hiding a section', text: 'A hidden section stays in your editor but leaves your CV: companies never see it, and it doesn’t count in their search. Hiding your summary, your only job or your only language takes your CV out of search until you show it again.' },
-                    { icon: 'Save', title: 'Leaving with unsaved changes', text: 'If you leave the editor before saving, Talentmon lists what you changed and asks whether to save it. Changes you leave without saving are gone, and your CV stays as it was.' },
+                    { icon: 'Undo2', title: 'Deleted by mistake', text: 'After you delete an entry or a section, you have 10 seconds to click Undo at the bottom of the screen. After that, you can still get it back if you haven’t saved yet: click Back to profile, then Discard. This also discards all your other unsaved changes.' },
                   ]}
                 />
               </ShotPanel>

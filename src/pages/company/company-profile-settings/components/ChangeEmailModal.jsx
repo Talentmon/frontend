@@ -3,6 +3,7 @@ import useDialogFocus from 'hooks/useDialogFocus';
 import { useReverification, useUser } from '@clerk/react';
 import { isReverificationCancelledError } from '@clerk/react/errors';
 import Icon from 'components/AppIcon';
+import CodeInput, { isFullCode } from 'components/ui/CodeInput';
 import { changeLoginEmail } from '../companyApi';
 import styles from '../styles/company.module.scss';
 
@@ -114,8 +115,8 @@ const ChangeEmailModal = ({ isVisible, currentEmail, isOwner, onClose, onChanged
 
   const confirm = async (e) => {
     e.preventDefault();
-    if (!isVerified(address) && !code.trim()) {
-      setError('Enter the code from the email.');
+    if (!isVerified(address) && !isFullCode(code)) {
+      setError(code ? 'Enter all 6 digits of the code.' : 'Enter the code from the email.');
       return;
     }
     if (!password) {
@@ -128,7 +129,7 @@ const ChangeEmailModal = ({ isVisible, currentEmail, isOwner, onClose, onChanged
     try {
       let verified = address;
       if (!isVerified(verified)) {
-        verified = await address.attemptVerification({ code: code.trim() });
+        verified = await address.attemptVerification({ code });
         setAddress(verified);
       }
       const { email } = await changeLoginEmail(verified.id, password);
@@ -199,20 +200,18 @@ const ChangeEmailModal = ({ isVisible, currentEmail, isOwner, onClose, onChanged
             <form onSubmit={confirm} noValidate>
               <div className={styles.mFields}>
                 <div className={styles.field}>
-                  <label className={styles.flabel} htmlFor="emailCode">Code from the email</label>
                   {isVerified(address) ? (
-                    <div className={styles.fhint} style={{ marginTop: 0 }}>Code confirmed.</div>
+                    <>
+                      <div className={styles.flabel}>Code from the email</div>
+                      <div className={styles.fhint} style={{ marginTop: 0 }}>Code confirmed.</div>
+                    </>
                   ) : (
-                    <input
+                    <CodeInput
                       id="emailCode"
-                      className={styles.finput}
-                      type="text"
-                      inputMode="numeric"
-                      autoComplete="one-time-code"
-                      maxLength={6}
-                      placeholder="123456"
+                      label="Code from the email"
+                      labelClassName={styles.flabel}
                       value={code}
-                      onChange={(e) => { setCode(e.target.value.replace(/\D/g, '')); setError(''); }}
+                      onChange={(value) => { setCode(value); setError(''); }}
                       autoFocus
                     />
                   )}

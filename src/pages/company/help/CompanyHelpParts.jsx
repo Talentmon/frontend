@@ -2,59 +2,14 @@ import Icon from 'components/AppIcon';
 import { Stars } from 'pages/candidate/candidate-help/CandidateHelpParts';
 import c from 'pages/candidate/candidate-help/styles/candidateHelp.module.scss';
 import { cn } from 'utils/cn';
+import { Panel, Tile } from './HelpPanels';
 import x from './styles/companyHelp.module.scss';
 
 // The company guide's own blocks, per the CoHelp1-4 mockups (2026-12-23). The section frame,
-// cards, callouts and the flow are the candidate guide's (the same look); the screenshots
-// (Figure), "On this page" (Toc) and the lightbox stay the shared ones from HelpParts.
+// cards, callouts and the flow are the candidate guide's (the same look), the panels and cells
+// come from HelpPanels; the screenshots (Figure), "On this page" (Toc) and the lightbox stay
+// the shared ones from HelpParts.
 // The drawings only illustrate: nothing in them can be clicked.
-
-const TILE_ICON = { 30: 15, 34: 16, 36: 17, 40: 19 };
-
-/** An icon in a rounded square. `tone`: gold, ink, green or grey. `size`: 30, 34, 36 or 40. */
-export const Tile = ({ icon, tone = 'gold', size = 34 }) => (
-  <span className={cn(x.tile, x[`t${size}`], tone !== 'gold' && x[`t${tone[0].toUpperCase()}${tone.slice(1)}`])}>
-    <Icon name={icon} size={TILE_ICON[size]} strokeWidth={tone === 'ink' ? 2 : 1.9} />
-  </span>
-);
-
-/** A panel's title: a 40px tile and an h3. */
-export const HeadTitle = ({ icon, children }) => (
-  <div className={x.headTitle}>
-    <Tile icon={icon} size={40} />
-    <h3>{children}</h3>
-  </div>
-);
-
-/** A bordered panel. `small`: 18px corners instead of 20. */
-export const Panel = ({ small = false, className, children }) => (
-  <div className={cn(x.panel, small && x.panelSm, className)}>{children}</div>
-);
-
-/** Icon tile and title on one line, the text under both; no frame of its own. */
-export const Cell = ({ icon, title, text, tone }) => (
-  <div className={x.cell}>
-    <span className={x.cellHead}>
-      <Tile icon={icon} tone={tone} />
-      <b>{title}</b>
-    </span>
-    <span className={x.cellText}>{text}</span>
-  </div>
-);
-
-/**
- * Rows of cells split by thin lines, inside a panel. `rows`: arrays of Cell props.
- * `divided`: a line above the first row too. `compact`: tighter cells (a list of one per row).
- */
-export const CellRows = ({ rows, divided = false, compact = false }) => (
-  <div className={cn(divided && x.cellRowsDivided, compact && x.cellRowsCompact)}>
-    {rows.map((row) => (
-      <div key={row[0].title} className={x.cellRow} style={{ '--cols': row.length }}>
-        {row.map((cell) => <Cell key={cell.title} {...cell} />)}
-      </div>
-    ))}
-  </div>
-);
 
 /** The small notes at the foot of a panel: icon beside the text, two per row. */
 export const Notes = ({ items }) => (
@@ -66,22 +21,6 @@ export const Notes = ({ items }) => (
       </div>
     ))}
   </div>
-);
-
-/**
- * A panel with text beside a screenshot's column (`width` px; it stacks on narrow screens).
- * `figureFirst`: the screenshot on the left. `bare`: the text side has no padding (cells fill it).
- * `tall`: a long text beside a tall screenshot; it starts at the top and its last block sits at the bottom.
- * `foot` goes under both, across the panel.
- */
-export const ShotPanel = ({ figure, width = 400, figureFirst = false, bare = false, tall = false, foot, children }) => (
-  <Panel>
-    <div className={cn(x.shotPanel, figureFirst && x.shotPanelFirst, tall && x.shotPanelTall)} style={{ '--shot': `${width}px` }}>
-      <div className={cn(x.shotPanelText, bare && x.shotPanelBare)}>{children}</div>
-      <div className={x.shotPanelFig}>{figure}</div>
-    </div>
-    {foot}
-  </Panel>
 );
 
 /** A framed list, an icon tile and a short line per row (Hiring feedback, the Reputation tab). */
@@ -99,23 +38,6 @@ export const FigRow = ({ figure, width, figureFirst = false, children }) => (
     <div className={x.figRowBody}>{children}</div>
     <div className={x.figRowFig}>{figure}</div>
   </div>
-);
-
-/** Numbered steps in a row, each one a short sentence under its icon (one column on phones). */
-export const TextSteps = ({ steps, label }) => (
-  <ol className={cn(c.steps, c.strip)} aria-label={label}>
-    {steps.map((step, index) => (
-      <li key={index} className={c.step}>
-        <span className={c.stepBody}>
-          <span className={c.stepIcon}>
-            <Icon name={step.icon} size={21} strokeWidth={1.9} />
-            <span className={c.stepNum}>{index + 1}</span>
-          </span>
-          <span className={x.stepLine}>{step.text}</span>
-        </span>
-      </li>
-    ))}
-  </ol>
 );
 
 /** A green check in a circle and a sentence, in its own card (After you unlock). */

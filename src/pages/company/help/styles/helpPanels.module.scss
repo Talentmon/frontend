@@ -1,0 +1,349 @@
+// The bordered panels both Help guides are built from (HelpPanels.jsx): icon tiles, cells
+// split by thin lines, text beside a screenshot, text beside a cream drawing.
+// src/styles/index.css sets `* { line-height: normal }`, so every text element sets its own.
+
+$ink: #0B1A2C;
+$white: #FFFFFF;
+$gold: #F0AE2E;
+$gold-text: #9A6410;
+$gold-soft: #FDF3E1;
+$gold-line: #F3E1B8;
+$cream: #FFF8EA;
+$foot-bg: #FCFCFD;
+$text-2: #3D4652;
+$slate: #5B6573;
+$line: #E4E7EA;
+$line-soft: #EEF0F3;
+$green-bg: #F1FAF5;
+$green-line: #CDEBDC;
+$green-text: #1C6B45;
+$display: 'Bricolage Grotesque', sans-serif;
+
+// Where a screenshot column stops sitting beside its text (as in the guides' own styles).
+$split-from: 1101px;
+
+// ===== Tiles =====
+.tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: $gold-soft;
+  border: 1px solid $gold-line;
+  color: $gold-text;
+}
+
+.t30 { width: 30px; height: 30px; border-radius: 9px; }
+.t36 { width: 36px; height: 36px; border-radius: 11px; }
+.t40 { width: 40px; height: 40px; border-radius: 12px; }
+
+.tInk {
+  border-radius: 11px;
+  background: $ink;
+  border-color: $ink;
+  color: $gold;
+}
+
+.tGreen {
+  background: $green-bg;
+  border-color: $green-line;
+  color: $green-text;
+}
+
+.tGrey {
+  background: #F4F5F7;
+  border-color: $line;
+  color: $slate;
+}
+
+// On a cream ground.
+.tWhite { background: $white; }
+
+// On an ink ground.
+.tNight {
+  background: rgba(240, 174, 46, .14);
+  border-color: rgba(240, 174, 46, .32);
+  color: $gold;
+}
+
+.headTitle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+
+  h3 {
+    min-width: 0;
+    font-family: $display;
+    font-size: 1.08rem;
+    line-height: 1.4;
+    font-weight: 800;
+    letter-spacing: -.01em;
+    color: $ink;
+  }
+}
+
+// ===== Panels and cells =====
+.panel {
+  min-width: 0;
+  border: 1px solid $line;
+  border-radius: 20px;
+  background: $white;
+  overflow: hidden;
+}
+
+.panelSm { border-radius: 18px; }
+
+.panelTop {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 26px 28px 22px;
+}
+
+// In line with the cells under it.
+.panelTopSlim { padding: 24px 22px 20px; }
+
+.panelTopCream {
+  padding-bottom: 24px;
+  background: $cream;
+  border-bottom: 1px solid $gold-line;
+}
+
+.panelNote {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 22px;
+  border-top: 1px solid $line-soft;
+  background: $foot-bg;
+  font-size: .87rem;
+  line-height: 1.55;
+  color: $text-2;
+
+  // Centred on the first line.
+  svg {
+    flex: none;
+    margin-top: calc(.775em - 8.5px);
+    color: $gold-text;
+  }
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 20px 22px;
+}
+
+.cellHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+
+  b {
+    font-size: .92rem;
+    line-height: 1.35;
+    font-weight: 700;
+    color: $ink;
+  }
+}
+
+.cellHeadWrap { flex-wrap: wrap; }
+.cellAside { margin-left: auto; }
+
+.cellText {
+  font-size: .87rem;
+  line-height: 1.55;
+  color: $slate;
+
+  b {
+    font-weight: 700;
+    color: $ink;
+  }
+}
+
+.cellRow {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr));
+
+  & + & { border-top: 1px solid $line-soft; }
+  > .cell + .cell { border-left: 1px solid $line-soft; }
+}
+
+.divided { border-top: 1px solid $line-soft; }
+
+.cellRowsCompact .cell {
+  gap: 8px;
+  padding: 16px 20px;
+}
+
+// Cells one under another (beside a screenshot, or a column of a panel).
+.cellStack {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  > .cell + .cell { border-top: 1px solid $line-soft; }
+}
+
+// …sharing the rest of the column's height between them.
+.cellStackFill {
+  flex: 1 0 auto;
+
+  > .cell {
+    flex: 1;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 760px) {
+  .cellRow {
+    grid-template-columns: minmax(0, 1fr);
+
+    > .cell + .cell {
+      border-left: 0;
+      border-top: 1px solid $line-soft;
+    }
+  }
+}
+
+// ===== Text | the screenshot's column (--shot wide), split by a line =====
+.shotPanel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--shot);
+}
+
+.shotPanelText {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  min-width: 0;
+  padding: 26px 28px;
+}
+
+.shotPanelBare {
+  gap: 0;
+  padding: 0;
+}
+
+.shotPanelFig {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: 24px var(--shot-pad, 24px);
+  border-left: 1px solid $line-soft;
+}
+
+.shotPanelFirst {
+  grid-template-columns: var(--shot) minmax(0, 1fr);
+
+  .shotPanelFig {
+    order: -1;
+    border-left: 0;
+    border-right: 1px solid $line-soft;
+  }
+}
+
+// The screenshot takes half the panel.
+.shotPanelHalf { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+// A long text beside a tall screenshot (the Reputation tab): it starts at the top, its last
+// block sits at the bottom, and the screenshot gives way first when the panel narrows.
+.shotPanelTall {
+  grid-template-columns: minmax(0, 1fr) min(var(--shot), 55%);
+
+  .shotPanelText {
+    justify-content: flex-start;
+
+    > :last-child { margin-top: auto; }
+  }
+}
+
+@media (max-width: #{$split-from - 1px}) {
+  .shotPanel,
+  .shotPanelFirst,
+  .shotPanelHalf,
+  .shotPanelTall { grid-template-columns: minmax(0, 1fr); }
+
+  .shotPanelFig {
+    align-items: center;
+    border-left: 0;
+    border-top: 1px solid $line-soft;
+
+    > * {
+      width: 100%;
+      max-width: var(--shot);
+    }
+  }
+
+  .shotPanelFirst .shotPanelFig {
+    border-right: 0;
+    border-top: 0;
+    border-bottom: 1px solid $line-soft;
+  }
+}
+
+// ===== Text | a cream panel with a drawing =====
+.creamSplit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+}
+
+.creamSplitWide { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+.creamSplitEven { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.creamText {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  min-width: 0;
+  padding: 28px 30px;
+}
+
+.cream {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 26px 24px;
+  background: $cream;
+  border-left: 1px solid $gold-line;
+}
+
+.creamRoomy { padding: 32px 36px; }
+
+@media (max-width: #{$split-from - 1px}) {
+  .creamSplit,
+  .creamSplitWide,
+  .creamSplitEven { grid-template-columns: minmax(0, 1fr); }
+
+  .cream {
+    border-left: 0;
+    border-top: 1px solid $gold-line;
+  }
+}
+
+// ===== Phones =====
+@media (max-width: 680px) {
+  .cell { padding: 16px 18px; }
+  .cellRowsCompact .cell { padding: 14px 18px; }
+  .panelTop { padding: 20px 18px; }
+  .panelNote { padding: 14px 18px; }
+  .cellAside { margin-left: 0; }
+
+  .shotPanelText,
+  .creamText { padding: 22px 18px; }
+
+  .shotPanelBare { padding: 0; }
+  .shotPanelFig { padding: 18px; }
+
+  .cream,
+  .creamRoomy { padding: 18px 16px; }
+}

@@ -315,6 +315,29 @@ button.stepBody {
   }
 }
 
+// Inside a panel, under its title.
+.stripBare {
+  padding: 8px 14px 26px;
+  border: 0;
+  border-radius: 0;
+
+  .stepBody { gap: 12px; }
+}
+
+.stepLine {
+  padding: 0 14px;
+  font-size: .87rem;
+  line-height: 1.55;
+  color: $text;
+
+  b {
+    font-weight: 700;
+    color: $ink;
+  }
+
+  @media (max-width: 759px) { padding: 0; }
+}
+
 // Narrow screens: the steps stack, icon beside its text.
 @media (max-width: 759px) {
   .steps {
@@ -351,6 +374,12 @@ button.stepBody {
     }
 
     .stepText { padding: 0; }
+  }
+
+  .stripBare {
+    padding: 4px 18px 20px;
+
+    .stepBody { gap: 14px; }
   }
 }
 

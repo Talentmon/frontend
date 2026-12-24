@@ -106,6 +106,26 @@ export const StepRow = ({ steps, flow = false, onPick, label }) => (
   </ol>
 );
 
+/**
+ * Numbered steps in a row, each one a short sentence under its icon (one column on phones).
+ * `bare`: no frame of its own, inside a panel.
+ */
+export const TextSteps = ({ steps, label, bare = false }) => (
+  <ol className={cn(c.steps, c.strip, bare && c.stripBare)} aria-label={label}>
+    {steps.map((step, index) => (
+      <li key={index} className={c.step}>
+        <span className={c.stepBody}>
+          <span className={c.stepIcon}>
+            <Icon name={step.icon} size={21} strokeWidth={1.9} />
+            <span className={c.stepNum}>{index + 1}</span>
+          </span>
+          <span className={c.stepLine}>{step.text}</span>
+        </span>
+      </li>
+    ))}
+  </ol>
+);
+
 /** A screenshot's column in a split: 376 wide beside text (`half`: half the row), centred when the split stacks. */
 export const ShotCol = ({ half = false, children }) => (
   <div className={half ? c.shotHalf : c.shotAside}>{children}</div>

@@ -1,6 +1,6 @@
 import Icon from 'components/AppIcon';
 import { cn } from 'utils/cn';
-import { Tile } from './CompanyHelpParts';
+import { CellBody, Tile } from './HelpPanels';
 import x from './styles/companyHelp.module.scss';
 
 // Help → Search: the drawings that explain the filters and Match (CoHelp2 mockup).
@@ -25,11 +25,7 @@ export const FilterRows = ({ rows }) => (
 /** A card: icon and title, the text, and a little drawing at its foot. */
 export const DemoCard = ({ icon, title, children, demo, center = false }) => (
   <div className={x.demoCard}>
-    <span className={x.cellHead}>
-      <Tile icon={icon} />
-      <b>{title}</b>
-    </span>
-    <span className={x.cellText}>{children}</span>
+    <CellBody icon={icon} title={title} text={children} />
     {demo && <div className={cn(x.demo, center && x.demoCenter)}>{demo}</div>}
   </div>
 );

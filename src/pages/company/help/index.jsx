@@ -1,31 +1,25 @@
 import { Link } from 'react-router';
 import Icon from 'components/AppIcon';
 import ContactSupport from 'pages/candidate/candidate-help/ContactSupport';
-import { Callout, Cards, LegalCards, Path, SectionHead, StepRow } from 'pages/candidate/candidate-help/CandidateHelpParts';
+import { Callout, Cards, LegalCards, Path, SectionHead, StepRow, TextSteps } from 'pages/candidate/candidate-help/CandidateHelpParts';
 import c from 'pages/candidate/candidate-help/styles/candidateHelp.module.scss';
 import { COMPANY_LEGAL } from 'pages/landing/legal/legalSummaries';
-import { cn } from 'utils/cn';
 import {
-  Cell,
-  CellRows,
   CheckCards,
   FeedbackList,
   FigRow,
   FreeOrCredit,
-  HeadTitle,
   HireStepper,
   LabelledPanel,
   Notes,
-  Panel,
   RatingWindow,
   ReputationList,
   SalaryCap,
   SeatsCard,
-  ShotPanel,
   StepLegend,
-  TextSteps,
   WhatTheyRate,
 } from './CompanyHelpParts';
+import { Cell, CellRows, CellStack, CreamPanel, HeadTitle, Panel, PanelTop, ShotPanel } from './HelpPanels';
 import { Figure, Lightbox, MODAL_RADIUS, Toc, scrollToSection, useHelpPage } from './HelpParts';
 import {
   ApplyDemo,
@@ -406,19 +400,14 @@ const CompanyHelp = () => {
                 <b>Update filter</b>, or remove it with the bin icon.
               </Callout>
 
-              <Panel>
-                <div className={x.creamSplit}>
-                  <div className={x.creamText}>
-                    <HeadTitle icon="Target">Match: the best fits first</HeadTitle>
-                    <p className={c.p}>
-                      Filters decide <b>who</b> you see, Match decides the <b>order</b>. Results come <b>best match
-                      first</b>, and the ring on each card shows the candidate’s Match: how much of what you searched for
-                      they have. 100% means everything you asked for. With the same Match, the newest come first.
-                    </p>
-                  </div>
-                  <div className={x.cream}><BestFirst /></div>
-                </div>
-              </Panel>
+              <CreamPanel drawing={<BestFirst />}>
+                <HeadTitle icon="Target">Match: the best fits first</HeadTitle>
+                <p className={c.p}>
+                  Filters decide <b>who</b> you see, Match decides the <b>order</b>. Results come <b>best match
+                  first</b>, and the ring on each card shows the candidate’s Match: how much of what you searched for
+                  they have. 100% means everything you asked for. With the same Match, the newest come first.
+                </p>
+              </CreamPanel>
               <Figure
                 src="/help/search-match.webp"
                 alt="Search for Frontend Developer with React, TypeScript and Jest: three cards with 100%, 83% and 75% Match"
@@ -465,19 +454,14 @@ const CompanyHelp = () => {
                 </DemoCard>
               </div>
 
-              <Panel>
-                <div className={x.creamSplit}>
-                  <div className={x.creamText}>
-                    <p className={c.p}>
-                      Each part your search uses counts the same, and Match is their average: all your skills (100%) and 1
-                      of 2 languages (50%) make 75%. Industry, location, education, status and preferences don’t count
-                      toward Match, they only decide who is shown. When a search uses nothing that counts, there is no
-                      ring and the newest come first.
-                    </p>
-                  </div>
-                  <div className={x.cream}><MatchAverage /></div>
-                </div>
-              </Panel>
+              <CreamPanel drawing={<MatchAverage />}>
+                <p className={c.p}>
+                  Each part your search uses counts the same, and Match is their average: all your skills (100%) and 1
+                  of 2 languages (50%) make 75%. Industry, location, education, status and preferences don’t count
+                  toward Match, they only decide who is shown. When a search uses nothing that counts, there is no
+                  ring and the newest come first.
+                </p>
+              </CreamPanel>
               <Cards
                 items={[
                   { icon: 'ArrowUpDown', title: 'Sort and view', text: <>Use <b>Sort</b> to order the results by newest, experience or salary instead, and switch between grid and list view with the buttons next to it.</> },
@@ -486,7 +470,7 @@ const CompanyHelp = () => {
               />
 
               <Panel>
-                <div className={x.panelTop}>
+                <PanelTop>
                   <HeadTitle icon="Scale">Which salaries and years rank higher</HeadTitle>
                   <p className={c.p}>
                     Whether a lower or a higher salary, and more or fewer years of experience, should come first depends on
@@ -500,7 +484,7 @@ const CompanyHelp = () => {
                     <Icon name="ChevronRight" size={14} strokeWidth={2.2} />
                     <span>Match</span>
                   </span>
-                </div>
+                </PanelTop>
                 <RankChoices />
                 <div className={x.rankNotes}>
                   <span><Icon name="Filter" size={16} />With No preference, that range only filters and doesn’t change Match.</span>
@@ -521,7 +505,7 @@ const CompanyHelp = () => {
               </div>
 
               <Panel>
-                <div className={x.panelTop}>
+                <PanelTop>
                   <HeadTitle icon="Euro">Salaries</HeadTitle>
                   <p className={c.p}>
                     Candidates give their salary minimum both net and gross. Your team sees it the way your company set
@@ -529,7 +513,7 @@ const CompanyHelp = () => {
                     next to the number of candidates found says which. Cards and CVs always show the amount in the
                     candidate’s own currency.
                   </p>
-                </div>
+                </PanelTop>
                 <CellRows
                   divided
                   rows={[[
@@ -567,15 +551,13 @@ const CompanyHelp = () => {
                   />
                 }
               >
-                <div className={cn(x.cellStack, x.cellStackFill)}>
-                  <Cell
-                    icon="Eye"
-                    tone="green"
-                    title="What you see"
-                    text="Status (actively searching or open to offers), position, years of experience, salary minimum, location, work arrangement, notice period, top skills and a short summary."
-                  />
-                  <Cell icon="EyeOff" tone="grey" title="Hidden until you unlock" text="Name, photo, contact details and the names of their employers." />
-                </div>
+                <CellStack
+                  fill
+                  items={[
+                    { icon: 'Eye', tone: 'green', title: 'What you see', text: 'Status (actively searching or open to offers), position, years of experience, salary minimum, location, work arrangement, notice period, top skills and a short summary.' },
+                    { icon: 'EyeOff', tone: 'grey', title: 'Hidden until you unlock', text: 'Name, photo, contact details and the names of their employers.' },
+                  ]}
+                />
               </ShotPanel>
               <Figure
                 src="/help/search-preview.webp"
@@ -741,19 +723,14 @@ const CompanyHelp = () => {
                 <Cards columns={1} items={PURCHASED_CARD} />
               </FigRow>
 
-              <Panel>
-                <div className={cn(x.creamSplit, x.creamSplitWide)}>
-                  <div className={x.creamText}>
-                    <HeadTitle icon="Route">Track your hiring</HeadTitle>
-                    <p className={c.p}>
-                      Open <b>Hire tracking</b> on each card and move every candidate through your process step by step,
-                      or mark them <b>Rejected</b>:
-                    </p>
-                    <StepLegend />
-                  </div>
-                  <div className={cn(x.cream, x.creamRoomy)}><HireStepper /></div>
-                </div>
-              </Panel>
+              <CreamPanel wide roomy drawing={<HireStepper />}>
+                <HeadTitle icon="Route">Track your hiring</HeadTitle>
+                <p className={c.p}>
+                  Open <b>Hire tracking</b> on each card and move every candidate through your process step by step,
+                  or mark them <b>Rejected</b>:
+                </p>
+                <StepLegend />
+              </CreamPanel>
 
               <h3 className={c.subTitle}>Find and follow candidates</h3>
               <LabelledPanel icon="Route" label="On the pipeline">
@@ -767,14 +744,12 @@ const CompanyHelp = () => {
               </LabelledPanel>
               <LabelledPanel icon="Search" label="In the list">
                 <div className={x.listCols}>
-                  <div className={x.cellStack}>
-                    <Cell icon="Search" title="Search" text="By name, email, phone, skills, notes or position." />
-                    <Cell
-                      icon="ArrowUpDown"
-                      title="Sort"
-                      text="Recently unlocked, longest waiting, recently updated, name, experience, salary, or who can start soonest. Cards and Table keep the same order."
-                    />
-                  </div>
+                  <CellStack
+                    items={[
+                      { icon: 'Search', title: 'Search', text: 'By name, email, phone, skills, notes or position.' },
+                      { icon: 'ArrowUpDown', title: 'Sort', text: 'Recently unlocked, longest waiting, recently updated, name, experience, salary, or who can start soonest. Cards and Table keep the same order.' },
+                    ]}
+                  />
                   <Cell
                     icon="Filter"
                     title="Filters"

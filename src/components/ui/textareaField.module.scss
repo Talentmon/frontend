@@ -106,7 +106,7 @@ $red-text: #b42318;
     position: absolute;
     inset: 0 auto 0 0;
     border-radius: inherit;
-    background: #c5ccd6;
+    background: var(--meter, #c5ccd6);
     transition: width 0.15s ease, background-color 0.15s ease;
   }
 }

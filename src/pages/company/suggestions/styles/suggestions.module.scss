@@ -15,14 +15,11 @@ $slate: #566776;
 $slate-2: #8693A0;
 $line: #E4E7EA;
 $mist: #E8ECF0;
-$green: #2f9e69;
-$green-bg: rgba(60, 200, 130, .13);
-$blue: #3b6fb0;
-$blue-bg: rgba(59, 111, 176, .12);
-$violet: #6a4fb3;
-$violet-bg: rgba(106, 79, 179, .11);
-$red: #cf4b4b;
-$red-bg: rgba(207, 75, 75, .1);
+$text-2: #5B6573;
+$line-soft: #EEF0F3;
+$gold-tint: #FDF3E1;
+$gold-text: #9A6410;
+$red-text: #B42318;
 $r-xl: 22px;
 $r-lg: 18px;
 $r-md: 13px;
@@ -472,31 +469,6 @@ $two-col-from: 981px;
   min-width: 0;
 }
 
-// ===== List card =====
-.listCard {
-  padding: 26px;
-  background: $white;
-  border: 1px solid $line;
-  border-radius: $r-lg;
-  box-shadow: $sh-card;
-
-  @media (max-width: 680px) { padding: 20px 16px; }
-}
-
-.cardTitle {
-  font-family: $display;
-  font-size: 1.25rem;
-  font-weight: 700;
-  line-height: 1.25;
-  color: $ink;
-}
-
-.cardSub {
-  margin-top: 2px;
-  font-size: .9rem;
-  color: $slate;
-}
-
 // ===== Composer ("Share a suggestion") =====
 .composer {
   background: $white;
@@ -684,82 +656,70 @@ $two-col-from: 981px;
   &:focus-visible { outline: 2px solid $gold; outline-offset: 2px; }
 }
 
-.btnGold,
-.btnGhost,
-.btnDanger {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: .5em;
-  padding: .62em 1.15em;
-  border-radius: $r-sm;
-  font-size: .88rem;
-  font-weight: 700;
-  white-space: nowrap;
-  transition: transform .2s $ease, box-shadow .2s, background .15s, border-color .15s, opacity .15s;
-
-  &:disabled { opacity: .5; cursor: default; }
-}
-
-.btnGold {
-  background: linear-gradient(135deg, $gold-2, $gold);
-  color: #241704;
-  box-shadow: 0 10px 24px -14px rgba(230, 169, 60, .9);
-
-  &:hover:not(:disabled) {
-    transform: translateY(-1px);
-    box-shadow: 0 14px 30px -14px rgba(230, 169, 60, .95);
-  }
-}
-
-.btnGhost {
+// ===== List ("All ideas"), per the user's 2026-12-24 AllIdeas mockup =====
+.listCard {
   background: $white;
-  color: $ink;
-  border: 1.5px solid $line;
-
-  &:hover:not(:disabled) { border-color: $ink; }
+  border: 1px solid $line;
+  border-radius: $r-xl;
+  box-shadow: 0 1px 2px rgba(11, 26, 44, .04), 0 14px 32px -22px rgba(11, 26, 44, .3);
 }
 
-.btnDanger {
-  background: $red;
-  color: $white;
-
-  &:hover:not(:disabled) { background: #b94141; }
-}
-
-.formError,
-.itemError {
-  margin-top: 12px;
-  padding: 10px 13px;
-  border-radius: $r-sm;
-  background: $red-bg;
-  border: 1px solid rgba(207, 75, 75, .25);
-  color: $red;
-  font-size: .85rem;
-  font-weight: 500;
-}
-
-// ===== List =====
 .listHead {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 14px 16px;
   flex-wrap: wrap;
-  padding-bottom: 18px;
-  margin-bottom: 6px;
-  border-bottom: 1px solid $line;
+  padding: 22px 24px 20px;
+  border-bottom: 1px solid $line-soft;
+
+  @media (max-width: 680px) { padding: 18px 16px 16px; }
 }
 
-.listTitleWrap { min-width: 0; }
+.listTitleWrap {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
 
-.listScope { color: $gold-deep; }
+.listIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #F3E1B8;
+  border-radius: 13px;
+  background: $gold-tint;
+  color: $gold-text;
+}
+
+.listTitle {
+  margin: 0;
+  font-family: $display;
+  font-size: 19px;
+  line-height: 24px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  color: $ink;
+}
+
+.listScope { color: $gold-text; }
+
+.listSub {
+  margin: 2px 0 0;
+  font-size: 13.5px;
+  line-height: 18px;
+  color: $text-2;
+}
 
 .clearLink {
   margin-left: 10px;
-  font-size: .82rem;
+  font-size: 13px;
   font-weight: 700;
-  color: $gold-deep;
+  color: $gold-text;
 
   &:hover { color: $ink; text-decoration: underline; }
 }
@@ -771,230 +731,351 @@ $two-col-from: 981px;
   flex-wrap: wrap;
 }
 
-// Count on the "Yours" segment.
-.mineCount {
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
-  border-radius: 9px;
-  background: $gold;
-  color: #3B2606;
-  font-size: 11px;
-  line-height: 18px;
-  font-weight: 700;
-  text-align: center;
-}
-
+// The switches: a white thumb slides behind the labels.
 .segment {
+  position: relative;
   display: inline-flex;
   padding: 3px;
-  border-radius: $r-sm;
-  background: $mist;
+  border-radius: 11px;
+  background: #F1F3F6;
 
   button {
+    position: relative; // over the thumb
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 5px 13px;
-    border-radius: 7px;
-    font-size: .82rem;
+    justify-content: center;
+    gap: 7px;
+    height: 32px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    line-height: 18px;
     font-weight: 600;
-    color: $slate;
-    transition: background .15s, color .15s, box-shadow .15s;
+    color: $text-2;
+    white-space: nowrap;
+    transition: color .25s ease;
 
+    &[aria-pressed='true'],
     &:hover { color: $ink; }
-  }
 
-  .segmentOn {
-    background: $white;
-    color: $ink;
-    box-shadow: 0 1px 3px rgba(11, 26, 44, .12);
+    &:focus-visible { outline: 2px solid $gold; outline-offset: 2px; }
   }
 }
 
-.items { display: grid; }
-
-.item {
-  display: flex;
-  gap: 18px;
-  padding: 20px 6px;
-  border-bottom: 1px solid $line;
-  scroll-margin-top: 30px;
-  border-radius: $r-md;
-  transition: background .6s, box-shadow .6s;
-
-  &:last-child { border-bottom: none; }
-
-  @media (max-width: 560px) { gap: 12px; padding: 16px 0; }
-}
-
-.itemFlash {
-  background: $amber-bg;
-  box-shadow: 0 0 0 2px rgba(230, 169, 60, .55);
-}
-
-.votes {
-  display: grid;
-  align-content: start;
-  gap: 6px;
-  flex: none;
-}
-
-.vote {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  width: 54px;
-  padding: 7px 0 5px;
-  border: 1.5px solid $line;
-  border-radius: $r-sm;
+.segmentThumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  height: 32px;
+  border-radius: 8px;
   background: $white;
-  color: $slate;
-  transition: background .15s, border-color .15s, color .15s, transform .15s $ease;
+  box-shadow: 0 1px 2px rgba(11, 26, 44, .12), 0 3px 8px -4px rgba(11, 26, 44, .18);
+  transition: transform .32s cubic-bezier(.3, .7, .2, 1), width .32s cubic-bezier(.3, .7, .2, 1);
 
-  span {
-    font-size: .8rem;
-    font-weight: 800;
-    line-height: 1;
-    font-variant-numeric: tabular-nums;
-  }
-
-  &:hover:not(:disabled) { transform: translateY(-1px); }
-  &:disabled { cursor: default; opacity: .72; }
+  @media (prefers-reduced-motion: reduce) { transition: none; }
 }
 
-.voteUp:hover:not(:disabled) { border-color: $green; color: $green; }
-.voteDown:hover:not(:disabled) { border-color: $red; color: $red; }
-
-.voteUp.voteOn {
-  background: $green-bg;
-  border-color: $green;
-  color: $green;
+.segmentCount {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: $gold-text;
 }
 
-.voteDown.voteOn {
-  background: $red-bg;
-  border-color: $red;
-  color: $red;
+.items {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 18px;
+
+  @media (max-width: 680px) { padding: 10px; }
+}
+
+.empty {
+  padding: 40px 24px;
+  font-size: 14.5px;
+  line-height: 21px;
+  text-align: center;
+  color: $text-2;
+}
+
+// ===== One idea: the text, then a strip with the votes and the author's buttons =====
+.item {
+  overflow: hidden;
+  border: 1px solid $line;
+  border-radius: 16px;
+  background: $white;
+  scroll-margin-top: 30px;
+  transition: border-color .6s, box-shadow .6s;
+}
+
+// Just posted, or opened from the bell.
+.itemFlash {
+  border-color: $gold;
+  box-shadow: 0 0 0 3px rgba(230, 169, 60, .3);
 }
 
 .itemBody {
-  flex: 1;
-  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px;
+
+  @media (max-width: 560px) { padding: 14px; }
 }
 
 .itemTop {
   display: flex;
   align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
+  gap: 12px;
 }
 
-// Icon and label in the text colour.
-.areaTag {
+.itemIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #F3E1B8;
+  border-radius: 10px;
+  background: $gold-tint;
+  color: $gold-text;
+}
+
+// Area on the left, status and date on the right; on phones the second goes under the first.
+.itemHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1px 12px;
+  flex: 1;
+  min-width: 0;
+}
+
+.itemWho,
+.itemWhen {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+}
+
+.itemWhen {
+  font-size: 13px;
+  line-height: 18px;
+  color: #6B7482;
+}
+
+.itemArea {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 700;
+  color: $ink;
+}
+
+.yours {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: .8rem;
+  font-size: 13px;
+  line-height: 18px;
   font-weight: 600;
-  color: #3D4652;
-}
-
-// Small gold dot between the area and the status.
-.areaDot {
-  flex: none;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: $gold;
+  color: $gold-text;
 }
 
 .status {
   display: inline-flex;
   align-items: center;
-  padding: .22em .7em;
-  border-radius: 999px;
-  font-size: .72rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
+  gap: 7px;
+  font-weight: 600;
+  color: var(--st-text);
 
-.stNew { background: $mist; color: $slate; }
-.stReview { background: $blue-bg; color: $blue; }
-.stPlanned { background: $amber-bg; color: $gold-deep; }
-.stProgress { background: $violet-bg; color: $violet; }
-.stShipped { background: $green-bg; color: $green; }
-.stDeclined { background: $red-bg; color: $red; }
-
-.yours {
-  display: inline-flex;
-  align-items: center;
-  gap: .3em;
-  padding: .22em .65em;
-  border-radius: 999px;
-  border: 1px dashed rgba(201, 138, 31, .55);
-  font-size: .72rem;
-  font-weight: 700;
-  color: $gold-deep;
-}
-
-// Top right of the row (where Edit/Delete used to be).
-.itemTime {
-  margin-left: auto;
-  font-size: .78rem;
-  color: $slate-2;
-  white-space: nowrap;
-}
-
-// Under the text (where the time used to be): Edit and Delete with labels.
-.itemActions {
-  display: flex;
-  gap: 4px;
-  margin: 6px 0 0 -8px;
-
-  button {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    height: 30px;
-    padding: 0 8px;
-    border-radius: 7px;
-    font-size: 13px;
-    line-height: 18px;
-    font-weight: 500;
-    color: #5B6573;
-    transition: background .15s, color .15s;
-
-    &:hover { background: #EEF0F3; color: $ink; }
+  &::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--st-dot);
   }
+}
 
-  .itemDelete:hover { background: #FDECEC; color: #B42318; }
+.stNew { --st-dot: #8693A0; --st-text: #5B6573; }
+.stReview { --st-dot: #4C7BE0; --st-text: #2F5BB7; }
+.stPlanned { --st-dot: #E6A93C; --st-text: #9A6410; }
+.stProgress { --st-dot: #7A5CE0; --st-text: #5B3FD1; }
+.stShipped { --st-dot: #2E9E63; --st-text: #1C6B45; }
+.stDeclined { --st-dot: #D14343; --st-text: #B42318; }
+
+.itemSep {
+  width: 1px;
+  height: 14px;
+  background: $line;
 }
 
 .itemText {
-  margin-top: 8px;
-  font-size: .95rem;
-  line-height: 1.65;
-  color: #2c3d4e;
+  font-size: 15.5px;
+  line-height: 24px;
+  color: #2B3541;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-// Own suggestion the team has picked up: no Edit/Delete, just why.
-.itemLocked {
+// The shared TextareaField in the card's text size, so opening Edit doesn't shift the words' look.
+.itemBody .editField {
+  --meter: #{$gold};
+  border-radius: 14px;
+
+  textarea {
+    padding: 13px 15px;
+    font-size: 15.5px;
+    line-height: 24px;
+  }
+}
+
+.itemError {
+  padding: 10px 13px;
+  border-radius: 10px;
+  background: #FEF5F4;
+  border: 1px solid #F6D5D2;
+  font-size: 13.5px;
+  line-height: 18px;
+  font-weight: 500;
+  color: $red-text;
+}
+
+.itemFoot {
   display: flex;
   align-items: center;
-  gap: 5px;
-  margin-top: 8px;
-  font-size: .78rem;
-  color: $slate-2;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 11px 12px 11px 20px;
+  border-top: 1px solid $line-soft;
+  background: #FCFCFD;
+
+  @media (max-width: 560px) { padding: 10px 8px 10px 14px; }
+}
+
+.footSpace { flex: 1; }
+
+.itemConfirm {
+  border-top-color: #F6D5D2;
+  background: #FEF5F4;
+}
+
+.confirmText {
+  flex: 1 1 220px;
+  font-size: 13.5px;
+  line-height: 18px;
+  font-weight: 500;
+  color: #7A1D14;
+}
+
+.vote,
+.btnAct,
+.btnLine,
+.btnSave,
+.btnRed {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 13.5px;
+  line-height: 18px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease, filter .15s ease;
+
+  &:focus-visible { outline: 2px solid $gold; outline-offset: 2px; }
+}
+
+.vote {
+  min-width: 62px;
+  gap: 8px;
+  border-color: $line;
+  background: $white;
+  font-size: 14px;
+  font-weight: 700;
+  color: $text-2;
+  font-variant-numeric: tabular-nums;
+
+  // Not the vote already given: it stays as it is under the mouse.
+  &[aria-pressed='false']:hover:not(:disabled) { border-color: #C9D0D8; color: $ink; }
+  &:disabled { cursor: default; }
+
+  @media (max-width: 560px) { min-width: 54px; padding: 0 10px; }
+}
+
+.voteUp[aria-pressed='true'] { background: $gold-tint; border-color: $gold; color: $gold-text; }
+.voteDown[aria-pressed='true'] { background: #FDECEC; border-color: #E7A6A0; color: $red-text; }
+.voteLocked:disabled { cursor: not-allowed; }
+
+.btnAct {
+  color: $text-2;
+
+  &:hover { background: #F1F3F6; color: $ink; }
+
+  @media (max-width: 560px) { padding: 0 8px; }
+}
+
+.btnActDelete:hover { background: #FDECEC; color: $red-text; }
+
+.btnLine {
+  border-color: #DDE1E6;
+  background: $white;
+  color: #3D4652;
+
+  &:hover:not(:disabled) { border-color: #C9D0D8; color: $ink; }
+}
+
+.btnWide {
+  padding: 0 16px;
+  font-weight: 700;
+
+  @media (max-width: 560px) { padding: 0 12px; }
+}
+
+.btnSave {
+  padding: 0 16px 0 13px;
+  border: 0;
+  background: linear-gradient(100deg, #F3C675, $gold);
+  box-shadow: 0 8px 16px -10px rgba(230, 169, 60, .9);
+  font-weight: 700;
+  color: #2A1D05;
+
+  &:hover:not(:disabled) { filter: brightness(.95); }
+  &:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+
+  @media (max-width: 560px) { padding: 0 12px 0 10px; }
+}
+
+.btnRed {
+  border-color: #D14343;
+  background: #D14343;
+  color: $white;
+
+  &:hover:not(:disabled) { background: $red-text; }
+}
+
+// Own suggestion the team has picked up: no Edit/Delete, just why.
+.itemLocked {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-right: 8px;
+  font-size: 13px;
+  line-height: 18px;
+  color: #6B7482;
+
+  svg { flex: none; }
 }
 
 .reply {
   display: flex;
   gap: 12px;
-  margin-top: 14px;
   padding: 12px 14px;
   border-radius: $r-md;
   background: $paper-2;
@@ -1032,62 +1113,4 @@ $two-col-from: 981px;
 
   b { font-size: .85rem; color: $ink; }
   span { font-size: .76rem; color: $slate-2; }
-}
-
-.editBox {
-  display: grid;
-  gap: 12px;
-  margin-top: 10px;
-}
-
-.editFoot {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.editBtns {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.confirm {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-top: 12px;
-  padding: 10px 12px;
-  border-radius: $r-sm;
-  background: $red-bg;
-  border: 1px solid rgba(207, 75, 75, .25);
-  font-size: .86rem;
-  font-weight: 600;
-  color: $ink;
-}
-
-.empty {
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-  padding: 40px 16px 26px;
-  text-align: center;
-
-  b { font-family: $display; font-size: 1.1rem; }
-  > span:not(.emptyIcon) { font-size: .9rem; color: $slate; margin-bottom: 8px; }
-}
-
-.emptyIcon {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  margin-bottom: 6px;
-  border-radius: 16px;
-  background: $amber-bg;
-  color: $gold-deep;
 }

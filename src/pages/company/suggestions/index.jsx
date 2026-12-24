@@ -58,9 +58,14 @@ const VIEWS = [
   { id: 'shipped', label: 'Shipped', icon: 'Rocket', match: (s) => s.status === 'SHIPPED' },
 ];
 
+// The list's two switches; the widths are the design's, the white thumb slides between them.
+const SHOWS = [
+  { id: 'all', label: 'All', width: 54 },
+  { id: 'mine', label: 'Yours', width: 90 },
+];
 const SORTS = [
-  { id: 'top', label: 'Top' },
-  { id: 'new', label: 'Newest' },
+  { id: 'top', label: 'Top', width: 58 },
+  { id: 'new', label: 'Newest', width: 82 },
 ];
 
 const score = (s) => s.likes - s.dislikes;
@@ -120,6 +125,45 @@ const AreaPicker = ({ areas, value, onChange, disabled, allowDeselect = false })
     })}
   </div>
 );
+
+// The idea cards' own icons, from the design.
+const THUMB = <><path d="M7 10v11" /><path d="M7 10l4-7a2.4 2.4 0 0 1 2.4 2.9L12.7 9H18a2.2 2.2 0 0 1 2.2 2.7l-1.6 7A2.8 2.8 0 0 1 15.9 21H5a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 5 10z" /></>;
+const GLYPHS = {
+  idea: <><path d="M9 18h6" /><path d="M10 21h4" /><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2V16h5v-.2c.1-.8.5-1.5 1.1-2A6 6 0 0 0 12 3z" /></>,
+  up: THUMB,
+  down: <g transform="rotate(180 12 12)">{THUMB}</g>,
+  person: <><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7" /></>,
+  edit: <path d="M4 20h4L19 9l-4-4L4 16z" />,
+  trash: <><path d="M4 7h16" /><path d="M10 11v6M14 11v6" /><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12" /><path d="M9 7V4h6v3" /></>,
+  check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
+};
+
+const Glyph = ({ name, size = 15, strokeWidth = 2 }) => (
+  <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+    {GLYPHS[name]}
+  </svg>
+);
+
+// "All | Yours" and "Top | Newest": the white thumb slides to the picked one.
+const Segment = ({ label, options, value, onChange, counts = {} }) => {
+  const index = Math.max(0, options.findIndex((o) => o.id === value));
+  const left = options.slice(0, index).reduce((sum, o) => sum + o.width, 0);
+  return (
+    <div className={styles.segment} role="group" aria-label={label}>
+      <span
+        aria-hidden="true"
+        className={styles.segmentThumb}
+        style={{ width: options[index].width, transform: `translateX(${left}px)` }}
+      />
+      {options.map((o) => (
+        <button key={o.id} type="button" aria-pressed={o.id === value} style={{ width: o.width }} onClick={() => onChange(o.id)}>
+          {o.label}
+          {counts[o.id] !== undefined && <span className={styles.segmentCount}>{counts[o.id]}</span>}
+        </button>
+      ))}
+    </div>
+  );
+};
 
 const StatusBadge = ({ status }) => {
   const meta = STATUSES[status] || STATUSES.NEW;
@@ -189,28 +233,28 @@ const VoteButtons = ({ suggestion, busy, onVote }) => {
   const closed = CLOSED_STATUSES.includes(suggestion.status);
   const locked = suggestion.mine || closed;
   const why = suggestion.mine ? "You can't vote on your own suggestion" : closed ? 'Voting is closed' : null;
-  const button = (value, icon, count, label) => {
+  const button = (value, glyph, count, label) => {
     const on = suggestion.myVote === value;
     return (
       <button
         type="button"
-        className={`${styles.vote} ${value > 0 ? styles.voteUp : styles.voteDown} ${on ? styles.voteOn : ''}`}
+        className={`${styles.vote} ${value > 0 ? styles.voteUp : styles.voteDown} ${locked ? styles.voteLocked : ''}`}
         disabled={locked || busy}
         aria-pressed={on}
         aria-label={`${label} (${count})`}
         title={why || (on ? 'Take your vote back' : label)}
         onClick={() => onVote(suggestion, on ? 0 : value)}
       >
-        <Icon name={icon} size={17} />
-        <span>{count}</span>
+        <Glyph name={glyph} size={17} strokeWidth={1.9} />
+        {count}
       </button>
     );
   };
   return (
-    <div className={styles.votes}>
-      {button(1, 'ThumbsUp', suggestion.likes, 'I need this too')}
-      {button(-1, 'ThumbsDown', suggestion.dislikes, "I don't need this")}
-    </div>
+    <>
+      {button(1, 'up', suggestion.likes, 'I need this too')}
+      {button(-1, 'down', suggestion.dislikes, "I don't need this")}
+    </>
   );
 };
 
@@ -221,7 +265,18 @@ const SuggestionCard = ({ suggestion, areas, yoursTitle, highlighted, voting, on
   const [area, setArea] = useState(suggestion.area);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const editRef = useRef(null);
   const areaLabel = (AREA_BY_VALUE[suggestion.area] || AREA_BY_VALUE.OTHER).label;
+  const tooShort = text.trim().length < MIN_LENGTH;
+  const canSave = !busy && !tooShort && text.length <= MAX_LENGTH;
+
+  // Edit opens with the cursor after the last word, not before the first (user, 2026-12-24).
+  useEffect(() => {
+    const field = editRef.current;
+    if (!editing || !field) return;
+    field.focus();
+    field.setSelectionRange(field.value.length, field.value.length);
+  }, [editing]);
 
   const startEdit = () => {
     setText(suggestion.text);
@@ -232,21 +287,27 @@ const SuggestionCard = ({ suggestion, areas, yoursTitle, highlighted, voting, on
   };
 
   const save = async () => {
-    const trimmed = text.trim();
-    if (trimmed.length < MIN_LENGTH) {
-      setError(`A suggestion needs at least ${MIN_LENGTH} characters.`);
-      return;
-    }
+    if (!canSave) return;
     setBusy(true);
     setError('');
     try {
-      onSaved(await updateSuggestion(suggestion.id, { text: trimmed, area }));
+      onSaved(await updateSuggestion(suggestion.id, { text: text.trim(), area }));
       setEditing(false);
     } catch (err) {
       setError(errorMessage(err, 'Could not save your changes — please try again.'));
     } finally {
       setBusy(false);
     }
+  };
+
+  const cancelEdit = () => {
+    setEditing(false);
+    setError('');
+  };
+
+  const onEditKey = (e) => {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); save(); }
+    if (e.key === 'Escape' && !busy) cancelEdit();
   };
 
   const remove = async () => {
@@ -262,77 +323,50 @@ const SuggestionCard = ({ suggestion, areas, yoursTitle, highlighted, voting, on
   };
 
   return (
-    <article id={`s-${suggestion.id}`} className={`${styles.item} ${highlighted ? styles.itemFlash : ''} ${suggestion.mine ? styles.itemMine : ''}`}>
-      <VoteButtons suggestion={suggestion} busy={voting} onVote={onVote} />
-
+    <article id={`s-${suggestion.id}`} className={`${styles.item} ${highlighted ? styles.itemFlash : ''}`}>
       <div className={styles.itemBody}>
         <div className={styles.itemTop}>
-          <span className={styles.areaTag}>
-            <AreaIcon area={suggestion.area} size={13} strokeWidth={2.1} />
-            {areaLabel}
+          <span className={styles.itemIcon} aria-hidden="true">
+            <AreaIcon area={suggestion.area} size={17} strokeWidth={1.9} />
           </span>
-          <span className={styles.areaDot} aria-hidden="true" />
-          <StatusBadge status={suggestion.status} />
-          {suggestion.mine && (
-            <span className={styles.yours} title={yoursTitle}>
-              <Icon name="UserRound" size={12} />
-              Yours
-            </span>
-          )}
-          <span className={styles.itemTime}>
-            {relativeTime(suggestion.createdAt)}
-            {suggestion.editedAt && ' · edited'}
-          </span>
+          <div className={styles.itemHead}>
+            <div className={styles.itemWho}>
+              <span className={styles.itemArea}>{areaLabel}</span>
+              {suggestion.mine && (
+                <span className={styles.yours} title={yoursTitle}>
+                  <Glyph name="person" size={13} strokeWidth={2.2} />
+                  Yours
+                </span>
+              )}
+            </div>
+            <div className={styles.itemWhen}>
+              <StatusBadge status={suggestion.status} />
+              <span className={styles.itemSep} aria-hidden="true" />
+              <span>
+                {relativeTime(suggestion.createdAt)}
+                {suggestion.editedAt && ' · edited'}
+              </span>
+            </div>
+          </div>
         </div>
 
         {editing ? (
-          <div className={styles.editBox}>
+          <>
             <TextareaField
-              aria-label="Your suggestion"
+              ref={editRef}
+              className={styles.editField}
+              aria-label="Edit suggestion"
               value={text}
               onChange={(e) => setText(e.target.value)}
+              onKeyDown={onEditKey}
               limit={MAX_LENGTH}
+              strict={false}
               disabled={busy}
-              autoFocus
             />
             <AreaPicker areas={areas} value={area} onChange={setArea} disabled={busy} />
-            <div className={styles.editFoot}>
-              <div className={styles.editBtns}>
-                <button type="button" className={styles.btnGhost} onClick={() => setEditing(false)} disabled={busy}>
-                  Cancel
-                </button>
-                <button type="button" className={styles.btnGold} onClick={save} disabled={busy}>
-                  <Icon name="Check" size={15} />
-                  Save
-                </button>
-              </div>
-            </div>
-          </div>
+          </>
         ) : (
           <p className={styles.itemText}>{suggestion.text}</p>
-        )}
-
-        {suggestion.canEdit && !editing && !confirmDelete && (
-          <div className={styles.itemActions}>
-            <button type="button" onClick={startEdit}>
-              <Icon name="Pencil" size={14} />
-              Edit
-            </button>
-            <button
-              type="button"
-              className={styles.itemDelete}
-              onClick={() => { setConfirmDelete(true); setError(''); }}
-            >
-              <Icon name="Trash2" size={14} />
-              Delete
-            </button>
-          </div>
-        )}
-        {suggestion.mine && !suggestion.canEdit && (
-          <div className={styles.itemLocked}>
-            <Icon name="Lock" size={12} />
-            Picked up by our team, so it can no longer be changed
-          </div>
         )}
 
         {suggestion.teamReply && (
@@ -350,23 +384,64 @@ const SuggestionCard = ({ suggestion, areas, yoursTitle, highlighted, voting, on
           </div>
         )}
 
-        {confirmDelete && (
-          <div className={styles.confirm}>
-            <span>Delete this suggestion? Its votes go with it.</span>
-            <div className={styles.editBtns}>
-              <button type="button" className={styles.btnGhost} onClick={() => setConfirmDelete(false)} disabled={busy}>
-                Keep it
+        {error && <div role="alert" className={styles.itemError}>{error}</div>}
+      </div>
+
+      {confirmDelete ? (
+        <div role="alert" className={`${styles.itemFoot} ${styles.itemConfirm}`}>
+          <span className={styles.confirmText}>Delete this suggestion? Votes on it will be lost.</span>
+          <button type="button" className={styles.btnLine} onClick={() => { setConfirmDelete(false); setError(''); }} disabled={busy}>
+            Cancel
+          </button>
+          <button type="button" className={styles.btnRed} onClick={remove} disabled={busy}>
+            Delete
+          </button>
+        </div>
+      ) : (
+        <div className={styles.itemFoot}>
+          <VoteButtons suggestion={suggestion} busy={voting} onVote={onVote} />
+          <span className={styles.footSpace} />
+          {editing && (
+            <>
+              <button type="button" className={`${styles.btnLine} ${styles.btnWide}`} onClick={cancelEdit} disabled={busy}>
+                Cancel
               </button>
-              <button type="button" className={styles.btnDanger} onClick={remove} disabled={busy}>
-                <Icon name="Trash2" size={14} />
+              <button
+                type="button"
+                className={styles.btnSave}
+                onClick={save}
+                disabled={!canSave}
+                title={tooShort ? `At least ${MIN_LENGTH} characters` : 'Ctrl + Enter'}
+              >
+                <Glyph name="check" strokeWidth={2.4} />
+                Save
+              </button>
+            </>
+          )}
+          {!editing && suggestion.canEdit && (
+            <>
+              <button type="button" className={styles.btnAct} onClick={startEdit}>
+                <Glyph name="edit" />
+                Edit
+              </button>
+              <button
+                type="button"
+                className={`${styles.btnAct} ${styles.btnActDelete}`}
+                onClick={() => { setConfirmDelete(true); setError(''); }}
+              >
+                <Glyph name="trash" />
                 Delete
               </button>
-            </div>
-          </div>
-        )}
-
-        {error && <div className={styles.itemError}>{error}</div>}
-      </div>
+            </>
+          )}
+          {suggestion.mine && !suggestion.canEdit && (
+            <span className={styles.itemLocked}>
+              <Icon name="Lock" size={13} />
+              Picked up by our team, so it can no longer be changed
+            </span>
+          )}
+        </div>
+      )}
     </article>
   );
 };
@@ -654,89 +729,57 @@ const Suggestions = ({ board = 'COMPANY' }) => {
 
             {/* ===== List ===== */}
             <section className={styles.listCard} aria-labelledby="list-title">
-              <div className={styles.listHead}>
+              <header className={styles.listHead}>
                 <div className={styles.listTitleWrap}>
-                  <h2 id="list-title" className={styles.cardTitle}>
-                    {viewLabel}
-                    {areaLabel && <span className={styles.listScope}> · {areaLabel}</span>}
-                  </h2>
-                  <p className={styles.cardSub}>
-                    {items ? `${visible.length} ${visible.length === 1 ? 'suggestion' : 'suggestions'}` : 'Loading…'}
-                    {filtered && (
-                      <button
-                        type="button"
-                        className={styles.clearLink}
-                        onClick={() => { setView('all'); setAreaFilter('ALL'); setOnlyMine(false); }}
-                      >
-                        Clear filters
-                      </button>
-                    )}
-                  </p>
+                  <span className={styles.listIcon} aria-hidden="true"><Glyph name="idea" size={21} strokeWidth={1.9} /></span>
+                  <div>
+                    <h2 id="list-title" className={styles.listTitle}>
+                      {viewLabel}
+                      {areaLabel && <span className={styles.listScope}> · {areaLabel}</span>}
+                    </h2>
+                    <p className={styles.listSub}>
+                      <span aria-live="polite">
+                        {items && `${visible.length} ${visible.length === 1 ? 'suggestion' : 'suggestions'}`}
+                        {!items && !loadError && 'Loading…'}
+                      </span>
+                      {filtered && (
+                        <button
+                          type="button"
+                          className={styles.clearLink}
+                          onClick={() => { setView('all'); setAreaFilter('ALL'); setOnlyMine(false); }}
+                        >
+                          Clear filters
+                        </button>
+                      )}
+                    </p>
+                  </div>
                 </div>
                 <div className={styles.listTools}>
-                  <div className={styles.segment} role="group" aria-label="Show">
-                    <button
-                      type="button"
-                      aria-pressed={!onlyMine}
-                      className={!onlyMine ? styles.segmentOn : ''}
-                      onClick={() => setOnlyMine(false)}
-                    >
-                      All
-                    </button>
-                    <button
-                      type="button"
-                      aria-pressed={onlyMine}
-                      className={onlyMine ? styles.segmentOn : ''}
-                      onClick={() => setOnlyMine(true)}
-                    >
-                      Yours
-                      <span className={styles.mineCount}>{counts.mine}</span>
-                    </button>
-                  </div>
-                  <div className={styles.segment} role="group" aria-label="Sort">
-                    {SORTS.map((s) => (
-                      <button
-                        key={s.id}
-                        type="button"
-                        aria-pressed={sort === s.id}
-                        className={sort === s.id ? styles.segmentOn : ''}
-                        onClick={() => setSort(s.id)}
-                      >
-                        {s.label}
-                      </button>
-                    ))}
-                  </div>
+                  <Segment
+                    label="Show"
+                    options={SHOWS}
+                    value={onlyMine ? 'mine' : 'all'}
+                    onChange={(id) => setOnlyMine(id === 'mine')}
+                    counts={{ mine: counts.mine }}
+                  />
+                  <Segment label="Sort" options={SORTS} value={sort} onChange={setSort} />
                 </div>
-              </div>
-
-              {listError && <div className={styles.formError}>{listError}</div>}
-              {loadError && <div className={styles.formError}>{loadError}</div>}
-
-              {items && visible.length === 0 && (
-                <div className={styles.empty}>
-                  <span className={styles.emptyIcon}><Icon name="Lightbulb" size={26} /></span>
-                  {counts.total === 0 || (onlyMine && counts.mine === 0) ? (
-                    <>
-                      <b>{counts.total === 0 ? 'No suggestions yet' : 'Nothing from you yet'}</b>
-                      <span>
-                        {counts.total === 0
-                          ? 'Be the first to tell us what you need.'
-                          : "You haven't posted any suggestions yet."}
-                      </span>
-                      <button type="button" className={styles.btnGhost} onClick={() => textRef.current?.focus()}>
-                        Write a suggestion
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      <b>Nothing here</b>
-                      <span>No suggestions match these filters.</span>
-                    </>
-                  )}
-                </div>
-              )}
+              </header>
 
               <div className={styles.items}>
+                {listError && <div role="alert" className={styles.itemError}>{listError}</div>}
+                {loadError && <div role="alert" className={styles.itemError}>{loadError}</div>}
+
+                {items && visible.length === 0 && (
+                  <p className={styles.empty}>
+                    {counts.total === 0
+                      ? 'No suggestions yet. Be the first to tell us what you need.'
+                      : onlyMine && counts.mine === 0
+                        ? 'You haven’t posted any suggestions yet.'
+                        : 'No suggestions match these filters.'}
+                  </p>
+                )}
+
                 {visible.map((s) => (
                   <SuggestionCard
                     key={`${s.id}-${s.editedAt || ''}`}

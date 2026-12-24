@@ -1,0 +1,50 @@
+// CodeInput: the emailed code, one square per digit. The font is the page's own.
+$ink: #0b1a2c;
+$line: #dde1e6;
+$gold: #e6a93c;
+$gold-soft: #ebca8a;
+$cream: #fffbf2;
+$red: #d5493d;
+
+.boxes {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+
+// input.box: over the login page's own rule for whatever has the focus.
+.boxes input.box {
+  width: 100%;
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  padding: 0;
+  border: 1.5px solid $line;
+  border-radius: 13px;
+  background: #ffffff;
+  font-family: inherit;
+  font-size: 25px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: $ink;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+  &.filled {
+    border-color: $gold-soft;
+    background: $cream;
+  }
+
+  &.invalid {
+    border-color: $red;
+  }
+
+  &:hover {
+    border-color: $gold;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: $gold;
+    box-shadow: 0 0 0 3px rgba(230, 169, 60, 0.18);
+  }
+}

@@ -4,6 +4,7 @@ import { useSignIn, useSignUp } from '@clerk/react/legacy';
 import apiClient from '../../../lib/apiClient';
 import { homePathFor, useCurrentUser } from '../../../lib/CurrentUserContext';
 import { setRememberLogin } from '../../../lib/rememberMe';
+import CodeInput, { isFullCode } from '../../../components/ui/CodeInput';
 import './styles.scss';
 
 // Clerk's own wording where it doesn't fit Talentmon: there is no "other method" to sign in with.
@@ -17,6 +18,8 @@ function firstClerkError(err, fallback) {
   const first = err?.errors?.[0];
   return CLERK_MESSAGES[first?.code] || first?.longMessage || first?.message || fallback;
 }
+
+const CODE_INCOMPLETE = 'Enter all 6 digits of the code.';
 
 /** name@domain.tld, checked before anything goes to Clerk (it answered "Identifier is invalid."). */
 const looksLikeEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
@@ -243,7 +246,11 @@ const Login = () => {
 
   const handleVerifySubmit = async (e) => {
     e?.preventDefault();
-    if (!signUpLoaded || !verifyCode) return;
+    if (!signUpLoaded) return;
+    if (!isFullCode(verifyCode)) {
+      setNote(CODE_INCOMPLETE);
+      return;
+    }
     setNote('');
     setSubmitting(true);
     try {
@@ -291,7 +298,11 @@ const Login = () => {
 
   const handleLoginCodeSubmit = async (e) => {
     e?.preventDefault();
-    if (!signInLoaded || !loginCode) return;
+    if (!signInLoaded) return;
+    if (!isFullCode(loginCode)) {
+      setNote(CODE_INCOMPLETE);
+      return;
+    }
     setNote('');
     setSubmitting(true);
     // Once signed in, the button stays disabled while our backend loads the
@@ -379,6 +390,7 @@ const Login = () => {
 
     const nextErrors = {};
     if (!resetCode) nextErrors.resetCode = 'This field is required.';
+    else if (!isFullCode(resetCode)) nextErrors.resetCode = CODE_INCOMPLETE;
     if (!password) nextErrors.newPassword = 'This field is required.';
     else if (password.length < 8) nextErrors.newPassword = 'Use at least 8 characters.';
     if (!confirmPassword) nextErrors.confirmNewPassword = 'Please confirm your password.';
@@ -566,20 +578,7 @@ const Login = () => {
                 </div>
                 <form onSubmit={handleVerifySubmit} noValidate>
                   <div className="field">
-                    <label htmlFor="verifyCode">Verification code</label>
-                    <div className="ctrl">
-                      <input
-                        id="verifyCode"
-                        name="verifyCode"
-                        type="text"
-                        inputMode="numeric"
-                        autoComplete="one-time-code"
-                        placeholder="123456"
-                        value={verifyCode}
-                        onChange={(e) => setVerifyCode(e.target.value.trim())}
-                        required
-                      />
-                    </div>
+                    <CodeInput id="verifyCode" label="Verification code" value={verifyCode} onChange={setVerifyCode} />
                   </div>
                   <button type="submit" className="btn-submit" disabled={submitting || !signUpLoaded}>
                     <span>Confirm &amp; continue</span>
@@ -601,19 +600,7 @@ const Login = () => {
                 </div>
                 <form onSubmit={handleLoginCodeSubmit} noValidate>
                   <div className="field">
-                    <label htmlFor="loginCode">Verification code</label>
-                    <div className="ctrl">
-                      <input
-                        id="loginCode"
-                        type="text"
-                        inputMode="numeric"
-                        autoComplete="one-time-code"
-                        placeholder="123456"
-                        value={loginCode}
-                        onChange={(e) => setLoginCode(e.target.value.trim())}
-                        required
-                      />
-                    </div>
+                    <CodeInput id="loginCode" label="Verification code" value={loginCode} onChange={setLoginCode} />
                   </div>
                   <button type="submit" className="btn-submit" disabled={submitting || !signInLoaded || !loginCode}>
                     <span>{submitting ? 'Please wait…' : 'Confirm & log in'}</span>
@@ -673,19 +660,7 @@ const Login = () => {
                 </div>
                 <form onSubmit={handleResetSubmit} noValidate>
                   <div className={`field${errors.resetCode ? ' invalid' : ''}`}>
-                    <label htmlFor="resetCode">Code from the email</label>
-                    <div className="ctrl">
-                      <input
-                        id="resetCode"
-                        type="text"
-                        inputMode="numeric"
-                        autoComplete="one-time-code"
-                        placeholder="123456"
-                        value={resetCode}
-                        onChange={(e) => setResetCode(e.target.value.trim())}
-                        required
-                      />
-                    </div>
+                    <CodeInput id="resetCode" label="Code from the email" value={resetCode} onChange={setResetCode} invalid={!!errors.resetCode} />
                     {errors.resetCode && <span className="field-hint error">{errors.resetCode}</span>}
                   </div>
 

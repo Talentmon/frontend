@@ -153,7 +153,7 @@
     label { display: block; font-size: .82rem; font-weight: 600; color: var(--ap-ink); margin-bottom: 7px; }
     .ctrl { position: relative; }
     // 16px: iPhones zoom the page into any field set smaller.
-    input {
+    .ctrl input {
       width: 100%; border: 1.5px solid var(--ap-line); background: var(--ap-white); border-radius: var(--ap-r-sm);
       padding: .77em 1em; font-size: 1rem; color: var(--ap-ink); transition: border-color .2s, box-shadow .2s;
       &::placeholder { color: var(--ap-slate-2); }
@@ -170,7 +170,7 @@
       &.on .eye-off { display: block; }
     }
     .field-hint { display: block; font-size: .78rem; color: var(--ap-slate); margin-top: 6px; line-height: 1.4; }
-    &.invalid input { border-color: #d5493d; }
+    &.invalid .ctrl input { border-color: #d5493d; }
     &.invalid .field-hint.error { color: #d5493d; }
   }
 
@@ -201,6 +201,9 @@
     &:hover { background: var(--ap-gold-2); transform: translateY(-2px); box-shadow: 0 14px 32px -12px rgba(230, 169, 60, .9); }
     svg { width: 1.05em; height: 1.05em; }
   }
+
+  // Under the emailed code (CodeInput): the same corners as its boxes.
+  .field:has([autocomplete='one-time-code']) + .btn-submit { margin-top: 24px; border-radius: var(--ap-r-md); }
 
   .form-note { font-size: .82rem; color: var(--ap-slate); text-align: center; margin-top: 14px; min-height: 1.1em; opacity: 0; transition: opacity .3s; &.show { opacity: 1; } }
 

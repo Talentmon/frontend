@@ -28,15 +28,6 @@ export function updateMe(dto) {
 export function getSessions() {
   return apiClient.get('/admin/me/sessions').then((r) => r.data);
 }
-export function updateNotifPrefs(dto) {
-  return apiClient.patch('/admin/me/notification-prefs', dto).then((r) => r.data);
-}
-export function getPlatformSettings() {
-  return apiClient.get('/admin/settings').then((r) => r.data);
-}
-export function updatePlatformSettings(dto) {
-  return apiClient.put('/admin/settings', dto).then((r) => r.data);
-}
 export function listCreditPackages() {
   return apiClient.get('/admin/credit-packages').then((r) => r.data);
 }
@@ -72,17 +63,7 @@ export const barHeight = (value, max) => Math.max(max > 0 ? (value / max) * 100 
 
 export { companyVisual };
 
-// ---- Settings field <-> backend value maps ----
-export const TIMEZONE_TO_BACKEND = { be: 'Europe/Belgrade', ld: 'Europe/London' };
-export const TIMEZONE_TO_FRONTEND = { 'Europe/Belgrade': 'be', 'Europe/London': 'ld' };
-
-export const CURRENCY_TO_BACKEND = { eur: 'EUR' };
-export const CURRENCY_TO_FRONTEND = { EUR: 'eur' };
-
-export const creditValidityToBackend = (value) => (value === 'never' ? null : Number(value));
-export const creditValidityToFrontend = (months) => (months ? String(months) : 'never');
-
-export const ROLE_LABEL = { OWNER: 'Owner (full access)', ADMIN: 'Admin', ANALYST: 'Analyst (read-only)' };
+export const ROLE_LABEL = { OWNER: 'Owner', ADMIN: 'Admin', ANALYST: 'Analyst' };
 
 // ---- Companies page (directory + returning-company matches) ----
 /** status: 'active' | 'deleted'. Returns { items, counts: { active, deleted, pendingMatches }, limit }. */

@@ -20,9 +20,14 @@ const isPhone = (device) => /iphone|ipad|android|mobile/i.test(device || '');
 /**
  * The account's sign-ins, newest first (the backend keeps one row per sign-in:
  * browser, device, city and IP as Clerk saw them). The first three show, the
- * rest behind "Show all". `refreshKey` reloads it.
+ * rest behind "Show all". `refreshKey` reloads it. The admin's Settings shows its own
+ * list here too (`load`), with its own `subtitle`.
  */
-const SignInHistoryCard = ({ refreshKey }) => {
+const SignInHistoryCard = ({
+  refreshKey,
+  load = getSignInHistory,
+  subtitle = "Your last sign-ins, newest first — only you see this list. Don't recognize one? Change your password and sign out of the other devices.",
+}) => {
   const [rows, setRows] = useState(null);
   const [error, setError] = useState('');
   const [all, setAll] = useState(false);
@@ -30,11 +35,11 @@ const SignInHistoryCard = ({ refreshKey }) => {
   useEffect(() => {
     let cancelled = false;
     setError('');
-    getSignInHistory()
+    load()
       .then((data) => { if (!cancelled) setRows(Array.isArray(data) ? data : []); })
       .catch(() => { if (!cancelled) setError('Could not load your sign-ins — please refresh.'); });
     return () => { cancelled = true; };
-  }, [refreshKey]);
+  }, [refreshKey, load]);
 
   const shown = rows ? (all ? rows : rows.slice(0, FIRST)) : [];
 
@@ -43,7 +48,7 @@ const SignInHistoryCard = ({ refreshKey }) => {
       <SectionHead
         icon="History"
         title="Sign-in history"
-        subtitle="Your last sign-ins, newest first — only you see this list. Don't recognize one? Change your password and sign out of the other devices."
+        subtitle={subtitle}
       />
 
       {error && <p className={styles.devNote}>{error}</p>}

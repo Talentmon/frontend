@@ -1,0 +1,73 @@
+// Admin Settings: the page, cards, fields, switches and rows come from the company
+// settings stylesheet (company-profile-settings/styles/company.module.scss), as on the
+// candidate side. This file only has what the admin tabs need on top.
+$ink: #0B1A2C;
+$slate: #566776;
+
+.loading {
+  padding: 40px 0;
+  color: $slate;
+}
+
+// Save hides below the two-column layout; its empty row would push the tabs down on this one tab.
+.headSave {
+  @media (max-width: 920px) { display: none; }
+}
+
+// The page message when something could not be saved (the company page's green one, in red).
+.errorMsg {
+  background: rgba(207, 75, 75, .1);
+  border-color: rgba(207, 75, 75, .32);
+  color: #B42318;
+}
+
+// ===== Credit packages =====
+// One package: icon, name and credits, its price, Save.
+.package {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 150px 92px;
+  align-items: center;
+  gap: 12px;
+
+  // As tall as the price field beside it, whichever of the two button looks it has.
+  .packageSave {
+    height: 42px;
+    padding: 0 12px;
+    justify-content: center;
+  }
+
+  // Someone who can only look: no Save column.
+  &.readOnly { grid-template-columns: auto minmax(0, 1fr) 150px; }
+
+  // Phones: the price and Save on their own line, under the name.
+  @media (max-width: 560px) {
+    grid-template-columns: auto minmax(0, 1fr) 92px;
+
+    .packageText { grid-column: 2 / -1; }
+    .price { grid-column: 1 / 3; }
+
+    &.readOnly { grid-template-columns: auto minmax(0, 1fr); }
+    &.readOnly .price { grid-column: 1 / -1; }
+  }
+}
+
+.packageText { min-width: 0; }
+
+// No up/down arrows: they would sit under the typed price.
+.price input {
+  appearance: textfield;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+}
+
+// ===== Admins =====
+// Another admin's role, changed right in their row.
+.roleSelect { width: 132px; }

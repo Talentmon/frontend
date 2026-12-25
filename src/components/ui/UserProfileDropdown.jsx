@@ -5,10 +5,11 @@ import Icon from '../AppIcon';
 import { HEADER_FOCUS, headerTray } from './headerStyles';
 
 /**
- * The profile button at the right of the bar and its menu (company and candidate).
+ * The profile button at the right of the bar and its menu (company, candidate and admin).
  * `items`: [{ name, path, icon, description }]; a path may carry a query (?tab=…).
+ * `signOutTo`: the page signing out leads to (without it Clerk ends on the landing page).
  */
-const UserProfileDropdown = ({ initials = '', name = '', email, items = [] }) => {
+const UserProfileDropdown = ({ initials = '', name = '', email, items = [], signOutTo }) => {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
   const buttonRef = useRef(null);
@@ -50,6 +51,10 @@ const UserProfileDropdown = ({ initials = '', name = '', email, items = [] }) =>
 
   const handleLogout = async () => {
     setIsOpen(false);
+    if (signOutTo) {
+      await signOut({ redirectUrl: signOutTo });
+      return;
+    }
     await signOut();
     navigate('/login');
   };

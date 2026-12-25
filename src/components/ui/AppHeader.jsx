@@ -10,16 +10,19 @@ const NavIcon = ({ icon }) => (typeof icon === 'string'
 const samePath = (pathname, path) => pathname === path;
 
 /**
- * The top bar of the company and candidate sections (Header, CandidateHeader):
+ * The top bar of the company, candidate and admin sections (Header, CandidateHeader, AdminAppBar):
  * logo, the section's links, and its controls (bell, profile...) on the right.
  * Below 1024px the links move into a menu button, together with `menuLinks`.
  *
- * - `navItems`: [{ name, path, icon }], icon = a lucide name or a component.
+ * - `navItems`: [{ name, path, icon, count, countTitle }], icon = a lucide name or a component;
+ *   a `count` above 0 shows as a small number after the name (`countTitle` = what it counts).
+ * - `badge`: a word after the logo that names the section (admin).
  * - `isActive(pathname, path)`: which link is the current page (default: the same path).
  * - `locked` / `lockedTitle`: the links show locked instead of linking anywhere.
  */
 const AppHeader = ({
   homePath,
+  badge,
   navItems,
   isActive = samePath,
   locked = false,
@@ -86,6 +89,7 @@ const AppHeader = ({
     >
       <NavIcon icon={item?.icon} />
       <span>{item?.name}</span>
+      {item?.count > 0 && <span className="ui-header__count" title={item?.countTitle}>{item?.count}</span>}
     </Link>
   );
 
@@ -107,11 +111,12 @@ const AppHeader = ({
             <div className="ui-header__logo">
               <img src="/assets/images/talentmon.png" alt="" className="ui-header__logo-img" />
             </div>
-            <div className="ui-header__wordmark">
+            <div className={`ui-header__wordmark ${badge ? 'ui-header__wordmark--badged' : ''}`}>
               <h1 className="ui-header__title">
                 Talent<span className="ui-header__title-accent">mon</span>
               </h1>
             </div>
+            {badge && <span className="ui-header__badge">{badge}</span>}
           </Link>
         </div>
 

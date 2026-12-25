@@ -1,8 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import AppLayout from 'components/ui/AppLayout';
 import AdminAppBar from './AdminAppBar';
-import '../styles.scss'; // the --adp-* colours the bar uses
-import './adminAppBar.scss';
+import '../styles.scss'; // the --adp-* colours and what the admin pages share, before each page's own styles
 
 const AdminBarContext = createContext(() => {});
 

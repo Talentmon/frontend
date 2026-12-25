@@ -1,14 +1,28 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router';
-import AdminUserMenu from './AdminUserMenu';
+import { useLocation } from 'react-router';
+import AppHeader from 'components/ui/AppHeader';
+import UserProfileDropdown from 'components/ui/UserProfileDropdown';
 import { getMe, getNewSuggestionCount, getOpenReportCount, getOpenSupportCount, getPendingMatchCount } from '../adminApi';
 
-// Top bar of every admin page (AdminLayout keeps it mounted between them). The
-// Companies link carries the number of "returning company" suggestions waiting
-// for a yes/no; the Suggestions link the number of product suggestions still
-// marked New (both boards); the Reviews link the number of reported reviews still to
-// decide; the Support link the requests still waiting for an answer.
-// A page that has fresher values passes them in (useAdminBar).
+const PROFILE_MENU = [
+  { name: 'Settings', path: '/admin/settings', icon: 'Settings', description: 'Profile, security & credit packages' },
+];
+
+const MENU_LINKS = [
+  { name: 'Settings', path: '/admin/settings', icon: 'Settings' },
+];
+
+const counted = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+/**
+ * The admin top bar: the company and candidate bar with the admin's links
+ * (AdminLayout keeps it mounted between pages). The Companies link carries the
+ * number of "returning company" suggestions waiting for a yes/no; the
+ * Suggestions link the number of product suggestions still marked New (both
+ * boards); the Reviews link the number of reported reviews still to decide;
+ * the Support link the requests still waiting for an answer.
+ * A page that has fresher values passes them in (useAdminBar).
+ */
 const AdminAppBar = ({ name, pendingMatches, newSuggestions, openReports, openSupport }) => {
   const { pathname } = useLocation();
   const [me, setMe] = useState(null);
@@ -32,40 +46,33 @@ const AdminAppBar = ({ name, pendingMatches, newSuggestions, openReports, openSu
   const reports = openReports ?? fetchedReports;
   const support = openSupport ?? fetchedSupport;
 
+  const navItems = [
+    { name: 'Dashboard', path: '/admin', icon: 'LayoutDashboard' },
+    { name: 'Companies', path: '/admin/companies', icon: 'Building2', count: pending, countTitle: counted(pending, 'possible returning company', 'possible returning companies') },
+    { name: 'Suggestions', path: '/admin/suggestions', icon: 'Lightbulb', count: fresh, countTitle: counted(fresh, 'new suggestion', 'new suggestions') },
+    { name: 'Reviews', path: '/admin/reviews', icon: 'Star', count: reports, countTitle: counted(reports, 'reported review to decide', 'reported reviews to decide') },
+    { name: 'Support', path: '/admin/support', icon: 'LifeBuoy', count: support, countTitle: counted(support, 'request waiting for an answer', 'requests waiting for an answer') },
+  ];
+
+  // The name from the admin profile (Settings → Profile), or "Admin" until one is entered.
+  const displayName = (name || me?.name || '').trim() || 'Admin';
+
   return (
-    <header className="admin-bar">
-      <div className="appbar-in">
-        <Link to="/admin" className="brand">
-          <span className="mk">
-            <img src="/assets/images/talentmon.png" alt="Talentmon" />
-          </span>
-          <span>Talent<b>mon</b></span>
-        </Link>
-        <span className="admin-badge">ADMIN</span>
-        <nav className="appnav">
-          <NavLink to="/admin" end>Dashboard</NavLink>
-          <NavLink to="/admin/companies">
-            Companies
-            {pending > 0 && <span className="nav-count" title={`${pending} possible returning ${pending === 1 ? 'company' : 'companies'}`}>{pending}</span>}
-          </NavLink>
-          <NavLink to="/admin/suggestions">
-            Suggestions
-            {fresh > 0 && <span className="nav-count" title={`${fresh} new ${fresh === 1 ? 'suggestion' : 'suggestions'}`}>{fresh}</span>}
-          </NavLink>
-          <NavLink to="/admin/reviews">
-            Reviews
-            {reports > 0 && <span className="nav-count" title={`${reports} reported ${reports === 1 ? 'review' : 'reviews'} to decide`}>{reports}</span>}
-          </NavLink>
-          <NavLink to="/admin/support">
-            Support
-            {support > 0 && <span className="nav-count" title={`${support} ${support === 1 ? 'request' : 'requests'} waiting for an answer`}>{support}</span>}
-          </NavLink>
-        </nav>
-        <div className="appbar-right">
-          <AdminUserMenu name={name || me?.name || undefined} email={me?.email} />
-        </div>
-      </div>
-    </header>
+    <AppHeader
+      homePath="/admin"
+      badge="Admin"
+      navItems={navItems}
+      menuLinks={MENU_LINKS}
+      controls={(
+        <UserProfileDropdown
+          initials={displayName.charAt(0).toUpperCase()}
+          name={displayName}
+          email={me?.email}
+          items={PROFILE_MENU}
+          signOutTo="/login"
+        />
+      )}
+    />
   );
 };
 

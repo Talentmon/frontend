@@ -50,8 +50,6 @@
   .mono { font-family: 'JetBrains Mono', monospace; }
   .wrap { max-width: 1300px; margin: 0 auto; padding: 0 22px; }
 
-  /* The app bar has its own styles: components/adminAppBar.scss */
-
   .page { padding: 24px 0 70px; }
   .phead { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
   .phead h1 { font-size: 1.7rem; }

@@ -1,4 +1,4 @@
-// Shared look of the top bar (AppHeader, used by the company and candidate sections) and its controls.
+// Shared look of the top bar (AppHeader, used by the company, candidate and admin sections) and its controls.
 
 // Keyboard focus ring for everything in the bar (src/styles/ui/_header.scss).
 export const HEADER_FOCUS = 'ui-bar-focus';

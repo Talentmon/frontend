@@ -1,4 +1,4 @@
-// The top bar of the company and candidate sections (AppHeader), and the bits its controls share (headerStyles.js).
+// The top bar of the company, candidate and admin sections (AppHeader), and the bits its controls share (headerStyles.js).
 
 // Keyboard focus ring for everything in the bar (HEADER_FOCUS).
 .ui-bar-focus {
@@ -116,6 +116,13 @@
   }
 }
 
+// With a section word beside it (admin, five links), the name gives the links its room until 1280px.
+.ui-header__wordmark--badged {
+  @media (min-width: 1024px) and (max-width: 1279.98px) {
+    display: none;
+  }
+}
+
 .ui-header__title {
   font-family: Baloo 2, sans-serif;
   font-size: 1.25rem;
@@ -127,6 +134,21 @@
 }
 
 .ui-header__title-accent {
+  color: rgb(230 169 60 / 1);
+}
+
+// Names the section after the logo (admin).
+.ui-header__badge {
+  flex: none;
+  border-radius: 6px;
+  border: 1px solid rgb(230 169 60 / 0.35);
+  background-color: rgb(230 169 60 / 0.12);
+  padding: 3px 7px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: rgb(230 169 60 / 1);
 }
 
@@ -199,6 +221,32 @@
   &:hover {
     background-color: rgb(255 255 255 / 0.07);
     color: rgb(255 255 255 / 1);
+  }
+}
+
+// A number after a link's name: how much waits there. Dark on the current page's gold link.
+.ui-header__count {
+  display: inline-flex;
+  height: 18px;
+  min-width: 18px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  background-color: rgb(230 169 60 / 1);
+  padding: 0 5px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 18px;
+  color: rgb(27 35 48 / 1);
+
+  .ui-header__item--active & {
+    background-color: rgb(27 35 48 / 1);
+    color: rgb(255 255 255 / 1);
+  }
+
+  .ui-header__menu-item & {
+    margin-left: auto;
   }
 }
 

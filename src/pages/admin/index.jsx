@@ -12,6 +12,7 @@ import {
   companyVisual,
 } from './adminApi';
 import CartIcon from 'components/ui/CartIcon';
+import AdminLoadError from './components/AdminLoadError';
 import './styles.scss';
 
 const TABS = [
@@ -50,13 +51,6 @@ const TABS = [
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 10h18" /></svg>
     ),
   },
-  {
-    id: 'forecast',
-    label: 'Forecast',
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 17l6-6 4 4 7-7M14 8h7v7" /></svg>
-    ),
-  },
 ];
 
 const StarIcon = ({ style }) => (
@@ -83,28 +77,39 @@ const timeAgo = (date) => {
   return `${Math.floor(days / 7)} wk ago`;
 };
 
+// "—" until a number is there: a report still loading, or one that failed, must not read as zero.
+const num = (value) => value ?? '—';
+const pct = (value) => (value === null || value === undefined ? '—' : `${value}%`);
+
+// The dashboard's reports; one that fails leaves the others standing.
+const REPORTS = { overview: getOverview, purchases: getPurchases, burn: getBurn, supplyDemand: getSupplyDemand };
+// "Revenue from the top 10" says nothing while ten companies or fewer have bought.
+const TOP_BUYERS = 10;
+
 const AdminPanel = () => {
   const [activeTab, setActiveTab] = useState('overview');
   const [period, setPeriod] = useState('all');
 
-  const [overview, setOverview] = useState(null);
-  const [purchases, setPurchases] = useState(null);
-  const [burn, setBurn] = useState(null);
-  const [supplyDemand, setSupplyDemand] = useState(null);
+  const [reports, setReports] = useState({});
+  const [reportsFailed, setReportsFailed] = useState(false);
+  // Counts the "Try again" clicks: each one loads what's on the page again.
+  const [attempt, setAttempt] = useState(0);
+  const { overview, purchases, burn, supplyDemand } = reports;
 
   const [companiesData, setCompaniesData] = useState(null);
+  const [companiesFailed, setCompaniesFailed] = useState(false);
   const [companySearch, setCompanySearch] = useState('');
   const [companySearchDebounced, setCompanySearchDebounced] = useState('');
   useEffect(() => {
-    Promise.all([getOverview(period), getPurchases(period), getBurn(period), getSupplyDemand(period)])
-      .then(([o, p, b, sd]) => {
-        setOverview(o);
-        setPurchases(p);
-        setBurn(b);
-        setSupplyDemand(sd);
-      })
-      .catch(() => {});
-  }, [period]);
+    let stale = false;
+    const names = Object.keys(REPORTS);
+    Promise.allSettled(names.map((name) => REPORTS[name](period))).then((results) => {
+      if (stale) return;
+      setReports(Object.fromEntries(names.map((name, i) => [name, results[i].value ?? null])));
+      setReportsFailed(results.some((r) => r.status === 'rejected'));
+    });
+    return () => { stale = true; };
+  }, [period, attempt]);
 
   useEffect(() => {
     const timer = setTimeout(() => setCompanySearchDebounced(companySearch.trim()), 300);
@@ -112,10 +117,12 @@ const AdminPanel = () => {
   }, [companySearch]);
 
   useEffect(() => {
+    let stale = false;
     getCompanies({ search: companySearchDebounced || undefined, limit: 50 })
-      .then(setCompaniesData)
-      .catch(() => {});
-  }, [companySearchDebounced]);
+      .then((data) => { if (!stale) { setCompaniesData(data); setCompaniesFailed(false); } })
+      .catch(() => { if (!stale) { setCompaniesData(null); setCompaniesFailed(true); } });
+    return () => { stale = true; };
+  }, [companySearchDebounced, attempt]);
 
   const salesByMonth = overview?.salesByMonth || [];
   const maxSales = Math.max(...salesByMonth.map((m) => m.totalCents), 1);
@@ -130,11 +137,13 @@ const AdminPanel = () => {
     ? Math.round((topPackage.revenueCents / (salesByPackage.reduce((a, p) => a + p.revenueCents, 0) || 1)) * 100)
     : 0;
 
+  const manyBuyers = (purchases?.funnel?.boughtFirstPack ?? 0) > TOP_BUYERS;
+
   const runway = burn?.runwayDistribution;
   const maxRunway = runway ? Math.max(runway.lt1, runway.oneToThree, runway.threeToSix, runway.over6, 1) : 1;
 
   const pool = supplyDemand?.poolFreshness;
-  const donutAvailablePercent = pool ? Math.round(pool.activelyLookingPercent + pool.openToOffersPercent) : 0;
+  const donutAvailablePercent = pool ? Math.round(pool.activelyLookingPercent + pool.openToOffersPercent) : null;
   const donutSegments = pool
     ? [
       { color: 'var(--adp-green)', from: 0, to: pool.activelyLookingPercent },
@@ -149,8 +158,6 @@ const AdminPanel = () => {
 
   return (
     <div className="admin-panel">
-      <title>Owner panel · Talentmon Admin</title>
-
       <main className="page">
         <div className="wrap">
           <div className="phead">
@@ -180,6 +187,13 @@ const AdminPanel = () => {
             ))}
           </div>
 
+          {(reportsFailed || companiesFailed) && (
+            <AdminLoadError
+              text="Some numbers couldn’t be loaded. They show as “—”, not as zero."
+              onRetry={() => setAttempt((n) => n + 1)}
+            />
+          )}
+
           {/* ============ OVERVIEW ============ */}
           <section className={`panel${activeTab === 'overview' ? ' on' : ''}`}>
             <div className="kpis">
@@ -192,9 +206,9 @@ const AdminPanel = () => {
                     : '—'}
                 </div>
               </div>
-              <div className="kpi"><div className="kl">Credits sold / spent</div><div className="kn">{overview?.creditsSold ?? '—'} / {overview?.creditsSpent ?? '—'}</div><div className="kd warn">{overview?.creditsUnspent ?? 0} unspent</div></div>
-              <div className="kpi"><div className="kl">Companies</div><div className="kn">{overview?.companiesTotal ?? '—'}</div><div className="kd up">▲ {overview?.companiesNewInPeriod ?? 0} new</div></div>
-              <div className="kpi"><div className="kl">Candidates</div><div className="kn">{overview?.candidatesTotal ?? '—'}</div><div className="kd up">▲ {overview?.candidatesNewInPeriod ?? 0} new</div></div>
+              <div className="kpi"><div className="kl">Credits sold / spent</div><div className="kn">{num(overview?.creditsSold)} / {num(overview?.creditsSpent)}</div><div className="kd warn">{num(overview?.creditsUnspent)} unspent</div></div>
+              <div className="kpi"><div className="kl">Companies</div><div className="kn">{num(overview?.companiesTotal)}</div><div className="kd up">▲ {num(overview?.companiesNewInPeriod)} new</div></div>
+              <div className="kpi"><div className="kl">Candidates</div><div className="kn">{num(overview?.candidatesTotal)}</div><div className="kd up">▲ {num(overview?.candidatesNewInPeriod)} new</div></div>
             </div>
 
             <div className="card mb">
@@ -203,7 +217,7 @@ const AdminPanel = () => {
                 <div className="loop-node buy">
                   <span className="li"><CartIcon /></span>
                   <h4>Buy</h4>
-                  <div className="ln">{overview?.loop?.buyRatePercent ?? '—'}%</div>
+                  <div className="ln">{pct(overview?.loop?.buyRatePercent)}</div>
                   <div className="ll">of companies activate<br />(buy ≥ 1 pack)</div>
                 </div>
                 <div className="loop-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></div>
@@ -217,7 +231,7 @@ const AdminPanel = () => {
                 <div className="loop-node rebuy">
                   <span className="li"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5" /></svg></span>
                   <h4>Rebuy</h4>
-                  <div className="ln">{overview?.loop?.rebuyRatePercent ?? '—'}%</div>
+                  <div className="ln">{pct(overview?.loop?.rebuyRatePercent)}</div>
                   <div className="ll">buy again<br />(repeat purchasers)</div>
                 </div>
               </div>
@@ -238,12 +252,13 @@ const AdminPanel = () => {
               <div className="card">
                 <h3>Health snapshot</h3><div className="csub">The few numbers that move revenue</div>
                 <div className="mini">
-                  <div className="mstat"><div className="mn green">{overview?.health?.activationRatePercent ?? '—'}%</div><div className="ml">Free → paid activation</div></div>
                   <div className="mstat"><div className="mn gold">{eur(overview?.health?.arpaCents)}</div><div className="ml">ARPA / company</div></div>
                   <div className="mstat"><div className="mn">{overview?.health?.creditsBurnedPerMonth ?? '—'}</div><div className="ml">Credits burned / mo</div></div>
                   <div className="mstat"><div className="mn red">{overview?.health?.companiesNearEmpty ?? '—'}</div><div className="ml">Companies near-empty</div></div>
                 </div>
-                <div className="note amber" style={{ marginTop: 14 }}><b>{overview?.health?.companiesNearEmpty ?? 0} companies</b> are currently near-empty on credits — upsell now.</div>
+                {overview?.health && (
+                  <div className="note amber" style={{ marginTop: 14 }}><b>{overview.health.companiesNearEmpty} companies</b> are currently near-empty on credits — upsell now.</div>
+                )}
               </div>
             </div>
           </section>
@@ -265,8 +280,7 @@ const AdminPanel = () => {
                   <div className="ratio"><span className="rl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" strokeLinecap="round" /></svg>Avg days to first purchase</span><span className="rv">{purchases?.behaviour?.avgDaysToFirstPurchase ?? '—'} <small>days</small></span></div>
                   <div className="ratio"><span className="rl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" strokeLinecap="round" strokeLinejoin="round" /></svg>Avg days to repurchase</span><span className="rv">{purchases?.behaviour?.avgDaysToRepurchase ?? '—'} <small>days</small></span></div>
                   <div className="ratio"><span className="rl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" /></svg>Median balance at repurchase</span><span className="rv">{purchases?.behaviour?.medianBalanceAtRepurchase ?? '—'} <small>credits left</small></span></div>
-                  <div className="ratio"><span className="rl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 17l6-6 4 4 7-7" /></svg>Package upgrade rate</span><span className="rv">{purchases?.behaviour?.packageUpgradeRatePercent ?? '—'}% <small>move up a tier</small></span></div>
-                  <div className="ratio"><span className="rl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="9" /><path d="M8 12h8" /></svg>Top-10 revenue concentration</span><span className="rv">{purchases?.behaviour?.top10RevenueConcentrationPercent ?? '—'}%</span></div>
+                  <div className="ratio"><span className="rl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 17l6-6 4 4 7-7" /></svg>Package upgrade rate</span><span className="rv">{pct(purchases?.behaviour?.packageUpgradeRatePercent)} <small>move up a tier</small></span></div>
                 </div>
               </div>
             </div>
@@ -290,14 +304,18 @@ const AdminPanel = () => {
                 )}
               </div>
               <div className="card">
-                <h3>Revenue quality</h3><div className="csub">Recurring strength &amp; risk</div>
+                <h3>Revenue quality</h3><div className="csub">Price per credit, order size &amp; risk</div>
                 <div className="mini">
-                  <div className="mstat"><div className="mn green">{purchases?.quality?.repeatPurchaseRatePercent ?? '—'}%</div><div className="ml">Repeat-purchase rate</div></div>
-                  <div className="mstat"><div className="mn">{eurCents2(purchases?.quality?.effectiveCentsPerCredit)}</div><div className="ml">Effective € / credit</div></div>
+                  <div className="mstat"><div className="mn">{purchases ? eurCents2(purchases.quality.effectiveCentsPerCredit) : '—'}</div><div className="ml">Effective € / credit</div></div>
                   <div className="mstat"><div className="mn gold">{eur(purchases?.quality?.highestSingleOrderCents)}</div><div className="ml">Highest single order</div></div>
-                  <div className="mstat"><div className="mn red">{purchases?.quality?.top10RevenueSharePercent ?? '—'}%</div><div className="ml">Revenue from top 10</div></div>
+                  <div className="mstat">
+                    <div className={`mn${manyBuyers ? ' red' : ''}`}>{manyBuyers ? pct(purchases.quality.top10RevenueSharePercent) : '—'}</div>
+                    <div className="ml">Revenue from top {TOP_BUYERS}{purchases && !manyBuyers ? ` (shown from ${TOP_BUYERS + 1} paying companies on)` : ''}</div>
+                  </div>
                 </div>
-                <div className="note amber" style={{ marginTop: 14 }}>Over <b>{purchases?.quality?.top10RevenueSharePercent ?? 0}%</b> of your revenue rides on 10 accounts — <b>whale risk</b>. Watch their runway closely.</div>
+                {manyBuyers && (
+                  <div className="note amber" style={{ marginTop: 14 }}><b>{purchases.quality.top10RevenueSharePercent}%</b> of your revenue rides on {TOP_BUYERS} accounts — <b>whale risk</b>. Watch their runway closely.</div>
+                )}
               </div>
             </div>
           </section>
@@ -325,12 +343,12 @@ const AdminPanel = () => {
               <div className="card">
                 <h3>Runway distribution</h3><div className="csub">Active companies by "months of credits left"</div>
                 <div className="hbars">
-                  <div className="hbar"><div className="ht"><span className="lab"><span className="dot" style={{ background: 'var(--adp-red)' }} />&lt; 1 month — buy soon</span><span className="val">{runway?.lt1 ?? 0}</span></div><div className="track"><i style={{ width: `${barHeight(runway?.lt1 || 0, maxRunway)}%`, background: 'var(--adp-red)' }} /></div></div>
-                  <div className="hbar"><div className="ht"><span className="lab"><span className="dot" style={{ background: 'var(--adp-gold)' }} />1–3 months</span><span className="val">{runway?.oneToThree ?? 0}</span></div><div className="track"><i style={{ width: `${barHeight(runway?.oneToThree || 0, maxRunway)}%`, background: 'var(--adp-gold)' }} /></div></div>
-                  <div className="hbar"><div className="ht"><span className="lab"><span className="dot" style={{ background: 'var(--adp-green)' }} />3–6 months</span><span className="val">{runway?.threeToSix ?? 0}</span></div><div className="track"><i style={{ width: `${barHeight(runway?.threeToSix || 0, maxRunway)}%`, background: 'var(--adp-green)' }} /></div></div>
-                  <div className="hbar"><div className="ht"><span className="lab"><span className="dot" style={{ background: 'var(--adp-slate-2)' }} />Over-stocked (&gt;6mo)</span><span className="val">{runway?.over6 ?? 0}</span></div><div className="track"><i style={{ width: `${barHeight(runway?.over6 || 0, maxRunway)}%`, background: 'var(--adp-slate-2)' }} /></div></div>
+                  <div className="hbar"><div className="ht"><span className="lab"><span className="dot" style={{ background: 'var(--adp-red)' }} />&lt; 1 month — buy soon</span><span className="val">{num(runway?.lt1)}</span></div><div className="track"><i style={{ width: `${barHeight(runway?.lt1 || 0, maxRunway)}%`, background: 'var(--adp-red)' }} /></div></div>
+                  <div className="hbar"><div className="ht"><span className="lab"><span className="dot" style={{ background: 'var(--adp-gold)' }} />1–3 months</span><span className="val">{num(runway?.oneToThree)}</span></div><div className="track"><i style={{ width: `${barHeight(runway?.oneToThree || 0, maxRunway)}%`, background: 'var(--adp-gold)' }} /></div></div>
+                  <div className="hbar"><div className="ht"><span className="lab"><span className="dot" style={{ background: 'var(--adp-green)' }} />3–6 months</span><span className="val">{num(runway?.threeToSix)}</span></div><div className="track"><i style={{ width: `${barHeight(runway?.threeToSix || 0, maxRunway)}%`, background: 'var(--adp-green)' }} /></div></div>
+                  <div className="hbar"><div className="ht"><span className="lab"><span className="dot" style={{ background: 'var(--adp-slate-2)' }} />Over-stocked (&gt;6mo)</span><span className="val">{num(runway?.over6)}</span></div><div className="track"><i style={{ width: `${barHeight(runway?.over6 || 0, maxRunway)}%`, background: 'var(--adp-slate-2)' }} /></div></div>
                 </div>
-                <div className="note red" style={{ marginTop: 12 }}><b>{runway?.lt1 ?? 0} companies</b> run dry within a month — prime for a low-credit nudge.</div>
+                {runway && <div className="note red" style={{ marginTop: 12 }}><b>{runway.lt1} companies</b> run dry within a month — prime for a low-credit nudge.</div>}
               </div>
             </div>
             <div className="card tbl-card">
@@ -363,21 +381,21 @@ const AdminPanel = () => {
               <div className="card">
                 <h3>Pool freshness</h3><div className="csub">{overview?.candidatesTotal ?? '—'} candidates · what companies actually pay for</div>
                 <div className="donut-wrap">
-                  <div className="donut" style={{ background: `conic-gradient(${donutCss})` }}><div className="dc"><b>{donutAvailablePercent}%</b><span>available</span></div></div>
+                  <div className="donut" style={{ background: `conic-gradient(${donutCss})` }}><div className="dc"><b>{pct(donutAvailablePercent)}</b><span>available</span></div></div>
                   <div className="legend">
-                    <div className="lg"><span className="dot" style={{ background: 'var(--adp-green)' }} />Actively looking<span className="v">{pool?.activelyLookingPercent ?? '—'}%</span></div>
-                    <div className="lg"><span className="dot" style={{ background: 'var(--adp-gold)' }} />Open to offers<span className="v">{pool?.openToOffersPercent ?? '—'}%</span></div>
-                    <div className="lg"><span className="dot" style={{ background: 'var(--adp-slate-2)' }} />Not interested<span className="v">{pool?.notInterestedPercent ?? '—'}%</span></div>
-                    <div className="lg" style={{ borderTop: '1px solid var(--adp-line)', paddingTop: 9, marginTop: 2 }}><span className="dot" style={{ background: 'var(--adp-blue)' }} />Avg profile strength<span className="v">{pool?.avgProfileStrength ?? '—'}%</span></div>
+                    <div className="lg"><span className="dot" style={{ background: 'var(--adp-green)' }} />Actively looking<span className="v">{pct(pool?.activelyLookingPercent)}</span></div>
+                    <div className="lg"><span className="dot" style={{ background: 'var(--adp-gold)' }} />Open to offers<span className="v">{pct(pool?.openToOffersPercent)}</span></div>
+                    <div className="lg"><span className="dot" style={{ background: 'var(--adp-slate-2)' }} />Not interested<span className="v">{pct(pool?.notInterestedPercent)}</span></div>
+                    <div className="lg" style={{ borderTop: '1px solid var(--adp-line)', paddingTop: 9, marginTop: 2 }}><span className="dot" style={{ background: 'var(--adp-blue)' }} />Avg profile strength<span className="v">{pct(pool?.avgProfileStrength)}</span></div>
                   </div>
                 </div>
               </div>
               <div className="card">
                 <h3>Inflow vs outflow</h3><div className="csub">Is the pool growing? · this period</div>
                 <div className="mini mb">
-                  <div className="mstat"><div className="mn green">+{supplyDemand?.inflowOutflow?.newCandidates ?? 0}</div><div className="ml">New candidates</div></div>
-                  <div className="mstat"><div className="mn red">−{supplyDemand?.inflowOutflow?.wentInactive ?? 0}</div><div className="ml">Went inactive</div></div>
-                  <div className="mstat"><div className="mn gold">{(supplyDemand?.inflowOutflow?.netGrowth ?? 0) >= 0 ? '+' : ''}{supplyDemand?.inflowOutflow?.netGrowth ?? 0}</div><div className="ml">Net pool growth</div></div>
+                  <div className="mstat"><div className="mn green">{supplyDemand ? `+${supplyDemand.inflowOutflow.newCandidates}` : '—'}</div><div className="ml">New candidates</div></div>
+                  <div className="mstat"><div className="mn red">{supplyDemand ? `−${supplyDemand.inflowOutflow.wentInactive}` : '—'}</div><div className="ml">Went inactive</div></div>
+                  <div className="mstat"><div className="mn gold">{supplyDemand?.inflowOutflow?.netGrowth >= 0 ? '+' : ''}{num(supplyDemand?.inflowOutflow?.netGrowth)}</div><div className="ml">Net pool growth</div></div>
                 </div>
               </div>
             </div>
@@ -386,10 +404,10 @@ const AdminPanel = () => {
           {/* ============ COMPANIES ============ */}
           <section className={`panel${activeTab === 'companies' ? ' on' : ''}`}>
             <div className="kpis mb">
-              <div className="kpi"><div className="kl">Total companies</div><div className="kn">{companySummary?.totalCompanies ?? '—'}</div><div className="kd up">{companySummary?.activeCount ?? 0} active · {companySummary?.dormantCount ?? 0} dormant</div></div>
+              <div className="kpi"><div className="kl">Total companies</div><div className="kn">{companySummary?.totalCompanies ?? '—'}</div><div className="kd up">{num(companySummary?.activeCount)} active · {num(companySummary?.dormantCount)} dormant</div></div>
               <div className="kpi"><div className="kl">HR seats (logins)</div><div className="kn">{companySummary?.hrSeatsTotal ?? '—'}</div><div className="kd">{companySummary?.avgSeatsPerCompany ?? '—'} avg / company</div></div>
-              <div className="kpi"><div className="kl">Avg company rating</div><div className="kn">{companySummary?.avgRating ? companySummary.avgRating.toFixed(1) : '—'}★</div><div className="kd">from rated companies</div></div>
-              <div className="kpi"><div className="kl">Companies rated</div><div className="kn">{companySummary?.companiesRatedPercent ?? '—'}%</div><div className="kd up">have at least one review</div></div>
+              <div className="kpi"><div className="kl">Avg company rating</div><div className="kn">{companySummary?.avgRating ? `${companySummary.avgRating.toFixed(1)}★` : '—'}</div><div className="kd">from rated companies</div></div>
+              <div className="kpi"><div className="kl">Companies rated</div><div className="kn">{pct(companySummary?.companiesRatedPercent)}</div><div className="kd up">have at least one review</div></div>
             </div>
             <div className="card tbl-card">
               <div className="tbl-head">
@@ -429,67 +447,6 @@ const AdminPanel = () => {
             </div>
           </section>
 
-          {/* ============ FORECAST ============ */}
-          <section className={`panel${activeTab === 'forecast' ? ' on' : ''}`}>
-            <p className="csub" style={{ marginBottom: 14 }}>
-              Demo data — forecasting and cohort tracking aren't built yet, this tab isn't wired to real numbers.
-            </p>
-            <div className="kpis mb">
-              <div className="kpi hero"><div className="kl">Projected sales (next 30d)</div><div className="kn">~€6,900</div><div className="kd up">~740 credits</div></div>
-              <div className="kpi"><div className="kl">Companies expiring soon</div><div className="kn">22</div><div className="kd warn">near-empty in 30d</div></div>
-              <div className="kpi"><div className="kl">Reactivation targets</div><div className="kn">46</div><div className="kd">dormant, win back</div></div>
-              <div className="kpi"><div className="kl">Revenue at risk</div><div className="kn">€18k</div><div className="kd down">top accounts' runway</div></div>
-            </div>
-            <div className="grid2 mb">
-              <div className="card">
-                <div className="card-h"><h3>Projected vs actual credit sales</h3><span className="tag">CREDITS</span></div>
-                <div className="bars">
-                  <div className="bcol"><div className="bwrap"><div className="bar gold" style={{ height: '70%' }} /></div><span className="bv">560</span><span className="bx">May</span></div>
-                  <div className="bcol"><div className="bwrap"><div className="bar gold" style={{ height: '78%' }} /></div><span className="bv">620</span><span className="bx">Jun</span></div>
-                  <div className="bcol"><div className="bwrap"><div className="bar gold" style={{ height: '86%' }} /></div><span className="bv">680</span><span className="bx">Jul</span></div>
-                  <div className="bcol"><div className="bwrap"><div className="bar blue" style={{ height: '93%', opacity: .55 }} /></div><span className="bv">740</span><span className="bx">Aug*</span></div>
-                </div>
-                <div className="note green" style={{ marginTop: 12 }}>Forecast from aggregate burn + company runway. <b>Aug ≈ 740 credits (~€6,900)</b>.</div>
-              </div>
-              <div className="card">
-                <h3>Cohort retention</h3><div className="csub">% of a sign-up month's companies still buying</div>
-                <div className="cohort">
-                  <table>
-                    <thead><tr><th>Cohort</th><th className="num">M0</th><th className="num">M1</th><th className="num">M3</th><th className="num">M6</th></tr></thead>
-                    <tbody>
-                      <tr><td>Feb</td><td className="num"><span className="cell" style={{ background: '#2f9e69', padding: '.3em .5em' }}>100</span></td><td className="num"><span className="cell" style={{ background: '#54ac7f', padding: '.3em .5em' }}>72</span></td><td className="num"><span className="cell" style={{ background: '#8fbfa2', padding: '.3em .5em' }}>58</span></td><td className="num"><span className="cell" style={{ background: '#b9d3c4', padding: '.3em .5em', color: '#234' }}>49</span></td></tr>
-                      <tr><td>Mar</td><td className="num"><span className="cell" style={{ background: '#2f9e69', padding: '.3em .5em' }}>100</span></td><td className="num"><span className="cell" style={{ background: '#4ba878', padding: '.3em .5em' }}>75</span></td><td className="num"><span className="cell" style={{ background: '#84baa0', padding: '.3em .5em' }}>61</span></td><td className="num" style={{ color: 'var(--adp-slate-2)' }}>–</td></tr>
-                      <tr><td>Apr</td><td className="num"><span className="cell" style={{ background: '#2f9e69', padding: '.3em .5em' }}>100</span></td><td className="num"><span className="cell" style={{ background: '#46a675', padding: '.3em .5em' }}>77</span></td><td className="num" style={{ color: 'var(--adp-slate-2)' }}>–</td><td className="num" style={{ color: 'var(--adp-slate-2)' }}>–</td></tr>
-                      <tr><td>May</td><td className="num"><span className="cell" style={{ background: '#2f9e69', padding: '.3em .5em' }}>100</span></td><td className="num"><span className="cell" style={{ background: '#40a271', padding: '.3em .5em' }}>80</span></td><td className="num" style={{ color: 'var(--adp-slate-2)' }}>–</td><td className="num" style={{ color: 'var(--adp-slate-2)' }}>–</td></tr>
-                    </tbody>
-                  </table>
-                </div>
-                <div className="note green" style={{ marginTop: 12 }}>M1 retention improving (72% → 80%) — newer companies stick better.</div>
-              </div>
-            </div>
-            <div className="card">
-              <h3>Action list</h3><div className="csub">What to do this week, ranked by revenue impact</div>
-              <div className="alerts">
-                <div className="alert warn">
-                  <span className="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 2 4 6v6c0 5 8 10 8 10s8-5 8-10V6z" /></svg></span>
-                  <div className="at"><b>14 companies run dry within a month</b><span>Send low-credit nudge / auto-refill offer</span></div>
-                  <span className="aa">+ ~€3.9k</span>
-                </div>
-                <div className="alert bad">
-                  <span className="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
-                  <div className="at"><b>Recruit React · Belgrade &amp; DevOps · Remote</b><span>Demand outruns supply — companies waste searches</span></div>
-                  <span className="aa">retention</span>
-                </div>
-                <div className="alert good">
-                  <span className="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /></svg></span>
-                  <div className="at"><b>Win back 46 dormant companies</b><span>No purchase in 30+ days — targeted re-activation</span></div>
-                  <span className="aa">+ ~€6k</span>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <p className="foot-note">Overview/Purchases/Burn/Supply/Companies are live data · Forecast tab is demo data.</p>
         </div>
       </main>
     </div>

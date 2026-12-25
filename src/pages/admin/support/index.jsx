@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useConfirmDialog } from 'components/ui/ConfirmDialog';
 import TextareaField from 'components/ui/TextareaField';
 import { useAdminBar } from '../components/AdminLayout';
 import { companyVisual, deleteSupportRequest, getSupportRequests, shortDate, updateSupportRequest } from '../adminApi';
@@ -27,6 +28,7 @@ const RequestAdminCard = ({ request, onChanged, onDeleted }) => {
   const [reply, setReply] = useState('');
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState(null);
+  const [confirmDialog, askConfirm] = useConfirmDialog();
   // A candidate, or a company with the member who sent it.
   const fromCompany = request.side === 'COMPANY';
   const sender = (fromCompany ? request.company : request.candidate) || { id: request.id, name: 'Unknown sender' };
@@ -49,16 +51,27 @@ const RequestAdminCard = ({ request, onChanged, onDeleted }) => {
     }
   };
 
-  const answer = () => {
+  const answer = async () => {
     const text = reply.trim();
     if (!text) return;
-    if (!window.confirm('Send this reply? It is final: the request is answered and can’t get a second reply.')) return;
+    const ok = await askConfirm({
+      title: 'Send this reply?',
+      message: 'It is final: the request is answered and can’t get a second reply.',
+      confirmLabel: 'Send reply',
+    });
+    if (!ok) return;
     run(() => updateSupportRequest(request.id, { reply: text }), `Sent — the ${who} has been notified.`);
   };
   const close = () => run(() => updateSupportRequest(request.id, { status: 'CLOSED' }), `Closed — the ${who} has been notified.`);
   const reopen = () => run(() => updateSupportRequest(request.id, { status: 'OPEN' }), 'Reopened.');
-  const remove = () => {
-    if (!window.confirm(`Delete this request for good? The ${who} won’t see it any more.`)) return;
+  const remove = async () => {
+    const ok = await askConfirm({
+      title: 'Delete this request?',
+      message: `It’s gone for good, and the ${who} won’t see it any more.`,
+      confirmLabel: 'Delete request',
+      tone: 'danger',
+    });
+    if (!ok) return;
     run(async () => {
       await deleteSupportRequest(request.id);
       onDeleted(request.id);
@@ -67,6 +80,7 @@ const RequestAdminCard = ({ request, onChanged, onDeleted }) => {
 
   return (
     <div className="card sg-card">
+      {confirmDialog}
       <div className="sg-head">
         <div className="co-cell">
           <span className="co-logo" style={{ background: visual.color }}>{visual.initial}</span>
@@ -182,8 +196,6 @@ const AdminSupport = () => {
 
   return (
     <div className="admin-panel">
-      <title>Support · Talentmon Admin</title>
-
       <main className="page">
         <div className="wrap">
           <div className="phead">

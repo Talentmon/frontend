@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useConfirmDialog } from 'components/ui/ConfirmDialog';
 import { useAdminBar } from '../components/AdminLayout';
 import { getOpenReportCount, getReviewReports, resolveReviewReport, companyVisual, shortDate } from '../adminApi';
 import '../styles.scss';
@@ -26,10 +27,22 @@ const DECIDED = { REMOVED: 'Removed', KEPT: 'Kept' };
 const ReportCard = ({ report, onDecided }) => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [confirmDialog, askConfirm] = useConfirmDialog();
   const { review } = report;
   const visual = companyVisual(report.company.id, report.company.name);
 
   const decide = async (decision) => {
+    if (decision === 'REMOVE') {
+      const ok = await askConfirm({
+        title: 'Remove this review?',
+        message: `It comes off ${report.company.name}’s profile and out of its rating, and you can’t put it back. Both sides get a notification with the reason: ${report.reasonLabel}.\n\n${review.rewrittenAt
+          ? 'The candidate already rewrote it once, so this is final: they can write a new review only a year from now.'
+          : 'The candidate can rewrite it once.'}`,
+        confirmLabel: 'Remove review',
+        tone: 'danger',
+      });
+      if (!ok) return;
+    }
     setBusy(true);
     setError('');
     try {
@@ -43,6 +56,7 @@ const ReportCard = ({ report, onDecided }) => {
 
   return (
     <div className="card sg-card">
+      {confirmDialog}
       <div className="sg-head">
         <div className="co-cell">
           <span className="co-logo" style={{ background: visual.color }}>{visual.initial}</span>
@@ -138,8 +152,6 @@ const AdminReviews = () => {
 
   return (
     <div className="admin-panel">
-      <title>Reviews · Talentmon Admin</title>
-
       <main className="page">
         <div className="wrap">
           <div className="phead">

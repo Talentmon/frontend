@@ -1,0 +1,28 @@
+// Used inside .admin-panel, whose button reset (no border, no padding) it has to beat.
+.admin-load-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  padding: 11px 14px;
+  border-radius: var(--adp-r-sm);
+  border: 1px solid rgba(207, 75, 75, .25);
+  background: var(--adp-red-bg);
+  color: var(--adp-red);
+  font-size: .86rem;
+  font-weight: 500;
+
+  button[type='button'] {
+    padding: .5em 1em;
+    border: 1.5px solid var(--adp-line);
+    border-radius: var(--adp-r-sm);
+    background: var(--adp-white);
+    color: var(--adp-ink);
+    font-weight: 600;
+    transition: border-color .2s ease, background .2s ease;
+
+    &:hover { border-color: #B8C0CA; background: #F1F3F6; }
+  }
+}

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useConfirmDialog } from 'components/ui/ConfirmDialog';
 import { useAdminBar } from '../components/AdminLayout';
 import {
   getSuggestions,
@@ -34,6 +35,7 @@ const SuggestionAdminCard = ({ suggestion, onChanged, onDeleted }) => {
   const [reply, setReply] = useState(suggestion.teamReply || '');
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState(null);
+  const [confirmDialog, askConfirm] = useConfirmDialog();
   const board = BOARDS[suggestion.board] || BOARDS.COMPANY;
   // The author: the company on the company board, the candidate on the candidate board.
   const author = suggestion.candidate || suggestion.company || { id: suggestion.id, name: 'Unknown' };
@@ -78,8 +80,14 @@ const SuggestionAdminCard = ({ suggestion, onChanged, onDeleted }) => {
       onChanged({ ...suggestion, ...updated });
     });
 
-  const remove = () => {
-    if (!window.confirm('Delete this suggestion for good? Its votes go with it. To only take it off the board, hide it instead.')) return;
+  const remove = async () => {
+    const ok = await askConfirm({
+      title: 'Delete this suggestion?',
+      message: 'It’s gone for good, and its votes go with it. To only take it off the board, hide it instead.',
+      confirmLabel: 'Delete suggestion',
+      tone: 'danger',
+    });
+    if (!ok) return;
     run(async () => {
       await deleteSuggestionAdmin(suggestion.id);
       onDeleted(suggestion.id);
@@ -88,6 +96,7 @@ const SuggestionAdminCard = ({ suggestion, onChanged, onDeleted }) => {
 
   return (
     <div className={`card sg-card${suggestion.hidden ? ' sg-hidden' : ''}`}>
+      {confirmDialog}
       <div className="sg-head">
         <div className="co-cell">
           <span className="co-logo" style={{ background: visual.color }}>{visual.initial}</span>
@@ -197,8 +206,6 @@ const AdminSuggestions = () => {
 
   return (
     <div className="admin-panel">
-      <title>Suggestions · Talentmon Admin</title>
-
       <main className="page">
         <div className="wrap">
           <div className="phead">

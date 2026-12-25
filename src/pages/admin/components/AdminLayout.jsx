@@ -25,6 +25,8 @@ const AdminLayout = () => {
   const [overrides, setOverrides] = useState({});
   return (
     <AdminBarContext.Provider value={setOverrides}>
+      {/* The browser tab says just "Talentmon", as on the company side; the pages set no title of their own. */}
+      <title>Talentmon</title>
       <AppLayout header={<AdminAppBar {...overrides} />} />
     </AdminBarContext.Provider>
   );

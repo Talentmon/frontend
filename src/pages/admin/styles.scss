@@ -97,6 +97,7 @@
 
   /* stat mini */
   .mini { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .mini .mstat:last-child:nth-child(odd) { grid-column: 1 / -1; } // an odd one out fills its row
   .mstat { background: var(--adp-paper); border: 1px solid var(--adp-line); border-radius: 11px; padding: 13px; }
   .mstat .mn { font-family: 'Bricolage Grotesque'; font-weight: 700; font-size: 1.35rem; line-height: 1; }
   .mstat .mn.green { color: var(--adp-green); }
@@ -124,7 +125,6 @@
   .bcol .bwrap { width: 62%; max-width: 30px; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; }
   .bcol .bar { width: 100%; border-radius: 5px 5px 0 0; transition: height .5s var(--adp-ease); }
   .bcol .bar.gold { background: linear-gradient(180deg, var(--adp-gold), var(--adp-gold-deep)); }
-  .bcol .bar.blue { background: linear-gradient(180deg, #5b8fc4, var(--adp-blue)); }
   .bcol .bar.green { background: linear-gradient(180deg, #56d291, var(--adp-green)); }
   .bcol .bx { font-size: .68rem; color: var(--adp-slate-2); font-family: 'JetBrains Mono', monospace; }
   .bcol .bv { font-size: .66rem; color: var(--adp-slate); font-weight: 600; font-family: 'JetBrains Mono', monospace; }
@@ -203,25 +203,6 @@
   .btn-exp { display: inline-flex; align-items: center; gap: .5em; background: var(--adp-ink); color: var(--adp-text-light); font-weight: 600; font-size: .82rem; border-radius: var(--adp-r-sm); padding: .6em 1em; }
   .btn-exp:hover { background: var(--adp-ink-2); }
   .btn-exp svg { width: 14px; height: 14px; }
-
-  /* alert list */
-  .alerts { display: grid; gap: 10px; }
-  .alert { display: flex; align-items: center; gap: 12px; padding: 13px 15px; border: 1px solid var(--adp-line); border-radius: var(--adp-r-md); }
-  .alert .ai { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; flex: none; }
-  .alert.warn .ai { background: var(--adp-amber-bg); color: var(--adp-gold-deep); }
-  .alert.bad .ai { background: var(--adp-red-bg); color: var(--adp-red); }
-  .alert.good .ai { background: var(--adp-green-bg); color: var(--adp-green); }
-  .alert .ai svg { width: 17px; height: 17px; }
-  .alert .at b { font-weight: 600; font-size: .9rem; }
-  .alert .at span { font-size: .8rem; color: var(--adp-slate); }
-  .alert .aa { margin-left: auto; font-size: .8rem; font-weight: 700; color: var(--adp-gold-deep); white-space: nowrap; }
-
-  /* cohort */
-  .cohort { overflow-x: auto; }
-  .cohort table { min-width: 620px; }
-  .cohort td.cell { text-align: center; font-family: 'JetBrains Mono', monospace; font-weight: 600; color: #fff; border-radius: 6px; }
-
-  .foot-note { font-size: .78rem; color: var(--adp-slate-2); text-align: center; margin-top: 14px; }
 
   @media (max-width: 1000px) {
     .kpis { grid-template-columns: repeat(2, 1fr); }

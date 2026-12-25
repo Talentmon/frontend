@@ -61,7 +61,7 @@ export function removeAdmin(userId) {
 }
 
 // ---- Formatting helpers ----
-export const eur = (cents) => `€${Math.round((cents || 0) / 100).toLocaleString('en-US')}`;
+export const eur = (cents) => (cents === null || cents === undefined ? '—' : `€${Math.round(cents / 100).toLocaleString('en-US')}`);
 export const eurCents2 = (cents) => `€${((cents || 0) / 100).toFixed(2)}`;
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

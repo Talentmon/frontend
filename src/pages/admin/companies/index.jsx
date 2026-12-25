@@ -1,4 +1,5 @@
 import { Fragment, useCallback, useEffect, useState } from 'react';
+import { useConfirmDialog } from 'components/ui/ConfirmDialog';
 import { useAdminBar } from '../components/AdminLayout';
 import {
   getCompanyDirectory,
@@ -268,6 +269,7 @@ const AdminCompanies = () => {
   const [busyId, setBusyId] = useState(null);
   const [flash, setFlash] = useState(null);
   const [error, setError] = useState('');
+  const [confirmDialog, askConfirm] = useConfirmDialog();
 
   useAdminBar({ pendingMatches: counts?.pendingMatches });
 
@@ -310,12 +312,13 @@ const AdminCompanies = () => {
   const decide = async (match, confirmed) => {
     if (confirmed) {
       const n = match.deletedCompany.reviews?.total || 0;
-      const ok = window.confirm(
-        `${match.company.name} and ${match.deletedCompany.name} are the same company?\n\n` +
-          (n > 0
-            ? `${match.deletedCompany.name}'s ${n} ${n === 1 ? 'review moves' : 'reviews move'} to ${match.company.name} (where a candidate reviewed both, their newer review is kept). This can't be undone.`
-            : 'There are no reviews to move.'),
-      );
+      const ok = await askConfirm({
+        title: `Are ${match.company.name} and ${match.deletedCompany.name} the same company?`,
+        message: n > 0
+          ? `${match.deletedCompany.name}'s ${n} ${n === 1 ? 'review moves' : 'reviews move'} to ${match.company.name}. Where a candidate reviewed both, their newer review is kept.\n\nThis can't be undone.`
+          : "There are no reviews to move. This can't be undone.",
+        confirmLabel: n > 0 ? `Yes, move ${n} ${n === 1 ? 'review' : 'reviews'}` : 'Yes, same company',
+      });
       if (!ok) return;
     }
     setBusyId(match.id);
@@ -352,7 +355,7 @@ const AdminCompanies = () => {
 
   return (
     <div className="admin-panel">
-      <title>Companies · Talentmon Admin</title>
+      {confirmDialog}
 
       <main className="page">
         <div className="wrap">

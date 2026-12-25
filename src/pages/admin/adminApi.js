@@ -52,14 +52,20 @@ export function removeAdmin(userId) {
 }
 
 // ---- Formatting helpers ----
-export const eur = (cents) => (cents === null || cents === undefined ? '—' : `€${Math.round(cents / 100).toLocaleString('en-US')}`);
+/** €892, or €757.30: the cents show when there are any, so amounts that belong together add up. */
+export const eur = (cents) =>
+  cents === null || cents === undefined
+    ? '—'
+    : `€${(cents / 100).toLocaleString('en-US', { minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
 export const eurCents2 = (cents) => `€${((cents || 0) / 100).toFixed(2)}`;
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-export const monthLabel = (d) => MONTHS[new Date(d)?.getMonth()];
+/** '2026-12' → 'Dec' and 'Dec 2026'. */
+export const monthName = (key) => MONTHS[Number(key.slice(5)) - 1];
+export const monthTitle = (key) => `${monthName(key)} ${key.slice(0, 4)}`;
 
-// height% for a bar chart column, with a visible floor for zero/near-zero values
-export const barHeight = (value, max) => Math.max(max > 0 ? (value / max) * 100 : 0, 4);
+/** Width% of a horizontal bar: nothing for zero, and never too thin to see for the rest. */
+export const barWidth = (value, max) => (value > 0 && max > 0 ? Math.max((value / max) * 100, 2) : 0);
 
 export { companyVisual };
 

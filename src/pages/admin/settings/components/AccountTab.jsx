@@ -83,6 +83,7 @@ const AccountTab = ({ me, name, onNameChange, onSavePrefs, onSave, isSaving }) =
               options={timezoneOptions}
               searchable
             />
+            <Hint>The dashboard’s months and periods follow it.</Hint>
           </div>
         </div>
       </div>

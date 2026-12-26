@@ -13,8 +13,10 @@ const TYPE_LOOK = {
   unlock: { badge: 'Unlock', icon: 'Unlock' },
   adjustment: { badge: 'Adjustment', icon: 'SlidersHorizontal' },
   refund: { badge: 'Refund', icon: 'Undo2' },
+  // A dispute that didn't stand: the money and the Credits came back in.
+  refundUndone: { badge: 'Refund undone', icon: 'Redo2' },
 };
-const lookOf = (t) => TYPE_LOOK[t.type] || TYPE_LOOK.adjustment;
+const lookOf = (t) => TYPE_LOOK[t.type === 'refund' && t.cost > 0 ? 'refundUndone' : t.type] || TYPE_LOOK.adjustment;
 // The backend's max page size — the CSV export walks every page at this size.
 const EXPORT_PAGE_SIZE = 100;
 
@@ -46,6 +48,9 @@ const groupByDay = (items) =>
     return groups;
   }, []);
 
+/** €99, −€99, or €20.50: cents only when there are any. */
+const paidLabel = (t) => `${t.cost < 0 ? '−' : ''}${formatPrice(Math.abs(t.cost), t.currency, { cents: !Number.isInteger(t.cost) })}`;
+
 const csvCell = (value) => {
   const text = value == null ? '' : String(value);
   return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
@@ -60,7 +65,7 @@ const downloadCsv = (rows) => {
     isoDay(t.date),
     timeFormat.format(t.date),
     lookOf(t).badge,
-    t.description,
+    t.note ? `${t.description}: ${t.note}` : t.description,
     t.amount,
     t.cost ?? '',
     t.cost ? t.currency : '',
@@ -145,7 +150,7 @@ const TransactionHistory = ({ balance, balanceLoaded = true }) => {
   const renderRow = (t) => {
     const look = lookOf(t);
     // Credits in (purchase, refund, adjustment up) green, a package gold; Credits out red.
-    const sign = t.amount > 0 ? styles.buy : styles.spend;
+    const sign = t.amount > 0 || (t.amount === 0 && t.cost > 0) ? styles.buy : styles.spend;
     const tone = t.bundle ? styles.gold : sign;
     const when = byDate ? timeFormat.format(t.date) : `${dayFormat.format(t.date)}, ${timeFormat.format(t.date)}`;
 
@@ -162,16 +167,16 @@ const TransactionHistory = ({ balance, balanceLoaded = true }) => {
                 <span className={`${styles.htBadge} ${sign}`}>{look.badge}</span>
               </span>
               <span className={styles.htMeta}>
-                {[when, actorLabel(t.actor)].filter(Boolean).join(' · ')}
+                {[when, actorLabel(t.actor), t.note && `Talentmon: ${t.note}`].filter(Boolean).join(' · ')}
               </span>
             </span>
           </div>
         </td>
         <td className={`${styles.htNum} ${styles.htCredits} ${sign}`}>
-          {t.amount > 0 ? '+' : '−'}{Math.abs(t.amount)}
+          {t.amount > 0 && '+'}{t.amount < 0 && '−'}{Math.abs(t.amount)}
         </td>
         <td className={`${styles.htNum} ${styles.htAmount} ${t.cost ? '' : styles.htNoAmount}`}>
-          {t.cost ? formatPrice(t.cost, t.currency) : '—'}
+          {t.cost ? paidLabel(t) : '—'}
         </td>
         <td className={`${styles.htNum} ${styles.htBalance}`}>
           <span className={styles.htMobileLabel}>Balance </span>{t.balanceAfter}
@@ -209,7 +214,7 @@ const TransactionHistory = ({ balance, balanceLoaded = true }) => {
         <div className={styles.histStat}>
           <span className={styles.histStatLabel}>Total spent</span>
           <span className={styles.histStatValue}>
-            {summary ? formatPrice(summary.spentCents / 100, summary.currency) : '—'}
+            {summary ? formatPrice(summary.spentCents / 100, summary.currency, { cents: summary.spentCents % 100 !== 0 }) : '—'}
           </span>
         </div>
       </div>
@@ -237,7 +242,7 @@ const TransactionHistory = ({ balance, balanceLoaded = true }) => {
                     </td>
                     <td className={styles.memberNum} data-label="Purchases">{member.purchases}</td>
                     <td className={styles.memberNum} data-label="Credits">{member.credits}</td>
-                    <td className={styles.memberNum} data-label="Paid">{formatPrice(member.paidCents / 100, summary.currency)}</td>
+                    <td className={styles.memberNum} data-label="Paid">{formatPrice(member.paidCents / 100, summary.currency, { cents: member.paidCents % 100 !== 0 })}</td>
                   </tr>
                 ))}
               </tbody>

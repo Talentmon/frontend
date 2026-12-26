@@ -7,6 +7,9 @@ const TYPE_LOOK = {
   'first-credits': { icon: CreditsIcon, bg: '#E7F4EC', fg: '#1C6B45' },
   'low-credits': { icon: 'AlertTriangle', bg: '#FDF0E4', fg: '#B5530F' },
   'out-of-credits': { icon: 'AlertTriangle', bg: '#FDECEC', fg: '#B42318' },
+  // Money given back for a payment, and a balance Talentmon corrected by hand
+  refund: { icon: 'Undo2', bg: '#EEF1F5', fg: '#3E4C5E' },
+  'credit-correction': { icon: 'SlidersHorizontal', bg: '#E7F4EC', fg: '#1C6B45' },
   'bookmark-bonus': { icon: 'Bookmark', bg: '#EAF2FE', fg: '#2C5FA8' },
   team: { icon: 'Users', bg: '#EEF1F5', fg: '#3E4C5E' },
   suggestion: { icon: 'Lightbulb', bg: '#EFEBFE', fg: '#5B3FD1' },
@@ -29,6 +32,8 @@ const ACTION_LABEL = {
   'low-credits': 'Buy Credits',
   'out-of-credits': 'Buy Credits',
   'first-credits': 'Get Credits',
+  refund: 'View History',
+  'credit-correction': 'View History',
   suggestion: 'View suggestion',
   'suggestion-status': 'View suggestion',
   'support-reply': 'View request',

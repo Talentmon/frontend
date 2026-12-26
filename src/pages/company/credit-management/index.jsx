@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
-import { useSearchParams } from 'react-router';
+import { useLocation, useSearchParams } from 'react-router';
 import CreditBalance from './components/CreditBalance';
 import CreditPackages from './components/CreditPackages';
 import TransactionHistory from './components/TransactionHistory';
@@ -41,11 +41,15 @@ const CreditManagement = () => {
   const { company } = useCurrentUser();
   const currencyNote = checkoutCurrencyNote(company?.paymentCurrency);
   const [quickStats, setQuickStats] = useState(null);
-  // ?tab=analytics — Purchased's "View analytics" link opens straight on that tab.
+  // ?tab=analytics — a link that opens straight on one tab (Purchased's "View analytics", the bell's refund and
+  // correction notices), also when it is clicked while the page is already open.
   const [searchParams] = useSearchParams();
-  const [activeTab, setActiveTab] = useState(() => (
-    ['overview', 'purchase', 'history', 'analytics', 'settings', 'payment'].includes(searchParams.get('tab')) ? searchParams.get('tab') : 'overview'
-  ));
+  const { key: visit } = useLocation();
+  const askedTab = ['overview', 'purchase', 'history', 'analytics', 'settings', 'payment'].find((id) => id === searchParams.get('tab'));
+  const [activeTab, setActiveTab] = useState(askedTab ?? 'overview');
+  useEffect(() => {
+    if (askedTab) setActiveTab(askedTab);
+  }, [visit, askedTab]);
   // Another tab starts at its top, not where the last one was left (as on Company profile settings).
   const firstTab = useRef(true);
   useEffect(() => {

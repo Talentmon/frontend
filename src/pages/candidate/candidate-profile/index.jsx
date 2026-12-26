@@ -16,6 +16,7 @@ import {
 import { useCurrentUser } from '../../../lib/CurrentUserContext';
 import { useMyCandidateProfile } from '../../../hooks/useMyCandidateProfile';
 import SearchGateNotice from './SearchGateNotice';
+import HiddenProfileNotice from './HiddenProfileNotice';
 import Collapse from './edit/Collapse';
 import './styles.scss';
 
@@ -181,8 +182,10 @@ const CandidateProfile = () => {
             </button>
           </div>
 
-          {/* Until the CV has what Search needs, companies can't find it: say what's missing. */}
-          <SearchGateNotice missing={candidate?.searchMissing} status={status} />
+          {/* Companies can't find the CV: Talentmon hid it, or it lacks what Search needs. */}
+          {candidate?.adminHiddenAt
+            ? <HiddenProfileNotice reason={candidate.adminHiddenReason} />
+            : <SearchGateNotice missing={candidate?.searchMissing} status={status} />}
 
           {/* DASH */}
           <div className="dash">

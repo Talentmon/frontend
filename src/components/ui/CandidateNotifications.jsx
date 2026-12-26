@@ -6,6 +6,9 @@ const TYPE_LOOK = {
   'review-contacted': { icon: 'Star', bg: '#FDF3E1', fg: '#9A6410' },
   'review-reply': { icon: 'MessageSquareReply', bg: '#FDF3E1', fg: '#9A6410' },
   'review-removed': { icon: 'Flag', bg: '#FDECEC', fg: '#B42318' },
+  // Talentmon hid a profile that didn't look genuine, or showed it again (Admin → Candidates)
+  'profile-hidden': { icon: 'EyeOff', bg: '#FDECEC', fg: '#B42318' },
+  'profile-shown': { icon: 'Eye', bg: '#E8F6EE', fg: '#1F7A50' },
   // Your suggestions and Contact support (the same tints as the company bell's suggestions)
   'suggestion-status': { icon: 'Lightbulb', bg: '#EFEBFE', fg: '#5B3FD1' },
   'support-reply': { icon: 'LifeBuoy', bg: '#E8F1FD', fg: '#1F5FAD' },
@@ -17,6 +20,8 @@ const ACTION_LABEL = {
   'review-contacted': 'Open My Ratings',
   'review-reply': 'Open My Ratings',
   'review-removed': 'Open My Ratings',
+  'profile-hidden': 'Contact support',
+  'profile-shown': 'Open My CV',
   'suggestion-status': 'View suggestion',
   'support-reply': 'View request',
   'support-closed': 'View request',

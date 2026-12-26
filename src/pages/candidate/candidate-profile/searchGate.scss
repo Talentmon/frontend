@@ -1,4 +1,5 @@
-// "Companies can't find you yet" on My CV (SearchGateNotice.jsx), in the page's own look
+// "Companies can't find you yet" and "Talentmon hid your profile" on My CV (SearchGateNotice.jsx,
+// HiddenProfileNotice.jsx), in the page's own look
 // (candidate-profile/styles.scss: cards, the gold button, the Profile strength checklist).
 .cp-page {
   .search-gate {
@@ -6,6 +7,22 @@
     padding: 20px 22px;
     border-color: var(--cp-amber-bd);
     background: linear-gradient(180deg, #fffaf0, var(--cp-white) 70%);
+  }
+
+  // Hidden by Talentmon: the same card in red.
+  .search-gate.is-hidden {
+    border-color: rgba(207, 75, 75, 0.35);
+    background: linear-gradient(180deg, #fdf3f3, var(--cp-white) 70%);
+
+    .sg-icon {
+      background: rgba(207, 75, 75, 0.1);
+      color: #b42318;
+    }
+
+    .sg-reason {
+      color: var(--cp-ink);
+      overflow-wrap: anywhere;
+    }
   }
 
   .sg-head {

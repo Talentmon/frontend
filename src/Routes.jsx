@@ -22,6 +22,7 @@ import About from './pages/landing/about';
 import AdminPanel from './pages/admin';
 import AdminSettings from './pages/admin/settings';
 import AdminCompanies from './pages/admin/companies';
+import AdminCompanyPage from './pages/admin/companies/CompanyPage';
 import AdminSuggestions from './pages/admin/suggestions';
 import AdminReviews from './pages/admin/reviews';
 import AdminSupport from './pages/admin/support';
@@ -72,6 +73,7 @@ const Routes = () => {
           <Route path="/admin" element={<AdminPanel />} />
           <Route path="/admin/settings" element={<AdminSettings />} />
           <Route path="/admin/companies" element={<AdminCompanies />} />
+          <Route path="/admin/companies/:companyId" element={<AdminCompanyPage />} />
           <Route path="/admin/suggestions" element={<AdminSuggestions />} />
           <Route path="/admin/reviews" element={<AdminReviews />} />
           <Route path="/admin/support" element={<AdminSupport />} />

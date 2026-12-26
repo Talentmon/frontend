@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router';
 import { useConfirmDialog } from 'components/ui/ConfirmDialog';
 import TextareaField from 'components/ui/TextareaField';
 import { useAdminBar } from '../components/AdminLayout';
-import { companyVisual, deleteSupportRequest, getSupportRequests, shortDate, updateSupportRequest } from '../adminApi';
+import { companyVisual, dateTime, deleteSupportRequest, errorText, getSupportRequests, shortDate, updateSupportRequest } from '../adminApi';
 import { REQUEST_STATUSES, REQUEST_TYPE_BY_VALUE } from '../../candidate/candidate-help/supportApi';
 import '../styles.scss';
 import '../companies/companies.scss';
@@ -15,14 +16,6 @@ import './support.scss';
 // it). The sender hears about either in the bell (a company: the whole team).
 
 const REPLY_MAX = 2000;
-
-const errorText = (err, fallback) => {
-  const message = err?.response?.data?.message;
-  return (Array.isArray(message) ? message[0] : message) || fallback;
-};
-
-const fullDate = (value) =>
-  new Date(value).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 const RequestAdminCard = ({ request, onChanged, onDeleted }) => {
   const [reply, setReply] = useState('');
@@ -85,7 +78,9 @@ const RequestAdminCard = ({ request, onChanged, onDeleted }) => {
         <div className="co-cell">
           <span className="co-logo" style={{ background: visual.color }}>{visual.initial}</span>
           <div>
-            <b>{sender.name}</b>
+            {fromCompany && request.company
+              ? <Link className="co-link" to={`/admin/companies/${sender.id}`} title="Open the company: balance, payments, team">{sender.name}</Link>
+              : <b>{sender.name}</b>}
             {sender.deletedAt && <span className="pill deleted" style={{ marginLeft: 6 }}>Deleted</span>}
             <span className="co-sub">
               {fromCompany
@@ -98,7 +93,7 @@ const RequestAdminCard = ({ request, onChanged, onDeleted }) => {
           <span className="sp-no">#{request.number}</span>
           <span className="sg-area">{type.short}</span>
           <span className={`sp-status ${status.tone}`}>{status.label}</span>
-          <span className="muted" title={fullDate(request.createdAt)}>{shortDate(request.createdAt)}</span>
+          <span className="muted" title={dateTime(request.createdAt)}>{shortDate(request.createdAt)}</span>
         </div>
       </div>
 

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
 import {
   getOverview,
   getPurchases,
@@ -9,6 +10,7 @@ import {
   eurCents2,
   barWidth,
   companyVisual,
+  COMPANY_STATUS as STATUS,
 } from './adminApi';
 import CartIcon from 'components/ui/CartIcon';
 import AdminLoadError from './components/AdminLoadError';
@@ -57,20 +59,21 @@ const StarIcon = ({ style }) => (
   <svg viewBox="0 0 24 24" fill="currentColor" style={style}><path d="M12 2l3 6 6 .8-4.5 4.2 1.2 6L12 16l-5.7 3 1.2-6L3 8.8 9 8z" /></svg>
 );
 
+const CompanyLink = ({ company }) => {
+  const visual = companyVisual(company.id, company.name);
+  return (
+    <div className="co-cell">
+      <span className="co-logo" style={{ background: visual.color }}>{visual.initial}</span>
+      <Link className="co-link" to={`/admin/companies/${company.id}`}>{company.name}</Link>
+    </div>
+  );
+};
+
 const PACKAGE_COLORS = ['var(--adp-slate)', 'var(--adp-slate-2)', 'var(--adp-gold)', 'var(--adp-blue)', 'var(--adp-purple)'];
 
 const RUNWAY_LABEL = (months) => {
   if (months === null || months === undefined) return '—';
   return months < 1 ? '< 1 mo' : `~${months} mo`;
-};
-
-// Mirrors company-status.ts on the backend.
-const STATUS = {
-  active: { label: 'Active', title: 'Bought or unlocked in the last 60 days, and has credits' },
-  low: { label: 'Low', title: 'Active, with 5 credits or fewer left' },
-  empty: { label: 'No credits', title: 'Active, with no credits left' },
-  dormant: { label: 'Dormant', title: 'Has bought before, but nothing bought or unlocked for 60 days' },
-  never: { label: 'Never bought', title: 'Signed up, hasn’t bought credits yet' },
 };
 
 const PERIODS = [
@@ -250,6 +253,11 @@ const AdminPanel = () => {
                     {!overview ? '—' : revenueChange ? `${eur(0)} ${shownPeriod.before}` : count(overview.purchaseCount, 'purchase')}
                   </div>
                 )}
+                {overview?.refunds?.cents > 0 && (
+                  <div className="kd" title="Given back, by refund or dispute, of the purchases made in this period. Every amount here is already without it.">
+                    after {eur(overview.refunds.cents)} refunded
+                  </div>
+                )}
               </div>
               <div className="kpi">
                 <div className="kl">Left to you</div>
@@ -427,7 +435,7 @@ const AdminPanel = () => {
                   <tbody>
                     {burn?.companiesToNudge?.map((c) => (
                       <tr key={c.id}>
-                        <td><div className="co-cell"><span className="co-logo" style={{ background: companyVisual(c.id, c.name).color }}>{companyVisual(c.id, c.name).initial}</span><b>{c.name}</b></div></td>
+                        <td><CompanyLink company={c} /></td>
                         <td className="num mono">{c.balance}</td>
                         <td className="num mono">{c.burnPerMonth}</td>
                         <td className="num"><span className={`run ${c.runwayMonths === null ? '' : c.runwayMonths < 1 ? 's' : c.runwayMonths < 3 ? 'm' : 'l'}`}>{RUNWAY_LABEL(c.runwayMonths)}</span></td>
@@ -496,7 +504,7 @@ const AdminPanel = () => {
                   <tbody>
                     {companyItems.map((c) => (
                       <tr key={c.id}>
-                        <td><div className="co-cell"><span className="co-logo" style={{ background: companyVisual(c.id, c.name).color }}>{companyVisual(c.id, c.name).initial}</span><b>{c.name}</b></div></td>
+                        <td><CompanyLink company={c} /></td>
                         <td className="num mono">{c.seats}</td>
                         <td className="num mono">{c.balance}</td>
                         <td className="num mono">{c.spentCredits}</td>

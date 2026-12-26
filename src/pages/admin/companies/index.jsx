@@ -1,4 +1,5 @@
-import { Fragment, useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router';
 import { useConfirmDialog } from 'components/ui/ConfirmDialog';
 import { useAdminBar } from '../components/AdminLayout';
 import {
@@ -13,6 +14,7 @@ import {
   MATCH_SIGNAL_LABEL,
   STRONG_MATCH_SIGNALS,
 } from '../adminApi';
+import { fieldValue, PROFILE_FIELDS } from './profileFields';
 import '../styles.scss';
 import './companies.scss';
 
@@ -39,71 +41,22 @@ const host = (url) => {
 };
 const emailDomains = (c) => [c.email, c.contactEmail].filter(Boolean).map((e) => e.split('@')[1]?.toLowerCase()).filter(Boolean);
 
-// Basic + Contact information, in the order of the company's settings page.
-// `signals` marks the rows a match highlights on the Possible matches tab.
-const PROFILE_FIELDS = [
-  { key: 'name', label: 'Company name', signals: ['NAME'] },
-  { key: 'email', label: 'Company email', signals: ['EMAIL', 'EMAIL_DOMAIN'] },
-  { key: 'foundedYear', label: 'Year founded', signals: ['FOUNDED_YEAR'] },
-  { key: 'industry', label: 'Industry', signals: ['INDUSTRY'] },
-  { key: 'size', label: 'Company size', signals: ['SIZE'], format: (v) => (v ? `${COMPANY_SIZE_LABEL[v]} employees` : null) },
-  { key: 'location', label: 'City', signals: ['CITY'] },
-  { key: 'country', label: 'Country', signals: ['COUNTRY'] },
-  { key: 'address', label: 'Address', signals: ['ADDRESS'] },
-  { key: 'registrationNumber', label: 'Registration number', signals: ['REGISTRATION_NUMBER'] },
-  { key: 'pib', label: 'Tax ID', signals: ['TAX_ID'] },
-  { key: 'contactEmail', label: 'Contact email', signals: ['EMAIL', 'EMAIL_DOMAIN'] },
-  { key: 'phone', label: 'Phone', signals: ['PHONE'] },
-  { key: 'linkedinUrl', label: 'LinkedIn', signals: ['LINKEDIN'], link: true },
-  { key: 'website', label: 'Website', signals: ['WEBSITE'], link: true },
-];
-
-const fieldValue = (field, company) => {
-  const raw = company[field.key];
-  const value = field.format ? field.format(raw) : raw;
-  if (value === null || value === undefined || value === '') return <span className="muted">—</span>;
-  if (field.link) {
-    const href = /^https?:\/\//i.test(value) ? value : `https://${value}`;
-    return <a href={href} target="_blank" rel="noreferrer">{value}</a>;
-  }
-  return String(value);
-};
-
-const CompanyDetails = ({ company }) => (
-  <dl className="dir-grid">
-    {PROFILE_FIELDS.map((field) => (
-      <div key={field.key}>
-        <dt>{field.label}</dt>
-        <dd>{fieldValue(field, company)}</dd>
-      </div>
-    ))}
-    <div><dt>Registered</dt><dd>{shortDate(company.createdAt)}</dd></div>
-    {company.deletedAt && (
-      <>
-        <div><dt>Deleted</dt><dd>{shortDate(company.deletedAt)}</dd></div>
-        <div><dt>Reason</dt><dd>{DELETION_REASON_LABEL[company.deletionReason] || '—'}</dd></div>
-        {company.deletionComment && <div className="wide"><dt>Comment</dt><dd>{company.deletionComment}</dd></div>}
-      </>
-    )}
-  </dl>
-);
-
 const CompanyCell = ({ company }) => {
   const visual = companyVisual(company.id, company.name);
   return (
     <div className="co-cell">
       <span className="co-logo" style={{ background: visual.color }}>{visual.initial}</span>
       <div>
-        <b>{company.name}</b>
+        <Link className="co-link" to={`/admin/companies/${company.id}`} onClick={(e) => e.stopPropagation()}>{company.name}</Link>
         <span className="co-sub">{company.email}</span>
       </div>
     </div>
   );
 };
 
-const DirectoryTable = ({ status, items, expandedId, onToggle }) => {
+const DirectoryTable = ({ status, items }) => {
+  const navigate = useNavigate();
   const deleted = status === 'deleted';
-  const columns = deleted ? 7 : 8;
   if (!items.length) return <p className="dir-empty">No companies found.</p>;
   return (
     <div className="tbl-scroll">
@@ -130,43 +83,28 @@ const DirectoryTable = ({ status, items, expandedId, onToggle }) => {
           </tr>
         </thead>
         <tbody>
-          {items.map((c) => {
-            const open = expandedId === c.id;
-            return (
-              <Fragment key={c.id}>
-                <tr
-                  className={`dir-row${open ? ' open' : ''}`}
-                  tabIndex={0}
-                  aria-expanded={open}
-                  onClick={() => onToggle(c.id)}
-                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onToggle(c.id); } }}
-                >
-                  <td><CompanyCell company={c} /></td>
-                  <td>{place(c)}</td>
-                  <td>{c.industry || '—'}</td>
-                  {deleted ? (
-                    <>
-                      <td>{shortDate(c.deletedAt)}</td>
-                      <td>{DELETION_REASON_LABEL[c.deletionReason] || '—'}</td>
-                    </>
-                  ) : (
-                    <>
-                      <td>{c.size ? COMPANY_SIZE_LABEL[c.size] : '—'}</td>
-                      <td className="num mono">{c.teamSize}</td>
-                    </>
-                  )}
-                  <td>{reviewsLabel(c.reviews)}</td>
-                  <td>{shortDate(c.createdAt)}</td>
-                  {!deleted && <td>{c.missingFields?.length > 0 && <span className="pill incomplete">Profile incomplete</span>}</td>}
-                </tr>
-                {open && (
-                  <tr className="dir-detail">
-                    <td colSpan={columns}><CompanyDetails company={c} /></td>
-                  </tr>
-                )}
-              </Fragment>
-            );
-          })}
+          {/* The whole row opens the company's page; the name is its link, for the keyboard and a new tab. */}
+          {items.map((c) => (
+            <tr key={c.id} className="dir-row" onClick={() => navigate(`/admin/companies/${c.id}`)}>
+              <td><CompanyCell company={c} /></td>
+              <td>{place(c)}</td>
+              <td>{c.industry || '—'}</td>
+              {deleted ? (
+                <>
+                  <td>{shortDate(c.deletedAt)}</td>
+                  <td>{DELETION_REASON_LABEL[c.deletionReason] || '—'}</td>
+                </>
+              ) : (
+                <>
+                  <td>{c.size ? COMPANY_SIZE_LABEL[c.size] : '—'}</td>
+                  <td className="num mono">{c.teamSize}</td>
+                </>
+              )}
+              <td>{reviewsLabel(c.reviews)}</td>
+              <td>{shortDate(c.createdAt)}</td>
+              {!deleted && <td>{c.missingFields?.length > 0 && <span className="pill incomplete">Profile incomplete</span>}</td>}
+            </tr>
+          ))}
         </tbody>
       </table>
     </div>
@@ -195,7 +133,11 @@ const MatchCard = ({ match, busy, onConfirm, onReject }) => {
     <div className="card match">
       <div className="match-head">
         <div>
-          <h3>{company.name} <span className="match-vs">looks like</span> {deletedCompany.name}</h3>
+          <h3>
+            <Link className="co-link" to={`/admin/companies/${company.id}`}>{company.name}</Link>
+            {' '}<span className="match-vs">looks like</span>{' '}
+            <Link className="co-link" to={`/admin/companies/${deletedCompany.id}`}>{deletedCompany.name}</Link>
+          </h3>
           <div className="csub" style={{ margin: 0 }}>Suggested {shortDate(match.createdAt)}</div>
         </div>
         <div className="sig-list">
@@ -265,7 +207,6 @@ const AdminCompanies = () => {
   const [directory, setDirectory] = useState(null);
   const [counts, setCounts] = useState(null);
   const [matches, setMatches] = useState(null);
-  const [expandedId, setExpandedId] = useState(null);
   const [busyId, setBusyId] = useState(null);
   const [flash, setFlash] = useState(null);
   const [error, setError] = useState('');
@@ -305,7 +246,6 @@ const AdminCompanies = () => {
     setTab(next);
     setSearch('');
     setDebouncedSearch('');
-    setExpandedId(null);
     setFlash(null);
   };
 
@@ -385,8 +325,8 @@ const AdminCompanies = () => {
                   <h3>{tab === 'deleted' ? 'Deleted companies' : 'All companies'}</h3>
                   <div className="csub" style={{ margin: 0 }}>
                     {tab === 'deleted'
-                      ? 'Hidden from everyone — kept so a company that registers again can be recognised. Click a row for all details.'
-                      : 'Basic and contact information as each company entered it. Click a row for all details.'}
+                      ? 'Hidden from everyone — kept so a company that registers again can be recognised. Click one for its page.'
+                      : 'Basic and contact information as each company entered it. Click one for its page: balance, payments, team.'}
                   </div>
                 </div>
                 <input
@@ -399,12 +339,7 @@ const AdminCompanies = () => {
               </div>
               {showDirectory ? (
                 <>
-                  <DirectoryTable
-                    status={tab}
-                    items={directory.items}
-                    expandedId={expandedId}
-                    onToggle={(id) => setExpandedId((prev) => (prev === id ? null : id))}
-                  />
+                  <DirectoryTable status={tab} items={directory.items} />
                   {directory.items.length >= directory.limit && (
                     <p className="dir-empty">Showing the newest {directory.limit} — search to narrow it down.</p>
                   )}

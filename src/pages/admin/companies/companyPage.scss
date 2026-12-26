@@ -1,0 +1,83 @@
+// Admin → Companies → one company. Builds on ../styles.scss and ./companies.scss.
+.admin-panel {
+  .cp-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 14px;
+    font-size: .86rem;
+    font-weight: 600;
+    color: var(--adp-slate);
+    text-decoration: none;
+    &:hover { color: var(--adp-ink); }
+  }
+
+  .phead:has(.cp-who) { align-items: flex-start; }
+  .cp-who {
+    display: flex;
+    gap: 16px;
+    min-width: 0;
+    > div { min-width: 0; }
+    h1, p { overflow-wrap: anywhere; }
+    .co-logo { width: 56px; height: 56px; border-radius: 14px; font-size: 1.3rem; }
+  }
+  .cp-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+  .cp-link { font-size: .84rem; font-weight: 600; color: var(--adp-blue); text-decoration: none; &:hover { text-decoration: underline; } }
+  .note .cp-link { color: inherit; text-decoration: underline; }
+
+  .cp-table { min-width: 820px; }
+  .cp-when { white-space: nowrap; }
+  .cp-in { color: var(--adp-green); }
+  .cp-out { color: var(--adp-red); }
+
+  // What was given back of a payment, under its row
+  tr.has-more td { border-bottom-color: transparent; }
+  tr.has-more:hover + .cp-more td { background: #fafbfc; }
+  .cp-more td { padding-top: 0; font-size: .8rem; line-height: 1.6; color: var(--adp-slate); }
+  .cp-more span { display: block; }
+  .cp-more b { font-weight: 600; color: var(--adp-ink); }
+
+  .cp-id {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .74rem;
+    color: var(--adp-slate);
+    white-space: nowrap;
+    &:hover { color: var(--adp-ink); }
+  }
+  .cp-check {
+    margin-left: 10px;
+    font-size: .8rem;
+    font-weight: 600;
+    color: var(--adp-blue);
+    white-space: nowrap;
+    &:hover:not(:disabled) { text-decoration: underline; }
+    &:disabled { color: var(--adp-slate-2); cursor: default; }
+  }
+
+  .cp-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; border-top: 1px solid var(--adp-line); font-size: .84rem; }
+
+  .cp-pair { align-items: start; }
+  .cp-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    li { display: flex; justify-content: space-between; gap: 14px; padding: 11px 0; border-top: 1px solid var(--adp-line); font-size: .88rem; }
+    li:first-child { padding-top: 0; border-top: none; }
+    li:last-child { padding-bottom: 0; }
+    li > div { min-width: 0; overflow-wrap: anywhere; }
+    b { font-weight: 600; }
+  }
+  .cp-list .cp-right { flex: none; text-align: right; }
+  .cp-text .co-sub { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+  .cp-rest { margin: 12px 0 0; }
+  .cp-about { white-space: pre-wrap; line-height: 1.6; }
+
+  @media (max-width: 620px) {
+    .phead:has(.cp-who) .btn-yes { width: 100%; }
+    .cp-who .co-logo { width: 44px; height: 44px; font-size: 1.05rem; }
+  }
+}

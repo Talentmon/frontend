@@ -30,8 +30,6 @@
   .co-sub-inline { color: var(--adp-slate-2); font-weight: 500; }
 
   .dir-row { cursor: pointer; }
-  .dir-row.open td { background: #f6f7f9; border-bottom-color: transparent; }
-  .dir-detail td { background: #f6f7f9; padding: 6px 20px 20px 62px; }
 
   .dir-grid {
     display: grid;
@@ -120,7 +118,6 @@
 
   @media (max-width: 620px) {
     .dir-search { min-width: 0; width: 100%; }
-    .dir-detail td { padding: 6px 16px 18px; }
     .sig-list { justify-content: flex-start; }
     .match-btns { width: 100%; }
     .btn-yes, .btn-no { flex: 1; }

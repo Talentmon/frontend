@@ -52,11 +52,11 @@ export function removeAdmin(userId) {
 }
 
 // ---- Formatting helpers ----
-/** €892, or €757.30: the cents show when there are any, so amounts that belong together add up. */
+/** €892, €757.30 or −€5.45: the cents show when there are any, so amounts that belong together add up. */
 export const eur = (cents) =>
   cents === null || cents === undefined
     ? '—'
-    : `€${(cents / 100).toLocaleString('en-US', { minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
+    : `${cents < 0 ? '−' : ''}€${(Math.abs(cents) / 100).toLocaleString('en-US', { minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
 export const eurCents2 = (cents) => `€${((cents || 0) / 100).toFixed(2)}`;
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -89,6 +89,32 @@ export function confirmCompanyMatch(id) {
 export function rejectCompanyMatch(id) {
   return apiClient.post(`/admin/company-matches/${id}/reject`).then((r) => r.data);
 }
+
+// ---- One company's page (a deleted one has it too) ----
+export function getCompanyPage(id) {
+  return apiClient.get(`/admin/company-directory/${id}`).then((r) => r.data);
+}
+/** Every change of its balance, newest first. Returns { items, total, page, limit }. */
+export function getCompanyTransactions(id, page) {
+  return apiClient.get(`/admin/company-directory/${id}/transactions`, { params: { page } }).then((r) => r.data);
+}
+/** dto: { amount (negative takes off), reason (the company reads it), expectedBalance (the one on screen) }. Returns { balance }. */
+export function correctCompanyCredits(id, dto) {
+  return apiClient.post(`/admin/company-directory/${id}/credits`, dto).then((r) => r.data);
+}
+/** Asks Paddle about a payment that got no credits, and adds them if it was paid. Returns { paddleStatus, status }. */
+export function checkPayment(id) {
+  return apiClient.post(`/admin/payments/${id}/check`).then((r) => r.data);
+}
+
+// Mirrors company-status.ts on the backend.
+export const COMPANY_STATUS = {
+  active: { label: 'Active', title: 'Bought or unlocked in the last 60 days, and has credits' },
+  low: { label: 'Low', title: 'Active, with 5 credits or fewer left' },
+  empty: { label: 'No credits', title: 'Active, with no credits left' },
+  dormant: { label: 'Dormant', title: 'Has bought before, but nothing bought or unlocked for 60 days' },
+  never: { label: 'Never bought', title: 'Signed up, hasn’t bought credits yet' },
+};
 
 export const COMPANY_SIZE_LABEL = { SMALL: '1–50', MID: '51–200', LARGE: '201–1000', ENTERPRISE: '1000+' };
 
@@ -123,6 +149,14 @@ export const STRONG_MATCH_SIGNALS = new Set(['EMAIL', 'EMAIL_DOMAIN', 'WEBSITE',
 
 export const shortDate = (value) =>
   value ? new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+export const dateTime = (value) =>
+  new Date(value).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+/** What the server said went wrong, or `fallback` when it said nothing usable. */
+export const errorText = (err, fallback) => {
+  const message = err?.response?.data?.message;
+  return (Array.isArray(message) ? message[0] : message) || fallback;
+};
 
 // ---- Suggestions ("Your suggestions": the company board and the candidate board) ----
 /** Both boards; each row has `board` (COMPANY | CANDIDATE) and its author in `company` or `candidate`. */

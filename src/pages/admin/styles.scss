@@ -214,6 +214,9 @@
   .co-cell { display: flex; align-items: center; gap: 10px; }
   .co-logo { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; color: #fff; font-family: 'Bricolage Grotesque'; font-weight: 700; font-size: .78rem; flex: none; }
   .co-cell b { font-weight: 600; }
+  .co-link { font-weight: 600; color: inherit; text-decoration: none; }
+  h3 .co-link { font-weight: inherit; }
+  .co-link:hover, .dir-row:hover .co-link { text-decoration: underline; text-decoration-color: var(--adp-gold); text-underline-offset: 3px; }
   .num.mono { font-family: 'JetBrains Mono', monospace; font-weight: 600; }
   .pill { font-size: .7rem; font-weight: 700; padding: .26em .6em; border-radius: 99px; white-space: nowrap; }
   .pill.active { color: var(--adp-green); background: var(--adp-green-bg); }

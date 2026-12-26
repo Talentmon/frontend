@@ -1,7 +1,7 @@
 // Where the public site lives. Canonical links, Open Graph URLs, sitemap.xml and robots.txt are built
 // from it. At launch set VITE_SITE_URL (Vercel → Environment Variables) to the real domain; until then
 // it is the Vercel production URL.
-export const SITE_URL = (import.meta.env.VITE_SITE_URL || 'https://frontend-eta-sooty-55.vercel.app').replace(/\/+$/, '');
+export const SITE_URL = (import.meta.env.VITE_SITE_URL || 'https://frontend-mirkoez-aplika-553.vercel.app').replace(/\/+$/, '');
 
 export const SITE_NAME = 'Talentmon';
 

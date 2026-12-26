@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import {
   getOverview,
@@ -177,11 +177,12 @@ const AdminPanel = () => {
   const candidates = supplyDemand?.pool;
   const notInSearch = candidates
     ? [
-      [candidates.notInSearch.incomplete, 'unfinished CV', 'unfinished CVs'],
-      [candidates.notInSearch.notLooking, 'not interested'],
-      [candidates.notInSearch.hidden, 'hidden by choice'],
-    ].filter(([n]) => n > 0).map(([n, one, many = one]) => count(n, one, many)).join(', ')
-    : '';
+      ['incomplete', 'unfinished CV', 'unfinished CVs'],
+      ['notLooking', 'not interested'],
+      ['hidden', 'hidden by choice'],
+      ['hiddenByUs', 'hidden by Talentmon'],
+    ].filter(([state]) => candidates.notInSearch[state] > 0)
+    : [];
   const hasPool = !!pool && pool.activelyLookingPercent !== null;
   const donutAvailablePercent = hasPool ? Math.round(100 - pool.notInterestedPercent) : null;
   const donutSegments = hasPool
@@ -283,7 +284,7 @@ const AdminPanel = () => {
               <div className="kpi">
                 <div className="kl">Candidates</div>
                 <div className="kn">{num(overview?.candidatesTotal)}</div>
-                <div className="kd" title="Not deleted, interested, not hidden, and with the CV minimum. The rest can’t be found by any company.">{num(overview?.candidatesInSearch)} show in Search</div>
+                <div className="kd"><Link to="/admin/candidates?show=inSearch" title="Not deleted, interested, not hidden, and with the CV minimum. The rest can’t be found by any company.">{num(overview?.candidatesInSearch)} show in Search</Link></div>
                 {overview && period !== 'all' && <div className={`kd ${overview.candidatesNewInPeriod ? 'up' : ''}`}>{overview.candidatesNewInPeriod} new</div>}
               </div>
             </div>
@@ -464,7 +465,14 @@ const AdminPanel = () => {
                     <div className="lg" style={{ borderTop: '1px solid var(--adp-line)', paddingTop: 9, marginTop: 2 }}><span className="dot" style={{ background: 'var(--adp-blue)' }} />Avg profile strength<span className="v">{pct(pool?.avgProfileStrength)}</span></div>
                   </div>
                 </div>
-                {notInSearch && <div className="note amber" style={{ marginTop: 14 }}><b>{candidates.total - candidates.inSearch} not in Search:</b> {notInSearch}.</div>}
+                {notInSearch.length > 0 && (
+                  <div className="note amber" style={{ marginTop: 14 }}>
+                    <b>{candidates.total - candidates.inSearch} not in Search:</b>{' '}
+                    {notInSearch.map(([state, one, many = one], i) => (
+                      <Fragment key={state}>{i > 0 && ', '}<Link to={`/admin/candidates?show=${state}`}>{count(candidates.notInSearch[state], one, many)}</Link></Fragment>
+                    ))}.
+                  </div>
+                )}
               </div>
               <div className="card">
                 <div className="card-h"><h3>Inflow vs outflow</h3><span className="tag">{periodTag}</span></div><div className="csub">Is the pool growing?</div>

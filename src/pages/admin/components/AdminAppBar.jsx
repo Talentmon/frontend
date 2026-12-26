@@ -49,6 +49,7 @@ const AdminAppBar = ({ name, pendingMatches, newSuggestions, openReports, openSu
   const navItems = [
     { name: 'Dashboard', path: '/admin', icon: 'LayoutDashboard' },
     { name: 'Companies', path: '/admin/companies', icon: 'Building2', count: pending, countTitle: counted(pending, 'possible returning company', 'possible returning companies') },
+    { name: 'Candidates', path: '/admin/candidates', icon: 'Users' },
     { name: 'Suggestions', path: '/admin/suggestions', icon: 'Lightbulb', count: fresh, countTitle: counted(fresh, 'new suggestion', 'new suggestions') },
     { name: 'Reviews', path: '/admin/reviews', icon: 'Star', count: reports, countTitle: counted(reports, 'reported review to decide', 'reported reviews to decide') },
     { name: 'Support', path: '/admin/support', icon: 'LifeBuoy', count: support, countTitle: counted(support, 'request waiting for an answer', 'requests waiting for an answer') },

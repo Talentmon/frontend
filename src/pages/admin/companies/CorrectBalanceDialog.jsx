@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import TextareaField from 'components/ui/TextareaField';
 import useDialogFocus from 'hooks/useDialogFocus';
 import { correctCompanyCredits, errorText } from '../adminApi';
-import styles from './correctBalanceDialog.module.scss';
+import styles from '../components/formDialog.module.scss';
 
 // Mirrors correct-credits.dto.ts on the backend.
 const MAX_CREDITS = 500;

@@ -121,7 +121,7 @@ const AppHeader = ({
         </div>
 
         {/* Desktop Navigation */}
-        <nav aria-label="Main" className="ui-header__nav">
+        <nav aria-label="Main" className={`ui-header__nav ${badge ? 'ui-header__nav--badged' : ''}`}>
           {navItems?.map((item) => (locked ? lockedItem(item, navItemBase) : linkItem(item, navItemBase)))}
         </nav>
 

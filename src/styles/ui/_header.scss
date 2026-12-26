@@ -116,7 +116,7 @@
   }
 }
 
-// With a section word beside it (admin, five links), the name gives the links its room until 1280px.
+// With a section word beside it (admin, six links), the name gives the links its room until 1280px.
 .ui-header__wordmark--badged {
   @media (min-width: 1024px) and (max-width: 1279.98px) {
     display: none;
@@ -169,6 +169,13 @@
 
   @media (min-width: 1280px) {
     justify-self: center;
+  }
+}
+
+// The admin's six links with their counts fit beside the logo and the profile only without icons, until 1440px.
+.ui-header__nav--badged .ui-header__nav-item > svg {
+  @media (max-width: 1439.98px) {
+    display: none;
   }
 }
 

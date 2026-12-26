@@ -107,6 +107,57 @@ export function checkPayment(id) {
   return apiClient.post(`/admin/payments/${id}/check`).then((r) => r.data);
 }
 
+// ---- Candidates (who companies can find, and one candidate's page) ----
+/** show: 'all', a key of CANDIDATE_STATE or 'deleted'. Returns { items, total, page, limit, counts, deletionReasons (deleted only) }. */
+export function getCandidateDirectory({ show, search, page }) {
+  return apiClient.get('/admin/candidate-directory', { params: { show, search: search || undefined, page } }).then((r) => r.data);
+}
+/** Everything but the CV itself. */
+export function getCandidatePage(id) {
+  return apiClient.get(`/admin/candidate-directory/${id}`).then((r) => r.data);
+}
+/** The whole CV, hidden parts too. The backend records each call with the admin who made it: only on a click. */
+export function openCandidateCv(id) {
+  return apiClient.get(`/admin/candidate-directory/${id}/cv`).then((r) => r.data);
+}
+/** Out of Search and off every company's bookmarks; the candidate reads the reason. Returns { bookmarksRemoved }. */
+export function hideCandidate(id, reason) {
+  return apiClient.post(`/admin/candidate-directory/${id}/hide`, { reason }).then((r) => r.data);
+}
+export function showCandidate(id) {
+  return apiClient.post(`/admin/candidate-directory/${id}/show`).then((r) => r.data);
+}
+
+// Mirrors candidate-state.ts on the backend: each candidate is in exactly one.
+export const CANDIDATE_STATE = {
+  inSearch: { label: 'In Search', tone: 'active' },
+  incomplete: { label: 'Unfinished CV', tone: 'watch' },
+  notLooking: { label: 'Not interested', tone: 'dormant' },
+  hidden: { label: 'Hidden by choice', tone: 'dormant' },
+  hiddenByUs: { label: 'Hidden by Talentmon', tone: 'low' },
+};
+
+// Mirrors search-ready.ts on the backend: what a CV needs before companies can find it.
+const CV_PART_LABEL = {
+  basics: 'Basics',
+  preferences: 'Work preferences',
+  summary: 'Summary',
+  language: 'a language',
+  experience: 'a job',
+};
+export const missingParts = (missing) => missing.map((part) => CV_PART_LABEL[part] || part).join(', ');
+
+// Mirrors CandidateDeletionReason (and the candidate-side DELETION_REASONS labels).
+const CANDIDATE_DELETION_LABEL = {
+  FOUND_JOB: 'Found a job',
+  NOT_LOOKING: 'Not looking any more',
+  FEW_COMPANIES: 'Not enough companies reached out',
+  PRIVACY: 'Worried about privacy',
+  NEW_ACCOUNT: 'Wants to start a new account',
+  OTHER: 'Other',
+};
+export const candidateDeletionLabel = (reason) => CANDIDATE_DELETION_LABEL[reason] || 'No reason given';
+
 // Mirrors company-status.ts on the backend.
 export const COMPANY_STATUS = {
   active: { label: 'Active', title: 'Bought or unlocked in the last 60 days, and has credits' },

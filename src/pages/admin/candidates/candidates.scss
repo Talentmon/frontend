@@ -1,0 +1,60 @@
+// Admin → Candidates: the list and one candidate's page. Builds on ../styles.scss,
+// ../companies/companies.scss and ../companies/companyPage.scss.
+.admin-panel {
+  .cd-head { flex: 1; min-width: 260px; }
+
+  .cd-table { min-width: 1120px; }
+  .cd-date { white-space: nowrap; }
+  .cd-search { min-width: min(290px, 100%); }
+  .cd-state {
+    min-width: 170px;
+    .pill + .pill { margin-left: 6px; }
+    .co-sub { max-width: 260px; margin-top: 4px; }
+  }
+  .cd-comment { max-width: 320px; overflow-wrap: anywhere; }
+
+  .cd-reasons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--adp-line);
+    font-size: .82rem;
+    .sig b { margin-left: 3px; color: var(--adp-ink); }
+  }
+
+  // ---- One candidate ----
+  .cd-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .note.plain { background: var(--adp-white); border: 1px solid var(--adp-line); color: var(--adp-slate); }
+  .note.plain b { color: var(--adp-ink); }
+
+  // The cards two in a row under the closed CV; once it is open it has the width it has on My CV, and they
+  // stand beside it, or under it where there is no room.
+  .cd-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+  .cd-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
+  .cd-side { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 16px; min-width: 0; }
+  @media (min-width: 1181px) {
+    .cd-cols.open { grid-template-columns: minmax(0, 788px) minmax(0, 1fr); }
+    .cd-cols.open .cd-side { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  .cd-closed { display: flex; align-items: center; justify-content: space-between; gap: 14px 24px; flex-wrap: wrap; }
+  .cd-closed > div { flex: 1; min-width: 240px; }
+  .cd-hidden { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; font-size: .84rem; }
+  .cd-hidden > span { flex: 1; min-width: 240px; }
+
+  .cd-facts {
+    display: grid;
+    gap: 11px;
+    margin: 0;
+    div { display: flex; justify-content: space-between; gap: 14px; font-size: .86rem; }
+    dt { flex: none; color: var(--adp-slate); }
+    dd { margin: 0; min-width: 0; text-align: right; font-weight: 500; overflow-wrap: anywhere; }
+  }
+  .cp-list + .cd-changes, .csub + .cd-changes { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--adp-line); }
+
+  @media (max-width: 620px) {
+    .cd-actions, .cd-actions button, .cd-closed .btn-yes { width: 100%; }
+  }
+}

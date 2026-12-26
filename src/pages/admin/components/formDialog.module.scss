@@ -1,4 +1,4 @@
-// Correct the balance: the frame of the app's ConfirmDialog, with a small form in it.
+// The admin's small forms (Correct the balance, Hide the profile): the frame of the app's ConfirmDialog, with a form in it.
 $ink: #0b1a2c;
 $white: #ffffff;
 $gold: #e6a93c;
@@ -36,7 +36,7 @@ $ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   border-radius: 18px;
   box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.5);
   color: $ink;
-  animation: correctPop 0.25s $ease;
+  animation: formPop 0.25s $ease;
 
   @media (max-width: 560px) {
     padding: 22px 20px;
@@ -47,7 +47,7 @@ $ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   }
 }
 
-@keyframes correctPop {
+@keyframes formPop {
   from {
     opacity: 0;
     transform: translateY(12px);

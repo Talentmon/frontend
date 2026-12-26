@@ -80,7 +80,9 @@ const RequestAdminCard = ({ request, onChanged, onDeleted }) => {
           <div>
             {fromCompany && request.company
               ? <Link className="co-link" to={`/admin/companies/${sender.id}`} title="Open the company: balance, payments, team">{sender.name}</Link>
-              : <b>{sender.name}</b>}
+              : request.candidate
+                ? <Link className="co-link" to={`/admin/candidates/${sender.id}`} title="Open the candidate: whether companies find them, the CV">{sender.name}</Link>
+                : <b>{sender.name}</b>}
             {sender.deletedAt && <span className="pill deleted" style={{ marginLeft: 6 }}>Deleted</span>}
             <span className="co-sub">
               {fromCompany

@@ -91,6 +91,7 @@
   .kpi .kd.up { color: var(--adp-green); }
   .kpi .kd.down { color: var(--adp-red); }
   .kpi .kd.warn { color: var(--adp-gold-deep); }
+  .kpi .kd a, .note a { color: inherit; text-decoration: underline; text-decoration-color: rgba(11, 26, 44, .25); text-underline-offset: 3px; &:hover { text-decoration-color: currentcolor; } }
   .kpi.hero { background: linear-gradient(140deg, var(--adp-ink), #10263d); border: none; color: var(--adp-text-light); }
   .kpi.hero .kl { color: var(--adp-text-dim); }
   .kpi.hero .kn { color: var(--adp-gold-2); }

@@ -1,7 +1,6 @@
 import { Fragment, useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import Icon from 'components/AppIcon';
-import { REQUEST_STATUSES, REQUEST_TYPE_BY_VALUE } from '../../candidate/candidate-help/supportApi';
 import {
   checkPayment,
   companyVisual,
@@ -16,11 +15,11 @@ import {
   shortDate,
 } from '../adminApi';
 import AdminLoadError from '../components/AdminLoadError';
+import SupportRequestsCard from '../components/SupportRequestsCard';
 import CorrectBalanceDialog from './CorrectBalanceDialog';
 import { fieldValue, PROFILE_FIELDS } from './profileFields';
 import '../styles.scss';
 import './companies.scss';
-import '../support/support.scss';
 import './companyPage.scss';
 
 // Admin → Companies → one company: its credits and money, every payment and change of balance, the team, its
@@ -161,7 +160,11 @@ const Payments = ({ payments, canEdit, checkingId, onCheck }) => {
 
 const TX_LABEL = {
   PURCHASE: (t) => `Bought ${t.packageName ? `the ${t.packageName} package` : 'credits'}`,
-  UNLOCK: (t) => `Unlocked ${t.candidateName || 'a profile'}`,
+  UNLOCK: (t) => (
+    <>
+      Unlocked {t.candidateId ? <Link className="co-link" to={`/admin/candidates/${t.candidateId}`}>{t.candidateName || 'a profile'}</Link> : t.candidateName || 'a profile'}
+    </>
+  ),
   REFUND: (t) => (t.paidCents > 0 ? 'Refund undone' : 'Refund'),
   ADJUSTMENT: () => 'Correction',
 };
@@ -216,31 +219,6 @@ const Team = ({ team }) => (
         </li>
       ))}
     </ul>
-  </div>
-);
-
-const Requests = ({ support }) => (
-  <div className="card">
-    <div className="card-h">
-      <h3>Support requests</h3>
-      {support.total > 0 && <Link className="cp-link" to="/admin/support">Open Support</Link>}
-    </div>
-    {!support.total && <p className="csub" style={{ margin: 0 }}>It hasn’t written to support.</p>}
-    <ul className="cp-list">
-      {support.items.map((r) => {
-        const status = REQUEST_STATUSES[r.status] || REQUEST_STATUSES.OPEN;
-        return (
-          <li key={r.id}>
-            <div className="cp-text">
-              <b>#{r.number} · {(REQUEST_TYPE_BY_VALUE[r.type] || REQUEST_TYPE_BY_VALUE.OTHER).short}</b>
-              <span className="co-sub">{r.message}</span>
-            </div>
-            <div className="cp-right"><span className={`sp-status ${status.tone}`}>{status.label}</span><span className="co-sub">{shortDate(r.createdAt)}</span></div>
-          </li>
-        );
-      })}
-    </ul>
-    {support.total > support.items.length && <p className="csub cp-rest">And {support.total - support.items.length} older.</p>}
   </div>
 );
 
@@ -408,7 +386,7 @@ const CompanyPage = () => {
               <History history={history} loadingMore={loadingMore} onMore={more} />
               <div className="grid2 mb cp-pair">
                 <Team team={data.team} />
-                <Requests support={data.support} />
+                <SupportRequestsCard support={data.support} empty="It hasn’t written to support." />
               </div>
               <Profile company={company} />
 

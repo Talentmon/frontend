@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router';
 import { useConfirmDialog } from 'components/ui/ConfirmDialog';
 import { useAdminBar } from '../components/AdminLayout';
 import {
@@ -40,6 +41,7 @@ const SuggestionAdminCard = ({ suggestion, onChanged, onDeleted }) => {
   // The author: the company on the company board, the candidate on the candidate board.
   const author = suggestion.candidate || suggestion.company || { id: suggestion.id, name: 'Unknown' };
   const visual = companyVisual(author.id, author.name);
+  const authorPage = suggestion.candidate ? `/admin/candidates/${author.id}` : suggestion.company ? `/admin/companies/${author.id}` : null;
   const area = AREA_BY_VALUE[suggestion.area];
   // Back in step with the saved row after a save.
   useEffect(() => {
@@ -101,7 +103,7 @@ const SuggestionAdminCard = ({ suggestion, onChanged, onDeleted }) => {
         <div className="co-cell">
           <span className="co-logo" style={{ background: visual.color }}>{visual.initial}</span>
           <div>
-            <b>{author.name}</b>
+            {authorPage ? <Link className="co-link" to={authorPage}>{author.name}</Link> : <b>{author.name}</b>}
             {author.deletedAt && <span className="pill deleted" style={{ marginLeft: 6 }}>Deleted</span>}
             <span className="co-sub">{author.email}</span>
           </div>

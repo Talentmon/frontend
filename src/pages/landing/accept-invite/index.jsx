@@ -5,6 +5,7 @@ import { useSignUp } from '@clerk/react/legacy';
 import apiClient from '../../../lib/apiClient';
 import { homePathFor, useCurrentUser } from '../../../lib/CurrentUserContext';
 import { setRememberLogin } from '../../../lib/rememberMe';
+import ShowPassword from '../login/ShowPassword';
 import '../login/styles.scss';
 
 function firstClerkError(err, fallback) {
@@ -225,15 +226,6 @@ const AcceptInvite = () => {
                 placeholder="••••••••"
                 required
               />
-              <button
-                type="button"
-                className={`pw-toggle${showPassword ? ' on' : ''}`}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-                onClick={() => setShowPassword((v) => !v)}
-              >
-                <svg className="eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" /><circle cx="12" cy="12" r="3" /></svg>
-                <svg className="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10.6 6.1A9.8 9.8 0 0 1 12 6c6.5 0 10 7 10 7a14 14 0 0 1-2.3 3M6.6 6.6A14 14 0 0 0 2 13s3.5 7 10 7a9.8 9.8 0 0 0 4.3-1M3 3l18 18" /></svg>
-              </button>
             </div>
             {errors.password && <span className="field-hint error">{errors.password}</span>}
           </div>
@@ -244,7 +236,7 @@ const AcceptInvite = () => {
               <input
                 id="confirmPassword"
                 name="confirmPassword"
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 autoComplete="new-password"
                 placeholder="••••••••"
                 onPaste={(e) => e.preventDefault()}
@@ -258,6 +250,8 @@ const AcceptInvite = () => {
               <span className="field-hint">Type it again — pasting is disabled here.</span>
             )}
           </div>
+
+          <ShowPassword on={showPassword} onChange={setShowPassword} />
 
           <div className={`field terms-field${errors.terms ? ' invalid' : ''}`}>
             <label className="remember">

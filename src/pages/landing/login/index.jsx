@@ -5,6 +5,7 @@ import apiClient from '../../../lib/apiClient';
 import { homePathFor, useCurrentUser } from '../../../lib/CurrentUserContext';
 import { setRememberLogin } from '../../../lib/rememberMe';
 import CodeInput, { isFullCode } from '../../../components/ui/CodeInput';
+import ShowPassword from './ShowPassword';
 import './styles.scss';
 
 // Clerk's own wording where it doesn't fit Talentmon: there is no "other method" to sign in with.
@@ -24,18 +25,6 @@ const CODE_INCOMPLETE = 'Enter all 6 digits of the code.';
 /** name@domain.tld, checked before anything goes to Clerk (it answered "Identifier is invalid."). */
 const looksLikeEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
-const PwToggle = ({ on, onClick }) => (
-  <button
-    type="button"
-    className={`pw-toggle${on ? ' on' : ''}`}
-    aria-label={on ? 'Hide password' : 'Show password'}
-    onClick={onClick}
-  >
-    <svg className="eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" /><circle cx="12" cy="12" r="3" /></svg>
-    <svg className="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10.6 6.1A9.8 9.8 0 0 1 12 6c6.5 0 10 7 10 7a14 14 0 0 1-2.3 3M6.6 6.6A14 14 0 0 0 2 13s3.5 7 10 7a9.8 9.8 0 0 0 4.3-1M3 3l18 18" /></svg>
-  </button>
-);
-
 const ArrowIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
 );
@@ -51,7 +40,6 @@ const Login = () => {
   const [mode, setMode] = useState('login'); // 'login' | 'signup'
   const [step, setStep] = useState('form'); // 'form' | 'verify' | 'login-code' | 'reset-request' | 'reset'
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [note, setNote] = useState('');
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
@@ -675,7 +663,6 @@ const Login = () => {
                         placeholder="••••••••"
                         required
                       />
-                      <PwToggle on={showPassword} onClick={() => setShowPassword((v) => !v)} />
                     </div>
                     {errors.newPassword && <span className="field-hint error">{errors.newPassword}</span>}
                   </div>
@@ -686,7 +673,7 @@ const Login = () => {
                       <input
                         id="confirmNewPassword"
                         name="confirmNewPassword"
-                        type={showConfirmPassword ? 'text' : 'password'}
+                        type={showPassword ? 'text' : 'password'}
                         autoComplete="new-password"
                         placeholder="••••••••"
                         onPaste={(e) => e.preventDefault()}
@@ -694,7 +681,6 @@ const Login = () => {
                         onCopy={(e) => e.preventDefault()}
                         required
                       />
-                      <PwToggle on={showConfirmPassword} onClick={() => setShowConfirmPassword((v) => !v)} />
                     </div>
                     {errors.confirmNewPassword ? (
                       <span className="field-hint error">{errors.confirmNewPassword}</span>
@@ -702,6 +688,8 @@ const Login = () => {
                       <span className="field-hint">Type it again — pasting is disabled here.</span>
                     )}
                   </div>
+
+                  <ShowPassword on={showPassword} onChange={setShowPassword} />
 
                   <div className="row-between">
                     <label className="remember">
@@ -819,7 +807,6 @@ const Login = () => {
                         placeholder="••••••••"
                         required
                       />
-                      <PwToggle on={showPassword} onClick={() => setShowPassword((v) => !v)} />
                     </div>
                     {errors.password && <span className="field-hint error">{errors.password}</span>}
                   </div>
@@ -831,7 +818,7 @@ const Login = () => {
                         <input
                           id="confirmPassword"
                           name="confirmPassword"
-                          type={showConfirmPassword ? 'text' : 'password'}
+                          type={showPassword ? 'text' : 'password'}
                           autoComplete="new-password"
                           placeholder="••••••••"
                           onPaste={(e) => e.preventDefault()}
@@ -839,7 +826,6 @@ const Login = () => {
                           onCopy={(e) => e.preventDefault()}
                           required
                         />
-                        <PwToggle on={showConfirmPassword} onClick={() => setShowConfirmPassword((v) => !v)} />
                       </div>
                       {errors.confirmPassword ? (
                         <span className="field-hint error">{errors.confirmPassword}</span>
@@ -848,6 +834,8 @@ const Login = () => {
                       )}
                     </div>
                   )}
+
+                  <ShowPassword on={showPassword} onChange={setShowPassword} />
 
                   {mode === 'login' && (
                     <div className="row-between">

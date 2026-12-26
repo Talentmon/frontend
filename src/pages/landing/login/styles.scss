@@ -159,16 +159,6 @@
       &::placeholder { color: var(--ap-slate-2); }
       &:hover, &:focus { outline: none; border-color: var(--ap-gold); box-shadow: 0 0 0 3px rgba(230, 169, 60, .18); }
     }
-    .ctrl:has(.pw-toggle) input { padding-right: 48px; }
-    .pw-toggle {
-      position: absolute; right: 2px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; padding: 0;
-      color: var(--ap-slate-2); display: grid; place-items: center;
-      svg { width: 19px; height: 19px; }
-      .eye-off { display: none; }
-      &:hover { color: var(--ap-ink); }
-      &.on .eye { display: none; }
-      &.on .eye-off { display: block; }
-    }
     .field-hint { display: block; font-size: .78rem; color: var(--ap-slate); margin-top: 6px; line-height: 1.4; }
     &.invalid .ctrl input { border-color: #d5493d; }
     &.invalid .field-hint.error { color: #d5493d; }
@@ -191,6 +181,8 @@
     input:checked + .box { background: var(--ap-gold); border-color: var(--ap-gold); svg { opacity: 1; } }
     input:focus-visible + .box { outline: 3px solid var(--ap-gold); outline-offset: 2px; }
   }
+  // Closer to the password above it than to what follows.
+  .show-password { margin: -6px 0 14px; .remember { width: fit-content; } }
   .forgot { font-size: .88rem; font-weight: 600; color: var(--ap-gold-deep); &:hover { text-decoration: underline; } }
 
   .btn-submit {
@@ -235,6 +227,8 @@
     .row-between .remember, .forgot { min-height: 44px; }
     .terms-field { margin-top: -10px; }
     .terms-field .remember { padding: 10px 0; }
+    .show-password { margin: -14px 0 0; .remember { min-height: 44px; } }
+    .show-password + * { margin-top: 0; }
   }
 
   @media (prefers-reduced-motion: reduce) {

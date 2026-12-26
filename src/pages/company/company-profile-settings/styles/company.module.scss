@@ -1975,7 +1975,7 @@ $sticky-from: 921px;  // the two-column layout; below it everything scrolls
   .finput { padding-left: 38px; }
 }
 
-// Room on the right for a lock, an eye or an "open link" button.
+// Room on the right for a lock or an "open link" button.
 .inputIconR .finput { padding-right: 42px; }
 
 .inputLock {
@@ -1987,7 +1987,7 @@ $sticky-from: 921px;  // the two-column layout; below it everything scrolls
   color: #A0A8B3;
 }
 
-// Small square button inside the right end of an input (open link, show password).
+// Small square button inside the right end of an input (open link).
 .inInputBtn {
   position: absolute;
   right: 6px;
@@ -2005,9 +2005,6 @@ $sticky-from: 921px;  // the two-column layout; below it everything scrolls
 
   &:hover { background: #FDF3E1; color: #9A6410; }
 }
-
-// Show/hide password: a grey hover instead of gold.
-.inInputBtnGrey:hover { background: #EEF0F3; color: $ink; }
 
 // Fields grouped under a small mono label with a rule (Company, Location, Password…).
 .group {
@@ -2118,7 +2115,7 @@ $sticky-from: 921px;  // the two-column layout; below it everything scrolls
   gap: .45em;
 }
 
-// "Sign out of all other devices" under the password fields (box is .bCheck)
+// "Show password" and "Sign out of all other devices" under the password fields (box is .bCheck)
 .pwOthers {
   display: inline-flex;
   align-items: center;
@@ -3607,7 +3604,7 @@ $red-deep: #b53e3e;
   &[aria-expanded="true"] { border-color: $gold; box-shadow: 0 0 0 3px rgba(230, 169, 60, .18); }
 }
 
-// Checkbox box (used by "Sign out of all other devices").
+// Checkbox box (used by "Show password" and "Sign out of all other devices").
 .bCheck {
   width: 18px;
   height: 18px;
@@ -3987,6 +3984,8 @@ $red-deep: #b53e3e;
   line-height: 16px;
   font-weight: 600;
 }
+
+.pwShow { grid-column: 1 / -1; }
 
 .pwFoot {
   grid-column: 1 / -1;

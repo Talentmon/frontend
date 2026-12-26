@@ -18,6 +18,17 @@ export const Hint = ({ info = false, children }) => (
   </span>
 );
 
+/** The checkbox under a form's password fields: one for all of them (the login page has its own, in its look). */
+export const ShowPassword = ({ on, onChange }) => (
+  <div className={styles.pwShow}>
+    <label className={styles.pwOthers}>
+      <input type="checkbox" checked={on} onChange={(e) => onChange(e.target.checked)} />
+      <span className={`${styles.bCheck} ${on ? styles.checked : ''}`}><Icon name="Check" size={12} strokeWidth={3.4} /></span>
+      Show password
+    </label>
+  </div>
+);
+
 /** Small mono label with a rule after it, over a group of fields (Company, Location, Password…). */
 export const Group = ({ label, children, grid = true }) => (
   <fieldset className={styles.group}>

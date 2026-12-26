@@ -8,7 +8,7 @@ import ChangeEmailModal from './ChangeEmailModal';
 import LegalCard from './LegalCard';
 import SectionHead from './SectionHead';
 import YourDevicesCard from './YourDevicesCard';
-import { FieldError, Group, Hint } from './FormBits';
+import { FieldError, Group, Hint, ShowPassword } from './FormBits';
 import styles from '../styles/company.module.scss';
 
 // Weak / Okay / Strong for the new password — a nudge only; Clerk does the real check.
@@ -188,7 +188,7 @@ const AccountPreferencesTab = ({
               <input
                 id="pwCurrent"
                 className={styles.finput}
-                type="password"
+                type={pwShow ? 'text' : 'password'}
                 autoComplete="current-password"
                 placeholder="Enter your current password"
                 value={pwCurrent}
@@ -200,7 +200,7 @@ const AccountPreferencesTab = ({
 
           <div className={styles.field}>
             <label className={styles.flabel} htmlFor="pwNew">New password</label>
-            <div className={`${styles.inputIcon} ${styles.inputIconR}`}>
+            <div className={styles.inputIcon}>
               <Icon name="Lock" size={16} />
               <input
                 id="pwNew"
@@ -211,15 +211,6 @@ const AccountPreferencesTab = ({
                 value={pwNew}
                 onChange={(e) => setPwNew(e.target.value)}
               />
-              <button
-                type="button"
-                className={`${styles.inInputBtn} ${styles.inInputBtnGrey}`}
-                aria-label={pwShow ? 'Hide password' : 'Show password'}
-                title={pwShow ? 'Hide password' : 'Show password'}
-                onClick={() => setPwShow((v) => !v)}
-              >
-                <Icon name={pwShow ? 'EyeOff' : 'Eye'} size={17} strokeWidth={1.9} />
-              </button>
             </div>
             {pwNew && (
               <div className={styles.pwStrength}>
@@ -262,6 +253,8 @@ const AccountPreferencesTab = ({
             )}
             <Hint>Type it again — pasting is disabled here.</Hint>
           </div>
+
+          <ShowPassword on={pwShow} onChange={setPwShow} />
 
           <div className={styles.pwFoot}>
             <label className={styles.pwOthers}>

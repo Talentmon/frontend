@@ -74,6 +74,11 @@ const PrivacyPolicy = () => (
       employer names; the location is the city and country, never an address) until a company spends a credit to unlock the full
       profile. Once unlocked, the company can see and, where the platform allows, download the full profile.
     </p>
+    <p>
+      Talentmon's administrators can open a full profile, to help you when you write to support or to check a
+      profile that may be false. Each time one is opened, we record who opened it and when. We may hide a false
+      profile from companies; if we do, we tell the candidate why.
+    </p>
 
     <h2>5. File storage</h2>
     <p>

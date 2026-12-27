@@ -218,11 +218,11 @@ export const errorText = (err, fallback) => {
 };
 
 // ---- Catalogs (Settings → Catalogs): the skills, certificates and industries people choose from ----
-/** { skillCategories, skills, certificationFamilies, certifications, industries, typed }, with where each entry is used. */
+/** { skillCategories, skills, certificationFamilies, certifications, industries, typed, sorted }, with where each entry is used. */
 export function getAdminCatalog() {
   return apiClient.get('/admin/catalog').then((r) => r.data);
 }
-/** How many skills and certificates candidates typed that are in no list. */
+/** How many names that are in no list more than one candidate typed. */
 export function getTypedCount() {
   return apiClient.get('/admin/catalog/typed-count').then((r) => r.data?.typed ?? 0);
 }
@@ -244,6 +244,10 @@ export function addCatalogAlias(list, id, name) {
 /** What candidates typed stays as it is on their CVs, and leaves the "Typed by candidates" list. kind: SKILL or CERTIFICATION. */
 export function leaveAsTyped(kind, name) {
   return apiClient.post('/admin/catalog/ignored', { kind, name }).then((r) => r.data);
+}
+/** Takes back what the app did with a typed name by itself: the name waits under "Typed by candidates" again. */
+export function undoSorted(kind, name) {
+  return apiClient.post('/admin/catalog/undo-sorted', { kind, name }).then((r) => r.data);
 }
 
 // ---- Suggestions ("Your suggestions": the company board and the candidate board) ----

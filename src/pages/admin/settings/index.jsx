@@ -48,7 +48,7 @@ const AdminSettings = () => {
   const [me, setMe] = useState(null);
   const [packages, setPackages] = useState([]);
   const [admins, setAdmins] = useState([]);
-  // Names candidates typed that are in no catalog: the number beside Catalogs.
+  // Names in no catalog that more than one candidate typed: the number beside Catalogs.
   const [typed, setTyped] = useState(0);
   useEffect(() => {
     getTypedCount().then(setTyped).catch(() => {});
@@ -258,7 +258,7 @@ const AdminSettings = () => {
                   <b>{tab.name}</b>
                   <span>{tab.description}</span>
                 </span>
-                {tab.id === 'catalogs' && typed > 0 && <span className={s.navCount} title={`${typed} typed by candidates`}>{typed}</span>}
+                {tab.id === 'catalogs' && typed > 0 && <span className={s.navCount} title={`${typed} typed by more than one candidate`}>{typed}</span>}
               </button>
             ))}
           </nav>

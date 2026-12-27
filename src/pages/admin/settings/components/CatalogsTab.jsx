@@ -4,15 +4,19 @@ import Select from 'components/ui/Select';
 import { useConfirmDialog } from 'components/ui/ConfirmDialog';
 import SectionHead from 'pages/company/company-profile-settings/components/SectionHead';
 import styles from 'pages/company/company-profile-settings/styles/company.module.scss';
-import { addCatalogAlias, errorText, getAdminCatalog, leaveAsTyped, removeCatalogEntry, saveCatalogEntry } from '../../adminApi';
+import { addCatalogAlias, errorText, getAdminCatalog, leaveAsTyped, removeCatalogEntry, saveCatalogEntry, shortDate, undoSorted } from '../../adminApi';
 import { EntryDialog, NameDialog, SameAsDialog } from './CatalogDialogs';
 import s from '../settings.module.scss';
 
 const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const lower = (text) => text.toLowerCase();
 
-// Rows shown before "Show all".
+// Rows shown before "Show all": of a list, and of the two cards above it.
 const FIRST = 40;
+const FIRST_ABOVE = 5;
+
+// A name one candidate typed can wait; the numbers count what more than one did.
+const waitingIn = (typed = []) => typed.filter((row) => row.cvs > 1).length;
 
 const LISTS = [
   { id: 'skills', label: 'Skills' },
@@ -41,18 +45,23 @@ const SearchField = ({ label, value, onChange }) => (
   </div>
 );
 
+const ShowAll = ({ rows, shown, onClick }) =>
+  rows.length > shown.length && <button type="button" className={`${styles.btnSm} ${s.showAll}`} onClick={onClick}>Show all {rows.length}</button>;
+
 /** What candidates typed themselves and the list doesn't have: add it, say which entry it is, or leave it. */
 const TypedCard = ({ list, typed, canEdit, busy, onAdd, onSame, onLeave }) => {
-  const { noun, title } = OPEN_LISTS[list];
+  const { noun } = OPEN_LISTS[list];
+  const [showAll, setShowAll] = useState(false);
+  const shown = showAll ? typed : typed.slice(0, FIRST_ABOVE);
   return (
     <div className={styles.card}>
       <SectionHead
         icon="UserPen"
         title="Typed by candidates"
-        subtitle={`On their CVs, but not in the ${lower(title)} companies pick from, so nobody can filter by ${typed.length === 1 ? 'it' : 'them'}.`}
+        subtitle={`On their CVs, but not in the list below, so candidates and companies aren’t offered ${typed.length === 1 ? 'it' : 'them'}. A name three candidates type joins the list by itself.`}
       />
       <ul className={styles.memberList} aria-label="Typed by candidates">
-        {typed.map((row) => (
+        {shown.map((row) => (
           <li className={s.entry} key={row.name}>
             <div className={s.entryMain}>
               <b>{row.name}</b>
@@ -68,6 +77,35 @@ const TypedCard = ({ list, typed, canEdit, busy, onAdd, onSame, onLeave }) => {
           </li>
         ))}
       </ul>
+      <ShowAll rows={typed} shown={shown} onClick={() => setShowAll(true)} />
+    </div>
+  );
+};
+
+/** What the app did with typed names by itself, the newest first. An entry an admin has changed since isn't here: it is theirs. */
+const SortedCard = ({ list, sorted, catalog, canEdit, busy, onUndo }) => {
+  const { groups, groupIds } = OPEN_LISTS[list];
+  const [showAll, setShowAll] = useState(false);
+  const shown = showAll ? sorted : sorted.slice(0, FIRST_ABOVE);
+  const groupOf = (row) => {
+    const ids = catalog[list].find((entry) => entry.id === row.entry.id)?.[groupIds] || [];
+    return catalog[groups].filter((g) => ids.includes(g.id)).map((g) => g.name).join(', ');
+  };
+  return (
+    <div className={styles.card}>
+      <SectionHead icon="CheckCheck" title="Done automatically" subtitle="Names candidates typed that the app was sure about. Undo puts one back among those that wait for you." />
+      <ul className={styles.memberList} aria-label="Done automatically">
+        {shown.map((row) => (
+          <li className={s.entry} key={row.name}>
+            <div className={s.entryMain}>
+              <b>{row.name}</b>
+              <span>{row.added ? `Added to the list, in ${groupOf(row)}` : `Another name of ${row.entry.name}`} · {shortDate(row.at)}</span>
+            </div>
+            {canEdit && <button type="button" className={styles.btnSm} disabled={busy} aria-label={`Undo ${row.name}`} onClick={() => onUndo(row)}>Undo</button>}
+          </li>
+        ))}
+      </ul>
+      <ShowAll rows={sorted} shown={shown} onClick={() => setShowAll(true)} />
     </div>
   );
 };
@@ -122,7 +160,7 @@ const EntriesCard = ({ list, catalog, canEdit, busy, onEdit, onRemove }) => {
         </ul>
       )}
       {!found.length && <p className={s.none}>No {noun} like that{group ? ` in ${groupName.get(group)}` : ''}.</p>}
-      {found.length > shown.length && <button type="button" className={`${styles.btnSm} ${s.showAll}`} onClick={() => setShowAll(true)}>Show all {found.length}</button>}
+      <ShowAll rows={found} shown={shown} onClick={() => setShowAll(true)} />
     </div>
   );
 };
@@ -217,8 +255,8 @@ const IndustriesCard = ({ industries, canEdit, busy, onEdit, onRemove }) => {
 
 /**
  * The lists candidates and companies choose from: skills, certificates and industries, and what candidates typed that
- * isn't in them. A change saves at once and the app has it from the next visit. `onTyped`: how many typed names wait
- * (the number beside Catalogs).
+ * isn't in them. What is certain about a typed name the app does itself (the backend's catalog-sorter). A change saves
+ * at once and the app has it from the next visit. `onTyped`: how many typed names wait (the number beside Catalogs).
  */
 const CatalogsTab = ({ canEdit, onTyped, fireToast }) => {
   const [catalog, setCatalog] = useState(null);
@@ -232,7 +270,7 @@ const CatalogsTab = ({ canEdit, onTyped, fireToast }) => {
 
   const show = (next) => {
     setCatalog(next);
-    onTyped(next.typed.skills.length + next.typed.certifications.length);
+    onTyped(waitingIn(next.typed.skills) + waitingIn(next.typed.certifications));
   };
 
   useEffect(() => {
@@ -293,6 +331,7 @@ const CatalogsTab = ({ canEdit, onTyped, fireToast }) => {
 
   const open = OPEN_LISTS[list];
   const typed = open ? catalog.typed[list] : [];
+  const sorted = (open && catalog.sorted?.[list]) || [];
   const removeEntry = (entry) => remove(list, entry, {
     message: entry.cvs
       ? `It’s on ${count(entry.cvs, 'CV')} and stays there as written, but companies can’t pick it in Search’s filters any more.`
@@ -314,11 +353,11 @@ const CatalogsTab = ({ canEdit, onTyped, fireToast }) => {
     <div className={styles.stack}>
       <div className={s.lists} role="group" aria-label="Catalog">
         {LISTS.map((l) => {
-          const waiting = catalog.typed[l.id]?.length || 0;
+          const waiting = waitingIn(catalog.typed[l.id]);
           return (
             <button key={l.id} type="button" className={list === l.id ? s.on : undefined} aria-pressed={list === l.id} onClick={() => setList(l.id)}>
               {l.label}
-              {waiting > 0 && <span className={s.waiting} title={`${waiting} typed by candidates`}>{waiting}</span>}
+              {waiting > 0 && <span className={s.waiting} title={`${waiting} typed by more than one candidate`}>{waiting}</span>}
             </button>
           );
         })}
@@ -335,6 +374,7 @@ const CatalogsTab = ({ canEdit, onTyped, fireToast }) => {
         <>
           {typed.length > 0 && (
             <TypedCard
+              key={`typed-${list}`}
               list={list}
               typed={typed}
               canEdit={canEdit}
@@ -342,6 +382,17 @@ const CatalogsTab = ({ canEdit, onTyped, fireToast }) => {
               onAdd={(row) => setForm({ type: 'entry', entry: { name: row.name, issuer: row.issuer } })}
               onSame={(row) => setForm({ type: 'same', typed: row.name })}
               onLeave={(row) => run(() => leaveAsTyped(open.kind, row.name), `“${row.name}” stays as typed`)}
+            />
+          )}
+          {sorted.length > 0 && (
+            <SortedCard
+              key={`sorted-${list}`}
+              list={list}
+              sorted={sorted}
+              catalog={catalog}
+              canEdit={canEdit}
+              busy={busy}
+              onUndo={(row) => run(() => undoSorted(open.kind, row.name), row.added ? `${row.name} is off the list` : `“${row.name}” no longer counts as ${row.entry.name}`)}
             />
           )}
           <EntriesCard key={list} list={list} catalog={catalog} canEdit={canEdit} busy={busy} onEdit={(entry) => setForm({ type: 'entry', entry })} onRemove={removeEntry} />

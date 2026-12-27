@@ -107,7 +107,7 @@ const SearchDemand = ({ period, periodLabel }) => {
 
       {typed > 0 && (
         <div className="note amber mb">
-          <b>{typed} {typed === 1 ? 'name' : 'names'} candidates typed</b> {typed === 1 ? 'isn’t' : 'aren’t'} in the skills or certificates companies pick from. <Link to="/admin/settings?tab=catalogs">Open Catalogs</Link>
+          <b>{typed} {typed === 1 ? 'name' : 'names'} more than one candidate typed</b> {typed === 1 ? 'isn’t' : 'aren’t'} in the skills or certificates companies pick from. <Link to="/admin/settings?tab=catalogs">Open Catalogs</Link>
         </div>
       )}
 

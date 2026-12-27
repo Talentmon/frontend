@@ -1,65 +1,47 @@
-// Admin → Reviews. Builds on ../styles.scss, ../companies/companies.scss and
-// ../suggestions/suggestions.scss (cards, tabs, match-actions buttons).
+// Admin → Reviews. Builds on ../styles.scss and the cards of ../suggestions/suggestions.scss.
 .admin-panel {
-  .rr-reason {
-    font-size: .72rem;
-    font-weight: 700;
-    padding: .3em .7em;
-    border-radius: 99px;
-    background: var(--adp-red-bg);
-    color: var(--adp-red);
-  }
-
-  .rr-details {
-    margin: 12px 0 0;
-    font-size: .86rem;
-    color: var(--adp-slate);
-  }
-
-  // The review was already rewritten once: removing it again is final.
-  .rr-rewritten {
-    margin: 12px 0 0;
-    padding: 8px 12px;
-    border-radius: var(--adp-r-sm);
-    background: var(--adp-red-bg);
-    color: var(--adp-red);
-    font-size: .84rem;
-  }
+  .rr-details { margin-top: 14px; font-size: .92rem; line-height: 1.5; color: var(--adp-slate); b { color: var(--adp-ink); } }
 
   .rr-review {
-    margin-top: 14px;
-    padding: 14px 16px;
-    border: 1px solid var(--adp-line);
-    border-radius: var(--adp-r-sm);
-    background: var(--adp-paper, #f6f7f8);
+    margin-top: 16px;
+    padding: 18px 20px;
+    border-radius: 14px;
+    background: var(--adp-soft);
 
-    .sg-text { margin: 10px 0; }
+    .sg-text { margin: 14px 0; }
+
+    @media (max-width: 640px) { padding: 16px 14px; }
   }
-
   .rr-review-head {
     display: flex;
     justify-content: space-between;
-    font-size: .82rem;
+    gap: 12px;
+    font-size: .95rem;
     font-weight: 700;
-    b { color: var(--adp-gold-deep); }
-  }
 
+    b { display: inline-flex; align-items: center; gap: 5px; }
+    svg { color: var(--adp-gold); }
+  }
   .rr-answers {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px 16px;
-    margin-top: 6px;
-    font-size: .8rem;
+    gap: 6px 18px;
+    margin-top: 10px;
+    font-size: .86rem;
     color: var(--adp-slate);
-  }
 
-  .rr-reply {
-    margin: 0 0 10px;
-    padding: 8px 12px;
-    border-left: 2px solid var(--adp-gold-deep);
-    background: #fff;
-    font-size: .84rem;
-    line-height: 1.5;
-    white-space: pre-wrap;
+    b { font-weight: 600; color: var(--adp-ink); }
   }
+  .rr-reply {
+    margin-bottom: 10px;
+    padding: 12px 16px;
+    border-left: 3px solid var(--adp-gold);
+    border-radius: 4px 10px 10px 4px;
+    background: var(--adp-white);
+    font-size: .9rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .rr-posted { font-size: .82rem; color: var(--adp-slate); }
 }

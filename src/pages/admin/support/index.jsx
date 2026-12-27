@@ -3,10 +3,9 @@ import { Link } from 'react-router';
 import { useConfirmDialog } from 'components/ui/ConfirmDialog';
 import TextareaField from 'components/ui/TextareaField';
 import { useAdminBar } from '../components/AdminLayout';
+import { AdminPage, Empty, Flash, PageHead, Segmented, Tabs } from '../components/PageParts';
 import { companyVisual, dateTime, deleteSupportRequest, errorText, getSupportRequests, shortDate, updateSupportRequest } from '../adminApi';
 import { REQUEST_STATUSES, REQUEST_TYPE_BY_VALUE } from '../../candidate/candidate-help/supportApi';
-import '../styles.scss';
-import '../companies/companies.scss';
 import '../suggestions/suggestions.scss';
 import './support.scss';
 
@@ -83,7 +82,7 @@ const RequestAdminCard = ({ request, onChanged, onDeleted }) => {
               : request.candidate
                 ? <Link className="co-link" to={`/admin/candidates/${sender.id}`} title="Open the candidate: whether companies find them, the CV">{sender.name}</Link>
                 : <b>{sender.name}</b>}
-            {sender.deletedAt && <span className="pill deleted" style={{ marginLeft: 6 }}>Deleted</span>}
+            {sender.deletedAt && <span className="pill red">Deleted</span>}
             <span className="co-sub">
               {fromCompany
                 ? `Company · sent by ${request.member?.name || request.member?.email || 'a former member'}${request.member?.name && request.member?.email ? ` (${request.member.email})` : ''}`
@@ -93,8 +92,8 @@ const RequestAdminCard = ({ request, onChanged, onDeleted }) => {
         </div>
         <div className="sg-meta">
           <span className="sp-no">#{request.number}</span>
-          <span className="sg-area">{type.short}</span>
-          <span className={`sp-status ${status.tone}`}>{status.label}</span>
+          <span className="pill">{type.short}</span>
+          <span className={`pill ${status.tone}`}>{status.label}</span>
           <span className="muted" title={dateTime(request.createdAt)}>{shortDate(request.createdAt)}</span>
         </div>
       </div>
@@ -110,7 +109,7 @@ const RequestAdminCard = ({ request, onChanged, onDeleted }) => {
       )}
 
       {request.status === 'OPEN' && (
-        <label className="sg-field sg-reply sp-field">
+        <label className="sg-field">
           <span>Reply to the {who} <em>(once: it answers the request)</em></span>
           <TextareaField
             value={reply}
@@ -122,11 +121,9 @@ const RequestAdminCard = ({ request, onChanged, onDeleted }) => {
         </label>
       )}
 
-      <div className="match-actions">
-        <span className="muted" style={{ fontSize: '.8rem' }}>
-          {request.status === 'CLOSED' && request.closedAt ? `Closed ${shortDate(request.closedAt)}` : ''}
-        </span>
-        <div className="match-btns">
+      <div className="card-foot">
+        <span>{request.status === 'CLOSED' && request.closedAt ? `Closed ${shortDate(request.closedAt)}` : ''}</span>
+        <div className="btns">
           <button type="button" className="btn-del" disabled={busy} onClick={remove}>Delete</button>
           {request.status === 'OPEN' && (
             <>
@@ -139,16 +136,16 @@ const RequestAdminCard = ({ request, onChanged, onDeleted }) => {
           )}
         </div>
       </div>
-      {note && <div className={`flash ${note.kind}`} style={{ margin: '12px 0 0' }}>{note.text}</div>}
+      {note && <Flash kind={note.kind}>{note.text}</Flash>}
     </div>
   );
 };
 
 const TABS = [
-  { id: 'OPEN', label: 'Open' },
-  { id: 'ANSWERED', label: 'Answered' },
-  { id: 'CLOSED', label: 'Closed' },
-  { id: 'ALL', label: 'All requests' },
+  { id: 'OPEN', label: 'Open', icon: 'Inbox' },
+  { id: 'ANSWERED', label: 'Answered', icon: 'Reply' },
+  { id: 'CLOSED', label: 'Closed', icon: 'Archive' },
+  { id: 'ALL', label: 'All requests', icon: 'List' },
 ];
 
 const SENDERS = [
@@ -192,52 +189,35 @@ const AdminSupport = () => {
   const deleted = (id) => setItems((list) => list.filter((r) => r.id !== id));
 
   return (
-    <div className="admin-panel">
-      <main className="page">
-        <div className="wrap">
-          <div className="phead">
-            <div>
-              <h1>Support</h1>
-              <p>
-                Requests sent from Help → Contact support by candidates and companies. Answer each one once, or close it
-                without a reply.
-              </p>
-            </div>
-            <div className="sg-boards" role="group" aria-label="Sender">
-              {SENDERS.map((sd) => (
-                <button key={sd.id} type="button" aria-pressed={from === sd.id} className={from === sd.id ? 'on' : ''} onClick={() => setFrom(sd.id)}>
-                  {sd.label}
-                  {openBySender[sd.id] > 0 && <span className="sg-board-new" title={`${openBySender[sd.id]} open`}>{openBySender[sd.id]}</span>}
-                </button>
-              ))}
-            </div>
-          </div>
+    <AdminPage narrow>
+      <PageHead title="Support" sub="Requests sent from Help → Contact support by candidates and companies. Answer each one once, or close it without a reply.">
+        <Segmented
+          label="Sender"
+          options={SENDERS.map((sd) => ({ ...sd, count: openBySender[sd.id], countTitle: `${openBySender[sd.id]} open` }))}
+          value={from}
+          onChange={setFrom}
+        />
+      </PageHead>
 
-          <div className="tabs">
-            {TABS.map((t) => (
-              <button key={t.id} type="button" className={`tab${tab === t.id ? ' on' : ''}`} onClick={() => setTab(t.id)}>
-                {t.label}
-                {items && <span className={`tcount${t.id === 'OPEN' && counts.OPEN > 0 ? ' hot' : ''}`}>{counts[t.id]}</span>}
-              </button>
-            ))}
-          </div>
+      <Tabs
+        label="Which requests"
+        tabs={TABS.map((t) => ({ ...t, count: items ? counts[t.id] : undefined, hot: t.id === 'OPEN' && counts.OPEN > 0 }))}
+        value={tab}
+        onChange={setTab}
+      />
 
-          {error && <div className="flash err">{error}</div>}
-          {items === null && !error && <p className="dir-empty">Loading…</p>}
-          {items && visible.length === 0 && (
-            <div className="card">
-              <p className="dir-empty" style={{ padding: 0 }}>
-                {tab === 'OPEN' ? 'Nothing waiting — every request is answered or closed.' : 'No requests here.'}
-              </p>
-            </div>
-          )}
-
-          {visible.map((r) => (
-            <RequestAdminCard key={r.id} request={r} onChanged={changed} onDeleted={deleted} />
-          ))}
+      {error && <Flash kind="err">{error}</Flash>}
+      {items === null && !error && <p className="loading">Loading…</p>}
+      {items && visible.length === 0 && (
+        <div className="card">
+          <Empty icon="Inbox">{tab === 'OPEN' ? 'Nothing waiting — every request is answered or closed.' : 'No requests here.'}</Empty>
         </div>
-      </main>
-    </div>
+      )}
+
+      {visible.map((r) => (
+        <RequestAdminCard key={r.id} request={r} onChanged={changed} onDeleted={deleted} />
+      ))}
+    </AdminPage>
   );
 };
 

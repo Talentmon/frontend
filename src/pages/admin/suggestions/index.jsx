@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
+import Icon from 'components/AppIcon';
 import { useConfirmDialog } from 'components/ui/ConfirmDialog';
+import Select from 'components/ui/Select';
+import TextareaField from 'components/ui/TextareaField';
 import { useAdminBar } from '../components/AdminLayout';
+import { AdminPage, Empty, Flash, PageHead, Segmented, Tabs } from '../components/PageParts';
 import {
   getSuggestions,
   updateSuggestionAdmin,
@@ -10,8 +14,6 @@ import {
   shortDate,
 } from '../adminApi';
 import { AREA_BY_VALUE, STATUSES } from '../../company/suggestions/suggestionsApi';
-import '../styles.scss';
-import '../companies/companies.scss';
 import './suggestions.scss';
 
 const STATUS_OPTIONS = Object.entries(STATUSES).map(([value, meta]) => ({ value, label: meta.label }));
@@ -21,6 +23,7 @@ const BOARDS = {
   COMPANY: { label: 'Companies', who: 'company', everyone: 'every company', showTo: 'Show to companies' },
   CANDIDATE: { label: 'Candidates', who: 'candidate', everyone: 'every candidate', showTo: 'Show to candidates' },
 };
+const SORTS = [{ value: 'top', label: 'Most liked first' }, { value: 'new', label: 'Newest first' }];
 const REPLY_MAX = 1000;
 
 const score = (s) => s.likes - s.dislikes;
@@ -104,49 +107,46 @@ const SuggestionAdminCard = ({ suggestion, onChanged, onDeleted }) => {
           <span className="co-logo" style={{ background: visual.color }}>{visual.initial}</span>
           <div>
             {authorPage ? <Link className="co-link" to={authorPage}>{author.name}</Link> : <b>{author.name}</b>}
-            {author.deletedAt && <span className="pill deleted" style={{ marginLeft: 6 }}>Deleted</span>}
+            {author.deletedAt && <span className="pill red">Deleted</span>}
             <span className="co-sub">{author.email}</span>
           </div>
         </div>
         <div className="sg-meta">
-          <span className="sg-area">{area?.label || suggestion.area}</span>
+          <span className="pill amber">{area?.label || suggestion.area}</span>
           <span className="sg-votes" title="Thumbs up / thumbs down">
-            <span className="up">▲ {suggestion.likes}</span>
-            <span className="down">▼ {suggestion.dislikes}</span>
+            <span className="up"><Icon name="ThumbsUp" size={15} />{suggestion.likes}</span>
+            <span className="down"><Icon name="ThumbsDown" size={15} />{suggestion.dislikes}</span>
           </span>
           <span className="muted">{shortDate(suggestion.createdAt)}{suggestion.editedAt ? ' · edited' : ''}</span>
-          {suggestion.hidden && <span className="pill dormant">Hidden</span>}
+          {suggestion.hidden && <span className="pill">Hidden</span>}
         </div>
       </div>
 
       <p className="sg-text">{suggestion.text}</p>
 
       <div className="sg-form">
-        <label className="sg-field">
+        <div className="sg-field">
           <span>Status</span>
-          <select className="pselect" value={status} onChange={(e) => setStatus(e.target.value)} disabled={busy}>
-            {STATUS_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-          </select>
-        </label>
-        <label className="sg-field sg-reply">
+          <Select id={`status-${suggestion.id}`} aria-label="Status" value={status} onChange={setStatus} options={STATUS_OPTIONS} disabled={busy} />
+        </div>
+        <label className="sg-field">
           <span>Reply from the Talentmon team <em>(shown to {board.everyone})</em></span>
-          <textarea
+          <TextareaField
             value={reply}
             onChange={(e) => setReply(e.target.value)}
-            maxLength={REPLY_MAX}
-            rows={2}
-            placeholder="Optional — e.g. “Good idea, it’s coming in December.”"
+            limit={REPLY_MAX}
+            placeholder="Optional, e.g. “Good idea, it’s coming in December.”"
             disabled={busy}
           />
         </label>
       </div>
 
-      <div className="match-actions">
-        <span className="muted" style={{ fontSize: '.8rem' }}>
+      <div className="card-foot">
+        <span>
           {suggestion.statusChangedAt ? `Status set ${shortDate(suggestion.statusChangedAt)}` : 'No status set yet'}
           {suggestion.teamRepliedAt ? ` · replied ${shortDate(suggestion.teamRepliedAt)}` : ''}
         </span>
-        <div className="match-btns">
+        <div className="btns">
           <button type="button" className="btn-del" disabled={busy} onClick={remove}>Delete</button>
           <button type="button" className="btn-no" disabled={busy} onClick={toggleHidden}>
             {suggestion.hidden ? board.showTo : 'Hide'}
@@ -154,7 +154,7 @@ const SuggestionAdminCard = ({ suggestion, onChanged, onDeleted }) => {
           <button type="button" className="btn-yes" disabled={busy || !dirty} onClick={save}>Save</button>
         </div>
       </div>
-      {note && <div className={`flash ${note.kind}`} style={{ margin: '12px 0 0' }}>{note.text}</div>}
+      {note && <Flash kind={note.kind}>{note.text}</Flash>}
     </div>
   );
 };
@@ -201,71 +201,49 @@ const AdminSuggestions = () => {
   const deleted = (id) => setItems((list) => list.filter((s) => s.id !== id));
 
   const tabs = [
-    { id: 'new', label: 'New', count: counts.new, highlight: counts.new > 0 },
-    { id: 'all', label: 'All suggestions', count: counts.all },
-    { id: 'hidden', label: 'Hidden', count: counts.hidden },
-  ];
+    { id: 'new', label: 'New', icon: 'Sparkles', count: counts.new, hot: counts.new > 0 },
+    { id: 'all', label: 'All suggestions', icon: 'Lightbulb', count: counts.all },
+    { id: 'hidden', label: 'Hidden', icon: 'EyeOff', count: counts.hidden },
+  ].map((t) => (items ? t : { ...t, count: undefined }));
 
   return (
-    <div className="admin-panel">
-      <main className="page">
-        <div className="wrap">
-          <div className="phead">
-            <div>
-              <h1>Suggestions</h1>
-              <p>
-                Ideas posted on “Your suggestions”. Companies and candidates each have their own board and see the ideas
-                anonymously; you see who wrote each one.
-              </p>
-            </div>
-            <div className="sg-tools">
-              <div className="sg-boards" role="group" aria-label="Board">
-                {Object.entries(BOARDS).map(([id, b]) => (
-                  <button key={id} type="button" aria-pressed={board === id} className={board === id ? 'on' : ''} onClick={() => setBoard(id)}>
-                    {b.label}
-                    {newByBoard[id] > 0 && <span className="sg-board-new" title={`${newByBoard[id]} new`}>{newByBoard[id]}</span>}
-                  </button>
-                ))}
-              </div>
-              <select className="pselect" value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort">
-                <option value="top">Most liked first</option>
-                <option value="new">Newest first</option>
-              </select>
-            </div>
-          </div>
+    <AdminPage narrow>
+      <PageHead
+        title="Suggestions"
+        sub="Ideas posted on “Your suggestions”. Companies and candidates each have their own board and see the ideas anonymously; you see who wrote each one."
+      >
+        <Segmented
+          label="Board"
+          options={Object.entries(BOARDS).map(([id, b]) => ({ id, label: b.label, count: newByBoard[id], countTitle: `${newByBoard[id]} new` }))}
+          value={board}
+          onChange={setBoard}
+        />
+        <Select id="suggestions-sort" className="pick" aria-label="Sort" value={sort} onChange={setSort} options={SORTS} />
+      </PageHead>
 
-          <div className="tabs">
-            {tabs.map((t) => (
-              <button key={t.id} type="button" className={`tab${tab === t.id ? ' on' : ''}`} onClick={() => setTab(t.id)}>
-                {t.label}
-                {items && <span className={`tcount${t.highlight ? ' hot' : ''}`}>{t.count}</span>}
-              </button>
-            ))}
-          </div>
+      <Tabs label="Which suggestions" tabs={tabs} value={tab} onChange={setTab} />
 
-          {error && <div className="flash err">{error}</div>}
-          {items === null && !error && <p className="dir-empty">Loading…</p>}
-          {items && visible.length === 0 && (
-            <div className="card">
-              <p className="dir-empty" style={{ padding: 0 }}>
-                {tab === 'new' ? 'Nothing new — every suggestion has a status.' : tab === 'hidden' ? 'No hidden suggestions.' : 'No suggestions yet.'}
-              </p>
-            </div>
-          )}
-
-          {tab === 'new' && visible.length > 0 && (
-            <p className="csub" style={{ marginBottom: 14 }}>
-              Setting a status other than New, or writing a reply, notifies the {BOARDS[board].who} that posted it and
-              locks the suggestion against further edits.
-            </p>
-          )}
-
-          {visible.map((s) => (
-            <SuggestionAdminCard key={s.id} suggestion={s} onChanged={changed} onDeleted={deleted} />
-          ))}
+      {error && <Flash kind="err">{error}</Flash>}
+      {items === null && !error && <p className="loading">Loading…</p>}
+      {items && visible.length === 0 && (
+        <div className="card">
+          <Empty icon={tab === 'hidden' ? 'EyeOff' : 'Lightbulb'}>
+            {tab === 'new' ? 'Nothing new — every suggestion has a status.' : tab === 'hidden' ? 'No hidden suggestions.' : 'No suggestions yet.'}
+          </Empty>
         </div>
-      </main>
-    </div>
+      )}
+
+      {tab === 'new' && visible.length > 0 && (
+        <p className="csub mb">
+          Setting a status other than New, or writing a reply, notifies the {BOARDS[board].who} that posted it and
+          locks the suggestion against further edits.
+        </p>
+      )}
+
+      {visible.map((s) => (
+        <SuggestionAdminCard key={s.id} suggestion={s} onChanged={changed} onDeleted={deleted} />
+      ))}
+    </AdminPage>
   );
 };
 

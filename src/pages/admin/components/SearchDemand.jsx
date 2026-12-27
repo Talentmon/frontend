@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { getSearchDemand, getTypedCount, shortDate } from '../adminApi';
 import AdminLoadError from './AdminLoadError';
+import { CardHead, Empty, Note, Segmented } from './PageParts';
 import SearchesCard from './SearchesCard';
 import './searchDemand.scss';
 
@@ -52,8 +53,8 @@ const SearchDemand = ({ period, periodLabel }) => {
   if (demand && !demand.since) {
     return (
       <div className="card">
-        <h3>What companies search for</h3>
-        <p className="csub" style={{ margin: 0 }}>No company has searched with filters yet. From the first one on, this shows what they look for and how many candidates have it.</p>
+        <CardHead icon="Search" title="What companies search for" />
+        <Empty icon="SearchX">No company has searched with filters yet. From the first one on, this shows what they look for and how many candidates have it.</Empty>
       </div>
     );
   }
@@ -70,20 +71,15 @@ const SearchDemand = ({ period, periodLabel }) => {
       </div>
 
       <div className="card tbl-card mb">
-        <div className="tbl-head">
-          <div className="sd-head">
-            <div className="card-h sd-title"><h3>What companies search for</h3><span className="tag">{when.toUpperCase()}</span></div>
-            <div className="csub" style={{ margin: 0 }}>
-              The most wanted first, by how many companies looked for it.{demand?.since && ` Searches are kept since ${shortDate(demand.since)}.`}
-            </div>
-          </div>
-          <div className="sd-by" role="group" aria-label="Show">
-            {KINDS.map((k) => (
-              <button key={k.id} type="button" className={by === k.id ? 'on' : undefined} aria-pressed={by === k.id} onClick={() => setBy(k.id)}>{k.label}</button>
-            ))}
-          </div>
-        </div>
-        {!demand && !failed && <p className="dir-empty">Loading…</p>}
+        <CardHead
+          icon="Search"
+          title="What companies search for"
+          tag={when.charAt(0).toUpperCase() + when.slice(1)}
+          sub={`The most wanted first, by how many companies looked for it.${demand?.since ? ` Searches are kept since ${shortDate(demand.since)}.` : ''}`}
+        >
+          <Segmented label="Show" options={KINDS} value={by} onChange={setBy} />
+        </CardHead>
+        {!demand && !failed && <p className="loading">Loading…</p>}
         {demand && (
           <div className={`tbl-scroll${loading ? ' refetching' : ''}`}>
             <table className="sd-wanted">
@@ -92,8 +88,8 @@ const SearchDemand = ({ period, periodLabel }) => {
                 {wanted.items.map((item) => (
                   <tr key={`${item.type}|${item.name}`}>
                     <td><b>{item.name}</b>{item.type && <span className="co-sub">{TYPE_LABEL[item.type]}</span>}</td>
-                    <td className="num mono">{item.companies}</td>
-                    <td className="num mono">{item.searches}</td>
+                    <td className="num">{item.companies}</td>
+                    <td className="num">{item.searches}</td>
                     <td className="num"><span className={`run ${item.inSearch === 0 ? 's' : item.inSearch < FEW ? 'm' : ''}`}>{item.inSearch === 0 ? 'Nobody' : item.inSearch}</span></td>
                   </tr>
                 ))}
@@ -102,13 +98,13 @@ const SearchDemand = ({ period, periodLabel }) => {
             </table>
           </div>
         )}
-        {wanted?.total > wanted?.items.length && <div className="cp-foot"><span className="muted">The {wanted.items.length} most wanted of {wanted.total}.</span></div>}
+        {wanted?.total > wanted?.items.length && <div className="tbl-foot">The {wanted.items.length} most wanted of {wanted.total}.</div>}
       </div>
 
       {typed > 0 && (
-        <div className="note amber mb">
+        <Note tone="amber" className="mb">
           <b>{typed} {typed === 1 ? 'name' : 'names'} more than one candidate typed</b> {typed === 1 ? 'isn’t' : 'aren’t'} in the skills or certificates companies pick from. <Link to="/admin/settings?tab=catalogs">Open Catalogs</Link>
-        </div>
+        </Note>
       )}
 
       <SearchesCard

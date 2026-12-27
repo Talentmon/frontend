@@ -5,6 +5,7 @@ import { CvHeader, CvSheet, contactGroups } from '../../candidate/candidate-prof
 import CvSections from '../../candidate/candidate-profile/cv/CvSections';
 import { DEFAULT_PHONE_CODE, initials } from '../../candidate/candidate-profile/edit/data';
 import { errorText, openCandidateCv } from '../adminApi';
+import { CardHead, Note } from '../components/PageParts';
 
 const isHidden = (entry) => entry.visible === false;
 
@@ -56,12 +57,10 @@ const CandidateCv = ({ candidateId, onOpened }) => {
   if (!cv) {
     return (
       <div className="card cd-closed">
-        <div>
-          <h3>The CV</h3>
-          <p className="csub" style={{ margin: 0 }}>All of it, with the name and contact. It’s personal data, so each opening is recorded: who and when.</p>
-          {error && <p className="csub cp-out" role="alert" style={{ margin: '8px 0 0' }}>{error}</p>}
-        </div>
-        <button type="button" className="btn-yes" disabled={busy} onClick={open}>{busy ? 'Opening…' : 'Open the CV'}</button>
+        <CardHead icon="FileText" title="The CV" sub="All of it, with the name and contact. It’s personal data, so each opening is recorded: who and when.">
+          <button type="button" className="btn-yes" disabled={busy} onClick={open}>{busy ? 'Opening…' : 'Open the CV'}</button>
+        </CardHead>
+        {error && <p className="csub cp-out" role="alert">{error}</p>}
       </div>
     );
   }
@@ -70,12 +69,13 @@ const CandidateCv = ({ candidateId, onOpened }) => {
   return (
     <>
       {hidden.length > 0 && (
-        <div className="note plain cd-hidden">
-          <span>
-            <b>{showHidden ? 'Shown here, but companies don’t see it:' : 'Kept off the CV by the candidate:'}</b> {hidden.join(', ')}.
-          </span>
-          <button type="button" className="btn-no" aria-pressed={showHidden} onClick={() => setShowHidden((on) => !on)}>{showHidden ? 'Hide it again' : 'Show it too'}</button>
-        </div>
+        <Note
+          tone="plain"
+          className="cd-hidden"
+          action={<button type="button" className="btn-no" onClick={() => setShowHidden((on) => !on)}>{showHidden ? 'Hide it again' : 'Show it too'}</button>}
+        >
+          <b>{showHidden ? 'Shown here, but companies don’t see it:' : 'Kept off the CV by the candidate:'}</b> {hidden.join(', ')}.
+        </Note>
       )}
       <CvSheet card fit={788}>
         <CvHeader

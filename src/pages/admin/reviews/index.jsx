@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
+import Icon from 'components/AppIcon';
 import { useConfirmDialog } from 'components/ui/ConfirmDialog';
 import { useAdminBar } from '../components/AdminLayout';
+import { AdminPage, Empty, Flash, Note, PageHead, Tabs } from '../components/PageParts';
 import { getOpenReportCount, getReviewReports, resolveReviewReport, companyVisual, shortDate } from '../adminApi';
-import '../styles.scss';
-import '../companies/companies.scss';
 import '../suggestions/suggestions.scss';
 import './reviews.scss';
 
@@ -66,23 +66,23 @@ const ReportCard = ({ report, onDecided }) => {
           </div>
         </div>
         <div className="sg-meta">
-          <span className="rr-reason">{report.reasonLabel}</span>
-          {report.status !== 'OPEN' && <span className={`pill ${report.status === 'REMOVED' ? 'deleted' : 'dormant'}`}>{DECIDED[report.status]}</span>}
+          <span className="pill red">{report.reasonLabel}</span>
+          {report.status !== 'OPEN' && <span className="pill">{DECIDED[report.status]}</span>}
         </div>
       </div>
 
       {report.details && <p className="rr-details"><b>Company’s note:</b> {report.details}</p>}
       {report.status === 'OPEN' && review.rewrittenAt && (
-        <p className="rr-rewritten">
+        <Note tone="red">
           <b>Rewritten</b> on {shortDate(review.rewrittenAt)} after an earlier removal. Removing it again is final: the
           candidate can write a new review only a year later.
-        </p>
+        </Note>
       )}
 
       <div className="rr-review">
         <div className="rr-review-head">
           <span>Review{review.roleTitle ? ` · ${review.roleTitle}` : ''}</span>
-          <b>{review.stars.toFixed(1)} ★</b>
+          <b><Icon name="Star" size={15} fill="currentColor" />{review.stars.toFixed(1)}</b>
         </div>
         <div className="rr-answers">
           {answers(review).map(([label, value]) => (
@@ -96,23 +96,21 @@ const ReportCard = ({ report, onDecided }) => {
             {r.text}
           </p>
         ))}
-        <span className="muted" style={{ fontSize: '.78rem' }}>
+        <span className="rr-posted">
           Posted {shortDate(review.createdAt)}{review.revisedAt ? ` · updated ${shortDate(review.revisedAt)}` : ''}
         </span>
       </div>
 
       {report.status === 'OPEN' && (
-        <div className="match-actions">
-          <span className="muted" style={{ fontSize: '.8rem' }}>
-            Judge the text against the rules only — not who is right. Both sides get a notification.
-          </span>
-          <div className="match-btns">
+        <div className="card-foot">
+          <span>Judge the text against the rules only — not who is right. Both sides get a notification.</span>
+          <div className="btns">
             <button type="button" className="btn-no" disabled={busy} onClick={() => decide('KEEP')}>Keep review</button>
             <button type="button" className="btn-del" disabled={busy} onClick={() => decide('REMOVE')}>Remove review</button>
           </div>
         </div>
       )}
-      {error && <div className="flash err" style={{ margin: '12px 0 0' }}>{error}</div>}
+      {error && <Flash kind="err">{error}</Flash>}
     </div>
   );
 };
@@ -151,39 +149,29 @@ const AdminReviews = () => {
   };
 
   return (
-    <div className="admin-panel">
-      <main className="page">
-        <div className="wrap">
-          <div className="phead">
-            <div>
-              <h1>Reported reviews</h1>
-              <p>Companies can report a review only for breaking a rule. Remove it if it does; otherwise keep it.</p>
-            </div>
-          </div>
+    <AdminPage narrow>
+      <PageHead title="Reported reviews" sub="Companies can report a review only for breaking a rule. Remove it if it does; otherwise keep it." />
 
-          <div className="tabs">
-            {[{ id: 'OPEN', label: 'To decide' }, { id: 'RESOLVED', label: 'Decided (last 50)' }].map((t) => (
-              <button key={t.id} type="button" className={`tab${tab === t.id ? ' on' : ''}`} onClick={() => setTab(t.id)}>
-                {t.label}
-                {t.id === 'OPEN' && openCount !== undefined && <span className={`tcount${openCount ? ' hot' : ''}`}>{openCount}</span>}
-              </button>
-            ))}
-          </div>
+      <Tabs
+        label="Which reports"
+        tabs={[
+          { id: 'OPEN', label: 'To decide', icon: 'Flag', count: openCount, hot: openCount > 0 },
+          { id: 'RESOLVED', label: 'Decided (last 50)', icon: 'CircleCheck' },
+        ]}
+        value={tab}
+        onChange={setTab}
+      />
 
-          {error && <div className="flash err">{error}</div>}
-          {items === null && !error && <p className="dir-empty">Loading…</p>}
-          {items && items.length === 0 && (
-            <div className="card">
-              <p className="dir-empty" style={{ padding: 0 }}>
-                {tab === 'OPEN' ? 'Nothing to decide — no open reports.' : 'No decided reports yet.'}
-              </p>
-            </div>
-          )}
-
-          {items?.map((r) => <ReportCard key={r.id} report={r} onDecided={decided} />)}
+      {error && <Flash kind="err">{error}</Flash>}
+      {items === null && !error && <p className="loading">Loading…</p>}
+      {items && items.length === 0 && (
+        <div className="card">
+          <Empty icon="Flag">{tab === 'OPEN' ? 'Nothing to decide — no open reports.' : 'No decided reports yet.'}</Empty>
         </div>
-      </main>
-    </div>
+      )}
+
+      {items?.map((r) => <ReportCard key={r.id} report={r} onDecided={decided} />)}
+    </AdminPage>
   );
 };
 

@@ -15,12 +15,11 @@ import {
   shortDate,
 } from '../adminApi';
 import AdminLoadError from '../components/AdminLoadError';
+import { AdminPage, CardHead, Empty, Flash, MoreFoot, Note } from '../components/PageParts';
 import SearchesCard from '../components/SearchesCard';
 import SupportRequestsCard from '../components/SupportRequestsCard';
 import CorrectBalanceDialog from './CorrectBalanceDialog';
 import { fieldValue, PROFILE_FIELDS } from './profileFields';
-import '../styles.scss';
-import './companies.scss';
 import './companyPage.scss';
 
 // Admin → Companies → one company: its credits and money, every payment and change of balance, the team, its
@@ -35,11 +34,11 @@ const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const paymentState = (payment) => {
   if (payment.status === 'REFUNDED') {
     const disputed = payment.adjustments.some((a) => a.action === 'chargeback' && a.status === 'approved');
-    return disputed ? { label: 'Disputed', tone: 'empty' } : { label: 'Refunded', tone: 'dormant' };
+    return disputed ? { label: 'Disputed', tone: 'red' } : { label: 'Refunded', tone: '' };
   }
-  if (payment.status === 'SUCCEEDED') return payment.refundedCents > 0 ? { label: 'Partly refunded', tone: 'watch' } : { label: 'Paid', tone: 'active' };
-  if (payment.status === 'FAILED') return { label: 'Payment failed', tone: 'empty' };
-  return Date.now() - new Date(payment.at).getTime() < CHECKOUT_OPEN_MS ? { label: 'Checkout open', tone: 'never' } : { label: 'Not paid', tone: 'dormant' };
+  if (payment.status === 'SUCCEEDED') return payment.refundedCents > 0 ? { label: 'Partly refunded', tone: 'amber' } : { label: 'Paid', tone: 'green' };
+  if (payment.status === 'FAILED') return { label: 'Payment failed', tone: 'red' };
+  return Date.now() - new Date(payment.at).getTime() < CHECKOUT_OPEN_MS ? { label: 'Checkout open', tone: 'blue' } : { label: 'Not paid', tone: '' };
 };
 const isUnpaid = (payment) => payment.status === 'PENDING' || payment.status === 'FAILED';
 
@@ -69,7 +68,7 @@ const CopyId = ({ id }) => {
   return (
     <button
       type="button"
-      className="cp-id mono"
+      className="cp-id"
       title="Copy the ID, then search for it in Paddle → Transactions"
       aria-label={`Copy Paddle ID ${id}`}
       onClick={() => navigator.clipboard?.writeText(id).then(() => setCopied(true), () => {})}
@@ -87,19 +86,15 @@ const Payments = ({ payments, canEdit, checkingId, onCheck }) => {
 
   return (
     <div className="card tbl-card mb">
-      <div className="tbl-head">
-        <div>
-          <h3>Payments</h3>
-          <div className="csub" style={{ margin: 0 }}>Refunds are made in Paddle (search there by the ID) and show up here by themselves.</div>
-        </div>
+      <CardHead icon="CreditCard" title="Payments" sub="Refunds are made in Paddle (search there by the ID) and show up here by themselves.">
         {unpaid > 0 && (
           <button type="button" className="btn-no" aria-pressed={showUnpaid} onClick={() => setShowUnpaid((on) => !on)}>
             {showUnpaid ? 'Hide' : 'Show'} {count(unpaid, 'unpaid checkout')}
           </button>
         )}
-      </div>
+      </CardHead>
       {!shown.length ? (
-        <p className="dir-empty">{unpaid ? 'No payment has gone through.' : 'No payments yet.'}</p>
+        <Empty icon="CreditCard">{unpaid ? 'No payment has gone through.' : 'No payments yet.'}</Empty>
       ) : (
         <div className="tbl-scroll">
           <table className="cp-table">
@@ -114,11 +109,11 @@ const Payments = ({ payments, canEdit, checkingId, onCheck }) => {
                 return (
                   <Fragment key={p.id}>
                     <tr className={p.adjustments.length ? 'has-more' : undefined}>
-                      <td title={dateTime(p.at)}>{shortDate(p.at)}</td>
+                      <td className="cp-when" title={dateTime(p.at)}>{shortDate(p.at)}</td>
                       <td>{p.packageName || '—'}{p.credits !== null && <span className="co-sub">{count(p.credits, 'credit')}</span>}</td>
                       <td>{p.by || '—'}</td>
-                      <td className="num mono">{eur(p.amountCents)}</td>
-                      <td className="num mono">{isUnpaid(p) ? '—' : p.netCents === null ? <span className="muted" title="Paddle’s fee isn’t recorded for this payment.">not known</span> : eur(p.netCents)}</td>
+                      <td className="num">{eur(p.amountCents)}</td>
+                      <td className="num">{isUnpaid(p) ? '—' : p.netCents === null ? <span className="muted" title="Paddle’s fee isn’t recorded for this payment.">not known</span> : eur(p.netCents)}</td>
                       <td>
                         <span className={`pill ${state.tone}`}>{state.label}</span>
                         {isUnpaid(p) && canEdit && (
@@ -172,10 +167,8 @@ const TX_LABEL = {
 
 const History = ({ history, loadingMore, onMore }) => (
   <div className="card tbl-card mb">
-    <div className="tbl-head">
-      <div><h3>Balance history</h3><div className="csub" style={{ margin: 0 }}>Every change of the balance. The company sees the same in its own History, without the names of admins.</div></div>
-    </div>
-    {!history ? <p className="dir-empty">Loading…</p> : !history.items.length ? <p className="dir-empty">Nothing has changed the balance yet.</p> : (
+    <CardHead icon="History" title="Balance history" sub="Every change of the balance. The company sees the same in its own History, without the names of admins." />
+    {!history ? <p className="loading">Loading…</p> : !history.items.length ? <Empty icon="History">Nothing has changed the balance yet.</Empty> : (
       <>
         <div className="tbl-scroll">
           <table className="cp-table">
@@ -186,20 +179,15 @@ const History = ({ history, loadingMore, onMore }) => (
                   <td className="cp-when">{dateTime(t.createdAt)}</td>
                   <td>{TX_LABEL[t.type](t)}{t.note && <span className="co-sub">{t.note}</span>}</td>
                   <td>{t.by || (t.type === 'ADJUSTMENT' ? (t.admin ? `${t.admin} (admin)` : 'Talentmon') : t.type === 'REFUND' ? 'Paddle' : '—')}</td>
-                  <td className="num mono">{t.paidCents ? eur(t.paidCents) : '—'}</td>
-                  <td className={`num mono ${t.amount > 0 ? 'cp-in' : t.amount < 0 ? 'cp-out' : ''}`}>{t.amount > 0 && '+'}{t.amount < 0 && '−'}{Math.abs(t.amount)}</td>
-                  <td className="num mono">{t.balanceAfter}</td>
+                  <td className="num">{t.paidCents ? eur(t.paidCents) : '—'}</td>
+                  <td className={`num ${t.amount > 0 ? 'cp-in' : t.amount < 0 ? 'cp-out' : ''}`}>{t.amount > 0 && '+'}{t.amount < 0 && '−'}{Math.abs(t.amount)}</td>
+                  <td className="num">{t.balanceAfter}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        {history.items.length < history.total && (
-          <div className="cp-foot">
-            <span className="muted">{history.items.length} of {history.total}</span>
-            <button type="button" className="btn-no" disabled={loadingMore} onClick={onMore}>{loadingMore ? 'Loading…' : 'Show more'}</button>
-          </div>
-        )}
+        {history.items.length < history.total && <MoreFoot shown={history.items.length} total={history.total} loading={loadingMore} onMore={onMore} />}
       </>
     )}
   </div>
@@ -207,14 +195,14 @@ const History = ({ history, loadingMore, onMore }) => (
 
 const Team = ({ team }) => (
   <div className="card">
-    <div className="card-h"><h3>Team</h3><span className="tag">{team.length || ''}</span></div>
-    {!team.length && <p className="csub" style={{ margin: 0 }}>Nobody is on the team.</p>}
+    <CardHead icon="Users" title="Team" tag={team.length || null} />
+    {!team.length && <p className="csub">Nobody is on the team.</p>}
     <ul className="cp-list">
       {team.map((m) => (
         <li key={m.id}>
           <div><b>{m.name || m.email}</b>{m.name && <span className="co-sub">{m.email}</span>}</div>
           <div className="cp-right">
-            {m.status === 'PENDING' ? <span className="pill watch">Invited {shortDate(m.invitedAt)}</span> : m.role === 'OWNER' && <span className="pill dormant">Owner</span>}
+            {m.status === 'PENDING' ? <span className="pill amber">Invited {shortDate(m.invitedAt)}</span> : m.role === 'OWNER' && <span className="pill">Owner</span>}
             {m.status !== 'PENDING' && <span className="co-sub">{m.lastSignInAt ? `Last sign-in ${shortDate(m.lastSignInAt)}` : 'No sign-in recorded'}</span>}
           </div>
         </li>
@@ -225,10 +213,9 @@ const Team = ({ team }) => (
 
 const Profile = ({ company }) => (
   <div className="card">
-    <div className="card-h">
-      <h3>Company profile</h3>
-      {!company.deletedAt && <a className="cp-link" href={`/company-details/${company.id}`} target="_blank" rel="noreferrer">See it as candidates do</a>}
-    </div>
+    <CardHead icon="Building2" title="Company profile">
+      {!company.deletedAt && <a className="cp-link" href={`/company-details/${company.id}`} target="_blank" rel="noreferrer">See it as candidates do<Icon name="ExternalLink" size={15} /></a>}
+    </CardHead>
     <dl className="dir-grid">
       {PROFILE_FIELDS.map((field) => (
         <div key={field.key}><dt>{field.label}</dt><dd>{fieldValue(field, company)}</dd></div>
@@ -315,91 +302,87 @@ const CompanyPage = () => {
   const netUnknown = money && money.payout.unknownCount > 0 && money.payout.unknownCount === money.purchaseCount;
 
   return (
-    <div className="admin-panel">
-      <main className="page">
-        <div className="wrap">
-          <Link className="cp-back" to="/admin/companies"><Icon name="ArrowLeft" size={16} />Companies</Link>
+    <AdminPage>
+      <Link className="cp-back" to="/admin/companies"><Icon name="ArrowLeft" size={16} />Companies</Link>
 
-          {failed === 'missing' && <div className="card"><p className="dir-empty" style={{ padding: 0 }}>There is no such company.</p></div>}
-          {failed === 'error' && <AdminLoadError text="The company couldn’t be loaded." onRetry={load} />}
-          {!data && !failed && <p className="dir-empty">Loading…</p>}
+      {failed === 'missing' && <div className="card"><Empty icon="Building2">There is no such company.</Empty></div>}
+      {failed === 'error' && <AdminLoadError text="The company couldn’t be loaded." onRetry={load} />}
+      {!data && !failed && <p className="loading">Loading…</p>}
 
-          {data && (
-            <>
-              <div className="phead">
-                <div className="cp-who">
-                  <span className="co-logo" style={{ background: visual.color }}>{visual.initial}</span>
-                  <div>
-                    <h1>{company.name}</h1>
-                    <p>
-                      {[company.email, [company.location, company.country].filter(Boolean).join(', '), `registered ${shortDate(company.createdAt)}`].filter(Boolean).join(' · ')}
-                    </p>
-                    <div className="cp-pills">
-                      {status && <span className={`pill ${data.status}`} title={status.title}>{status.label}</span>}
-                      {company.deletedAt && <span className="pill deleted">Deleted {shortDate(company.deletedAt)}{company.deletionReason && ` · ${DELETION_REASON_LABEL[company.deletionReason]}`}</span>}
-                      {company.missingFields.length > 0 && <span className="pill incomplete">Profile incomplete</span>}
-                    </div>
-                  </div>
-                </div>
-                {canEdit && !company.deletedAt && (
-                  <button type="button" className="btn-yes" onClick={() => setCorrecting(true)}>Correct the balance</button>
-                )}
-              </div>
-
-              {flash && <div className={`flash ${flash.kind}`} role="status">{flash.text}</div>}
-              {data.support.open > 0 && (
-                <div className="note amber mb">
-                  <b>{count(data.support.open, 'support request')}</b> {data.support.open === 1 ? 'waits' : 'wait'} for an answer. <Link className="cp-link" to="/admin/support">Open Support</Link>
-                </div>
-              )}
-
-              <div className="kpis five">
-                <div className="kpi hero">
-                  <div className="kl">Balance</div>
-                  <div className="kn">{credits.balance}</div>
-                  <div className="kd">{credits.runwayMonths === null ? 'nothing spent in 30 days' : `${credits.spentLast30d} spent in 30 days, lasts ${credits.runwayMonths < 1 ? 'under a month' : `~${credits.runwayMonths} mo`}`}</div>
-                </div>
-                <div className="kpi">
-                  <div className="kl">Paid</div>
-                  <div className="kn">{eur(money.paidCents)}</div>
-                  <div className="kd">{count(money.purchaseCount, 'purchase')}</div>
-                  {money.refundedCents > 0 && <div className="kd warn">after {eur(money.refundedCents)} refunded</div>}
-                </div>
-                <div className="kpi">
-                  <div className="kl">Left to you</div>
-                  <div className="kn">{netUnknown ? '—' : eur(money.payout.netCents)}</div>
-                  {!netUnknown && <div className="kd">after {eur(money.payout.vatCents)} VAT, {eur(money.payout.feeCents)} Paddle fee</div>}
-                  {money.payout.unknownCount > 0 && <div className="kd warn">{!netUnknown && 'without '}{count(money.payout.unknownCount, 'purchase')} ({eur(money.payout.unknownCents)}), fee not known</div>}
-                </div>
-                <div className="kpi">
-                  <div className="kl">Credits bought / spent</div>
-                  <div className="kn">{credits.bought} / {credits.spent}</div>
-                  {credits.corrected !== 0 && <div className="kd">{credits.corrected > 0 ? '+' : '−'}{Math.abs(credits.corrected)} by corrections</div>}
-                </div>
-                <div className="kpi">
-                  <div className="kl">Hired</div>
-                  <div className="kn">{data.hires}</div>
-                  <div className="kd">of {count(data.unlocks, 'unlocked profile')}</div>
+      {data && (
+        <>
+          <div className="phead">
+            <div className="cp-who">
+              <span className="co-logo" style={{ background: visual.color }}>{visual.initial}</span>
+              <div>
+                <h1>{company.name}</h1>
+                <p>
+                  {[company.email, [company.location, company.country].filter(Boolean).join(', '), `registered ${shortDate(company.createdAt)}`].filter(Boolean).join(' · ')}
+                </p>
+                <div className="cp-pills">
+                  {status && <span className={`pill ${status.tone}`} title={status.title}>{status.label}</span>}
+                  {company.deletedAt && <span className="pill red">Deleted {shortDate(company.deletedAt)}{company.deletionReason && ` · ${DELETION_REASON_LABEL[company.deletionReason]}`}</span>}
+                  {company.missingFields.length > 0 && <span className="pill amber">Profile incomplete</span>}
                 </div>
               </div>
+            </div>
+            {canEdit && !company.deletedAt && (
+              <button type="button" className="btn-yes" onClick={() => setCorrecting(true)}>Correct the balance</button>
+            )}
+          </div>
 
-              <Payments payments={data.payments} canEdit={canEdit && !company.deletedAt} checkingId={checkingId} onCheck={check} />
-              <History history={history} loadingMore={loadingMore} onMore={more} />
-              <SearchesCard title="What it searches for" sub="Its searches with filters, newest first. The same filters again on the same day count once." companyId={company.id} empty="It hasn’t searched with filters yet." />
-              <div className="grid2 mb cp-pair">
-                <Team team={data.team} />
-                <SupportRequestsCard support={data.support} empty="It hasn’t written to support." />
-              </div>
-              <Profile company={company} />
-
-              {correcting && (
-                <CorrectBalanceDialog company={company} balance={credits.balance} onClose={() => setCorrecting(false)} onStale={load} onDone={corrected} />
-              )}
-            </>
+          {flash && <Flash kind={flash.kind}>{flash.text}</Flash>}
+          {data.support.open > 0 && (
+            <Note tone="amber" className="mb">
+              <b>{count(data.support.open, 'support request')}</b> {data.support.open === 1 ? 'waits' : 'wait'} for an answer. <Link to="/admin/support">Open Support</Link>
+            </Note>
           )}
-        </div>
-      </main>
-    </div>
+
+          <div className="kpis five">
+            <div className="kpi hero">
+              <div className="kl">Balance</div>
+              <div className="kn">{credits.balance}</div>
+              <div className="kd">{credits.runwayMonths === null ? 'nothing spent in 30 days' : `${credits.spentLast30d} spent in 30 days, lasts ${credits.runwayMonths < 1 ? 'under a month' : `~${credits.runwayMonths} mo`}`}</div>
+            </div>
+            <div className="kpi">
+              <div className="kl">Paid</div>
+              <div className="kn">{eur(money.paidCents)}</div>
+              <div className="kd">{count(money.purchaseCount, 'purchase')}</div>
+              {money.refundedCents > 0 && <div className="kd warn">after {eur(money.refundedCents)} refunded</div>}
+            </div>
+            <div className="kpi">
+              <div className="kl">Left to you</div>
+              <div className="kn">{netUnknown ? '—' : eur(money.payout.netCents)}</div>
+              {!netUnknown && <div className="kd">after {eur(money.payout.vatCents)} VAT, {eur(money.payout.feeCents)} Paddle fee</div>}
+              {money.payout.unknownCount > 0 && <div className="kd warn">{!netUnknown && 'without '}{count(money.payout.unknownCount, 'purchase')} ({eur(money.payout.unknownCents)}), fee not known</div>}
+            </div>
+            <div className="kpi">
+              <div className="kl">Credits bought / spent</div>
+              <div className="kn">{credits.bought} / {credits.spent}</div>
+              {credits.corrected !== 0 && <div className="kd">{credits.corrected > 0 ? '+' : '−'}{Math.abs(credits.corrected)} by corrections</div>}
+            </div>
+            <div className="kpi">
+              <div className="kl">Hired</div>
+              <div className="kn">{data.hires}</div>
+              <div className="kd">of {count(data.unlocks, 'unlocked profile')}</div>
+            </div>
+          </div>
+
+          <Payments payments={data.payments} canEdit={canEdit && !company.deletedAt} checkingId={checkingId} onCheck={check} />
+          <History history={history} loadingMore={loadingMore} onMore={more} />
+          <SearchesCard title="What it searches for" sub="Its searches with filters, newest first. The same filters again on the same day count once." companyId={company.id} empty="It hasn’t searched with filters yet." />
+          <div className="grid2 mb cp-pair">
+            <Team team={data.team} />
+            <SupportRequestsCard support={data.support} empty="It hasn’t written to support." />
+          </div>
+          <Profile company={company} />
+
+          {correcting && (
+            <CorrectBalanceDialog company={company} balance={credits.balance} onClose={() => setCorrecting(false)} onStale={load} onDone={corrected} />
+          )}
+        </>
+      )}
+    </AdminPage>
   );
 };
 

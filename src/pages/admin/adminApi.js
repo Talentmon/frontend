@@ -138,11 +138,11 @@ export function showCandidate(id) {
 
 // Mirrors candidate-state.ts on the backend: each candidate is in exactly one.
 export const CANDIDATE_STATE = {
-  inSearch: { label: 'In Search', tone: 'active' },
-  incomplete: { label: 'Unfinished CV', tone: 'watch' },
-  notLooking: { label: 'Not interested', tone: 'dormant' },
-  hidden: { label: 'Hidden by choice', tone: 'dormant' },
-  hiddenByUs: { label: 'Hidden by Talentmon', tone: 'low' },
+  inSearch: { label: 'In Search', tone: 'green' },
+  incomplete: { label: 'Unfinished CV', tone: 'amber' },
+  notLooking: { label: 'Not interested', tone: '' },
+  hidden: { label: 'Hidden by choice', tone: '' },
+  hiddenByUs: { label: 'Hidden by Talentmon', tone: 'red' },
 };
 
 // Mirrors search-ready.ts on the backend: what a CV needs before companies can find it.
@@ -168,11 +168,11 @@ export const candidateDeletionLabel = (reason) => CANDIDATE_DELETION_LABEL[reaso
 
 // Mirrors company-status.ts on the backend.
 export const COMPANY_STATUS = {
-  active: { label: 'Active', title: 'Bought or unlocked in the last 60 days, and has credits' },
-  low: { label: 'Low', title: 'Active, with 5 credits or fewer left' },
-  empty: { label: 'No credits', title: 'Active, with no credits left' },
-  dormant: { label: 'Dormant', title: 'Has bought before, but nothing bought or unlocked for 60 days' },
-  never: { label: 'Never bought', title: 'Signed up, hasn’t bought credits yet' },
+  active: { label: 'Active', tone: 'green', title: 'Bought or unlocked in the last 60 days, and has credits' },
+  low: { label: 'Low', tone: 'red', title: 'Active, with 5 credits or fewer left' },
+  empty: { label: 'No credits', tone: 'red', title: 'Active, with no credits left' },
+  dormant: { label: 'Dormant', tone: '', title: 'Has bought before, but nothing bought or unlocked for 60 days' },
+  never: { label: 'Never bought', tone: 'blue', title: 'Signed up, hasn’t bought credits yet' },
 };
 
 export const COMPANY_SIZE_LABEL = { SMALL: '1–50', MID: '51–200', LARGE: '201–1000', ENTERPRISE: '1000+' };

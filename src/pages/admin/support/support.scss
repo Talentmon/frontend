@@ -1,55 +1,22 @@
-// Admin → Support. Builds on ../styles.scss, ../companies/companies.scss and the
-// Suggestions cards (../suggestions/suggestions.scss).
+// Admin → Support. Builds on ../styles.scss and the cards of ../suggestions/suggestions.scss.
 .admin-panel {
-  .sp-no {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: .78rem;
-    font-weight: 700;
-    color: var(--adp-ink);
-  }
-
-  .sp-status {
-    font-size: .7rem;
-    font-weight: 700;
-    padding: .26em .6em;
-    border-radius: 99px;
-    white-space: nowrap;
-
-    &.open { color: var(--adp-gold-deep); background: var(--adp-amber-bg); }
-    &.answered { color: var(--adp-green); background: var(--adp-green-bg); }
-    &.closed { color: var(--adp-slate); background: var(--adp-mist); }
-  }
+  .sp-no { font-weight: 700; font-variant-numeric: tabular-nums; }
 
   .sp-agent {
-    margin: -6px 0 14px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: .72rem;
+    margin: -8px 0 16px;
+    font-size: .8rem;
     line-height: 1.5;
     color: var(--adp-slate-2);
     overflow-wrap: anywhere;
   }
 
-  .sp-field { margin-bottom: 4px; }
-
   .sp-reply {
-    margin-bottom: 6px;
-    padding: 12px 14px;
-    border-radius: var(--adp-r-sm);
+    padding: 14px 18px;
     border-left: 3px solid var(--adp-gold);
-    background: var(--adp-mist);
+    border-radius: 4px 12px 12px 4px;
+    background: var(--adp-soft);
 
-    span {
-      font-size: .76rem;
-      font-weight: 700;
-      color: var(--adp-slate);
-    }
-
-    p {
-      margin-top: 4px;
-      font-size: .9rem;
-      line-height: 1.6;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
+    span { font-size: .84rem; font-weight: 600; color: var(--adp-slate); }
+    p { margin-top: 6px; font-size: .94rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
   }
 }

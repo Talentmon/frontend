@@ -3,8 +3,7 @@ import { dateTime, getCompanySearches, shortDate } from '../adminApi';
 import { searchInWords } from '../searchWords';
 import AdminLoadError from './AdminLoadError';
 import CompanyLink from './CompanyLink';
-import '../companies/companies.scss';
-import '../companies/companyPage.scss';
+import { CardHead, MoreFoot } from './PageParts';
 import './searchDemand.scss';
 
 const FEW = 5; // as in the backend's admin-demand.service.ts
@@ -48,17 +47,13 @@ const SearchesCard = ({ title, sub, period, companyId, empty }) => {
   const columns = companyId ? 3 : 4;
   return (
     <div className="card tbl-card mb">
-      <div className="tbl-head">
-        <div className="sd-head">
-          <h3>{title}</h3>
-          <div className="csub" style={{ margin: 0 }}>{sub}</div>
-        </div>
-        <button type="button" className={`sd-only${foundNobody ? ' on' : ''}`} aria-pressed={foundNobody} onClick={() => setFoundNobody((on) => !on)}>
+      <CardHead icon={companyId ? 'Search' : 'History'} title={title} sub={sub}>
+        <button type="button" className="btn-no" aria-pressed={foundNobody} onClick={() => setFoundNobody((on) => !on)}>
           Only those that found nobody
         </button>
-      </div>
+      </CardHead>
       {failed && <div className="sd-failed"><AdminLoadError text="The searches couldn’t be loaded." onRetry={() => setAttempt((n) => n + 1)} /></div>}
-      {!list && !failed && <p className="dir-empty">Loading…</p>}
+      {!list && !failed && <p className="loading">Loading…</p>}
       {list && (
         <div className={`tbl-scroll${list.key !== key ? ' refetching' : ''}`}>
           <table className={`sd-searches${companyId ? ' one' : ''}`}>
@@ -71,7 +66,7 @@ const SearchesCard = ({ title, sub, period, companyId, empty }) => {
                     {searchInWords(s.filters).map(({ label, text }, i) => <Fragment key={label}>{i > 0 && ' · '}<i>{label}:</i> {text}</Fragment>)}
                   </td>
                   <td className="num"><span className={`run ${s.results === 0 ? 's' : s.results < FEW ? 'm' : ''}`}>{s.results === 0 ? 'Nobody' : s.results}</span></td>
-                  <td className="num cp-when" title={dateTime(s.searchedAt)}>{shortDate(s.searchedAt)}</td>
+                  <td className="num" title={dateTime(s.searchedAt)}>{shortDate(s.searchedAt)}</td>
                 </tr>
               ))}
               {!list.items.length && <tr><td colSpan={columns} className="none">{foundNobody ? 'Every search found somebody.' : empty}</td></tr>}
@@ -80,10 +75,7 @@ const SearchesCard = ({ title, sub, period, companyId, empty }) => {
         </div>
       )}
       {list?.total > list?.items.length && (
-        <div className="cp-foot">
-          <span className="muted">{list.items.length} of {list.total}</span>
-          <button type="button" className="btn-no" disabled={loadingMore} onClick={more}>{loadingMore ? 'Loading…' : 'Show more'}</button>
-        </div>
+        <MoreFoot shown={list.items.length} total={list.total} loading={loadingMore} onMore={more} />
       )}
     </div>
   );

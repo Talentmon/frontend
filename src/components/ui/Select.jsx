@@ -20,6 +20,7 @@ import React, { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ChevronDown, Search, X } from "lucide-react";
 import { cn } from "../../utils/cn";
+import useListEscape from "../../hooks/useListEscape";
 import Input from "./Input";
 import useTrackedRect from "./useTrackedRect";
 
@@ -182,6 +183,11 @@ const Select = React.forwardRef(({
         };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- re-subscribes when the menu opens; closeDropdown is new every render
     }, [isOpen, instanceId]);
+
+    useListEscape(isOpen, [containerRef, listRef], () => {
+        closeDropdown();
+        triggerRef.current?.focus({ preventScroll: true });
+    });
 
     // A searchable list takes the cursor as soon as it's on screen.
     const listShown = isOpen && !!rect;

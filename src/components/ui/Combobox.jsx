@@ -23,6 +23,7 @@ import React, { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { CheckCheck, X } from "lucide-react";
 import { cn } from "../../utils/cn";
+import useListEscape from "../../hooks/useListEscape";
 import useTrackedRect from "./useTrackedRect";
 
 const LIST_HEIGHT = 248;
@@ -131,6 +132,8 @@ const Combobox = React.forwardRef(({
             window.removeEventListener("ui-select-open", handleOtherOpen);
         };
     }, [isOpen, instanceId]);
+
+    useListEscape(isOpen, [containerRef, listRef], closeDropdown);
 
     useEffect(() => {
         if (!isOpen || highlight < 0) return;

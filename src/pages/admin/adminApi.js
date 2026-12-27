@@ -14,6 +14,14 @@ export function getBurn(period) {
 export function getSupplyDemand(period) {
   return apiClient.get('/admin/supply-demand', { params: { period } }).then((r) => r.data);
 }
+/** What companies search for. by: skills, positions, places, languages, industries or certificates. */
+export function getSearchDemand({ period, by }) {
+  return apiClient.get('/admin/search-demand', { params: { period, by } }).then((r) => r.data);
+}
+/** The searches themselves, newest first: every company's, or one's. Returns { items, total, page, limit }. */
+export function getCompanySearches({ period, companyId, foundNobody, page }) {
+  return apiClient.get('/admin/company-searches', { params: { period, companyId, foundNobody, page } }).then((r) => r.data);
+}
 export function getCompanies(query) {
   return apiClient.get('/admin/companies', { params: query }).then((r) => r.data);
 }

@@ -67,6 +67,11 @@ const PrivacyPolicy = () => (
       profile as anonymized until unlocked, processing credit purchases, showing company reviews, keeping your
       account secure, and communicating with you about your account.
     </p>
+    <p>
+      We also keep which filters each company searches with and how many candidates it finds, to see who
+      companies are looking for and whether candidates like that are here. It is kept for the company, not for the
+      person who searched, and candidates and other companies never see it.
+    </p>
 
     <h2>4. Candidate profile visibility</h2>
     <p>
@@ -109,9 +114,9 @@ const PrivacyPolicy = () => (
       </li>
       <li>
         <b>A deleted company's details</b> — the basic and contact information from its company profile, the
-        reviews candidates wrote about it, and records of which candidate profiles it unlocked. Only
-        Talentmon's administrators can see them. We keep them to recognise the company if it registers again,
-        so reviews can't be wiped by re-registering, and to handle disputes.
+        reviews candidates wrote about it, the filters it searched with, and records of which candidate
+        profiles it unlocked. Only Talentmon's administrators can see them. We keep them to recognise the
+        company if it registers again, so reviews can't be wiped by re-registering, and to handle disputes.
       </li>
     </ul>
     <p>

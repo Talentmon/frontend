@@ -15,6 +15,7 @@ import {
   shortDate,
 } from '../adminApi';
 import AdminLoadError from '../components/AdminLoadError';
+import SearchesCard from '../components/SearchesCard';
 import SupportRequestsCard from '../components/SupportRequestsCard';
 import CorrectBalanceDialog from './CorrectBalanceDialog';
 import { fieldValue, PROFILE_FIELDS } from './profileFields';
@@ -384,6 +385,7 @@ const CompanyPage = () => {
 
               <Payments payments={data.payments} canEdit={canEdit && !company.deletedAt} checkingId={checkingId} onCheck={check} />
               <History history={history} loadingMore={loadingMore} onMore={more} />
+              <SearchesCard title="What it searches for" sub="Its searches with filters, newest first. The same filters again on the same day count once." companyId={company.id} empty="It hasn’t searched with filters yet." />
               <div className="grid2 mb cp-pair">
                 <Team team={data.team} />
                 <SupportRequestsCard support={data.support} empty="It hasn’t written to support." />

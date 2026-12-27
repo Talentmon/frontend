@@ -9,12 +9,13 @@ import {
   eur,
   eurCents2,
   barWidth,
-  companyVisual,
   COMPANY_STATUS as STATUS,
 } from './adminApi';
 import CartIcon from 'components/ui/CartIcon';
 import AdminLoadError from './components/AdminLoadError';
+import CompanyLink from './components/CompanyLink';
 import MonthBars from './components/MonthBars';
+import SearchDemand from './components/SearchDemand';
 import './styles.scss';
 
 const TABS = [
@@ -58,16 +59,6 @@ const TABS = [
 const StarIcon = ({ style }) => (
   <svg viewBox="0 0 24 24" fill="currentColor" style={style}><path d="M12 2l3 6 6 .8-4.5 4.2 1.2 6L12 16l-5.7 3 1.2-6L3 8.8 9 8z" /></svg>
 );
-
-const CompanyLink = ({ company }) => {
-  const visual = companyVisual(company.id, company.name);
-  return (
-    <div className="co-cell">
-      <span className="co-logo" style={{ background: visual.color }}>{visual.initial}</span>
-      <Link className="co-link" to={`/admin/companies/${company.id}`}>{company.name}</Link>
-    </div>
-  );
-};
 
 const PACKAGE_COLORS = ['var(--adp-slate)', 'var(--adp-slate-2)', 'var(--adp-gold)', 'var(--adp-blue)', 'var(--adp-purple)'];
 
@@ -483,6 +474,8 @@ const AdminPanel = () => {
                 </div>
               </div>
             </div>
+            {/* Loaded when the tab is opened: it counts candidates for everything on its list. */}
+            {activeTab === 'supply' && <SearchDemand period={period} periodLabel={PERIODS.find((p) => p.value === period).label} />}
           </section>
 
           </div>

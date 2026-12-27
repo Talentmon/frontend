@@ -1,0 +1,51 @@
+// What companies search for: Dashboard → Supply & demand (SearchDemand) and a company's page (SearchesCard).
+.admin-panel {
+  .sd-head { min-width: 0; flex: 1 1 320px; }
+  .card-h.sd-title { flex-wrap: wrap; justify-content: flex-start; gap: 0 12px; margin: 0; }
+  .sd-title .tag { white-space: nowrap; }
+
+  // Skills | Positions | …: which of them the table shows.
+  .sd-by {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .sd-by button, .sd-only {
+    padding: .5em .9em;
+    border: 1px solid var(--adp-line);
+    border-radius: 99px;
+    background: var(--adp-white);
+    font-size: .8rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--adp-slate);
+    transition: border-color .15s, color .15s;
+    &:hover { border-color: var(--adp-slate-2); color: var(--adp-ink); }
+    &.on, &.on:hover { border-color: var(--adp-ink); background: var(--adp-ink); color: var(--adp-text-light); }
+  }
+
+  .sd-failed { padding: 18px 20px 0; }
+
+  .sd-wanted { min-width: 460px; }
+  .sd-wanted td b { font-weight: 600; overflow-wrap: anywhere; }
+
+  .sd-searches { min-width: 720px; }
+  .sd-searches.one { min-width: 480px; }
+  .sd-searches td { vertical-align: top; }
+  .sd-searches td:first-child { width: 230px; }
+  .sd-searches.one td:first-child { width: auto; }
+  .sd-words {
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    i { font-style: normal; color: var(--adp-slate); }
+  }
+
+  // Phones: what was searched for is what matters, so the numbers take only what they need.
+  @media (max-width: 620px) {
+    .sd-wanted { min-width: 0; }
+    .sd-wanted th, .sd-wanted td, .sd-searches.one th, .sd-searches.one td { padding-left: 8px; padding-right: 8px; }
+    .sd-wanted th:first-child, .sd-wanted td:first-child, .sd-searches.one th:first-child, .sd-searches.one td:first-child { padding-left: 14px; }
+    .sd-wanted th { letter-spacing: 0; font-size: .62rem; }
+    .sd-searches.one { min-width: 0; }
+  }
+}

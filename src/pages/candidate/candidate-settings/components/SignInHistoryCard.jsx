@@ -21,13 +21,9 @@ const isPhone = (device) => /iphone|ipad|android|mobile/i.test(device || '');
  * The account's sign-ins, newest first (the backend keeps one row per sign-in:
  * browser, device, city and IP as Clerk saw them). The first three show, the
  * rest behind "Show all". `refreshKey` reloads it. The admin's Settings shows its own
- * list here too (`load`), with its own `subtitle`.
+ * list here too (`load`).
  */
-const SignInHistoryCard = ({
-  refreshKey,
-  load = getSignInHistory,
-  subtitle = "Your last sign-ins, newest first — only you see this list. Don't recognize one? Change your password and sign out of the other devices.",
-}) => {
+const SignInHistoryCard = ({ refreshKey, load = getSignInHistory }) => {
   const [rows, setRows] = useState(null);
   const [error, setError] = useState('');
   const [all, setAll] = useState(false);
@@ -48,7 +44,7 @@ const SignInHistoryCard = ({
       <SectionHead
         icon="History"
         title="Sign-in history"
-        subtitle={subtitle}
+        subtitle="Your last sign-ins, newest first — only you see this list. Don't recognize one? Change your password and sign out of the other devices."
       />
 
       {error && <p className={styles.devNote}>{error}</p>}

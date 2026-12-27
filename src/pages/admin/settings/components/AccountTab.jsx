@@ -1,9 +1,11 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import Icon from 'components/AppIcon';
 import Select from 'components/ui/Select';
 import { getTimezoneOptions } from 'utils/timezones';
 import SectionHead from 'pages/company/company-profile-settings/components/SectionHead';
-import { Hint } from 'pages/company/company-profile-settings/components/FormBits';
+import YourDevicesCard from 'pages/company/company-profile-settings/components/YourDevicesCard';
+import { Group, Hint } from 'pages/company/company-profile-settings/components/FormBits';
+import PasswordGroup from 'pages/candidate/candidate-settings/components/PasswordGroup';
 import SignInHistoryCard from 'pages/candidate/candidate-settings/components/SignInHistoryCard';
 import styles from 'pages/company/company-profile-settings/styles/company.module.scss';
 import { getSessions, ROLE_LABEL } from '../../adminApi';
@@ -15,10 +17,13 @@ const LANGUAGE_OPTIONS = [
 
 /**
  * The admin's own account, in the order of the company and candidate Account
- * settings: profile, language and time zone, sign-ins, 2FA. The name is saved with
- * the page's Save; everything else saves as soon as it changes.
+ * settings: profile, language and time zone, devices, sign-ins, password, 2FA. The
+ * name is saved with the page's Save, the password with its own button; everything
+ * else saves as soon as it changes.
  */
-const AccountTab = ({ me, name, onNameChange, onSavePrefs, onSave, isSaving }) => {
+const AccountTab = ({ me, name, onNameChange, onSavePrefs, onSave, isSaving, fireToast }) => {
+  // Bumped after a password change so the cards below drop the devices it signed out.
+  const [devicesKey, setDevicesKey] = useState(0);
   const timezoneOptions = useMemo(() => getTimezoneOptions(me.timezone), [me.timezone]);
 
   return (
@@ -88,27 +93,33 @@ const AccountTab = ({ me, name, onNameChange, onSavePrefs, onSave, isSaving }) =
         </div>
       </div>
 
-      <SignInHistoryCard load={getSessions} subtitle="Your last sign-ins, newest first — only you see this list." />
+      <YourDevicesCard fireToast={fireToast} refreshKey={devicesKey} limit={3} />
+
+      <SignInHistoryCard load={getSessions} refreshKey={devicesKey} />
 
       <div className={styles.card}>
         <SectionHead icon="ShieldCheck" title="Data and security" subtitle="Keep your account safe." />
 
-        <div className={styles.switchRow}>
-          <div className={styles.switchText}>
-            <b id="tfaLabel">Two-factor authentication (2FA)</b>
-            <span>Add an extra layer of security to your account</span>
+        <PasswordGroup fireToast={fireToast} onChanged={() => setDevicesKey((k) => k + 1)} />
+
+        <Group label="Sign-in protection" grid={false}>
+          <div className={styles.switchRow}>
+            <div className={styles.switchText}>
+              <b id="tfaLabel">Two-factor authentication (2FA)</b>
+              <span>Add an extra layer of security to your account</span>
+            </div>
+            <label className={styles.toggle}>
+              <input
+                type="checkbox"
+                role="switch"
+                aria-labelledby="tfaLabel"
+                checked={!!me.twoFactorEnabled}
+                onChange={(e) => onSavePrefs({ twoFactorEnabled: e.target.checked })}
+              />
+              <span className={styles.toggleTrack} />
+            </label>
           </div>
-          <label className={styles.toggle}>
-            <input
-              type="checkbox"
-              role="switch"
-              aria-labelledby="tfaLabel"
-              checked={!!me.twoFactorEnabled}
-              onChange={(e) => onSavePrefs({ twoFactorEnabled: e.target.checked })}
-            />
-            <span className={styles.toggleTrack} />
-          </label>
-        </div>
+        </Group>
       </div>
 
       {/* Phones/tablets only — on desktop the page header's Save is always in view */}

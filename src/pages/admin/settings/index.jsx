@@ -152,6 +152,7 @@ const AdminSettings = () => {
             onSavePrefs={savePrefs}
             onSave={handleSave}
             isSaving={isSaving}
+            fireToast={fireToast}
           />
         );
       case 'packages':
@@ -211,7 +212,7 @@ const AdminSettings = () => {
 
         {/* Success/error message */}
         {toast && (
-          <div className={cn(styles.successMsg, toast.tone === 'error' && s.errorMsg, activeTab === 'catalogs' && s.floating)} role="status">
+          <div className={cn(styles.successMsg, s.floating, toast.tone === 'error' && s.errorMsg)} role="status">
             <Icon name={toast.tone === 'error' ? 'AlertCircle' : 'CheckCircle'} size={20} />
             <span>{toast.msg}</span>
           </div>

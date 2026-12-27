@@ -18,7 +18,7 @@ const NoCompanyAccess = () => {
               <h2>No access</h2>
               <p>You&apos;re no longer a member of this company&apos;s team. Ask the account owner to invite you again.</p>
             </div>
-            <button type="button" className="btn-submit" onClick={() => clerk.signOut({ redirectUrl: '/' })}>
+            <button type="button" className="btn-submit" onClick={() => clerk.signOut({ redirectUrl: '/login' })}>
               <span>Sign out</span>
             </button>
           </div>

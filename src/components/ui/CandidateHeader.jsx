@@ -42,7 +42,7 @@ const CandidateHeader = () => {
       controls={(
         <>
           <CandidateNotifications />
-          <UserProfileDropdown initials={initials} name={name} email={user?.email} items={PROFILE_MENU} />
+          <UserProfileDropdown initials={initials} name={name} email={user?.email} items={PROFILE_MENU} signOutTo="/login?tab=candidate" />
         </>
       )}
     />

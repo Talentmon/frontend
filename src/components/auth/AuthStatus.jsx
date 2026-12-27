@@ -42,7 +42,7 @@ export const AuthLoadError = ({ onRetry }) => {
             <Icon name="RefreshCw" size={16} />
             {busy ? 'Trying…' : 'Try again'}
           </button>
-          <button type="button" className={styles.signOut} onClick={() => clerk.signOut({ redirectUrl: '/' })}>
+          <button type="button" className={styles.signOut} onClick={() => clerk.signOut({ redirectUrl: '/login' })}>
             Sign out
           </button>
         </div>

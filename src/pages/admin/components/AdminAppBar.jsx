@@ -70,7 +70,6 @@ const AdminAppBar = ({ name, pendingMatches, newSuggestions, openReports, openSu
           name={displayName}
           email={me?.email}
           items={PROFILE_MENU}
-          signOutTo="/login"
         />
       )}
     />

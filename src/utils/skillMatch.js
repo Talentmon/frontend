@@ -8,46 +8,33 @@
  *   job's description — unless the candidate turned it down for that job
  *   ("Not a skill here" → the job's dismissedSkills). A category counts the same
  *   way for any skill in it. Catalog aliases count too ("Postgres" is PostgreSQL).
+ *   Until the catalog has loaded (utils/catalog) a skill is only the text as typed.
  * - Words match whole: "Java" doesn't match "JavaScript", "C" doesn't match "C++".
- * - In running text (descriptions, summary) a catalog name that is also an
- *   ordinary word must be written with its capital, so "more-or-less" isn't Less
+ * - In running text (descriptions, summary) a catalog name marked as an everyday
+ *   word (everydayForms) must be written with its capital, so "more-or-less" isn't Less
  *   and "react quickly" isn't React. 1–2 letter names (AI, QA, Go, JS) match as written.
  */
-import { SKILL_CATALOG } from 'utils/skills';
+import { getCatalog } from 'utils/catalog';
 
 const lower = (value) => String(value || '').trim().toLowerCase();
 
-/**
- * Catalog skill names and aliases that are also ordinary words: in running text
- * they count only when written with the capital, like the name. Same list in the
- * backend's candidate-search.service.ts (ORDINARY_WORD_SKILLS).
- */
-const ORDINARY_WORD_SKILLS = new Set([
-  'agile', 'blender', 'bootstrap', 'capacitor', 'celery', 'chai', 'consul', 'dart', 'echo', 'emotion',
-  'expo', 'express', 'fiber', 'flask', 'foundry', 'ghost', 'gin', 'harbor', 'haystack', 'helm', 'hive',
-  'insomnia', 'ionic', 'jest', 'karma', 'lean', 'less', 'lit', 'locust', 'mocha', 'node', 'nomad', 'notion',
-  'packer', 'pact', 'parcel', 'phoenix', 'polygon', 'postman', 'presto', 'prettier', 'rails', 'railway',
-  'react', 'realm', 'relay', 'remix', 'render', 'rocket', 'rollup', 'rust', 'sanity', 'selenium', 'sketch',
-  'slack', 'snowflake', 'spring', 'stencil', 'swift', 'tailwind', 'unity', 'vault', 'whisper', 'windows'
-]);
-
-// One entry per catalog skill (a few names sit in several categories): name + aliases.
-const CATALOG = (() => {
-  const byKey = new Map();
-  SKILL_CATALOG.forEach((s) => {
-    const key = lower(s.name);
-    const prev = byKey.get(key);
-    byKey.set(key, { name: s.name, aliases: [...new Set([...(prev?.aliases || []), ...(s.aliases || [])])] });
-  });
-  return [...byKey.values()];
-})();
-const CATALOG_BY_FORM = new Map();
-CATALOG.forEach((s) => [s.name, ...s.aliases].forEach((form) => {
-  if (!CATALOG_BY_FORM.has(lower(form))) CATALOG_BY_FORM.set(lower(form), s);
-}));
+// The catalog's skills by every name they go by, worked out once per loaded catalog.
+let index = { of: null, byForm: new Map(), finder: null };
+const skillIndex = () => {
+  const { skills } = getCatalog();
+  if (index.of !== skills) {
+    const byForm = new Map();
+    skills.forEach((skill) => (skill.aliases || []).forEach((alias) => byForm.set(lower(alias), skill)));
+    skills.forEach((skill) => byForm.set(lower(skill.name), skill)); // a name goes before another's alias
+    index = { of: skills, byForm, finder: null };
+  }
+  return index;
+};
+const catalogSkill = (name) => skillIndex().byForm.get(lower(name));
+const formsOf = (skill) => [skill.name, ...(skill.aliases || [])];
 
 /** The catalog spelling of a skill name or alias ("postgres" → "PostgreSQL"), or null. */
-export const catalogSkillName = (name) => CATALOG_BY_FORM.get(lower(name))?.name ?? null;
+export const catalogSkillName = (name) => catalogSkill(name)?.name ?? null;
 
 const hasCase = (ch) =>
   ch.toLowerCase() !== ch.toUpperCase() && ch.toLowerCase().length === 1 && ch.toUpperCase().length === 1;
@@ -74,21 +61,21 @@ const anyWord = (bodies, flags = 'u') =>
   new RegExp(`(^|[^\\p{L}\\p{N}_])(?:${bodies.join('|')})($|[^\\p{L}\\p{N}_+#])`, flags);
 
 /** How one spelling is read in running text (see the note at the top). */
-function proseForm(form, catalog) {
+function proseForm(form, everydayForms = []) {
   const text = String(form).trim();
   if (text.length <= 2) return namePattern(text, 'exact');
-  return namePattern(text, catalog && ORDINARY_WORD_SKILLS.has(lower(text)) ? 'capital' : 'any');
+  return namePattern(text, everydayForms.includes(lower(text)) ? 'capital' : 'any');
 }
 
 /** A skill as matching reads it: catalog name + aliases, or the text as typed. */
 function skillForms(name) {
-  const entry = CATALOG_BY_FORM.get(lower(name));
-  if (entry) return { key: lower(entry.name), name: entry.name, forms: [entry.name, ...entry.aliases], catalog: true };
+  const entry = catalogSkill(name);
+  if (entry) return { key: lower(entry.name), name: entry.name, forms: formsOf(entry), everydayForms: entry.everydayForms };
   const text = String(name || '').trim();
-  return { key: lower(text), name: text, forms: [text], catalog: false };
+  return { key: lower(text), name: text, forms: [text] };
 }
 
-const proseBodies = (skill) => skill.forms.map((form) => proseForm(form, skill.catalog));
+const proseBodies = (skill) => skill.forms.map((form) => proseForm(form, skill.everydayForms));
 
 const plainText = (html) => String(html || '').replace(/<[^>]*>/g, ' ');
 
@@ -153,18 +140,18 @@ export const allSkillNames = (candidate) => [
 // Spaces, hyphens and &nbsp; between words count as one space when telling which skill matched.
 const normalizeForm = (text) => lower(text).replace(/(?:[\s-]|&nbsp;)+/g, ' ');
 
-let catalogFinder = null;
 // Every catalog spelling in one regex, longest first, so "React Native" wins over React.
 const getCatalogFinder = () => {
-  if (!catalogFinder) {
-    const forms = CATALOG.flatMap((s) => [s.name, ...s.aliases].map((form) => ({ form, name: s.name })))
+  const now = skillIndex();
+  if (!now.finder && now.of.length) {
+    const forms = now.of.flatMap((skill) => formsOf(skill).map((form) => ({ form, name: skill.name, everydayForms: skill.everydayForms })))
       .sort((a, b) => b.form.length - a.form.length);
-    catalogFinder = {
-      re: anyWord(forms.map(({ form }) => proseForm(form, true)), 'gu'),
+    now.finder = {
+      re: anyWord(forms.map(({ form, everydayForms }) => proseForm(form, everydayForms)), 'gu'),
       nameOf: new Map(forms.map(({ form, name }) => [normalizeForm(form), name]))
     };
   }
-  return catalogFinder;
+  return now.finder;
 };
 
 /**
@@ -174,8 +161,9 @@ const getCatalogFinder = () => {
  */
 export function skillsInText(html) {
   const text = plainText(html);
-  if (!text.trim()) return [];
-  const { re, nameOf } = getCatalogFinder();
+  const finder = text.trim() && getCatalogFinder();
+  if (!finder) return [];
+  const { re, nameOf } = finder;
   const found = [];
   re.lastIndex = 0;
   let m;

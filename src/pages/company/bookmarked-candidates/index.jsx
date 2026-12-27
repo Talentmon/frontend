@@ -18,6 +18,7 @@ import { ListSearch } from '../candidate-filters/CandidateFilterBar';
 import { COMMON_EMPTY, applyCommonFilters, commonOptions } from '../candidate-filters/commonFilters';
 import { commonFields } from '../candidate-filters/commonFields';
 import { makeTextMatcher } from 'utils/skillMatch';
+import { useCatalog } from 'utils/catalog';
 import { CV_PUSH_BREAKPOINT, useMinWidth } from '../candidate-filters/cvLayout';
 import cf from '../candidate-filters/candidateFilters.module.scss';
 import { hasCredits, setCreditBalance, useCreditBalance } from 'lib/creditBalance';
@@ -82,6 +83,8 @@ const BookmarkedCandidatesPage = () => {
   const [salaryView] = useSalaryView();
   // Today's rates for the salary filter; the list is filtered again when they arrive.
   const exchangeRates = useExchangeRates();
+  // And the skill, industry and certificate lists the filters go by.
+  const catalog = useCatalog();
   const isPushWide = useMinWidth(CV_PUSH_BREAKPOINT);
   const roomyBar = useMinWidth(768);
 
@@ -123,7 +126,8 @@ const BookmarkedCandidatesPage = () => {
   }, [allBookmarkedCandidates]);
 
   // What the filter lists offer: only what the bookmarked candidates have, with counts.
-  const filterOpts = useMemo(() => commonOptions(allBookmarkedCandidates), [allBookmarkedCandidates]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- commonOptions reads the catalog
+  const filterOpts = useMemo(() => commonOptions(allBookmarkedCandidates), [allBookmarkedCandidates, catalog]);
 
   // Drop a pick whose last bookmark was removed, so it can't keep the list empty.
   useEffect(() => {
@@ -185,9 +189,10 @@ const BookmarkedCandidatesPage = () => {
     });
 
     return filtered;
-    // exchangeRates: the salary filter converts with today's rates (applyCommonFilters reads them).
+    // exchangeRates, catalog: the salary filter converts with today's rates, and skills and
+    // certificates go by their names in the catalog (applyCommonFilters reads both).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [allBookmarkedCandidates, filters, pauseFilters, sortBy, salaryView, exchangeRates]);
+  }, [allBookmarkedCandidates, filters, pauseFilters, sortBy, salaryView, exchangeRates, catalog]);
 
   // Top up modal: null = closed, otherwise the note it shows.
   const [buyNotice, setBuyNotice] = useState(null);

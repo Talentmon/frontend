@@ -3,7 +3,8 @@ import Icon from 'components/AppIcon';
 import Image from 'components/AppImage';
 import Select from 'components/ui/Select';
 import TextareaField from 'components/ui/TextareaField';
-import { COMPANY_SIZE_OPTIONS, INDUSTRY_OPTIONS, PAYMENT_CURRENCY_OPTIONS, WORK_MODE_OPTIONS, uploadCompanyLogo } from '../companyApi';
+import { COMPANY_SIZE_OPTIONS, PAYMENT_CURRENCY_OPTIONS, WORK_MODE_OPTIONS, uploadCompanyLogo } from '../companyApi';
+import { industryNames } from 'utils/catalog';
 import { currencySymbol, getCurrency } from 'utils/currencyService';
 import SectionHead from './SectionHead';
 import { FieldError, Group, Hint } from './FormBits';
@@ -127,7 +128,7 @@ const CompanyInformationTab = ({ companyData, onDataChange, onSave, isSaving, fi
   ];
 
   const previewMeta = [
-    INDUSTRY_OPTIONS.find((o) => o.value === companyData?.industry)?.label,
+    companyData?.industry,
     companyData?.location?.trim(),
   ].filter(Boolean).join(' · ');
 
@@ -242,7 +243,7 @@ const CompanyInformationTab = ({ companyData, onDataChange, onSave, isSaving, fi
               <Select
                 value={companyData?.industry || ''}
                 onChange={(v) => handleInputChange('industry', v)}
-                options={INDUSTRY_OPTIONS}
+                options={industryNames().map((name) => ({ value: name, label: name }))}
                 placeholder="Select industry…"
               />
             </div>

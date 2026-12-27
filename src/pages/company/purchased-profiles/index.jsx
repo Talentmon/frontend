@@ -31,6 +31,7 @@ import {
 import { DEFAULT_SORT, EMPTY_FILTERS, activeFilterCount, applyFilters, filterOptions, sortProfiles } from './purchasedFilters';
 import { useSalaryView } from 'lib/salaryView';
 import { useExchangeRates } from 'utils/exchangeRateService';
+import { useCatalog } from 'utils/catalog';
 import cf from '../candidate-filters/candidateFilters.module.scss';
 import styles from './styles/purchased.module.scss';
 import { cn } from 'utils/cn';
@@ -82,17 +83,19 @@ const PurchasedProfiles = () => {
   const [salaryView] = useSalaryView();
   // Today's rates for the salary filter; the list is filtered again when they arrive.
   const exchangeRates = useExchangeRates();
+  // The same for the skill, industry and certificate lists.
+  const catalog = useCatalog();
   const analytics = useMemo(() => buildAnalytics(purchasedProfiles), [purchasedProfiles]);
   const visibleProfiles = useMemo(
     () => sortProfiles(applyFilters(purchasedProfiles, filters, salaryView), sortBy, salaryView),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [purchasedProfiles, filters, sortBy, salaryView, exchangeRates]
+    [purchasedProfiles, filters, sortBy, salaryView, exchangeRates, catalog]
   );
   // The pipeline follows every filter but its own stage; "Needs attention" only the position.
   const pipeline = useMemo(
     () => buildPipeline(applyFilters(purchasedProfiles, { ...filters, statuses: [], attention: false }, salaryView)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [purchasedProfiles, filters, salaryView, exchangeRates]
+    [purchasedProfiles, filters, salaryView, exchangeRates, catalog]
   );
   const attention = useMemo(
     () => attentionList(filters.hiringFor.length ? purchasedProfiles.filter((p) => filters.hiringFor.includes(p?.hiringFor)) : purchasedProfiles),

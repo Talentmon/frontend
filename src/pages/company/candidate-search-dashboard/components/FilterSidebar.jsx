@@ -4,9 +4,16 @@ import Input from 'components/ui/Input';
 import Select from 'components/ui/Select';
 import Combobox from 'components/ui/Combobox';
 import { Checkbox } from 'components/ui/Checkbox';
-import { INDUSTRY_NAMES, getSubIndustries } from 'utils/industries';
-import { FAMILY_NAMES, getCertificationNamesFor, getIssuerNamesFor } from 'utils/certifications';
-import { CATEGORY_NAMES as SKILL_CATEGORY_NAMES, getSkillNamesFor } from 'utils/skills';
+import {
+  certificationFamilyNames,
+  certificationNames,
+  industryNames,
+  issuerNames,
+  skillCategoryNames,
+  skillNames,
+  subIndustryNames,
+  useCatalog
+} from 'utils/catalog';
 import { currencySymbol } from 'utils/currencyService';
 import { COUNTRY_OPTIONS } from 'utils/countries';
 import { basisWord, periodWord, rangeView, useSalaryView } from 'lib/salaryView';
@@ -66,11 +73,6 @@ const statusOptions = [
   { value: 'open', label: 'Open to offers' }
 ];
 
-const skillCategoryOptions = SKILL_CATEGORY_NAMES.map((name) => ({ value: name, label: name }));
-
-const industryOptions = INDUSTRY_NAMES.map((name) => ({ value: name, label: name }));
-
-const certFamilyOptions = FAMILY_NAMES.map((name) => ({ value: name, label: name }));
 const toOptions = (names) => names.map((name) => ({ value: name, label: name }));
 
 // The cities in `places` ({ city, country }, where the candidates live), in
@@ -145,7 +147,7 @@ const FILTER_GROUPS = [
         label: 'Category',
         placeholder: 'All categories',
         hint: 'Narrows the skills list below',
-        options: skillCategoryOptions,
+        getOptions: () => toOptions(skillCategoryNames()),
         multipleLabel: (count) => `${count} categories`
       },
       {
@@ -156,7 +158,7 @@ const FILTER_GROUPS = [
         countNoun: ['skill', 'skills'],
         maxRows: 5,
         selectAll: (localFilters) => localFilters?.skillCategory?.length > 0,
-        getOptions: (localFilters) => getSkillNamesFor({ categories: localFilters?.skillCategory || [] })
+        getOptions: (localFilters) => skillNames({ categories: localFilters?.skillCategory || [] })
       }
     ]
   },
@@ -173,7 +175,7 @@ const FILTER_GROUPS = [
     id: 'industry',
     title: 'Industry',
     fields: [
-      { key: 'industry', type: 'multiSelect', label: 'Industry', placeholder: 'Select industry', options: industryOptions },
+      { key: 'industry', type: 'multiSelect', label: 'Industry', placeholder: 'Select industry', getOptions: () => toOptions(industryNames()) },
       {
         key: 'subIndustry',
         type: 'multiSelect',
@@ -182,7 +184,7 @@ const FILTER_GROUPS = [
         disabledPlaceholder: 'Select an industry first',
         getOptions: (localFilters) =>
           (localFilters?.industry || []).flatMap((industryName) =>
-            getSubIndustries(industryName).map((subIndustry) => ({
+            subIndustryNames(industryName).map((subIndustry) => ({
               value: subIndustry,
               label: subIndustry,
               group: industryName
@@ -204,7 +206,7 @@ const FILTER_GROUPS = [
         label: 'Certification family',
         placeholder: 'All families',
         hint: 'Narrows the issuers and certificates below',
-        options: certFamilyOptions,
+        getOptions: () => toOptions(certificationFamilyNames()),
         multipleLabel: (count) => `${count} families`
       },
       {
@@ -215,7 +217,7 @@ const FILTER_GROUPS = [
         placeholder: 'All issuers',
         hint: 'Narrows the certificates below',
         searchable: true,
-        getOptions: (localFilters) => toOptions(getIssuerNamesFor({ families: localFilters?.certFamily || [] })),
+        getOptions: (localFilters) => toOptions(issuerNames({ families: localFilters?.certFamily || [] })),
         multipleLabel: (count) => `${count} issuers`
       },
       {
@@ -227,7 +229,7 @@ const FILTER_GROUPS = [
         maxRows: 5,
         selectAll: (localFilters) => localFilters?.certFamily?.length > 0 || localFilters?.certIssuer?.length > 0,
         getOptions: (localFilters) =>
-          getCertificationNamesFor({ issuers: localFilters?.certIssuer || [], families: localFilters?.certFamily || [] })
+          certificationNames({ issuers: localFilters?.certIssuer || [], families: localFilters?.certFamily || [] })
       }
     ]
   },
@@ -391,7 +393,7 @@ const groupSummaryItems = (groupId, f, view) => {
       return (f.languages || []).map((entry) => (entry?.levels?.length ? `${entry.name} (${entry.levels.join(', ')})` : entry?.name));
     case 'industry': {
       const subs = f.subIndustry || [];
-      const withoutSub = (f.industry || []).filter((name) => !getSubIndustries(name).some((sub) => subs.includes(sub)));
+      const withoutSub = (f.industry || []).filter((name) => !subIndustryNames(name).some((sub) => subs.includes(sub)));
       return [...subs, ...withoutSub];
     }
     case 'certifications':
@@ -455,6 +457,7 @@ const FilterSidebar = ({
   // shows until something is picked from it or its helper is cleared.
   const [flagged, setFlagged] = useState([]);
   const [salaryView, setSalaryView] = useSalaryView();
+  useCatalog(); // the skill, industry and certificate lists: the fields fill in when they arrive
 
   // A saved filter keeps the salary view its range was typed in (`view`).
   const toEntry = (row) => ({ id: row.id, name: row.name, filters: filtersToFrontend(row.filters), view: savedFilterView(row.filters) });
@@ -541,12 +544,12 @@ const FilterSidebar = ({
     const next = { ...localFilters, [key]: updated };
 
     if (key === 'industry') {
-      const validSubs = updated.flatMap((industryName) => getSubIndustries(industryName));
+      const validSubs = updated.flatMap((industryName) => subIndustryNames(industryName));
       next.subIndustry = (localFilters?.subIndustry || []).filter((sub) => validSubs.includes(sub));
     }
 
     if (key === 'certFamily') {
-      const validIssuers = new Set(getIssuerNamesFor({ families: updated }));
+      const validIssuers = new Set(issuerNames({ families: updated }));
       next.certIssuer = (localFilters?.certIssuer || []).filter((issuer) => validIssuers.has(issuer));
     }
 

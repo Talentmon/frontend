@@ -3,8 +3,7 @@
 // (candidate-search.service.ts), and the lists offer only what the candidates
 // on the page actually have, with how many have it.
 import { buildBaseSalaryRange, filterByBaseSalary } from 'utils/salaryFilterService';
-import { CATEGORY_NAMES as SKILL_CATEGORY_NAMES, getSkillNamesFor } from 'utils/skills';
-import { getSubIndustries } from 'utils/industries';
+import { certificationForms, skillCategoryNames, skillNames, subIndustryNames } from 'utils/catalog';
 import { allSkillNames, makeSkillMatcher } from 'utils/skillMatch';
 import { currencySymbol } from 'utils/currencyService';
 import { DEFAULT_SALARY_VIEW, basisWord, periodWord, rangeView, salaryBase } from 'lib/salaryView';
@@ -132,7 +131,11 @@ const matchers = {
   availability: (c, bucket) => typeof c?.noticeDays === 'number' && c.noticeDays <= AVAILABILITY_DAYS[bucket],
   jobType: (c, types) => !!c?.jobType?.some((type) => types.includes(type)),
   workMode: (c, modes) => modes.includes(c?.workMode),
-  certificates: (c, names) => !!c?.certificates?.some((cert) => names.some((name) => lower(name) === lower(cert?.name))),
+  // Under any of the certificate's names in the catalog
+  certificates: (c, names) => {
+    const forms = new Set(names.flatMap(certificationForms));
+    return !!c?.certificates?.some((cert) => forms.has(lower(cert?.name)));
+  },
   candidateStatus: (c, status) => c?.searchStatus === status
 };
 
@@ -234,13 +237,11 @@ export function commonOptions(candidates) {
     // Each industry with the subindustries the candidates have in it.
     industryTree: Object.keys(industryCounts).sort().map((name) => ({
       name,
-      subs: getSubIndustries(name).filter((sub) => subCounts[sub]).sort()
+      subs: subIndustryNames(name).filter((sub) => subCounts[sub]).sort()
     })),
     skills,
     // Categories holding at least one of those skills.
-    skillCategories: SKILL_CATEGORY_NAMES.filter((category) =>
-      getSkillNamesFor({ categories: [category] }).some((name) => skillKeys.has(lower(name)))
-    ),
+    skillCategories: skillCategoryNames().filter((category) => skillNames({ categories: [category] }).some((name) => skillKeys.has(lower(name)))),
     languages: uniqueNames(candidates.flatMap((c) => (c?.languages || []).map((language) => language?.name))),
     countries: uniqueNames(candidates.flatMap(countriesOf)),
     countryCount: countNames(candidates, countriesOf),
@@ -262,7 +263,7 @@ export function commonOptions(candidates) {
 /** The candidates' skills, narrowed to the picked categories (none picked = all). */
 export const skillsInCategories = (skills, categories = []) => {
   if (!categories.length) return skills;
-  const inCategories = new Set(getSkillNamesFor({ categories }).map(lower));
+  const inCategories = new Set(skillNames({ categories }).map(lower));
   return skills.filter((name) => inCategories.has(lower(name)));
 };
 
@@ -270,6 +271,6 @@ export const skillsInCategories = (skills, categories = []) => {
 
 /** Industries picked; a picked industry covers its subindustries, so they drop out. */
 export const withIndustries = (filters, industries) => {
-  const covered = new Set(industries.flatMap((name) => getSubIndustries(name)));
+  const covered = new Set(industries.flatMap((name) => subIndustryNames(name)));
   return { ...filters, industry: industries, subIndustry: filters.subIndustry.filter((sub) => !covered.has(sub)) };
 };

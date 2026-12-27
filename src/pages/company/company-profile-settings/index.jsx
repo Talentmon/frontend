@@ -30,6 +30,7 @@ import {
   REQUIRED_COMPANY_FIELD_LABELS,
   FILTER_SETTINGS_FIELDS,
 } from './companyApi';
+import { loadCatalog } from 'utils/catalog';
 
 // The tab a profile field is on (Salary view and Match are on Filter settings).
 const tabOfField = (field) => (FILTER_SETTINGS_FIELDS.includes(field) ? 'filters' : 'company');
@@ -83,7 +84,8 @@ const CompanyProfileSettings = () => {
     let cancelled = false;
     setLoading(true);
     setLoadError(false);
-    Promise.all([getCompany(), getMyReviews(), getCompanyPreferences()])
+    // The industry list too: the profile can't be filled in without it.
+    Promise.all([getCompany(), getMyReviews(), getCompanyPreferences(), loadCatalog()])
       .then(([company, reviews, prefs]) => {
         if (cancelled) return;
         setCompanyData(companyToFrontend(company));

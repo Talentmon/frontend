@@ -1,10 +1,8 @@
 import apiClient from 'lib/apiClient';
 import { ACCEPTED_IMAGE_TYPES, resizeImageToWebp } from 'utils/resizeImage';
-import { INDUSTRY_NAMES } from 'utils/industries';
+import { industryNames } from 'utils/catalog';
 import { CURRENCY_MAP } from 'utils/currencies';
 import { shortDate } from 'utils/formatDate';
-
-export const INDUSTRY_OPTIONS = INDUSTRY_NAMES.map((name) => ({ value: name, label: name }));
 
 /**
  * Fields that must be filled in (and saved) before the company can use
@@ -93,7 +91,7 @@ export function updateCompany(patch) {
   return apiClient.patch('/companies/me', patch).then((r) => r.data);
 }
 
-/** Maps the backend Company (GET /companies/me shape) onto the frontend `companyData` object. */
+/** Maps the backend Company (GET /companies/me shape) onto the frontend `companyData` object. Reads the industry list, so utils/catalog must be loaded first. */
 export function companyToFrontend(c) {
   return {
     // Read-only, for the "Preview profile" (logo colour, "On Talentmon since", "Hiring now").
@@ -105,7 +103,7 @@ export function companyToFrontend(c) {
     website: c.website || '',
     // Industry used to be free text — a value outside the fixed list shows
     // as unselected, so it has to be re-picked from the dropdown.
-    industry: INDUSTRY_NAMES.includes(c.industry) ? c.industry : '',
+    industry: industryNames().includes(c.industry) ? c.industry : '',
     size: c.size || '',
     // Size can change once a year after the first pick — the backend enforces it, these drive the hint/confirm.
     savedSize: c.size || '',

@@ -1,7 +1,5 @@
-import { INDUSTRY_NAMES, getSubIndustries } from 'utils/industries';
-import { ISSUER_NAMES, CERTIFICATION_NAMES, getCertificationsFor, findIssuer, findCertificationIssuer } from 'utils/certifications';
+import { certificationNames, findIssuer, industryNames, issuerNames, issuerOf, skillNames, subIndustryNames } from 'utils/catalog';
 import { LANGUAGE_NAMES, LEVELS, LEVEL_NOTES } from 'utils/languages';
-import { SKILL_NAMES } from 'utils/skills';
 
 let uid = 0;
 export function createId() {
@@ -480,8 +478,8 @@ export const SCHEMAS = {
     fields: [
       { k: 'role', label: 'Position', t: 'text', ph: 'e.g. Product Designer', required: true },
       { k: 'company', label: 'Employer', t: 'text', ph: 'e.g. Nordwave', required: true },
-      { k: 'industry', label: 'Industry', t: 'select', ph: 'Select industry', opts: INDUSTRY_NAMES, required: true, resets: ['subIndustry'] },
-      { k: 'subIndustry', label: 'Subindustry', t: 'select', ph: 'Select subindustry', opts: (entry) => getSubIndustries(entry?.industry), required: true },
+      { k: 'industry', label: 'Industry', t: 'select', ph: 'Select industry', opts: () => industryNames(), required: true, resets: ['subIndustry'] },
+      { k: 'subIndustry', label: 'Subindustry', t: 'select', ph: 'Select subindustry', opts: (entry) => subIndustryNames(entry?.industry), required: true },
       { k: 'start', label: 'Start', t: 'text', ph: 'MM/YYYY', half: 1, required: true },
       { k: 'end', label: 'End', t: 'text', ph: 'MM/YYYY or Present', half: 1, required: true },
       { k: 'location', label: 'Location', t: 'text', ph: 'City, country', full: 1, required: true },
@@ -535,17 +533,17 @@ export const SCHEMAS = {
         ph: 'Type or choose from list',
         opts: (entry) => {
           const issuer = findIssuer(entry?.issuer);
-          return issuer ? [...new Set(getCertificationsFor({ issuer }).map((c) => c.name))] : CERTIFICATION_NAMES;
+          return certificationNames({ issuers: issuer ? [issuer] : [] });
         },
         // Picking a known certification auto-fills its issuer.
         autoFill: (newValue) => {
-          const issuer = findCertificationIssuer(newValue);
+          const issuer = issuerOf(newValue);
           return issuer ? { issuer } : {};
         },
         required: true,
         full: 1,
       },
-      { k: 'issuer', label: 'Issuing Organization', t: 'combobox', ph: 'Type or choose from list', opts: ISSUER_NAMES, required: true, full: 1 },
+      { k: 'issuer', label: 'Issuing Organization', t: 'combobox', ph: 'Type or choose from list', opts: () => issuerNames(), required: true, full: 1 },
       { k: 'issueDate', label: 'Issue Date', t: 'text', ph: 'MM/YYYY', half: 1, required: true },
       { k: 'expirationDate', label: 'Expiration Date', t: 'text', ph: 'MM/YYYY', half: 1, disabledWhen: (entry) => entry.doesNotExpire },
       { k: 'doesNotExpire', label: 'Does not expire', t: 'checkbox', full: 1, resets: ['expirationDate'] },
@@ -765,7 +763,7 @@ const SKILL_SCHEMA = {
   noun: 'skill',
   blank: () => ({ id: createId(), name: '', visible: true }),
   summary: (e) => ({ title: e.name || 'New skill', sub: '' }),
-  fields: [{ k: 'name', label: 'Skill name', t: 'combobox', ph: 'Type or choose from list', opts: SKILL_NAMES, full: 1 }],
+  fields: [{ k: 'name', label: 'Skill name', t: 'combobox', ph: 'Type or choose from list', opts: () => skillNames(), full: 1 }],
 };
 const LANG_SCHEMA = {
   noun: 'language',

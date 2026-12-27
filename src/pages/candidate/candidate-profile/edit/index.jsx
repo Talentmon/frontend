@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import AppLayout from 'components/ui/AppLayout';
 import { scrollPageToTop } from 'components/ui/appScroll';
+import { useCatalog } from 'utils/catalog';
 import { SortableList } from 'components/ui/Sortable';
 import { I } from './icons';
 import { createEmptyState, createId, nounPlural, schemaOf } from './data';
@@ -63,6 +64,7 @@ const savedCopyOf = (candidate) => ({
 });
 
 const CandidateProfileEdit = () => {
+  useCatalog(); // the skill, industry and certificate lists: here, so they are in before the first field is opened
   const navigate = useNavigate();
   const { user } = useCurrentUser();
   const { candidate, loading: candidateLoading, refetch: refetchCandidate } = useMyCandidateProfile();

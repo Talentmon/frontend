@@ -2,6 +2,7 @@ import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import Icon from 'components/AppIcon';
 import { SortableList, useSortableItem } from 'components/ui/Sortable';
 import { catalogSkillName, skillSuggestions } from 'utils/skillMatch';
+import { useCatalog } from 'utils/catalog';
 import { LEVEL_NOTES } from 'utils/languages';
 import SectionShell, { Grip } from './SectionShell';
 import Collapse from './Collapse';
@@ -30,12 +31,14 @@ const useSuggestions = (schema, entry) => {
   const suggestField = schema.fields.find((fl) => fl.suggestFrom);
   const text = suggestField ? entry[suggestField.suggestFrom] : '';
   const tags = suggestField ? entry[suggestField.k] : undefined;
+  const catalog = useCatalog();
   return useMemo(
     () =>
       suggestField
         ? skillSuggestions({ description: text, tags: tags || [], dismissed: entry.dismissedSkills || [] })
         : { suggested: [], dismissed: [] },
-    [suggestField, text, tags, entry.dismissedSkills]
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- skillSuggestions reads the catalog
+    [suggestField, text, tags, entry.dismissedSkills, catalog]
   );
 };
 

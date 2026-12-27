@@ -102,7 +102,7 @@ const CompanyInformationTab = ({ companyData, onDataChange, onSave, isSaving, fi
       handleInputChange('logo', logoUrl);
     } catch (err) {
       setLogoPreview(companyData?.logo || null);
-      fireToast?.(err?.response?.data?.message || err?.message || 'Could not upload logo — please try again.');
+      fireToast?.(err?.response?.data?.message || err?.message || 'Could not upload logo — please try again.', 'error');
     } finally {
       setIsUploading(false);
     }

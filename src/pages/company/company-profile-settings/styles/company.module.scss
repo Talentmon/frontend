@@ -253,19 +253,37 @@ $sticky-from: 921px;  // the two-column layout; below it everything scrolls
   }
 }
 
-// ===== Success banner =====
-.successMsg {
-  margin-bottom: 18px;
+// ===== The answer to a change (SettingsToast): over the page, wherever it is scrolled to =====
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  z-index: 1300;
+  width: max-content;
+  max-width: calc(100vw - 32px);
   padding: 14px 16px;
-  background: $green-bg;
+  background: #E8F6EF;
   border: 1px solid $green-bd;
   border-radius: $r-md;
+  box-shadow: 0 18px 40px -18px rgba(11, 26, 44, .45);
   display: flex;
   align-items: center;
   gap: .6em;
   color: $green;
   font-weight: 600;
-  animation: fade .3s $ease;
+  line-height: 1.4;
+  transform: translateX(-50%);
+
+  svg { flex: none; }
+
+  // Lower on phones: Save changes stands at the end of the page there, and stays in view above it.
+  @media (max-width: 920px) { bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+}
+
+.toastError {
+  background: #FBEDEC;
+  border-color: rgba(207, 75, 75, .32);
+  color: #B42318;
 }
 
 // ===== Layout =====

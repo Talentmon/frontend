@@ -8,6 +8,7 @@ import apiClient from 'lib/apiClient';
 import { useCurrentUser } from 'lib/CurrentUserContext';
 import { useMyCandidateProfile } from 'hooks/useMyCandidateProfile';
 import { DEFAULT_PHONE_CODE } from 'pages/candidate/candidate-profile/edit/data';
+import { useSettingsToast } from 'pages/company/company-profile-settings/components/SettingsToast';
 import styles from 'pages/company/company-profile-settings/styles/company.module.scss';
 import shell from 'styles/pageShell.module.scss';
 import { getAccountPreferences, updateAccountPreferences, deleteAccount } from './settingsApi';
@@ -42,8 +43,7 @@ const CandidateSettings = () => {
   const { candidate, refetch: refetchCandidate } = useMyCandidateProfile();
 
   const [activeTab, setActiveTab] = useState(() => tabFromSearch(location.search));
-  const [toast, setToast] = useState(null);
-  const toastTimer = useRef(null);
+  const [toast, fireToast] = useSettingsToast();
   const headRef = useRef(null);
 
   // The time zone saves as it changes; the phone (the CV's country code + number) waits for Save.
@@ -56,13 +56,6 @@ const CandidateSettings = () => {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [deleteError, setDeleteError] = useState('');
-
-  const fireToast = useCallback((msg, tone = 'ok') => {
-    clearTimeout(toastTimer.current);
-    setToast({ msg, tone });
-    toastTimer.current = setTimeout(() => setToast(null), 3000);
-  }, []);
-  useEffect(() => () => clearTimeout(toastTimer.current), []);
 
   useEffect(() => {
     getAccountPreferences().then(setPrefs).catch(() => {});
@@ -210,13 +203,7 @@ const CandidateSettings = () => {
           </div>
         </div>
 
-        {/* Success/error message */}
-        {toast && (
-          <div className={toast.tone === 'error' ? `${styles.successMsg} ${s.errorMsg}` : styles.successMsg} role="status">
-            <Icon name={toast.tone === 'error' ? 'AlertCircle' : 'CheckCircle'} size={20} />
-            <span>{toast.msg}</span>
-          </div>
-        )}
+        {toast}
 
         <div className={styles.layout}>
           {/* Phones and tablets: the sections as one dropdown showing the current one. */}

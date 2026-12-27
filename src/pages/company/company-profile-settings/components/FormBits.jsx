@@ -2,9 +2,9 @@ import Icon from 'components/AppIcon';
 import styles from '../styles/company.module.scss';
 
 /** Red line under a field, with an alert icon. Renders nothing without a message. */
-export const FieldError = ({ children }) =>
+export const FieldError = ({ id, children }) =>
   children ? (
-    <span className={styles.ferr}>
+    <span id={id} className={styles.ferr}>
       <Icon name="AlertCircle" size={13} strokeWidth={2.2} />
       {children}
     </span>

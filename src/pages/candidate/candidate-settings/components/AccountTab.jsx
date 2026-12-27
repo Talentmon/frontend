@@ -7,9 +7,9 @@ import SectionHead from 'pages/company/company-profile-settings/components/Secti
 import ChangeEmailModal from 'pages/company/company-profile-settings/components/ChangeEmailModal';
 import YourDevicesCard from 'pages/company/company-profile-settings/components/YourDevicesCard';
 import { Group, Hint } from 'pages/company/company-profile-settings/components/FormBits';
+import PasswordGroup from 'pages/company/company-profile-settings/components/PasswordGroup';
 import styles from 'pages/company/company-profile-settings/styles/company.module.scss';
 import { pauseAccount } from '../settingsApi';
-import PasswordGroup from './PasswordGroup';
 import SignInHistoryCard from './SignInHistoryCard';
 import s from '../styles/settings.module.scss';
 

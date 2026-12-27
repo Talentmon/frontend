@@ -5,7 +5,7 @@ import { getTimezoneOptions } from 'utils/timezones';
 import SectionHead from 'pages/company/company-profile-settings/components/SectionHead';
 import YourDevicesCard from 'pages/company/company-profile-settings/components/YourDevicesCard';
 import { Group, Hint } from 'pages/company/company-profile-settings/components/FormBits';
-import PasswordGroup from 'pages/candidate/candidate-settings/components/PasswordGroup';
+import PasswordGroup from 'pages/company/company-profile-settings/components/PasswordGroup';
 import SignInHistoryCard from 'pages/candidate/candidate-settings/components/SignInHistoryCard';
 import styles from 'pages/company/company-profile-settings/styles/company.module.scss';
 import { getSessions, ROLE_LABEL } from '../../adminApi';

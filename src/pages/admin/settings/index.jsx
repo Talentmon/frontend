@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import Icon from 'components/AppIcon';
 import Select from 'components/ui/Select';
 import { scrollPageToTop } from 'components/ui/appScroll';
-import { cn } from 'utils/cn';
+import { useSettingsToast } from 'pages/company/company-profile-settings/components/SettingsToast';
 import styles from 'pages/company/company-profile-settings/styles/company.module.scss';
 import shell from 'styles/pageShell.module.scss';
 import { useAdminBar } from '../components/AdminLayout';
@@ -37,8 +37,7 @@ const AdminSettings = () => {
     if (TABS.some((tab) => tab.id === tabParam)) setActiveTab(tabParam);
     setSearchParams({}, { replace: true });
   }, [tabParam, setSearchParams]);
-  const [toast, setToast] = useState(null);
-  const toastTimer = useRef(null);
+  const [toast, fireToast] = useSettingsToast();
   const headRef = useRef(null);
 
   const [loading, setLoading] = useState(true);
@@ -60,13 +59,6 @@ const AdminSettings = () => {
 
   // The bar shows the name as it's typed here.
   useAdminBar({ name: name || undefined });
-
-  const fireToast = useCallback((msg, tone = 'ok') => {
-    clearTimeout(toastTimer.current);
-    setToast({ msg, tone });
-    toastTimer.current = setTimeout(() => setToast(null), 3000);
-  }, []);
-  useEffect(() => () => clearTimeout(toastTimer.current), []);
 
   useEffect(() => {
     let cancelled = false;
@@ -210,13 +202,7 @@ const AdminSettings = () => {
           )}
         </div>
 
-        {/* Success/error message */}
-        {toast && (
-          <div className={cn(styles.successMsg, s.floating, toast.tone === 'error' && s.errorMsg)} role="status">
-            <Icon name={toast.tone === 'error' ? 'AlertCircle' : 'CheckCircle'} size={20} />
-            <span>{toast.msg}</span>
-          </div>
-        )}
+        {toast}
 
         <div className={styles.layout}>
           {/* Phones and tablets: the sections as one dropdown showing the current one. */}

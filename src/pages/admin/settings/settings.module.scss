@@ -14,13 +14,6 @@ $slate: #566776;
   @media (max-width: 920px) { display: none; }
 }
 
-// The page message when something could not be saved (the company page's green one, in red).
-.errorMsg {
-  background: rgba(207, 75, 75, .1);
-  border-color: rgba(207, 75, 75, .32);
-  color: #B42318;
-}
-
 // ===== Credit packages =====
 // One package: icon, name and credits, its price, Save.
 .package {
@@ -93,23 +86,6 @@ $gold-deep: #C98A1F;
   line-height: 20px;
   font-weight: 700;
   text-align: center;
-}
-
-// Long tabs: the answer to a change shows over the page wherever it is scrolled to.
-.floating {
-  position: fixed;
-  left: 50%;
-  bottom: 24px;
-  z-index: 1300;
-  width: max-content;
-  max-width: calc(100vw - 32px);
-  margin: 0;
-  transform: translateX(-50%);
-  background: #E8F6EF;
-  box-shadow: 0 18px 40px -18px rgba(11, 26, 44, .45);
-  animation: none;
-
-  &.errorMsg { background: #FBEDEC; }
 }
 
 // Skills | Certificates | Industries

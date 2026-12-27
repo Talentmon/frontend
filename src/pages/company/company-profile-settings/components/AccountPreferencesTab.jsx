@@ -1,35 +1,15 @@
 import { useMemo, useState } from 'react';
-import { useClerk } from '@clerk/react';
 import Icon from 'components/AppIcon';
 import Select from 'components/ui/Select';
 import { getTimezoneOptions } from 'utils/timezones';
 import { COMPANY_LEGAL } from 'pages/landing/legal/legalSummaries';
 import ChangeEmailModal from './ChangeEmailModal';
 import LegalCard from './LegalCard';
+import PasswordGroup from './PasswordGroup';
 import SectionHead from './SectionHead';
 import YourDevicesCard from './YourDevicesCard';
-import { FieldError, Group, Hint, ShowPassword } from './FormBits';
+import { FieldError, Group, Hint } from './FormBits';
 import styles from '../styles/company.module.scss';
-
-// Weak / Okay / Strong for the new password — a nudge only; Clerk does the real check.
-const STRENGTH = [
-  { label: '', color: '#8693a0' },
-  { label: 'Weak', color: '#D14343' },
-  { label: 'Okay', color: '#E6A93C' },
-  { label: 'Strong', color: '#2E9E63' },
-];
-
-const strengthLevel = (pw) => {
-  if (!pw) return 0;
-  if (pw.length < 8) return 1;
-  let score = 1;
-  if (pw.length >= 12) score += 1;
-  if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) score += 1;
-  if (/\d/.test(pw)) score += 1;
-  if (/[^A-Za-z0-9]/.test(pw)) score += 1;
-  if (score <= 2) return 1;
-  return score <= 3 ? 2 : 3;
-};
 
 // Account deletion is company-wide (owner-only); language and security are each person's own.
 // There's no billing currency to pick: credits are priced and paid in EUR.
@@ -44,40 +24,9 @@ const AccountPreferencesTab = ({
   fireToast,
   isOwner,
 }) => {
-  const clerk = useClerk();
   const [showEmailModal, setShowEmailModal] = useState(false);
-  const [pwCurrent, setPwCurrent] = useState('');
-  const [pwNew, setPwNew] = useState('');
-  const [pwConfirm, setPwConfirm] = useState('');
-  const [pwShow, setPwShow] = useState(false);
-  // On by default: a password usually changes because someone else might know the old one.
-  const [pwSignOutOthers, setPwSignOutOthers] = useState(true);
-  const [pwBusy, setPwBusy] = useState(false);
   // Bumped after a password change so the devices list drops the signed-out ones.
   const [devicesKey, setDevicesKey] = useState(0);
-
-  const pwTooShort = pwNew.length > 0 && pwNew.length < 8;
-  const pwMismatch = pwConfirm.length > 0 && pwConfirm !== pwNew;
-  const pwMatch = pwConfirm.length > 0 && pwConfirm === pwNew;
-  const level = strengthLevel(pwNew);
-  const canUpdate = !!pwCurrent && !!pwNew && !!pwConfirm && !pwTooShort && !pwMismatch;
-
-  const changePassword = async () => {
-    if (!canUpdate) return;
-    setPwBusy(true);
-    try {
-      await clerk.user.updatePassword({ currentPassword: pwCurrent, newPassword: pwNew, signOutOfOtherSessions: pwSignOutOthers });
-      setPwCurrent('');
-      setPwNew('');
-      setPwConfirm('');
-      fireToast?.(pwSignOutOthers ? 'Password updated — other devices were signed out' : 'Password updated');
-      setDevicesKey((k) => k + 1);
-    } catch (err) {
-      fireToast?.(err?.errors?.[0]?.message || 'Could not update password — check your current password.');
-    } finally {
-      setPwBusy(false);
-    }
-  };
 
   // Recruiters can't clear their name (they gave it when accepting the invite); the owner's is optional.
   const nameMissing = !isOwner && !preferences?.name?.trim();
@@ -180,94 +129,7 @@ const AccountPreferencesTab = ({
       <div className={styles.card}>
         <SectionHead icon="ShieldCheck" title="Data and security" subtitle="Keep your account safe." />
 
-        <Group label="Password">
-          <div className={styles.field}>
-            <label className={styles.flabel} htmlFor="pwCurrent">Current password</label>
-            <div className={styles.inputIcon}>
-              <Icon name="Lock" size={16} />
-              <input
-                id="pwCurrent"
-                className={styles.finput}
-                type={pwShow ? 'text' : 'password'}
-                autoComplete="current-password"
-                placeholder="Enter your current password"
-                value={pwCurrent}
-                onChange={(e) => setPwCurrent(e.target.value)}
-              />
-            </div>
-          </div>
-          <div aria-hidden="true" />
-
-          <div className={styles.field}>
-            <label className={styles.flabel} htmlFor="pwNew">New password</label>
-            <div className={styles.inputIcon}>
-              <Icon name="Lock" size={16} />
-              <input
-                id="pwNew"
-                className={styles.finput}
-                type={pwShow ? 'text' : 'password'}
-                autoComplete="new-password"
-                placeholder="At least 8 characters"
-                value={pwNew}
-                onChange={(e) => setPwNew(e.target.value)}
-              />
-            </div>
-            {pwNew && (
-              <div className={styles.pwStrength}>
-                <span className={styles.pwBars} aria-hidden="true">
-                  {[1, 2, 3].map((i) => (
-                    <span key={i} style={i <= level ? { background: STRENGTH[level].color } : undefined} />
-                  ))}
-                </span>
-                <span className={styles.pwLevel} style={{ color: STRENGTH[level].color }} aria-live="polite">
-                  {STRENGTH[level].label}
-                </span>
-              </div>
-            )}
-            {pwTooShort && <Hint>Use at least 8 characters.</Hint>}
-          </div>
-
-          <div className={styles.field}>
-            <label className={styles.flabel} htmlFor="pwConfirm">Confirm new password</label>
-            <div className={styles.inputIcon}>
-              <Icon name="Lock" size={16} />
-              <input
-                id="pwConfirm"
-                className={pwMismatch ? `${styles.finput} ${styles.finvalid}` : styles.finput}
-                type={pwShow ? 'text' : 'password'}
-                autoComplete="new-password"
-                placeholder="Type the new password again"
-                value={pwConfirm}
-                aria-invalid={pwMismatch}
-                onChange={(e) => setPwConfirm(e.target.value)}
-                onPaste={(e) => e.preventDefault()}
-                onDrop={(e) => e.preventDefault()}
-              />
-            </div>
-            {pwMismatch && <FieldError>The passwords don't match yet.</FieldError>}
-            {pwMatch && (
-              <span className={styles.okMsg} style={{ marginTop: 6, fontSize: 12.5, fontWeight: 400 }}>
-                <Icon name="Check" size={13} strokeWidth={2.6} />
-                Passwords match.
-              </span>
-            )}
-            <Hint>Type it again — pasting is disabled here.</Hint>
-          </div>
-
-          <ShowPassword on={pwShow} onChange={setPwShow} />
-
-          <div className={styles.pwFoot}>
-            <label className={styles.pwOthers}>
-              <input type="checkbox" checked={pwSignOutOthers} onChange={(e) => setPwSignOutOthers(e.target.checked)} />
-              <span className={`${styles.bCheck} ${pwSignOutOthers ? styles.checked : ''}`}><Icon name="Check" size={12} strokeWidth={3.4} /></span>
-              Sign out of all other devices
-            </label>
-            <button type="button" className={styles.btnGold} disabled={pwBusy || !canUpdate} onClick={changePassword}>
-              <Icon name="KeyRound" size={16} />
-              {pwBusy ? 'Updating…' : 'Update password'}
-            </button>
-          </div>
-        </Group>
+        <PasswordGroup fireToast={fireToast} onChanged={() => setDevicesKey((k) => k + 1)} />
 
         <Group label="Sign-in protection" grid={false}>
           <div className={styles.switchRow}>

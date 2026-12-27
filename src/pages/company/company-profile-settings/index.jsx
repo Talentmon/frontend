@@ -14,6 +14,7 @@ import AccountPreferencesTab from './components/AccountPreferencesTab';
 import FilterSettingsTab from './components/FilterSettingsTab';
 import PublicProfilePreview from './components/PublicProfilePreview';
 import DeleteAccountModal from './components/DeleteAccountModal';
+import { useSettingsToast } from './components/SettingsToast';
 import {
   getCompany,
   updateCompany,
@@ -63,22 +64,15 @@ const CompanyProfileSettings = () => {
   const [isSaving, setIsSaving] = useState(false);
   const [isSavingPrefs, setIsSavingPrefs] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
-  const [toastMsg, setToastMsg] = useState('');
+  const [toast, fireToast] = useSettingsToast();
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [deleteError, setDeleteError] = useState('');
-  const toastTimer = useRef(null);
   const headRef = useRef(null);
 
   const [companyData, setCompanyData] = useState(null);
   const [reputationData, setReputationData] = useState(null);
   const [preferences, setPreferences] = useState(null);
-
-  const fireToast = useCallback((msg) => {
-    clearTimeout(toastTimer.current);
-    setToastMsg(msg);
-    toastTimer.current = setTimeout(() => setToastMsg(''), 3000);
-  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -151,7 +145,7 @@ const CompanyProfileSettings = () => {
     setFieldErrors(errors);
     const errorFields = Object.keys(errors);
     if (errorFields.length > 0) {
-      // The toast is success-styled, so point at the first bad field instead (on its tab).
+      // Each bad field says what's wrong with it: go to the first one, on its tab.
       setActiveTab(errorFields.some((field) => tabOfField(field) === 'company') ? 'company' : 'filters');
       setTimeout(() => {
         document.querySelector('[data-invalid="true"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -195,7 +189,7 @@ const CompanyProfileSettings = () => {
       }
       fireToast(activeTab === 'filters' ? 'Filter settings saved' : 'Company information saved');
     } catch (err) {
-      fireToast(err?.response?.data?.message || 'Could not save — please try again.');
+      fireToast(err?.response?.data?.message || 'Could not save — please try again.', 'error');
     } finally {
       setIsSaving(false);
     }
@@ -203,7 +197,7 @@ const CompanyProfileSettings = () => {
 
   const handleSavePreferences = async () => {
     if (!isCompanyOwner && !preferences?.name?.trim()) {
-      fireToast('Your name is required — your teammates see it next to what you unlock, save and buy.');
+      fireToast('Your name is required — your teammates see it next to what you unlock, save and buy.', 'error');
       return;
     }
     setIsSavingPrefs(true);
@@ -215,7 +209,7 @@ const CompanyProfileSettings = () => {
       refetchCurrentUser({ silent: true }).catch(() => {});
       fireToast('Account settings saved');
     } catch (err) {
-      fireToast(err?.response?.data?.message || 'Could not save — please try again.');
+      fireToast(err?.response?.data?.message || 'Could not save — please try again.', 'error');
     } finally {
       setIsSavingPrefs(false);
     }
@@ -438,13 +432,7 @@ const CompanyProfileSettings = () => {
           </div>
         )}
 
-        {/* Success/error message */}
-        {toastMsg && (
-          <div className={styles.successMsg}>
-            <Icon name="CheckCircle" size={20} />
-            <span>{toastMsg}</span>
-          </div>
-        )}
+        {toast}
 
         <div className={styles.layout}>
           {/* Phones and tablets: the sections as one dropdown showing the current one. */}

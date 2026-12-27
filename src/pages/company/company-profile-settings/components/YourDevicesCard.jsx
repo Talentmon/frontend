@@ -55,7 +55,7 @@ const YourDevicesCard = ({ fireToast, refreshKey, limit }) => {
       setSessions((prev) => prev.filter((s) => s.id !== session.id));
       fireToast?.(`Signed out of ${title}`);
     } catch {
-      fireToast?.('Could not sign out that device — please try again.');
+      fireToast?.('Could not sign out that device — please try again.', 'error');
     } finally {
       setBusyId(null);
     }
@@ -72,7 +72,7 @@ const YourDevicesCard = ({ fireToast, refreshKey, limit }) => {
       fireToast?.(`Signed out of ${others.length} other ${others.length === 1 ? 'device' : 'devices'}`);
       await load();
     } catch {
-      fireToast?.('Some devices could not be signed out — please try again.');
+      fireToast?.('Some devices could not be signed out — please try again.', 'error');
       await load();
     } finally {
       setBusyId(null);

@@ -74,7 +74,7 @@ const TeamManagementTab = ({ fireToast, onOwnershipTransferred, onOpenAccount })
     () =>
       listTeam()
         .then((rows) => setTeam(rows.map(memberToFrontend)))
-        .catch(() => fireToast?.('Could not load your team — please refresh.')),
+        .catch(() => fireToast?.('Could not load your team — please refresh.', 'error')),
     [fireToast],
   );
 
@@ -121,7 +121,7 @@ const TeamManagementTab = ({ fireToast, onOwnershipTransferred, onOpenAccount })
       setTeam((prev) => prev.map((m) => (m.id === member.id ? memberToFrontend(row) : m)));
       fireToast?.(`New invite sent to ${member.email}`);
     } catch (err) {
-      fireToast?.(err?.response?.data?.message || 'Could not resend the invite — please try again.');
+      fireToast?.(err?.response?.data?.message || 'Could not resend the invite — please try again.', 'error');
     } finally {
       setBusyId(null);
     }
@@ -160,7 +160,7 @@ const TeamManagementTab = ({ fireToast, onOwnershipTransferred, onOpenAccount })
               (bookmarksRemoved > 0 ? ` · ${bookmarksRemoved} of their bookmarks didn't fit the company list and were removed` : ''),
       );
     } catch (err) {
-      fireToast?.(err?.response?.data?.message || 'Could not remove — please try again.');
+      fireToast?.(err?.response?.data?.message || 'Could not remove — please try again.', 'error');
       loadTeam();
     } finally {
       setBusyId(null);

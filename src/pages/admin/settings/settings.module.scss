@@ -71,3 +71,325 @@ $slate: #566776;
 // ===== Admins =====
 // Another admin's role, changed right in their row.
 .roleSelect { width: 132px; }
+
+// ===== Catalogs =====
+$line: #E4E7EA;
+$gold: #E6A93C;
+$gold-deep: #C98A1F;
+
+// The number beside "Catalogs" in the side menu: names candidates typed.
+.navCount,
+.waiting {
+  flex: none;
+  align-self: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border-radius: 99px;
+  background: $gold;
+  color: $ink;
+  font-size: 11.5px;
+  line-height: 20px;
+  font-weight: 700;
+  text-align: center;
+}
+
+// Long lists: the answer to a change shows over the page wherever it is scrolled to.
+.floating {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 1300;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  margin: 0;
+  transform: translateX(-50%);
+  background: #E8F6EF;
+  box-shadow: 0 18px 40px -18px rgba(11, 26, 44, .45);
+  animation: none;
+
+  &.errorMsg { background: #FBEDEC; }
+}
+
+// Skills | Certificates | Industries
+.lists {
+  display: flex;
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid $line;
+  border-radius: 14px;
+  background: #fff;
+
+  button {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 0;
+    height: 40px;
+    padding: 0 8px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: $slate;
+    transition: background-color .15s, color .15s;
+
+    &:hover:not(.on) { background: #F1F3F6; color: $ink; }
+  }
+
+  .on { background: $ink; color: #E9F0F7; }
+
+  @media (max-width: 430px) {
+    gap: 2px;
+    padding: 4px;
+
+    button { flex: 1 1 auto; gap: 5px; padding: 0 6px; font-size: 13px; }
+  }
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  gap: 10px;
+  margin-bottom: 14px;
+
+  > :only-child { grid-column: 1 / -1; }
+
+  @media (max-width: 560px) { grid-template-columns: minmax(0, 1fr); }
+}
+
+.find input { appearance: none; }
+
+// One skill, certificate, category or industry: what it is, where it is used, Edit and Remove.
+.entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 10px 10px 16px;
+
+  & + & { border-top: 1px solid #F1F3F6; }
+}
+
+.entryMain {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: $ink;
+  overflow-wrap: anywhere;
+
+  b { display: block; font-weight: 600; }
+
+  span {
+    display: block;
+    font-size: 12.5px;
+    line-height: 17px;
+    color: #6B7482;
+  }
+}
+
+.used {
+  flex: none;
+  font-size: 12.5px;
+  line-height: 17px;
+  color: #6B7482;
+  text-align: right;
+}
+
+.rowButtons { flex: none; display: flex; gap: 2px; }
+
+.rowBtn {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  color: #3D4652;
+  transition: background-color .15s, color .15s;
+
+  &:hover:not(:disabled) { background: #EEF0F3; color: $ink; }
+  &:disabled { opacity: .5; cursor: default; }
+}
+
+.typedButtons { flex: none; display: flex; align-items: center; gap: 8px; }
+
+.leave {
+  padding: 0 8px;
+  height: 38px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: $slate;
+  white-space: nowrap;
+  transition: background-color .15s, color .15s;
+
+  &:hover:not(:disabled) { background: #F1F3F6; color: $ink; }
+  &:disabled { opacity: .5; cursor: default; }
+}
+
+@media (max-width: 700px) {
+  .entry:has(.typedButtons) { flex-wrap: wrap; padding-right: 16px; }
+  .entry:has(.typedButtons) .entryMain { flex: 1 1 100%; }
+  .typedButtons { flex: 1 1 100%; flex-wrap: wrap; }
+}
+
+@media (max-width: 430px) {
+  .leave { height: 28px; padding: 0 2px; }
+}
+
+.none { padding: 10px 2px; font-size: 13.5px; color: $slate; }
+.showAll { margin-top: 14px; }
+
+.industry {
+  & + & { border-top: 1px solid #F1F3F6; }
+  > .entry { padding-left: 8px; }
+}
+
+.unfold {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 4px 6px;
+  border-radius: 8px;
+  text-align: left;
+  color: $slate;
+  transition: background-color .15s;
+
+  > svg { flex: none; transition: transform .15s; }
+  &[aria-expanded='true'] > svg { transform: rotate(90deg); }
+  &:hover { background: #F6F7F9; }
+}
+
+.subs {
+  margin: 0 0 8px 34px;
+  padding: 0;
+  list-style: none;
+  border-left: 2px solid #EEF0F3;
+
+  .entry { padding: 5px 10px 5px 14px; border-top: none; }
+
+  @media (max-width: 560px) { margin-left: 16px; }
+}
+
+.addSub {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 4px 8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #9A6410;
+  transition: background-color .15s;
+
+  &:hover:not(:disabled) { background: #FDF3E1; }
+  &:disabled { opacity: .5; cursor: default; }
+}
+
+// ----- Its forms (in components/formDialog.module.scss) -----
+.dialogFields {
+  display: grid;
+  gap: 16px;
+  margin-top: 18px;
+
+  button[role='combobox'] { min-height: 42px; border-radius: 10px; border-color: #DDE1E6; font-size: 14px; }
+}
+
+.dialogLabel {
+  display: block;
+  margin-bottom: 6px;
+  padding: 0;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  color: #1E293B;
+}
+
+.dialogHint { margin-top: 6px; font-size: 12.5px; line-height: 17px; color: #6B7482; }
+
+.dialogInput,
+.names {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #DDE1E6;
+  border-radius: 10px;
+  background: #fff;
+  font-size: 14px;
+  color: $ink;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.dialogInput { height: 42px; padding: 0 12px; }
+
+.names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 42px;
+  padding: 7px 8px;
+  cursor: text;
+
+  input {
+    flex: 1;
+    min-width: 90px;
+    height: 26px;
+    padding: 0 4px;
+    border: none;
+    background: none;
+    outline: none;
+    font: inherit;
+    color: inherit;
+  }
+}
+
+.dialogInput:focus,
+.names:focus-within {
+  outline: none;
+  border-color: $gold;
+  box-shadow: 0 0 0 3px rgba(230, 169, 60, .18);
+}
+
+.nameChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  min-height: 26px;
+  box-sizing: border-box;
+  padding: 2px 4px 2px 10px;
+  border-radius: 7px;
+  background: #F1F3F6;
+  font-size: 13px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+
+  button {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+    color: $slate;
+
+    &:hover { background: #DFE4EA; color: $ink; }
+  }
+}
+
+.everyday { min-width: 0; margin: 0; padding: 0; border: none; }
+.everydayList { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  cursor: pointer;
+
+  input { width: 17px; height: 17px; margin: 0; accent-color: $gold-deep; cursor: pointer; }
+}

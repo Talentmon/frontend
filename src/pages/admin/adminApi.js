@@ -209,6 +209,35 @@ export const errorText = (err, fallback) => {
   return (Array.isArray(message) ? message[0] : message) || fallback;
 };
 
+// ---- Catalogs (Settings → Catalogs): the skills, certificates and industries people choose from ----
+/** { skillCategories, skills, certificationFamilies, certifications, industries, typed }, with where each entry is used. */
+export function getAdminCatalog() {
+  return apiClient.get('/admin/catalog').then((r) => r.data);
+}
+/** How many skills and certificates candidates typed that are in no list. */
+export function getTypedCount() {
+  return apiClient.get('/admin/catalog/typed-count').then((r) => r.data?.typed ?? 0);
+}
+/**
+ * Adds an entry, or changes the one with this `id`; removes it. `list`: skills, certifications, skill-categories,
+ * certification-families, industries or sub-industries. Each answers with the whole catalog as it is after it.
+ */
+export function saveCatalogEntry(list, id, dto) {
+  const request = id ? apiClient.patch(`/admin/catalog/${list}/${id}`, dto) : apiClient.post(`/admin/catalog/${list}`, dto);
+  return request.then((r) => r.data);
+}
+export function removeCatalogEntry(list, id) {
+  return apiClient.delete(`/admin/catalog/${list}/${id}`).then((r) => r.data);
+}
+/** What candidates typed is this skill or certificate under another name. */
+export function addCatalogAlias(list, id, name) {
+  return apiClient.post(`/admin/catalog/${list}/${id}/aliases`, { name }).then((r) => r.data);
+}
+/** What candidates typed stays as it is on their CVs, and leaves the "Typed by candidates" list. kind: SKILL or CERTIFICATION. */
+export function leaveAsTyped(kind, name) {
+  return apiClient.post('/admin/catalog/ignored', { kind, name }).then((r) => r.data);
+}
+
 // ---- Suggestions ("Your suggestions": the company board and the candidate board) ----
 /** Both boards; each row has `board` (COMPANY | CANDIDATE) and its author in `company` or `candidate`. */
 export function getSuggestions() {

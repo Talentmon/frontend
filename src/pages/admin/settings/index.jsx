@@ -1,20 +1,24 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import Icon from 'components/AppIcon';
 import Select from 'components/ui/Select';
 import { scrollPageToTop } from 'components/ui/appScroll';
+import { cn } from 'utils/cn';
 import styles from 'pages/company/company-profile-settings/styles/company.module.scss';
 import shell from 'styles/pageShell.module.scss';
 import { useAdminBar } from '../components/AdminLayout';
-import { getMe, updateMe, listCreditPackages, listAdmins } from '../adminApi';
+import { getMe, getTypedCount, updateMe, listCreditPackages, listAdmins } from '../adminApi';
 import AccountTab from './components/AccountTab';
 import PackagesTab from './components/PackagesTab';
 import AdminsTab from './components/AdminsTab';
+import CatalogsTab from './components/CatalogsTab';
 import s from './settings.module.scss';
 
 // The company and candidate settings' look (header, side menu, cards), from the same stylesheet.
 const TABS = [
   { id: 'account', name: 'Account settings', icon: 'Settings', description: 'Login, security, time zone' },
   { id: 'packages', name: 'Credit packages', icon: 'Coins', description: 'What companies pay' },
+  { id: 'catalogs', name: 'Catalogs', icon: 'ListChecks', description: 'Skills, certificates, industries' },
   { id: 'admins', name: 'Admins & roles', icon: 'Users', description: 'Who can open the admin' },
 ];
 
@@ -24,7 +28,15 @@ const messageOf = (err, fallback) => {
 };
 
 const AdminSettings = () => {
-  const [activeTab, setActiveTab] = useState('account');
+  // A link can open a tab (?tab=catalogs); the address is then left plain, as on the company settings.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tabParam = searchParams.get('tab');
+  const [activeTab, setActiveTab] = useState(() => (TABS.some((tab) => tab.id === tabParam) ? tabParam : 'account'));
+  useEffect(() => {
+    if (!tabParam) return;
+    if (TABS.some((tab) => tab.id === tabParam)) setActiveTab(tabParam);
+    setSearchParams({}, { replace: true });
+  }, [tabParam, setSearchParams]);
   const [toast, setToast] = useState(null);
   const toastTimer = useRef(null);
   const headRef = useRef(null);
@@ -36,6 +48,11 @@ const AdminSettings = () => {
   const [me, setMe] = useState(null);
   const [packages, setPackages] = useState([]);
   const [admins, setAdmins] = useState([]);
+  // Names candidates typed that are in no catalog: the number beside Catalogs.
+  const [typed, setTyped] = useState(0);
+  useEffect(() => {
+    getTypedCount().then(setTyped).catch(() => {});
+  }, []);
 
   // The name waits for Save; language, time zone and 2FA save as they change.
   const [name, setName] = useState('');
@@ -139,6 +156,8 @@ const AdminSettings = () => {
         );
       case 'packages':
         return <PackagesTab packages={packages} onPackagesChange={setPackages} isOwner={me.role === 'OWNER'} fireToast={fireToast} />;
+      case 'catalogs':
+        return <CatalogsTab canEdit={me.role !== 'ANALYST'} onTyped={setTyped} fireToast={fireToast} />;
       case 'admins':
         return <AdminsTab admins={admins} onAdminsChange={setAdmins} me={me} fireToast={fireToast} />;
       default:
@@ -176,11 +195,11 @@ const AdminSettings = () => {
         <div className={styles.head} ref={headRef}>
           <div>
             <h1>Settings</h1>
-            <p>Your account, credit packages and who can open the admin.</p>
+            <p>Your account, credit packages, what people choose from, and who can open the admin.</p>
           </div>
 
           {/* Desktop only: on phones/tablets the header scrolls away, so Account settings has its Save at the bottom.
-              The other two tabs save each change on its own. */}
+              The other tabs save each change on its own. */}
           {activeTab === 'account' && (
             <div className={`${styles.headR} ${s.headSave}`}>
               <button type="button" className={`${styles.btnPrimary} ${styles.saveTop}`} onClick={handleSave} disabled={isSaving}>
@@ -192,7 +211,7 @@ const AdminSettings = () => {
 
         {/* Success/error message */}
         {toast && (
-          <div className={toast.tone === 'error' ? `${styles.successMsg} ${s.errorMsg}` : styles.successMsg} role="status">
+          <div className={cn(styles.successMsg, toast.tone === 'error' && s.errorMsg, activeTab === 'catalogs' && s.floating)} role="status">
             <Icon name={toast.tone === 'error' ? 'AlertCircle' : 'CheckCircle'} size={20} />
             <span>{toast.msg}</span>
           </div>
@@ -239,6 +258,7 @@ const AdminSettings = () => {
                   <b>{tab.name}</b>
                   <span>{tab.description}</span>
                 </span>
+                {tab.id === 'catalogs' && typed > 0 && <span className={s.navCount} title={`${typed} typed by candidates`}>{typed}</span>}
               </button>
             ))}
           </nav>

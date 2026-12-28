@@ -1,5 +1,6 @@
 // Gold/ink theme for the candidate search dashboard.
 // Scoped via CSS Modules so it can't leak into the rest of the Tailwind-based app.
+@use '../../../../styles/opening' as *;
 @use '../../../../styles/phoneSheet' as *;
 @use '../../../../styles/mixins' as *;
 @use '../../../../styles/slidingThumb' as *;
@@ -1653,6 +1654,7 @@ $pop-shadow: 0 18px 40px -16px rgba(11, 26, 44, 0.3);
 }
 
 .salaryPop {
+  @include menu-in;
   position: absolute;
   z-index: 30;
   left: 0;
@@ -1847,6 +1849,7 @@ $pop-shadow: 0 18px 40px -16px rgba(11, 26, 44, 0.3);
 }
 
 .sortList {
+  @include menu-in;
   position: absolute;
   z-index: 30;
   right: 0;

@@ -1,5 +1,6 @@
 // Gold/ink theme for the purchased-profiles page.
 // Scoped via CSS Modules so it can't leak into the rest of the Tailwind-based app.
+@use "../../../../styles/opening" as *;
 @use "sass:color";
 @use "sass:list";
 
@@ -1097,6 +1098,7 @@ $t-quiet: #5b6573;
 
 // Portalled to <body>, placed under (or above) the pill.
 .tMenu {
+  @include menu-in;
   position: fixed;
   z-index: 1250;
   width: 196px;
@@ -1483,6 +1485,7 @@ $t-quiet: #5b6573;
 
 // ===== Feedback modal =====
 .overlay {
+  @include fade-in;
   position: fixed;
   inset: 0;
   background: rgba(11, 26, 44, 0.55);
@@ -1904,6 +1907,7 @@ $t-quiet: #5b6573;
 }
 
 .hfPanel {
+  @include menu-in;
   position: fixed;
   z-index: 1250;
   display: flex;

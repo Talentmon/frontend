@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import Icon from 'components/AppIcon';
+import { closing } from 'components/ui/closing';
 import useSlidingThumb from 'hooks/useSlidingThumb';
 import { SALARY_BASIS_OPTIONS, SALARY_PERIOD_OPTIONS, useSalaryView } from 'lib/salaryView';
 import styles from '../styles/dashboard.module.scss';
@@ -79,9 +80,9 @@ const SalaryViewMenu = ({ fitButton = false }) => {
         <Icon name="ChevronDown" size={14} strokeWidth={2.4} className={styles.barChevron} aria-hidden="true" />
       </button>
       {/* Phones: the dimmed page behind the sheet; a tap on it only closes it. */}
-      {open && <div className={styles.menuScrim} onClick={() => setOpen(false)} aria-hidden="true" />}
+      {open && <div ref={closing} className={styles.menuScrim} onClick={() => setOpen(false)} aria-hidden="true" />}
       {open && (
-        <div id={`${id}-pop`} role="dialog" aria-labelledby={`${id}-title`} data-salary-view-pop="" className={`${styles.salaryPop} ${fitButton ? styles.salaryPopFit : ''}`}>
+        <div ref={closing} id={`${id}-pop`} role="dialog" aria-labelledby={`${id}-title`} data-salary-view-pop="" className={`${styles.salaryPop} ${fitButton ? styles.salaryPopFit : ''}`}>
           <p id={`${id}-title`} className={styles.salaryPopTitle}>Show salaries as</p>
           <Segmented label="Net or gross" options={SALARY_BASIS_OPTIONS} value={view.basis} onChange={(next) => setView({ ...view, basis: next })} />
           <Segmented label="Per month or per year" options={SALARY_PERIOD_OPTIONS} value={view.period} onChange={(next) => setView({ ...view, period: next })} />

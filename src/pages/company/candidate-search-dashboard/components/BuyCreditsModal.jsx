@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Icon from 'components/AppIcon';
+import { closing } from 'components/ui/closing';
 import CreditCoin from 'components/ui/CreditCoin';
 import { usePaddleCheckout } from 'lib/usePaddleCheckout';
 import { useCreditBalance } from 'lib/creditBalance';
@@ -122,7 +123,7 @@ const BuyCreditsModal = ({ onClose, onPurchased = () => {}, notice = '' }) => {
   }
 
   return (
-    <div className={styles.qbOverlay} onClick={(e) => e.target === e.currentTarget && !busy && onClose()}>
+    <div ref={closing} className={styles.qbOverlay} onClick={(e) => e.target === e.currentTarget && !busy && onClose()}>
       <section ref={dialogRef} className={`${styles.qbModal} ${done ? styles.flashing : ''}`} role="dialog" aria-modal="true" aria-labelledby="qb-title">
         <span className={styles.qbFlash} aria-hidden="true" />
 

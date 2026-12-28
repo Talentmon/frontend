@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Icon from 'components/AppIcon';
+import { useClosing } from 'components/ui/closing';
 import Combobox from 'components/ui/Combobox';
 import styles from '../styles/purchased.module.scss';
 
@@ -23,6 +24,7 @@ const HiringForField = ({ id, value = '', suggestions = [], onSave, size = 'card
   const [saving, setSaving] = useState(false);
   const triggerRef = useRef(null);
   const panelRef = useRef(null);
+  const panel = useClosing(panelRef);
   const isOpen = !!pos;
   const fieldId = `${id}-field`;
   const chip = size === 'chip';
@@ -123,7 +125,7 @@ const HiringForField = ({ id, value = '', suggestions = [], onSave, size = 'card
 
       {isOpen && createPortal(
         <div
-          ref={panelRef}
+          ref={panel}
           role="dialog"
           aria-label="Hiring for"
           className={styles.hfPanel}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Icon from 'components/AppIcon';
+import { useClosing } from 'components/ui/closing';
 import Image from 'components/AppImage';
 import Select from 'components/ui/Select';
 import CandidateNotes, { NotesButton } from '../../candidate-search-dashboard/components/CandidateNotes';
@@ -68,6 +69,7 @@ const StatusCell = ({ profile, onStatusChange }) => {
   const [menuPos, setMenuPos] = useState(null);
   const buttonRef = useRef(null);
   const menuRef = useRef(null);
+  const menu = useClosing(menuRef);
   const isOpen = !!menuPos;
   const current = STATUS_OPTIONS.find((option) => option.value === profile?.recruitmentStatus) || STATUS_OPTIONS[0];
 
@@ -137,7 +139,7 @@ const StatusCell = ({ profile, onStatusChange }) => {
       </button>
 
       {isOpen && createPortal(
-        <div ref={menuRef} role="listbox" aria-label="Hire stage" className={styles.tMenu} style={{ left: menuPos.left, top: menuPos.top }}>
+        <div ref={menu} role="listbox" aria-label="Hire stage" className={styles.tMenu} style={{ left: menuPos.left, top: menuPos.top }}>
           {STATUS_OPTIONS.map((option) => {
             const selected = option.value === current.value;
             return (

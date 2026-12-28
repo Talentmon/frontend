@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import useDialogFocus from 'hooks/useDialogFocus';
 import Icon from 'components/AppIcon';
+import { closing } from 'components/ui/closing';
 import styles from '../styles/company.module.scss';
 
 /** Confirms handing the company to an active recruiter — the owner's password is required (checked by the backend). */
@@ -59,7 +60,7 @@ const TransferOwnershipModal = ({ member, fit, onClose, onConfirm, busy, error }
   ].filter(Boolean);
 
   return (
-    <div className={styles.overlay} onClick={(e) => { if (e?.target === e?.currentTarget && !busy) onClose?.(); }}>
+    <div ref={closing} className={styles.overlay} onClick={(e) => { if (e?.target === e?.currentTarget && !busy) onClose?.(); }}>
       <div ref={dialogRef} className={styles.dmodal} role="dialog" aria-modal="true" aria-labelledby="transferOwnerTitle">
         <div className={styles.mHead}>
           <div className={styles.mHeadTop}>

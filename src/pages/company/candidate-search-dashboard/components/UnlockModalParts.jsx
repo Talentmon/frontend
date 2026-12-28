@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import Icon from 'components/AppIcon';
+import { closing } from 'components/ui/closing';
 import useDialogFocus from 'hooks/useDialogFocus';
 import { creditWord } from 'utils/formatCredits';
 import { basisWord, formatSalaryAmount, periodWord, salaryForView } from 'lib/salaryView';
@@ -17,7 +18,7 @@ export const UnlockShell = ({ labelledBy, describedBy, onClose, busy = false, ch
   const dialogRef = useRef(null);
   useDialogFocus(dialogRef, { onClose, disabled: busy });
   return (
-  <div className={styles.overlay} onClick={(e) => e.target === e.currentTarget && !busy && onClose()}>
+  <div ref={closing} className={styles.overlay} onClick={(e) => e.target === e.currentTarget && !busy && onClose()}>
     <section ref={dialogRef} className={styles.modal} role="dialog" aria-modal="true" aria-labelledby={labelledBy} aria-describedby={describedBy}>
       <button type="button" className={styles.close} onClick={onClose} disabled={busy} aria-label="Close">
         <Icon name="X" size={18} strokeWidth={2.2} />

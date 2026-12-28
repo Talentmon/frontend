@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import useDialogFocus from 'hooks/useDialogFocus';
 import Select from 'components/ui/Select';
 import AutoTextarea from 'components/ui/AutoTextarea';
+import { closing } from 'components/ui/closing';
 import styles from '../styles/purchased.module.scss';
 
 const RATING_LABELS = { 1: 'Poor', 2: 'Average', 3: 'Good', 4: 'Very good', 5: 'Excellent' };
@@ -55,7 +56,7 @@ const FeedbackModal = ({
   const activeRating = hoverRating || Number(feedback?.rating) || 0;
 
   return (
-    <div className={styles.overlay} onClick={(e) => e.target === e.currentTarget && onClose()}>
+    <div ref={closing} className={styles.overlay} onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div ref={dialogRef} className={styles.modal} role="dialog" aria-modal="true" aria-label="Hiring feedback">
         <div className={styles.mHead}>
           <span className={styles.mIc}>

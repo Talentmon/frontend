@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Icon from 'components/AppIcon';
+import { closing } from 'components/ui/closing';
 import styles from '../styles/company.module.scss';
 
 /**
@@ -20,7 +21,7 @@ export const useSettingsToast = () => {
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const toast = message && (
-    <div className={message.failed ? `${styles.toast} ${styles.toastError}` : styles.toast} role={message.failed ? 'alert' : 'status'}>
+    <div ref={closing} className={message.failed ? `${styles.toast} ${styles.toastError}` : styles.toast} role={message.failed ? 'alert' : 'status'}>
       <Icon name={message.failed ? 'AlertCircle' : 'CheckCircle'} size={20} />
       <span>{message.text}</span>
     </div>

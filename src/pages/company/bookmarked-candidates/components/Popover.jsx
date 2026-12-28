@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { closing } from 'components/ui/closing';
 import styles from '../styles/bookmarked.module.scss';
 
 /**
@@ -69,9 +70,10 @@ const Popover = ({
         'aria-controls': open ? panelId : undefined
       })}
       {/* Phones: the dimmed page behind the sheet; a tap on it only closes the menu. */}
-      {open && <div className={styles.popScrim} onClick={onClose} aria-hidden="true" />}
+      {open && <div ref={closing} className={styles.popScrim} onClick={onClose} aria-hidden="true" />}
       {open && (
         <div
+          ref={closing}
           id={panelId}
           role={role}
           aria-label={label}

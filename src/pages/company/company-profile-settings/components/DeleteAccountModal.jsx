@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import useDialogFocus from 'hooks/useDialogFocus';
 import Icon from 'components/AppIcon';
+import { closing } from 'components/ui/closing';
 import AutoTextarea from 'components/ui/AutoTextarea';
 import { DELETION_REASONS, getCreditBalance } from '../companyApi';
 import styles from '../styles/company.module.scss';
@@ -54,6 +55,7 @@ const DeleteAccountModal = ({ isVisible, companyName, onClose, onConfirm, busy, 
 
   return (
     <div
+      ref={closing}
       className={styles.overlay}
       onClick={(e) => { if (e?.target === e?.currentTarget) onClose?.(); }}
     >

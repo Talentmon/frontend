@@ -1,5 +1,6 @@
 // Gold/ink theme for the bookmarked-candidates page.
 // Scoped via CSS Modules so it can't leak into the rest of the Tailwind-based app.
+@use '../../../../styles/opening' as *;
 @use '../../../../styles/phoneSheet' as *;
 
 $ink: #0b1a2c;
@@ -439,6 +440,7 @@ $push-bp: 1400px;
 }
 
 .popPanel {
+  @include menu-in;
   position: absolute;
   z-index: 40;
   top: calc(100% + 6px);
@@ -946,6 +948,7 @@ $push-bp: 1400px;
 
 // ===== Modal (bulk confirm) =====
 .overlay {
+  @include fade-in;
   position: fixed;
   inset: 0;
   background: rgba(11, 26, 44, 0.55);

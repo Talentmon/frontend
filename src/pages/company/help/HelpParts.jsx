@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router';
 import Icon from 'components/AppIcon';
+import { closing } from 'components/ui/closing';
 import styles from './styles/help.module.scss';
 
 // What the two Help guides share: the company one (/help) and the candidate one
@@ -114,7 +115,7 @@ export const useHelpPage = (sections) => {
 };
 
 export const Lightbox = ({ zoomed, onClose }) => (zoomed ? (
-  <div className={styles.lightbox} onClick={onClose} role="dialog" aria-modal="true" aria-label={zoomed.alt}>
+  <div ref={closing} className={styles.lightbox} onClick={onClose} role="dialog" aria-modal="true" aria-label={zoomed.alt}>
     <img src={zoomed.src} alt={zoomed.alt} style={cornerStyle(zoomed.src, zoomed.radius)} onClick={(e) => e.stopPropagation()} />
     <button type="button" className={styles.lightboxClose} onClick={onClose} aria-label="Close">
       <Icon name="X" size={20} />

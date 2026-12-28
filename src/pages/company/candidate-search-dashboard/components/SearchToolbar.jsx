@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Icon from 'components/AppIcon';
+import { closing } from 'components/ui/closing';
 import SalaryViewMenu from './SalaryViewMenu';
 import ViewToggle from './ViewToggle';
 import styles from '../styles/dashboard.module.scss';
@@ -93,9 +94,9 @@ const SortMenu = ({ value, onChange }) => {
         <Icon name="ChevronDown" size={15} strokeWidth={2.4} className={styles.barChevron} aria-hidden="true" />
       </button>
       {/* Phones: the dimmed page behind the sheet; a tap on it only closes the list. */}
-      {open && <div className={styles.menuScrim} onClick={close} aria-hidden="true" />}
+      {open && <div ref={closing} className={styles.menuScrim} onClick={close} aria-hidden="true" />}
       {open && (
-        <div id="sort-list" role="listbox" aria-label="Sort candidates" className={styles.sortList}>
+        <div ref={closing} id="sort-list" role="listbox" aria-label="Sort candidates" className={styles.sortList}>
           {SORT_OPTIONS.map((option, i) => (
             <React.Fragment key={option.value}>
               {i > 0 && SORT_OPTIONS[i - 1].group !== option.group && <div role="presentation" className={styles.sortSep} />}

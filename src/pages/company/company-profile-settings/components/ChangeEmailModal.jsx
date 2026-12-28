@@ -3,6 +3,7 @@ import useDialogFocus from 'hooks/useDialogFocus';
 import { useReverification, useUser } from '@clerk/react';
 import { isReverificationCancelledError } from '@clerk/react/errors';
 import Icon from 'components/AppIcon';
+import { closing } from 'components/ui/closing';
 import CodeInput, { isFullCode } from 'components/ui/CodeInput';
 import { changeLoginEmail } from '../companyApi';
 import styles from '../styles/company.module.scss';
@@ -145,7 +146,7 @@ const ChangeEmailModal = ({ isVisible, currentEmail, isOwner, onClose, onChanged
   };
 
   return (
-    <div className={styles.overlay} onClick={(e) => { if (e?.target === e?.currentTarget && !busy) onClose?.(); }}>
+    <div ref={closing} className={styles.overlay} onClick={(e) => { if (e?.target === e?.currentTarget && !busy) onClose?.(); }}>
       <div ref={dialogRef} className={styles.dmodal} role="dialog" aria-modal="true" aria-labelledby="changeEmailTitle">
         <div className={styles.mHead}>
           <div className={styles.mHeadTop}>

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import useDialogFocus from 'hooks/useDialogFocus';
 import Icon from 'components/AppIcon';
+import { closing } from 'components/ui/closing';
 import CompanyProfileCard from '../../../candidate/company-details/components/CompanyProfileCard';
 import { companyVisual, memberSinceLabel } from '../../../candidate/companiesApi';
 import { COMPANY_SIZE_OPTIONS, WORK_MODE_OPTIONS } from '../companyApi';
@@ -93,6 +94,7 @@ const PublicProfilePreview = ({ companyData, reputationData, isVisible, onClose,
 
   return (
     <div
+      ref={closing}
       className={styles.overlay}
       onClick={(e) => { if (e?.target === e?.currentTarget) onClose?.(); }}
     >

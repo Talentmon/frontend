@@ -1,5 +1,6 @@
 // Gold/ink theme for the company profile settings page.
 // Scoped via CSS Modules so it can't leak into the rest of the Tailwind-based app.
+@use '../../../../styles/opening' as *;
 @use '../../../../styles/slidingThumb' as *;
 
 $ink: #0B1A2C;
@@ -260,6 +261,7 @@ $sticky-from: 921px;  // the two-column layout; below it everything scrolls
 
 // ===== The answer to a change (SettingsToast): over the page, wherever it is scrolled to =====
 .toast {
+  @include toast-in;
   position: fixed;
   left: 50%;
   bottom: calc(24px + env(safe-area-inset-bottom, 0px));
@@ -2222,6 +2224,7 @@ $sticky-from: 921px;  // the two-column layout; below it everything scrolls
 // ===== Settings modals (Preview profile, Delete account, Change email, Make owner) =====
 // Always in the middle of the screen; one taller than the screen scrolls inside its body.
 .overlay {
+  @include fade-in;
   position: fixed;
   inset: 0;
   background: rgba(8, 17, 28, .62);

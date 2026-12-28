@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { closing } from 'components/ui/closing';
 import useDialogFocus from 'hooks/useDialogFocus';
 import styles from '../styles/reorderScopeModal.module.scss';
 
@@ -81,7 +82,7 @@ const ReorderScopeModal = ({ shown, total, lines, shownMap, onPick, onClose }) =
   };
 
   return createPortal(
-    <div className={styles.overlay} onClick={onClose}>
+    <div ref={closing} className={styles.overlay} onClick={onClose}>
       <div
         ref={ref}
         className={styles.dialog}

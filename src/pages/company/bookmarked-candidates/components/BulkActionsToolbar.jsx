@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import Icon from 'components/AppIcon';
+import { closing } from 'components/ui/closing';
 import Image from 'components/AppImage';
 import { hasPhoto, initialsOf } from 'utils/personInitials';
 import { creditWord, formatCredits } from 'utils/formatCredits';
@@ -325,7 +326,7 @@ const RemoveConfirm = ({ count, onConfirm, onCancel }) => {
   const plural = count === 1 ? '' : 's';
 
   return (
-    <div className={styles.overlay} onClick={onCancel}>
+    <div ref={closing} className={styles.overlay} onClick={onCancel}>
       <div
         ref={ref}
         className={styles.modal}

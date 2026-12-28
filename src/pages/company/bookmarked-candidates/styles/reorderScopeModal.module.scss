@@ -1,5 +1,7 @@
 // "Reorder with filters on?" on Bookmarked, per the 2026-12-21 ReorderFiltersModal design
 // (in the app's Inter, as the other company modals).
+@use '../../../../styles/opening' as *;
+
 $ink: #0b1a2c;
 $gold: #e6a93c;
 $gold-btn: #f0ae2e;
@@ -9,6 +11,7 @@ $muted: #8693a0;
 $ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
 .overlay {
+  @include fade-in;
   position: fixed;
   inset: 0;
   z-index: 1400;

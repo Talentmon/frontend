@@ -202,6 +202,7 @@
     background: var(--adp-gold-bg);
     color: var(--adp-gold-icon);
 
+    &.l { width: 56px; height: 56px; border-radius: 17px; }
     &.s { width: 36px; height: 36px; border-radius: 11px; }
     &.xs { width: 34px; height: 34px; border-radius: 10px; }
     &.green { border-color: var(--adp-green-line); background: var(--adp-green-bg); color: var(--adp-green-text); }
@@ -659,8 +660,6 @@
   .bone { height: 110px; border-radius: 20px; background: #E3E7EC; animation: adp-breathe 1.2s infinite alternate; }
   .bone.tall { height: 420px; }
 
-  .phone-only { display: none; }
-
   @media (max-width: 1439px) {
     .strip-cell { gap: 11px; padding: 16px 14px; }
   }
@@ -693,8 +692,6 @@
     h1 { font-size: 24px; }
     .phead { flex-direction: column; align-items: stretch; gap: 14px; }
     .phead-text { flex: none; }
-    .phone-only { display: block; }
-    .phead .seg.wide-only { display: none; }
     .phead .seg { display: grid; width: 100%; button { gap: 5px; padding: 0 4px; font-size: 13px; } }
     .tabs:not(.jump) { display: none; }
     .tab-picker { display: block; .ui-select__trigger { height: 46px; } }

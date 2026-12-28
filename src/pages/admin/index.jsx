@@ -1,23 +1,24 @@
 import { useEffect, useState } from 'react';
-import Select from 'components/ui/Select';
-import { getBurn, getOverview, getPurchases, getSupplyDemand, getWaiting } from './adminApi';
+import { count, eur, getBurn, getOverview, getPurchases, getSupplyDemand, getWaiting } from './adminApi';
 import AdminLoadError from './components/AdminLoadError';
-import { AdminPage, PageHead, Segmented, Tabs } from './components/PageParts';
+import { AdminPage } from './components/PageParts';
 import BurnTab from './dashboard/BurnTab';
 import CompaniesTab from './dashboard/CompaniesTab';
 import OverviewTab from './dashboard/OverviewTab';
+import OwnerHeader from './dashboard/OwnerHeader';
 import PurchasesTab from './dashboard/PurchasesTab';
 import SupplyTab from './dashboard/SupplyTab';
 import { useAddress } from './listAddress';
-import { PERIODS, periodOf } from './periods';
+import { periodOf } from './periods';
 import './dashboard/dashboard.scss';
 
+// `main` is the number under a tab's name, out of the Overview report: the same one its tab shows.
 const TABS = [
-  { id: 'overview', label: 'Overview', icon: 'LayoutDashboard' },
-  { id: 'purchases', label: 'Purchases', icon: 'ShoppingCart' },
-  { id: 'burn', label: 'Credit burn', icon: 'Flame' },
-  { id: 'supply', label: 'Supply & demand', icon: 'Scale' },
-  { id: 'companies', label: 'Companies', icon: 'Building2' },
+  { id: 'overview', label: 'Overview', icon: 'LayoutDashboard', main: (o) => `${eur(o.revenueCents)} paid` },
+  { id: 'purchases', label: 'Purchases', icon: 'ShoppingCart', main: (o) => count(o.purchaseCount, 'purchase') },
+  { id: 'burn', label: 'Credit burn', icon: 'Flame', main: (o) => `${count(o.creditsSpent, 'credit')} spent` },
+  { id: 'supply', label: 'Supply & demand', icon: 'Scale', main: (o) => count(o.candidatesInSearch, 'shows in Search', 'show in Search') },
+  { id: 'companies', label: 'Companies', icon: 'Building2', main: (o) => count(o.companiesTotal, 'company', 'companies') },
 ];
 
 // The dashboard's reports; one that fails leaves the others standing.
@@ -51,19 +52,16 @@ const AdminPanel = () => {
 
   return (
     <AdminPage>
-      <PageHead title="Owner panel" sub="Your business as a loop: companies buy credits → burn them on unlocks → buy again.">
-        {/* The Companies tab is every company over all time, whatever the period. */}
-        {tab !== 'companies' && (
-          <>
-            <Segmented className="wide-only" label="Period" options={PERIODS} value={period} onChange={(next) => show({ period: next })} />
-            <Select id="admin-period" className="phone-only" aria-label="Period" value={period} onChange={(next) => show({ period: next })} options={PERIODS.map((p) => ({ value: p.id, label: p.label }))} />
-          </>
-        )}
-      </PageHead>
+      <OwnerHeader
+        tabs={TABS.map((t) => ({ ...t, sub: reports.overview ? t.main(reports.overview) : '—' }))}
+        tab={tab}
+        onTab={(next) => show({ tab: next })}
+        period={period}
+        onPeriod={(next) => show({ period: next })}
+        loading={loading}
+      />
 
       {failed && <AdminLoadError text="Some numbers couldn’t be loaded. They show as “—”, not as zero." onRetry={() => setAttempt((n) => n + 1)} />}
-
-      <Tabs label="Dashboard sections" tabs={TABS} value={tab} onChange={(next) => show({ tab: next })} />
 
       {tab === 'companies' ? (
         <div className="stack"><CompaniesTab shown={shown} show={show} /></div>

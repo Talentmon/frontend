@@ -30,36 +30,40 @@ export const BackLink = ({ to, state, children }) => (
   <Link className="back" to={to} state={state}><Icon name="ArrowLeft" size={16} />{children}</Link>
 );
 
+const tabCount = (tab) => tab?.count !== undefined && <span className={cn('adp-count', tab.hot && tab.count > 0 && 'hot')}>{tab.count}</span>;
+
+/** A page's tabs as one dropdown showing the current one; only phones see it. */
+export const TabPicker = ({ label, tabs, value, onChange }) => (
+  <div className="tab-picker">
+    <Select
+      id="admin-tab"
+      aria-label={label}
+      options={tabs.map((tab) => ({ ...tab, value: tab.id }))}
+      value={value}
+      onChange={onChange}
+      renderLabel={(tab) => <span className="adp-tab-option"><Icon name={tab?.icon} size={18} />{tab?.label}{tabCount(tab)}</span>}
+    />
+  </div>
+);
+
 /**
- * The page's tabs, on phones one dropdown showing the current one.
+ * The page's tabs, on phones a TabPicker.
  * tabs: [{ id, label, icon, count, hot }]; a `hot` count waits for something to be done.
  */
-export const Tabs = ({ label, tabs, value, onChange }) => {
-  const count = (tab) => tab?.count !== undefined && <span className={cn('adp-count', tab.hot && tab.count > 0 && 'hot')}>{tab.count}</span>;
-  return (
-    <>
-      <div className="tab-picker">
-        <Select
-          id="admin-tab"
-          aria-label={label}
-          options={tabs.map((tab) => ({ ...tab, value: tab.id }))}
-          value={value}
-          onChange={onChange}
-          renderLabel={(tab) => <span className="adp-tab-option"><Icon name={tab?.icon} size={18} />{tab?.label}{count(tab)}</span>}
-        />
-      </div>
-      <div className="tabs" role="group" aria-label={label}>
-        {tabs.map((tab) => (
-          <button key={tab.id} type="button" className={cn('tab', value === tab.id && 'on')} aria-pressed={value === tab.id} onClick={() => onChange(tab.id)}>
-            <Icon name={tab.icon} size={18} />
-            {tab.label}
-            {count(tab)}
-          </button>
-        ))}
-      </div>
-    </>
-  );
-};
+export const Tabs = ({ label, tabs, value, onChange }) => (
+  <>
+    <TabPicker label={label} tabs={tabs} value={value} onChange={onChange} />
+    <div className="tabs" role="group" aria-label={label}>
+      {tabs.map((tab) => (
+        <button key={tab.id} type="button" className={cn('tab', value === tab.id && 'on')} aria-pressed={value === tab.id} onClick={() => onChange(tab.id)}>
+          <Icon name={tab.icon} size={18} />
+          {tab.label}
+          {tabCount(tab)}
+        </button>
+      ))}
+    </div>
+  </>
+);
 
 /** A switch between a few things. options: [{ id, label, count, countTitle }]; a count waits for something to be done. */
 export const Segmented = ({ label, options, value, onChange, className }) => (
@@ -78,7 +82,7 @@ export const Segmented = ({ label, options, value, onChange, className }) => (
   </div>
 );
 
-/** tone: green, blue, violet, red, grey or white; gold without one. size: 's' or 'xs'. */
+/** tone: green, blue, violet, red, grey or white; gold without one. size: 'l', 's' or 'xs'. */
 export const IconTile = ({ icon, tone, size, iconSize = 20 }) => (
   <span className={cn('itile', tone, size)} aria-hidden="true"><Icon name={icon} size={iconSize} /></span>
 );

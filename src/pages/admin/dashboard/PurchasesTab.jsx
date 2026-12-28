@@ -47,7 +47,8 @@ const PurchasesTab = ({ purchases, periodLabel, isAllTime }) => {
         <Steps
           steps={[
             { name: 'Signed up', tone: 'blue', value: num(funnel?.registered), text: '100%' },
-            { name: 'Bought a first pack', tone: 'amber', value: num(funnel?.boughtFirstPack), text: funnel?.registered ? `${share(funnel.boughtFirstPack, funnel.registered)}% of those that signed up` : 'of those that signed up' },
+            { name: 'Completed the profile', tone: 'violet', value: num(funnel?.completedProfile), text: funnel?.registered ? `${share(funnel.completedProfile, funnel.registered)}% of those that signed up` : 'of those that signed up' },
+            { name: 'Bought a first pack', tone: 'amber', value: num(funnel?.boughtFirstPack), text: funnel?.completedProfile ? `${share(funnel.boughtFirstPack, funnel.completedProfile)}% of those with a profile` : 'of those with a profile' },
             { name: 'Bought again', tone: 'green', value: num(funnel?.boughtAgain), text: funnel?.boughtFirstPack ? `${share(funnel.boughtAgain, funnel.boughtFirstPack)}% of those that bought` : 'of those that bought' },
           ]}
         />

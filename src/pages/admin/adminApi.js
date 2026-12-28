@@ -82,6 +82,7 @@ export function getSessions() {
 export function listCreditPackages() {
   return apiClient.get('/admin/credit-packages').then((r) => r.data);
 }
+/** dto: any of { name, active, popular }. Returns all the packages: only one is the most popular. */
 export function updateCreditPackage(id, dto) {
   return apiClient.patch(`/admin/credit-packages/${id}`, dto).then((r) => r.data);
 }
@@ -165,6 +166,14 @@ export function correctCompanyCredits(id, dto) {
 /** Closes its account to everything but support and deleting it, and takes it off the public pages; the company reads the reason. */
 export function suspendCompany(id, reason) {
   return apiClient.post(`/admin/company-directory/${id}/suspend`, { reason }).then((r) => r.data);
+}
+/** Its own logo; the company is told why. */
+export function removeLogo(id, reason) {
+  return apiClient.post(`/admin/company-directory/${id}/remove-logo`, { reason }).then((r) => r.data);
+}
+/** The candidate's photo, off the CVs companies unlocked too; the candidate is told why. */
+export function removePhoto(id, reason) {
+  return apiClient.post(`/admin/candidate-directory/${id}/remove-photo`, { reason }).then((r) => r.data);
 }
 export function restoreCompany(id) {
   return apiClient.post(`/admin/company-directory/${id}/restore`).then((r) => r.data);

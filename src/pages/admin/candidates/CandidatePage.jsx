@@ -22,6 +22,7 @@ import {
   CardHead,
   Empty,
   LoadFailed,
+  ManyUploads,
   Note,
   PageLoading,
   StrengthRing,
@@ -87,7 +88,7 @@ const Head = ({ data, children }) => {
           <div>
             <h1>{deleted ? candidate.anonCode : candidate.name || 'No name yet'}</h1>
             <Badge dot tone={state.tone}>{state.label}</Badge>
-            {!deleted && candidate.uploadFlagged && <Badge tone="red" title="Sends files unusually often">Many uploads</Badge>}
+            {!deleted && candidate.uploadFlagged && <ManyUploads />}
           </div>
           <div className="meta">
             {candidate.roleTitle && <span><Icon name="Briefcase" size={16} aria-hidden="true" />{candidate.roleTitle}</span>}
@@ -176,6 +177,7 @@ const ADMIN_ACTION = {
   HIDDEN: { icon: 'EyeOff', what: 'Hid the profile' },
   SHOWN: { icon: 'Eye', what: 'Showed the profile again' },
   DELETED: { icon: 'Trash2', what: 'Deleted the account' },
+  PHOTO_REMOVED: { icon: 'ImageOff', what: 'Removed the photo' },
 };
 const adminRows = ({ openings, changes }) => [
   ...openings.map((o, i) => ({ key: `o${i}`, icon: 'Eye', by: o.by, at: o.lastAt, what: `Opened the CV ${o.count === 1 ? 'once' : `${o.count} times`}` })),
@@ -263,7 +265,7 @@ const OneCandidate = ({ candidateId }) => {
           <div className="stack">
             <Unlocks unlocks={unlocks} />
             {/* The opening is on record now: the page's own list of them too. */}
-            <CandidateCv candidateId={candidateId} onOpened={load} />
+            <CandidateCv candidateId={candidateId} canEdit={canEdit} onChange={load} />
           </div>
           <div className="stack">
             <Account candidate={candidate} onDelete={canEdit && (() => setDeleting(true))} />

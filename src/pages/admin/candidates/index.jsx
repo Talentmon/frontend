@@ -11,7 +11,7 @@ import {
 } from '../adminApi';
 import AdminTable from '../components/AdminTable';
 import { useAdminToast } from '../components/AdminToast';
-import { AdminPage, Avatar, Badge, LoadFailed, MoreFoot, PageHead, PageLoading, SearchField, StrengthRing, Tabs } from '../components/PageParts';
+import { AdminPage, Avatar, Badge, LoadFailed, ManyUploads, MoreFoot, PageHead, PageLoading, SearchField, StrengthRing, Tabs } from '../components/PageParts';
 import { parseSort, sortText, useAddress, useListPlace, useTypedSearch } from '../listAddress';
 import './candidates.scss';
 
@@ -50,7 +50,7 @@ const COLUMNS = [
         <div>
           <div className="badges">
             <CandidateLink candidate={c}>{c.name || 'No name yet'}</CandidateLink>
-            {c.uploadFlagged && <Badge tone="red" title="Sends files unusually often">Many uploads</Badge>}
+            {c.uploadFlagged && <ManyUploads />}
           </div>
           <span className="sub">{c.email}</span>
         </div>

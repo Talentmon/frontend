@@ -10,6 +10,7 @@ const TYPE_LOOK = {
   'review-report': { icon: 'Flag', bg: '#EEF1F5', fg: '#3E4C5E' },
   // Talentmon hid a profile that didn't look genuine, or showed it again (Admin → Candidates)
   'profile-hidden': { icon: 'EyeOff', bg: '#FDECEC', fg: '#B42318' },
+  'photo-removed': { icon: 'ImageOff', bg: '#FDECEC', fg: '#B42318' },
   'profile-shown': { icon: 'Eye', bg: '#E8F6EE', fg: '#1F7A50' },
   // Written by the Talentmon team (Admin → Notifications)
   announcement: { icon: 'Megaphone', bg: '#FDF3E1', fg: '#9A6410' },

@@ -12,6 +12,7 @@ import {
   eur,
   getCompanyPage,
   getCompanyTransactions,
+  removeLogo,
   restoreCompany,
   shortDate,
 } from '../adminApi';
@@ -19,7 +20,8 @@ import { useAdminConfirm } from '../components/AdminDialog';
 import AdminRecord from '../components/AdminRecord';
 import AdminTable from '../components/AdminTable';
 import { useAdminToast } from '../components/AdminToast';
-import { AdminPage, Avatar, BackLink, Badge, CardHead, Empty, IconTile, LoadFailed, MoreFoot, Note, PageLoading, Stars, Strip } from '../components/PageParts';
+import { AdminPage, Avatar, BackLink, Badge, CardHead, Empty, IconTile, LoadFailed, ManyUploads, MoreFoot, Note, PageLoading, Stars, Strip } from '../components/PageParts';
+import RemovePictureDialog from '../components/RemovePictureDialog';
 import SearchesCard from '../components/SearchesCard';
 import SupportRequestsCard from '../components/SupportRequestsCard';
 import { useWayBack } from '../listAddress';
@@ -245,6 +247,8 @@ const profileGroups = (company) => {
       facts: [
         ...said('company'),
         { label: 'Reviews', icon: 'Star', value: reviews.total ? `${reviews.averageRating.toFixed(1)} · ${count(reviews.total, 'review')}` : 'No reviews' },
+        // As candidates see it on the public page
+        { label: 'Salary minimum honored', icon: 'Wallet', value: reviews.total ? `${reviews.minWageRate}% · ${reviews.minWageCount} of ${count(reviews.total, 'review')}` : NOTHING },
         { label: 'Registered', icon: 'Clock', value: shortDate(company.createdAt) },
       ],
     },
@@ -264,10 +268,11 @@ const ADMIN_ACTION = {
   SUSPENDED: { icon: 'Ban', what: 'Suspended the company' },
   RESTORED: { icon: 'CircleCheck', what: 'Let it back in' },
   DELETED: { icon: 'Trash2', what: 'Deleted the account' },
+  LOGO_REMOVED: { icon: 'ImageOff', what: 'Removed the logo' },
 };
 const adminRows = (actions) => actions.map(({ id, action, note, by, createdAt }) => ({ key: id, by, at: createdAt, why: note, ...ADMIN_ACTION[action] }));
 
-const Profile = ({ company, onDelete }) => (
+const Profile = ({ company, onRemoveLogo, onDelete }) => (
   <section className="card" id="profile">
     <CardHead icon="Building2" title="Company profile">
       {!company.deletedAt && !company.suspendedAt && (
@@ -289,8 +294,9 @@ const Profile = ({ company, onDelete }) => (
           </dl>
         </div>
       ))}
-      {onDelete && (
+      {(onRemoveLogo || onDelete) && (
         <div className="account-buttons">
+          {onRemoveLogo && <button type="button" className="btn compact" onClick={onRemoveLogo}><Icon name="ImageOff" size={15} />Remove the logo</button>}
           {onDelete && <button type="button" className="btn compact danger" onClick={onDelete}><Icon name="Trash2" size={15} />Delete the account</button>}
         </div>
       )}
@@ -341,7 +347,7 @@ const Head = ({ data, children }) => {
   return (
     <section className="card">
       <div className="profile-head">
-        <Avatar id={company.id} name={company.name} size="xl" />
+        <Avatar id={company.id} name={company.name} size="xl" logo={company.logoUrl} />
         <div className="profile-name">
           <div>
             <h1>{company.name}</h1>
@@ -349,6 +355,7 @@ const Head = ({ data, children }) => {
             {status && <Badge dot tone={status.tone} title={status.title}>{status.label}</Badge>}
             {company.deletedAt && <Badge dot>Deleted {[shortDate(company.deletedAt), DELETION_REASON_LABEL[company.deletionReason]].filter(Boolean).join(' · ')}</Badge>}
             {company.missingFields.length > 0 && <Badge tone="amber" title="Some of the company’s own details are missing">Profile incomplete</Badge>}
+            {!company.deletedAt && company.uploadFlagged && <ManyUploads />}
           </div>
           <div className="meta">
             <span><Icon name="Mail" size={16} aria-hidden="true" />{company.email}</span>
@@ -379,6 +386,7 @@ const OneCompany = ({ companyId }) => {
   const [correcting, setCorrecting] = useState(false);
   const [suspending, setSuspending] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [removingLogo, setRemovingLogo] = useState(false);
   const [busy, setBusy] = useState(false);
   const [dialog, confirm] = useAdminConfirm();
   const canEdit = useCanEdit();
@@ -406,6 +414,12 @@ const OneCompany = ({ companyId }) => {
   const suspended = () => {
     setSuspending(false);
     toast(`${data.company.name} is suspended, and it has been told.`);
+    load();
+  };
+
+  const logoRemoved = () => {
+    setRemovingLogo(false);
+    toast('The logo is removed, and the company has been told.');
     load();
   };
 
@@ -487,11 +501,14 @@ const OneCompany = ({ companyId }) => {
         <div className="stack">
           <Team team={data.team} />
           <SupportRequestsCard id="support" support={support} from="COMPANY" empty="It hasn’t written to support." />
-          <Profile company={company} onDelete={mayEdit && (() => setDeleting(true))} />
+          <Profile company={company} onRemoveLogo={mayEdit && company.logoUrl && (() => setRemovingLogo(true))} onDelete={mayEdit && (() => setDeleting(true))} />
           <AdminRecord rows={adminRows(data.adminActions)} empty="No admin has changed anything on the account." />
         </div>
       </div>
       {deleting && <DeleteCompanyDialog data={data} onClose={() => setDeleting(false)} onDone={deleted} />}
+      {removingLogo && (
+        <RemovePictureDialog what="logo" whose={company.name} reader="the company" remove={(reason) => removeLogo(companyId, reason)} onClose={() => setRemovingLogo(false)} onDone={logoRemoved} />
+      )}
       {suspending && <SuspendCompanyDialog data={data} onClose={() => setSuspending(false)} onDone={suspended} />}
       {correcting && (
         <CorrectBalanceDialog company={company} balance={credits.balance} onClose={() => setCorrecting(false)} onStale={load} onDone={corrected} />

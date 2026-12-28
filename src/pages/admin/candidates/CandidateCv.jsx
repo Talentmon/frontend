@@ -5,8 +5,10 @@ import { candidateToBasics, sectionsFromBackend } from '../../candidate/candidat
 import { CvHeader, CvSheet, contactGroups } from '../../candidate/candidate-profile/cv/CvParts';
 import CvSections from '../../candidate/candidate-profile/cv/CvSections';
 import { DEFAULT_PHONE_CODE, initials } from '../../candidate/candidate-profile/edit/data';
-import { errorText, openCandidateCv } from '../adminApi';
+import { errorText, openCandidateCv, removePhoto } from '../adminApi';
+import { useAdminToast } from '../components/AdminToast';
 import { CardHead, Note } from '../components/PageParts';
+import RemovePictureDialog from '../components/RemovePictureDialog';
 
 const isHidden = (entry) => entry.visible === false;
 
@@ -27,13 +29,16 @@ const allShown = (sections) =>
 /**
  * The whole CV with name and contact, as a company reads it after the unlock (the same component as My CV).
  * It is personal data, so it opens on a click, and the backend records who opened it and when. What the
- * candidate hides from the CV stays off it, with a switch to see that too.
+ * candidate hides from the CV stays off it, with a switch to see that too. The photo can be taken off here,
+ * where an admin sees it. `onChange`: something was put on record.
  */
-const CandidateCv = ({ candidateId, onOpened }) => {
+const CandidateCv = ({ candidateId, canEdit, onChange }) => {
   const [profile, setProfile] = useState(null);
   const [showHidden, setShowHidden] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [removing, setRemoving] = useState(false);
+  const toast = useAdminToast();
 
   const cv = useMemo(() => {
     if (!profile) return null;
@@ -47,7 +52,7 @@ const CandidateCv = ({ candidateId, onOpened }) => {
     setError('');
     try {
       setProfile(await openCandidateCv(candidateId));
-      onOpened();
+      onChange();
     } catch (err) {
       setError(errorText(err, 'The CV couldn’t be loaded — please try again.'));
     } finally {
@@ -65,6 +70,13 @@ const CandidateCv = ({ candidateId, onOpened }) => {
       </section>
     );
   }
+
+  const photoRemoved = () => {
+    setRemoving(false);
+    setProfile((prev) => ({ ...prev, photoUrl: null }));
+    toast('The photo is removed, and the candidate has been told.');
+    onChange();
+  };
 
   const { basics, sections, hidden } = cv;
   return (
@@ -95,6 +107,20 @@ const CandidateCv = ({ candidateId, onOpened }) => {
         />
         <CvSections sections={showHidden ? allShown(sections) : sections} />
       </CvSheet>
+      {canEdit && basics.photoUrl && (
+        <div className="account-buttons"><button type="button" className="btn compact" onClick={() => setRemoving(true)}><Icon name="ImageOff" size={15} />Remove the photo</button></div>
+      )}
+      {removing && (
+        <RemovePictureDialog
+          what="photo"
+          whose={basics.name || 'the candidate'}
+          reader="the candidate"
+          more="and it goes from the CVs companies unlocked too"
+          remove={(reason) => removePhoto(candidateId, reason)}
+          onClose={() => setRemoving(false)}
+          onDone={photoRemoved}
+        />
+      )}
     </>
   );
 };

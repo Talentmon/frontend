@@ -182,7 +182,8 @@ const TermsOfService = () => (
     <h2>11. Termination and account deletion</h2>
     <p>
       You may stop using the Service and delete your account at any time from your account settings, or ask us to
-      delete it. We may suspend or delete accounts that violate these Terms.
+      delete it. We may suspend or delete accounts that violate these Terms, and remove a photo or a logo that
+      does; whoever uploaded it is told why.
     </p>
     <p>
       We tell a company why its account is suspended. Until we lift the suspension, its team can't use the

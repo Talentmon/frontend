@@ -18,7 +18,7 @@ import AdminTable from '../components/AdminTable';
 import { useAdminToast } from '../components/AdminToast';
 import CompanyLink from '../components/CompanyLink';
 import { MONEY_COLUMNS } from '../components/moneyColumns';
-import { AdminPage, Badge, Empty, FilterBar, LoadFailed, PageHead, PageLoading, SearchField, Segmented, Tabs } from '../components/PageParts';
+import { AdminPage, Badge, Empty, FilterBar, LoadFailed, ManyUploads, PageHead, PageLoading, SearchField, Segmented, Tabs } from '../components/PageParts';
 import { parseSort, sortText, useAddress, useTypedSearch } from '../listAddress';
 import useCanEdit from '../useCanEdit';
 import MatchCard, { reviewsText } from './MatchCard';
@@ -37,7 +37,18 @@ const place = (c) => [c.location, c.country].filter(Boolean).join(', ');
 const time = (date) => (date ? +new Date(date) : null);
 const dateCell = (date) => <span className="nowrap">{shortDate(date)}</span>;
 
-const NAME = { id: 'name', label: 'Company', width: '27%', sortBy: (c) => c.name, cell: (c) => <CompanyLink company={c}><span className="sub">{c.email}</span></CompanyLink> };
+const NAME = {
+  id: 'name',
+  label: 'Company',
+  width: '27%',
+  sortBy: (c) => c.name,
+  cell: (c) => (
+    <CompanyLink company={c}>
+      <span className="sub">{c.email}</span>
+      {c.memberFound && c.memberFound !== c.email && <span className="sub">On the team: {c.memberFound}</span>}
+    </CompanyLink>
+  ),
+};
 const LOCATION = { id: 'location', label: 'Location', sortBy: place, cell: (c) => place(c) || '—' };
 const INDUSTRY = { id: 'industry', label: 'Industry', sortBy: (c) => c.industry, cell: (c) => c.industry || '—' };
 const REVIEWS = { id: 'reviews', label: 'Reviews', desc: true, sortBy: (c) => c.reviews.averageRating, cell: (c) => reviewsText(c.reviews) };
@@ -58,6 +69,7 @@ const BASIC_COLUMNS = [
         {c.suspendedAt
           ? <Badge dot tone="red">Suspended</Badge>
           : c.missingFields.length > 0 && <Badge dot tone="amber" title="Some of the company’s own details are missing">Profile incomplete</Badge>}
+        {c.uploadFlagged && <ManyUploads />}
       </div>
     ),
   },
@@ -88,7 +100,7 @@ const statusOptions = (items) => [
 ].map(([value, label]) => ({ value, label: `${label} (${items.filter(hasStatus(value)).length})` }));
 
 /** A row of MONEY_COLUMNS out of a row of the directory. */
-const asCustomer = (c) => ({ ...c.money, id: c.id, name: c.name, rating: c.reviews.averageRating, reviewCount: c.reviews.total });
+const asCustomer = (c) => ({ ...c.money, id: c.id, name: c.name, logoUrl: c.logoUrl, rating: c.reviews.averageRating, reviewCount: c.reviews.total });
 
 const LISTS = {
   active: { label: 'All companies', columns: BASIC_COLUMNS, empty: 'No companies found.' },
@@ -109,7 +121,7 @@ const DirectoryList = ({ directory, list, shown, show }) => {
   return (
     <>
       <FilterBar>
-        <SearchField label="Search name, email or website…" value={typed} onChange={(e) => setTyped(e.target.value)} />
+        <SearchField label="Search name, email, website or tax ID…" value={typed} onChange={(e) => setTyped(e.target.value)} />
         {whole && <Select className="pick" aria-label="Status" value={shown.status} onChange={(status) => show({ status })} options={statusOptions(items)} />}
       </FilterBar>
       <div className="showing">

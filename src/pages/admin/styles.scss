@@ -335,6 +335,7 @@
     &.amber { background: var(--adp-amber); }
     &.red { background: var(--adp-red); }
     &.blue { background: var(--adp-blue); }
+    &.violet { background: var(--adp-violet-text); }
   }
   .square { flex: none; display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
   .ring {
@@ -493,6 +494,10 @@
     font-size: 15.2px;
     font-weight: 700;
     color: #FFFFFF;
+
+    > img { width: 100%; height: 100%; object-fit: cover; background: #FFFFFF; }
+    // The letter and the logo in the same place
+    &:has(> img) { position: relative; overflow: hidden; > img { position: absolute; inset: 0; } }
 
     &.m { width: 46px; height: 46px; border-radius: 14px; font-size: 19px; }
     &.xl { width: 72px; height: 72px; border-radius: 20px; font-size: 29px; font-weight: 800; }

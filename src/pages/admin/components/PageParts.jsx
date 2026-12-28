@@ -141,10 +141,19 @@ export const Badge = ({ tone, dot, title, children }) => (
 );
 
 /** The letter tile of a company or a candidate, in the colour it has everywhere in the app. size: 'm' or 'xl'. */
-export const Avatar = ({ id, name, size }) => {
+export const Avatar = ({ id, name, size, logo }) => {
   const visual = companyVisual(id, name);
-  return <span className={cn('avatar', size)} style={{ background: visual.color }} aria-hidden="true">{visual.initial}</span>;
+  return (
+    <span className={cn('avatar', size)} style={{ background: visual.color }} aria-hidden="true">
+      {visual.initial}
+      {/* Over the letter, which shows again if the picture is gone */}
+      {logo && <img key={logo} src={logo} alt="" onError={(e) => { e.currentTarget.hidden = true; }} />}
+    </span>
+  );
 };
+
+/** Pictures sent more often than people change them (upload-guard.service.ts on the backend). */
+export const ManyUploads = () => <Badge tone="red" title="Sends files unusually often">Many uploads</Badge>;
 
 /** Five stars, filled to `value`. */
 export const Stars = ({ value, small }) => (

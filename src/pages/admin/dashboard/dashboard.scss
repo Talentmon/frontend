@@ -141,6 +141,7 @@
     &:first-child { margin-left: 0; padding-left: 24px; border-radius: 14px 0 0 14px; clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 50%, calc(100% - 18px) 100%, 0 100%); }
     &:last-child { border-radius: 0 14px 14px 0; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 18px 50%); }
     &.blue { background: #EFF4FE; }
+    &.violet { background: #F4F1FE; }
     &.amber { background: #FEF7E8; }
     &.green { background: #EDF8F2; }
     p { margin-top: 3px; font-size: 13.8px; color: var(--adp-text-2); }

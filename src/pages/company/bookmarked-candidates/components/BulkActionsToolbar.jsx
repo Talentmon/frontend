@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import Icon from 'components/AppIcon';
 import { closing } from 'components/ui/closing';
+import Unfold from 'components/ui/Unfold';
 import Image from 'components/AppImage';
 import { hasPhoto, initialsOf } from 'utils/personInitials';
 import { creditWord, formatCredits } from 'utils/formatCredits';
@@ -156,41 +157,39 @@ const BulkActionsToolbar = ({
 
   return (
     <>
-      {selectedCount > 0 && (
-        <div className={styles.bulkBar}>
-          <div className={styles.bulkLeft}>
-            <label className={styles.checkLabel}>
-              <input type="checkbox" checked={allSelected} onChange={handleSelectAllChange} />
-              {selectedCount} of {allCandidates?.length} selected
-            </label>
+      <Unfold when={selectedCount > 0}>
+        {selectedCount > 0 && (
+          <div className={styles.bulkBar}>
+            <div className={styles.bulkLeft}>
+              <label className={styles.checkLabel}>
+                <input type="checkbox" checked={allSelected} onChange={handleSelectAllChange} />
+                {selectedCount} of {allCandidates?.length} selected
+              </label>
 
-            {selectedCandidates?.length > 0 && (
               <span className={styles.bulkInfo}>
-                {selectedCandidates?.length} not unlocked • {formatCredits(unlockCost)} needed
+                {selectedCount} not unlocked • {formatCredits(unlockCost)} needed
               </span>
-            )}
-          </div>
+            </div>
 
-          <div className={styles.bulkActionsRow}>
-            {selectedCandidates?.length > 0 && (
+            <div className={styles.bulkActionsRow}>
               <button
                 className={styles.btnPrimary}
                 onClick={() => handleBulkAction('unlock')}
               >
                 <Icon name="Unlock" size={14} />Unlock all ({unlockCost})
               </button>
-            )}
 
-            <button className={styles.btnGhost} onClick={() => handleBulkAction('remove')}>
-              <Icon name="Trash2" size={14} />Remove selected
-            </button>
+              <button className={styles.btnGhost} onClick={() => handleBulkAction('remove')}>
+                <Icon name="Trash2" size={14} />Remove selected
+              </button>
 
-            <button className={styles.btnGhostMuted} onClick={onClearSelection}>
-              <Icon name="X" size={14} />Cancel
-            </button>
+              <button className={styles.btnGhostMuted} onClick={onClearSelection}>
+                <Icon name="X" size={14} />Cancel
+              </button>
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </Unfold>
 
       {showConfirmModal && actionType === 'insufficientCredits' && (
         <UnlockShell labelledBy="insufficientCreditsTitle" onClose={cancelBulkAction}>

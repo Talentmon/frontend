@@ -1,5 +1,7 @@
 import { useCallback, useState } from 'react';
 import Icon from 'components/AppIcon';
+import ContentSwap from 'components/ui/ContentSwap';
+import Unfold from 'components/ui/Unfold';
 import ResultsCount from '../../candidate-filters/ResultsCount';
 import TeamFilterMenu from '../../candidate-filters/TeamFilterMenu';
 import Popover from './Popover';
@@ -100,47 +102,51 @@ const BookmarkedResultsBar = ({
     </div>
   );
 
-  const actions = reorderMode ? (
-    // Both always there: Cancel puts the order back as it was, Save order once something moved.
-    <div className={styles.resultsToolsGroup}>
-      <button type="button" className={styles.toolBtn} onClick={onCancelReorder}>
-        <Icon name="X" size={16} />
-        <span>Cancel</span>
-      </button>
-      <button
-        type="button"
-        className={`${styles.toolBtn} ${styles.toolBtnOn}`}
-        onClick={onSaveOrder}
-        disabled={!canSaveOrder || savingOrder}
-      >
-        <Icon name="Check" size={16} />
-        <span>{savingOrder ? 'Saving…' : 'Save order'}</span>
-      </button>
-    </div>
-  ) : (
-    <div className={styles.resultsToolsGroup}>
-      {!selectionMode && (
-        <button
-          type="button"
-          className={styles.toolBtn}
-          onClick={onStartReorder}
-          title={compact ? 'Reorder' : undefined}
-        >
-          <Icon name="GripVertical" size={16} />
-          <span className={compact ? styles.srOnly : undefined}>Reorder</span>
-        </button>
-      )}
+  const actions = (
+    <ContentSwap id={reorderMode ? 'reorder' : selectionMode ? 'select' : 'none'} className={styles.resultsToolsGroup}>
+      {reorderMode ? (
+        // Both always there: Cancel puts the order back as it was, Save order once something moved.
+        <>
+          <button type="button" className={styles.toolBtn} onClick={onCancelReorder}>
+            <Icon name="X" size={16} />
+            <span>Cancel</span>
+          </button>
+          <button
+            type="button"
+            className={`${styles.toolBtn} ${styles.toolBtnOn}`}
+            onClick={onSaveOrder}
+            disabled={!canSaveOrder || savingOrder}
+          >
+            <Icon name="Check" size={16} />
+            <span>{savingOrder ? 'Saving…' : 'Save order'}</span>
+          </button>
+        </>
+      ) : (
+        <>
+          {!selectionMode && (
+            <button
+              type="button"
+              className={styles.toolBtn}
+              onClick={onStartReorder}
+              title={compact ? 'Reorder' : undefined}
+            >
+              <Icon name="GripVertical" size={16} />
+              <span className={compact ? styles.srOnly : undefined}>Reorder</span>
+            </button>
+          )}
 
-      <button
-        type="button"
-        className={`${styles.toolBtn} ${selectionMode ? styles.toolBtnOn : ''}`}
-        onClick={onToggleSelectionMode}
-        title={compact ? (selectionMode ? 'Cancel selection' : 'Select multiple') : undefined}
-      >
-        <Icon name={selectionMode ? 'X' : 'CheckSquare'} size={16} />
-        <span className={compact ? styles.srOnly : undefined}>{selectionMode ? 'Cancel selection' : 'Select multiple'}</span>
-      </button>
-    </div>
+          <button
+            type="button"
+            className={`${styles.toolBtn} ${selectionMode ? styles.toolBtnOn : ''}`}
+            onClick={onToggleSelectionMode}
+            title={compact ? (selectionMode ? 'Cancel selection' : 'Select multiple') : undefined}
+          >
+            <Icon name={selectionMode ? 'X' : 'CheckSquare'} size={16} />
+            <span className={compact ? styles.srOnly : undefined}>{selectionMode ? 'Cancel selection' : 'Select multiple'}</span>
+          </button>
+        </>
+      )}
+    </ContentSwap>
   );
 
   return (
@@ -161,12 +167,14 @@ const BookmarkedResultsBar = ({
         )}
       </div>
 
-      {reorderMode && (
-        <p className={styles.reorderHint} role="status">
-          <Icon name="GripVertical" size={16} />
-          <span>{reorderHint}</span>
-        </p>
-      )}
+      <Unfold when={reorderMode} className={styles.reorderRow}>
+        {reorderMode && (
+          <p className={styles.reorderHint} role="status">
+            <Icon name="GripVertical" size={16} />
+            <span>{reorderHint}</span>
+          </p>
+        )}
+      </Unfold>
     </div>
   );
 };

@@ -577,18 +577,16 @@ const BookmarkedCandidatesPage = () => {
         compact={isCompact || !roomyBar}
       />
 
-      {/* Bulk Actions Toolbar */}
-      {selectionMode && (
-        <BulkActionsToolbar
-          selectedCandidates={selectedCandidates}
-          allCandidates={filteredCandidates}
-          onSelectAll={handleSelectAll}
-          onClearSelection={handleClearSelection}
-          onBulkUnlock={handleBulkUnlock}
-          onBulkRemove={handleBulkRemove}
-          creditBalance={creditBalance}
-        />
-      )}
+      {/* What to do with the selected ones, once there are some */}
+      <BulkActionsToolbar
+        selectedCandidates={selectedCandidates}
+        allCandidates={filteredCandidates}
+        onSelectAll={handleSelectAll}
+        onClearSelection={handleClearSelection}
+        onBulkUnlock={handleBulkUnlock}
+        onBulkRemove={handleBulkRemove}
+        creditBalance={creditBalance}
+      />
 
       {/* Candidates Grid */}
       {filteredCandidates?.length > 0 ? (
@@ -631,76 +629,79 @@ const BookmarkedCandidatesPage = () => {
   return (
     <div className={`${styles.page} ${previewId !== null ? styles.previewOpen : ''}`}>
       <main className={cn(shell.wide, isCompact && cf.cvMain)}>
-        {/* Title, the slots strip and Search candidates (just the title beside an open CV) */}
-        {isCompact ? (
-          <header className={cf.cvTitle}>
-            <h1>Bookmarked candidates</h1>
-          </header>
-        ) : (
-          <BookmarkedCandidatesHeader
-            // No slot counts until the list is in (it said 0/10 while loading or after a failed load).
-            slots={loading || loadError ? null : {
-              used: sharedCount,
-              limit: bookmarkLimit,
-              personalUsed: allBookmarkedCandidates?.filter((c) => c?.pocket === 'PERSONAL' && c?.canRemove)?.length,
-              personalLimit,
-              overflowDeadline
-            }}
-            onSearchCandidates={handleSearchCandidates}
-            onRemoveSome={handleRemoveSome}
-          />
-        )}
+        {/* Beside an open CV the page is laid out another way: one melts into the other while the CV slides in. */}
+        <ContentSwap id={isCompact} wide>
+          {/* Title, the slots strip and Search candidates (just the title beside an open CV) */}
+          {isCompact ? (
+            <header className={cf.cvTitle}>
+              <h1>Bookmarked candidates</h1>
+            </header>
+          ) : (
+            <BookmarkedCandidatesHeader
+              // No slot counts until the list is in (it said 0/10 while loading or after a failed load).
+              slots={loading || loadError ? null : {
+                used: sharedCount,
+                limit: bookmarkLimit,
+                personalUsed: allBookmarkedCandidates?.filter((c) => c?.pocket === 'PERSONAL' && c?.canRemove)?.length,
+                personalLimit,
+                overflowDeadline
+              }}
+              onSearchCandidates={handleSearchCandidates}
+              onRemoveSome={handleRemoveSome}
+            />
+          )}
 
-        {loading ? (
-          <div className={styles.noResults} role="status">
-            <p>Loading bookmarked candidates…</p>
-          </div>
-        ) : loadError ? (
-          <div className={styles.noResults} role="alert">
-            <Icon name="CloudOff" size={48} />
-            <h3>Couldn’t load your bookmarks</h3>
-            <p>Check your connection and try again.</p>
-            <button className={styles.btnGhost} onClick={loadBookmarks}>
-              <Icon name="RotateCcw" size={16} />Try again
-            </button>
-          </div>
-        ) : allBookmarkedCandidates?.length === 0 ? (
-          <EmptyBookmarksState onSearchCandidates={handleSearchCandidates} />
-        ) : isCompact ? (
-          <div className={cf.cvLayout}>
-            <CvSide>
-              <BookmarkedFilterSidebar
-                filters={filters}
-                onFiltersChange={handleFiltersChange}
-                opts={filterOpts}
-              />
-            </CvSide>
-            <div className={cf.cvResults}>
-              <ListSearch
-                id="bm-search"
-                label="Search bookmarked candidates"
-                placeholder="Search by position, skills, location…"
-                className={cf.cvSearch}
-                value={filters.search}
-                onChange={(value) => setFilters((prev) => ({ ...prev, search: value }))}
-              />
+          {loading ? (
+            <div className={styles.noResults} role="status">
+              <p>Loading bookmarked candidates…</p>
+            </div>
+          ) : loadError ? (
+            <div className={styles.noResults} role="alert">
+              <Icon name="CloudOff" size={48} />
+              <h3>Couldn’t load your bookmarks</h3>
+              <p>Check your connection and try again.</p>
+              <button className={styles.btnGhost} onClick={loadBookmarks}>
+                <Icon name="RotateCcw" size={16} />Try again
+              </button>
+            </div>
+          ) : allBookmarkedCandidates?.length === 0 ? (
+            <EmptyBookmarksState onSearchCandidates={handleSearchCandidates} />
+          ) : isCompact ? (
+            <div className={cf.cvLayout}>
+              <CvSide>
+                <BookmarkedFilterSidebar
+                  filters={filters}
+                  onFiltersChange={handleFiltersChange}
+                  opts={filterOpts}
+                />
+              </CvSide>
+              <div className={cf.cvResults}>
+                <ListSearch
+                  id="bm-search"
+                  label="Search bookmarked candidates"
+                  placeholder="Search by position, skills, location…"
+                  className={cf.cvSearch}
+                  value={filters.search}
+                  onChange={(value) => setFilters((prev) => ({ ...prev, search: value }))}
+                />
+                {results}
+              </div>
+            </div>
+          ) : (
+            <>
+              {/* Paused (the whole list) or locked (the filtered cards) while reordering. */}
+              <div className={cn(styles.filters, reorderMode && styles.filtersLocked)} inert={reorderMode || undefined}>
+                <BookmarkedCandidatesFilters
+                  filters={filters}
+                  onFiltersChange={handleFiltersChange}
+                  onClearFilters={handleClearFilters}
+                  opts={filterOpts}
+                />
+              </div>
               {results}
-            </div>
-          </div>
-        ) : (
-          <>
-            {/* Paused (the whole list) or locked (the filtered cards) while reordering. */}
-            <div className={reorderMode ? styles.filtersLocked : undefined} inert={reorderMode || undefined}>
-              <BookmarkedCandidatesFilters
-                filters={filters}
-                onFiltersChange={handleFiltersChange}
-                onClearFilters={handleClearFilters}
-                opts={filterOpts}
-              />
-            </div>
-            {results}
-          </>
-        )}
+            </>
+          )}
+        </ContentSwap>
       </main>
 
       {buyNotice !== null && (

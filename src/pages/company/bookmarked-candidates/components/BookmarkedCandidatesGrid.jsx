@@ -1,12 +1,17 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Icon from 'components/AppIcon';
+import { scrollBehavior } from 'components/ui/appScroll';
+import { closing } from 'components/ui/closing';
 import { SortableList, useSortableItem } from 'components/ui/Sortable';
 import BookmarkedCandidateCard from './BookmarkedCandidateCard';
 import styles from '../styles/bookmarked.module.scss';
 
+// The CV's slide (drawer.module.scss), as on Search and Purchased: the cards beside it are in their places by then.
+const LAYOUT_SETTLE_MS = 360;
+
 // The six dots on a card's corner while reordering; the whole card is what you grab.
 const ReorderTile = () => (
-  <span className={styles.dragHandle} aria-hidden="true">
+  <span ref={closing} className={styles.dragHandle} aria-hidden="true">
     <Icon name="GripVertical" size={20} />
   </span>
 );
@@ -106,6 +111,15 @@ const BookmarkedCandidatesGrid = ({
   useEffect(() => {
     if (selectionMode || reorderMode) setExpandedNotesId(null);
   }, [selectionMode, reorderMode]);
+
+  // The card whose CV opened stays in sight: beside a CV there is one column, so it is somewhere else.
+  useEffect(() => {
+    if (activePreviewId === null) return undefined;
+    const timer = setTimeout(() => {
+      slotRefs.current.get(activePreviewId)?.scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
+    }, LAYOUT_SETTLE_MS);
+    return () => clearTimeout(timer);
+  }, [activePreviewId]);
 
   // In select mode the card itself is the checkbox: click or Space/Enter toggles it.
   const selectableSlotProps = (candidateId, label, isSelected) => ({
@@ -222,7 +236,7 @@ const BookmarkedCandidatesGrid = ({
             >
               {/* Just the visual tick — the whole slot handles the click */}
               {selectionMode && (
-                <span className={`${styles.selectBox} ${isSelected ? styles.selectBoxOn : ''}`} aria-hidden="true">
+                <span ref={closing} className={`${styles.selectBox} ${isSelected ? styles.selectBoxOn : ''}`} aria-hidden="true">
                   <input type="checkbox" checked={isSelected} readOnly tabIndex={-1} />
                 </span>
               )}

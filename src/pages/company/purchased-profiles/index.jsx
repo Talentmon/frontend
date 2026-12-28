@@ -410,50 +410,53 @@ const PurchasedProfiles = () => {
       <div className={`${styles.page} ${isCardsPreviewOpen ? styles.previewOpen : ''}`}>
 
         <main className={cn(shell.wide, isCompact && cf.cvMain)}>
-          {isCompact ? (
-            <header className={cf.cvTitle}>
-              <h1>Purchased Profiles</h1>
-            </header>
-          ) : (
-            // The numbers only once the list is in (they read 0% / 0 of 0 while loading).
-            <PurchasedHeader analytics={analytics} showStats={!loading && !loadError} />
-          )}
+          {/* Beside an open CV the page is laid out another way: one melts into the other while the CV slides in. */}
+          <ContentSwap id={isCompact} wide>
+            {isCompact ? (
+              <header className={cf.cvTitle}>
+                <h1>Purchased Profiles</h1>
+              </header>
+            ) : (
+              // The numbers only once the list is in (they read 0% / 0 of 0 while loading).
+              <PurchasedHeader analytics={analytics} showStats={!loading && !loadError} />
+            )}
 
-          {/* Pipeline — folds away while the CV drawer pushes the page aside. */}
-          {hasProfiles && (
-            <div className={`${styles.statsWrap} ${isCardsPreviewOpen ? styles.collapsed : ''}`}>
-              <div className={styles.statsWrapInner}>
-                <PipelineCard
-                  pipeline={pipeline}
-                  attention={attention}
-                  stages={filters.statuses}
-                  onStageChange={setStage}
-                  position={filters.hiringFor[0] || ''}
-                  positions={analytics.byPosition}
-                  onPositionChange={setPosition}
-                  onReviewAttention={reviewAttention}
-                />
+            {/* Pipeline — folds away while the CV drawer pushes the page aside. */}
+            {hasProfiles && (
+              <div className={`${styles.statsWrap} ${isCardsPreviewOpen ? styles.collapsed : ''}`}>
+                <div className={styles.statsWrapInner}>
+                  <PipelineCard
+                    pipeline={pipeline}
+                    attention={attention}
+                    stages={filters.statuses}
+                    onStageChange={setStage}
+                    position={filters.hiringFor[0] || ''}
+                    positions={analytics.byPosition}
+                    onPositionChange={setPosition}
+                    onReviewAttention={reviewAttention}
+                  />
+                </div>
               </div>
-            </div>
-          )}
+            )}
 
-          {hasProfiles && !isCompact && (
-            <PurchasedFilters
-              filters={filters}
-              onFiltersChange={setFilters}
-              onClearFilters={clearFilters}
-              profiles={purchasedProfiles}
-            />
-          )}
+            {hasProfiles && !isCompact && (
+              <PurchasedFilters
+                filters={filters}
+                onFiltersChange={setFilters}
+                onClearFilters={clearFilters}
+                profiles={purchasedProfiles}
+              />
+            )}
 
-          {isCompact ? (
-            <div className={cf.cvLayout}>
-              <CvSide>
-                <PurchasedFilterSidebar filters={filters} onFiltersChange={setFilters} profiles={purchasedProfiles} />
-              </CvSide>
-              <div className={cf.cvResults}>{results}</div>
-            </div>
-          ) : results}
+            {isCompact ? (
+              <div className={cf.cvLayout}>
+                <CvSide>
+                  <PurchasedFilterSidebar filters={filters} onFiltersChange={setFilters} profiles={purchasedProfiles} />
+                </CvSide>
+                <div className={cf.cvResults}>{results}</div>
+              </div>
+            ) : results}
+          </ContentSwap>
         </main>
 
         {/* CV preview drawer — enters from the right, as on Search, with the

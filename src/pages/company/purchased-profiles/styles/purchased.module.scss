@@ -43,10 +43,9 @@ $push-bp: 1400px;
   background: $paper;
   min-height: 100%; // fills the scroll area under the header (AppLayout)
   padding: 26px 0 70px;
-  transition: padding-right 0.34s $ease;
 
-  // Wide screens: the CV preview drawer (from the right, as on Search) pushes
-  // the page content left instead of overlaying it — dashboard.module.scss's push mode.
+  // Wide screens: the CV preview drawer (from the right, as on Search) takes its
+  // room at once instead of overlaying the page; the change melts (ContentSwap).
   @media (min-width: $push-bp) {
     &.previewOpen {
       padding-right: $drawer-w;
@@ -71,6 +70,9 @@ $push-bp: 1400px;
   opacity: 1;
   margin-bottom: 20px;
   transition: grid-template-rows 0.34s $ease, opacity 0.34s $ease, margin-bottom 0.34s $ease;
+
+  // Beside the CV the whole page changes at once (see .page).
+  @media (min-width: $push-bp) { transition: none; }
 
   &.collapsed {
     grid-template-rows: 0fr;

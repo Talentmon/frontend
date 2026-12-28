@@ -35,10 +35,9 @@ $push-bp: 1400px;
   background: $paper;
   min-height: 100%; // fills the scroll area under the header (AppLayout)
   padding: 26px 0 70px;
-  transition: padding-right 0.34s $ease;
 
   // Wide screens: the CV drawer (on the right, 45vw as in drawer.module.scss)
-  // pushes the content left, so the filters and cards stay beside it.
+  // takes its room at once, so the filters and cards stay beside it; the change melts (ContentSwap).
   @media (min-width: $push-bp) {
     &.previewOpen {
       padding-right: 45vw;
@@ -690,6 +689,11 @@ $push-bp: 1400px;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+
+  // Under the count, also while selecting: without Reorder they'd fit beside it and the cards would jump up a row.
+  @media (max-width: 939px) {
+    flex: 1 1 100%;
+  }
 }
 
 // Beside an open CV, "Showing 2 of 2 candidates | Salaries Net · per month"
@@ -731,6 +735,7 @@ $push-bp: 1400px;
   align-items: center;
   gap: 8px;
   min-width: 0;
+  transition: opacity 0.2s; // .toolsLocked
 }
 
 .toolBtn {
@@ -782,8 +787,9 @@ $push-bp: 1400px;
 }
 
 // Under the bar while reordering: what to do, and what the filters are doing meanwhile.
+.reorderRow { flex: 1 1 100%; }
+
 .reorderHint {
-  flex: 1 1 100%;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -803,10 +809,9 @@ $push-bp: 1400px;
 }
 
 // The filters while reordering: the whole list shows (paused) or the filtered one (locked).
-.filtersLocked {
-  opacity: 0.5;
-  transition: opacity 0.2s;
-}
+.filters { transition: opacity 0.2s; }
+
+.filtersLocked { opacity: 0.5; }
 
 // Reorder / Select multiple while on.
 .toolBtnOn {
@@ -1231,6 +1236,7 @@ article.stillCardPlain:hover {
 
 // Same tile and spot as the reorder drag handle; the saved date moves aside for both.
 .selectBox {
+  @include fade-in;
   position: absolute;
   top: 12px;
   left: 12px;
@@ -1272,6 +1278,7 @@ article.stillCardPlain:hover {
 }
 
 .dragHandle {
+  @include fade-in;
   position: absolute;
   top: 12px;
   left: 12px;
@@ -1298,6 +1305,9 @@ article.stillCardPlain:hover {
     border-color: $gold-deep;
     color: #241704;
   }
+
+  // It is there already on the card that is lifted.
+  .slotLifted & { animation: none; }
 }
 
 // ===== Card: same design as the search card (dashboard.module.scss sc*) =====
@@ -1355,7 +1365,8 @@ $card-gold: #f0ae2e;
   color: $card-muted;
   transition:
     background-color 0.18s,
-    color 0.18s;
+    color 0.18s,
+    opacity 0.2s;
 
   &:hover {
     background: $red-bg;
@@ -1367,6 +1378,8 @@ $card-gold: #f0ae2e;
 // (never under its 48px height), "Preview CV" the rest (175.5 / 140 / 58.5 in
 // the 440px card). Above .scActions' own rules in dashboard scss.
 .bmCard > .bmActions {
+  transition: opacity 0.2s; // .mutedInSelect
+
   > .primaryBtn {
     flex-basis: 45%;
   }

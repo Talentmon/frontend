@@ -11,7 +11,8 @@ import {
 } from '../adminApi';
 import AdminTable from '../components/AdminTable';
 import { useAdminToast } from '../components/AdminToast';
-import { AdminPage, Avatar, Badge, LoadFailed, ManyUploads, MoreFoot, PageHead, PageLoading, SearchField, StrengthRing, Tabs } from '../components/PageParts';
+import HeadCard from '../components/HeadCard';
+import { AdminPage, Avatar, Badge, LoadFailed, ManyUploads, MoreFoot, PageLoading, SearchField, StrengthRing } from '../components/PageParts';
 import { parseSort, sortText, useAddress, useListPlace, useTypedSearch } from '../listAddress';
 import './candidates.scss';
 
@@ -146,10 +147,14 @@ const AdminCandidates = () => {
   const { items, total, deletionReasons } = list || {};
   return (
     <AdminPage>
-      <PageHead title="Candidates" sub="Who companies can find in Search, what keeps the others out, and why accounts were deleted." />
-      <Tabs
+      <HeadCard
+        icon="Users"
+        title="Candidates"
+        sub="Who companies can find in Search, what keeps the others out, and why accounts were deleted."
         label="Candidate lists"
         tabs={TABS.filter((t) => !t.onlyWithSome || t.id === tab.id || counts?.[t.id] > 0).map((t) => ({ ...t, count: counts?.[t.id] }))}
+        of={['candidate']}
+        byName
         value={tab.id}
         onChange={switchTab}
       />

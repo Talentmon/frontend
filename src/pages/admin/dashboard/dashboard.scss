@@ -1,84 +1,17 @@
 // What only the Owner panel has (Admin mockup, 2026-12-28); the cards, rows of numbers and tables are in ../styles.scss.
 .admin-panel {
-  // ---- The head: title, period and tabs in one card (OwnerHeader mockup, 2026-12-28) ----
-  .owner-head { container: owner-head / inline-size; overflow: hidden; }
-  .owner-top { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; min-height: 116px; padding: 22px 24px; }
-  .owner-title { flex: 1 1 380px; min-width: 0; p { margin-top: 3px; font-size: 15.2px; color: var(--adp-text-2); } }
-  .owner-period { display: flex; flex-direction: column; align-items: flex-end; gap: 7px; .seg { background: #EEF0F4; } }
+  // ---- The period in the head (HeadCard) ----
+  .owner-period { display: flex; flex-direction: column; align-items: flex-end; gap: 7px; }
   .owner-period-select { display: none; }
   .owner-dates { display: inline-flex; align-items: center; gap: 6px; min-height: 18px; padding-right: 4px; font-size: 13px; line-height: 18px; color: var(--adp-muted); }
 
-  // The picked tab's cream and its gold line slide to it (--n tabs, --i picked).
-  .owner-tabs {
-    position: relative;
-    display: grid;
-    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
-    border-top: 1px solid var(--adp-line-soft);
-    background: var(--adp-foot);
-
-    &::before, &::after {
-      content: '';
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      width: calc(100% / var(--n));
-      transform: translateX(calc(var(--i) * 100%));
-      transition: transform .32s cubic-bezier(.3, .7, .3, 1);
-      pointer-events: none;
-    }
-    &::before { top: 0; background: linear-gradient(180deg, #FFFDF8, #FDF3E1); }
-    &::after { height: 3px; background: var(--adp-gold); }
-  }
-  .owner-tab {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-width: 0;
-    padding: 15px 20px 17px;
-    border-left: 1px solid var(--adp-line-soft);
-    text-align: left;
-
-    &:first-child { border-left: 0; }
-    &:focus-visible { outline-offset: -4px; border-radius: 12px; }
-    .itile { color: var(--adp-muted); transition: background-color .25s, color .25s, border-color .25s; }
-    &:hover .itile { border-color: #EBCF98; color: var(--adp-gold-icon); }
-    &:hover .owner-tab-name { color: var(--adp-ink); }
-    &.on .itile { border-color: var(--adp-gold); background: var(--adp-gold); color: var(--adp-on-gold); }
-    &.on .owner-tab-name { font-weight: 700; color: var(--adp-ink); }
-    &.on .owner-tab-sub { font-weight: 600; color: var(--adp-amber-text); }
-  }
-  .owner-tab-text { min-width: 0; }
-  .owner-tab-name { display: block; font-size: 14.7px; line-height: 20px; font-weight: 600; color: #3F4A58; white-space: nowrap; }
-  .owner-tab-sub { display: block; font-size: 13px; line-height: 18px; color: var(--adp-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-  @container owner-head (max-width: 1299px) {
-    .owner-tab .itile { display: none; }
-  }
-  @container owner-head (max-width: 1052px) {
+  @container head-card (max-width: 1052px) {
     .owner-period { align-items: flex-start; width: 100%; }
   }
-  @container owner-head (max-width: 1023px) {
-    .owner-tab { padding: 13px 8px 15px 12px; }
-    .owner-tab-name { font-size: 13.8px; }
-  }
-  // No room for six names in a row: the phones' dropdown.
-  @container owner-head (max-width: 899px) {
-    .owner-tabs { display: none; }
-    .tab-picker { display: block; padding: 0 24px 20px; }
-  }
   @media (max-width: 767px) {
-    .owner-top { align-items: flex-start; gap: 13px; min-height: 0; padding: 18px 16px 14px; }
-    .owner-top .itile { width: 44px; height: 44px; border-radius: 13px; }
-    .owner-title { flex-basis: 200px; }
     .owner-period { align-items: stretch; .seg { display: none; } }
     .owner-period-select { display: block; }
-    .owner-head .tab-picker { padding: 0 16px 16px; }
     .head-actions { justify-content: stretch; width: 100%; > * { flex: 1 1 auto; } }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .owner-tabs::before, .owner-tabs::after, .owner-tab .itile { transition: none; }
   }
 
   // ---- Waiting for you ----

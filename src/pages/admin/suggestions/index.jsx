@@ -6,7 +6,8 @@ import { deleteSuggestionAdmin, errorText, getSuggestions, shortDate, updateSugg
 import { useAdminConfirm } from '../components/AdminDialog';
 import { useAdminBar } from '../components/AdminLayout';
 import { useAdminToast } from '../components/AdminToast';
-import { AdminPage, Empty, IconTile, LoadFailed, Note, PageHead, PageLoading, Segmented, Tabs } from '../components/PageParts';
+import HeadCard from '../components/HeadCard';
+import { AdminPage, Empty, IconTile, LoadFailed, Note, PageLoading, Segmented } from '../components/PageParts';
 import { useAddress } from '../listAddress';
 import useCanEdit from '../useCanEdit';
 import { AREA_BY_VALUE, STATUSES } from '../../company/suggestions/suggestionsApi';
@@ -215,30 +216,28 @@ const AdminSuggestions = () => {
   return (
     <AdminPage>
       {dialog}
-      <PageHead
+      <HeadCard
+        icon="Lightbulb"
         title="Suggestions"
         sub="Ideas posted on “Your suggestions”. Companies and candidates each have their own board and see the ideas anonymously; you see who wrote each one."
-      >
-        <div className="actions">
-          <Segmented
-            label="Board"
-            options={Object.entries(BOARDS).map(([id, { label }]) => ({ id, label, count: newOn(id), countTitle: `${newOn(id)} new` }))}
-            value={boardId}
-            onChange={(id) => show({ board: id })}
-          />
-          <Segmented label="Order" options={ORDERS} value={shown.order === 'newest' ? 'newest' : 'top'} onChange={(order) => show({ order })} />
-        </div>
-      </PageHead>
-      <Tabs
         label="Suggestion lists"
         tabs={[
           { id: 'new', label: 'New', icon: 'Lightbulb', count: inList('new'), hot: true },
           { id: 'all', label: 'All suggestions', icon: 'Layers', count: inList('all') },
           { id: 'hidden', label: 'Hidden', icon: 'EyeOff', count: inList('hidden') },
         ]}
+        of={['suggestion']}
         value={tab}
         onChange={(id) => show({ show: id })}
-      />
+      >
+        <Segmented
+          label="Board"
+          options={Object.entries(BOARDS).map(([id, { label }]) => ({ id, label, count: newOn(id), countTitle: `${newOn(id)} new` }))}
+          value={boardId}
+          onChange={(id) => show({ board: id })}
+        />
+        <Segmented label="Order" options={ORDERS} value={shown.order === 'newest' ? 'newest' : 'top'} onChange={(order) => show({ order })} />
+      </HeadCard>
 
       {failed ? <LoadFailed onRetry={load}>The suggestions couldn’t be loaded.</LoadFailed> : !items ? <PageLoading /> : (
         <>

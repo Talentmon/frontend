@@ -6,7 +6,8 @@ import { dateTime, deleteSupportRequest, errorText, getSupportRequests, shortDat
 import { useAdminConfirm } from '../components/AdminDialog';
 import { useAdminBar } from '../components/AdminLayout';
 import { useAdminToast } from '../components/AdminToast';
-import { AdminPage, Avatar, Badge, Empty, LoadFailed, PageHead, PageLoading, Segmented, Tabs } from '../components/PageParts';
+import HeadCard from '../components/HeadCard';
+import { AdminPage, Avatar, Badge, Empty, LoadFailed, PageLoading, Segmented } from '../components/PageParts';
 import { useAddress } from '../listAddress';
 import { requestStatus, requestType } from '../requests';
 import useCanEdit from '../useCanEdit';
@@ -172,20 +173,23 @@ const AdminSupport = () => {
   return (
     <AdminPage>
       {dialog}
-      <PageHead title="Support" sub="Requests sent from Help → Contact support by candidates and companies. Answer each one once, or close it without a reply.">
+      <HeadCard
+        icon="LifeBuoy"
+        title="Support"
+        sub="Requests sent from Help → Contact support by candidates and companies. Answer each one once, or close it without a reply."
+        label="Request lists"
+        tabs={TABS.map((t) => ({ ...t, count: ofSender?.filter(inTab(t.id)).length }))}
+        of={['request']}
+        value={tab}
+        onChange={(id) => show({ show: id })}
+      >
         <Segmented
           label="Sender"
           options={SENDERS.map((s) => ({ ...s, count: openFrom(s.id), countTitle: `${openFrom(s.id)} open` }))}
           value={from}
           onChange={(id) => show({ from: id })}
         />
-      </PageHead>
-      <Tabs
-        label="Request lists"
-        tabs={TABS.map((t) => ({ ...t, count: ofSender?.filter(inTab(t.id)).length }))}
-        value={tab}
-        onChange={(id) => show({ show: id })}
-      />
+      </HeadCard>
 
       {failed ? <LoadFailed onRetry={load}>The requests couldn’t be loaded.</LoadFailed> : !items ? <PageLoading /> : (
         <>

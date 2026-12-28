@@ -17,8 +17,9 @@ import { useAdminBar } from '../components/AdminLayout';
 import AdminTable from '../components/AdminTable';
 import { useAdminToast } from '../components/AdminToast';
 import CompanyLink from '../components/CompanyLink';
+import HeadCard from '../components/HeadCard';
 import { MONEY_COLUMNS } from '../components/moneyColumns';
-import { AdminPage, Badge, Empty, FilterBar, LoadFailed, ManyUploads, PageHead, PageLoading, SearchField, Segmented, Tabs } from '../components/PageParts';
+import { AdminPage, Badge, Empty, FilterBar, LoadFailed, ManyUploads, PageLoading, SearchField, Segmented } from '../components/PageParts';
 import { parseSort, sortText, useAddress, useTypedSearch } from '../listAddress';
 import useCanEdit from '../useCanEdit';
 import MatchCard, { reviewsText } from './MatchCard';
@@ -223,8 +224,16 @@ const AdminCompanies = () => {
   return (
     <AdminPage>
       {dialog}
-      <PageHead title="Companies" sub="Every company on Talentmon — active, suspended, deleted, and deleted ones that may have registered again." />
-      <Tabs label="Company lists" tabs={tabs} value={tab} onChange={(next) => show({ show: next, q: '', status: 'all', sort: '' })} />
+      <HeadCard
+        icon="Building2"
+        title="Companies"
+        sub="Every company on Talentmon — active, suspended, deleted, and deleted ones that may have registered again."
+        label="Company lists"
+        tabs={tabs}
+        of={['company', 'companies']}
+        value={tab}
+        onChange={(next) => show({ show: next, q: '', status: 'all', sort: '' })}
+      />
 
       {failed ? (
         <LoadFailed onRetry={() => setAttempt((n) => n + 1)}>{tab === 'matches' ? 'The possible matches couldn’t be loaded.' : 'The companies couldn’t be loaded.'}</LoadFailed>

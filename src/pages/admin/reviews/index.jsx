@@ -5,6 +5,7 @@ import { count, errorText, getAllReviews, getReviewReports, resolveReviewReport,
 import { useAdminConfirm } from '../components/AdminDialog';
 import { useAdminBar } from '../components/AdminLayout';
 import { useAdminToast } from '../components/AdminToast';
+import HeadCard from '../components/HeadCard';
 import {
   AdminPage,
   Avatar,
@@ -15,11 +16,9 @@ import {
   LoadFailed,
   MoreFoot,
   Note,
-  PageHead,
   PageLoading,
   SearchField,
   Stars,
-  Tabs,
 } from '../components/PageParts';
 import { useAddress, useTypedSearch } from '../listAddress';
 import useCanEdit from '../useCanEdit';
@@ -259,14 +258,17 @@ const AdminReviews = () => {
   return (
     <AdminPage>
       {dialog}
-      <PageHead title="Reviews" sub="A review, a company’s reply or a candidate’s answer can be reported only for breaking a rule. Remove it if it does; otherwise keep it." />
-      <Tabs
+      <HeadCard
+        icon="Star"
+        title="Reviews"
+        sub="A review, a company’s reply or a candidate’s answer can be reported only for breaking a rule. Remove it if it does; otherwise keep it."
         label="Review lists"
         tabs={[
           { id: 'OPEN', label: 'To decide', icon: 'Flag', count: reports?.OPEN.length, hot: true },
           { id: 'RESOLVED', label: 'Decided (last 50)', icon: 'CircleCheck', count: reports?.RESOLVED.length },
-          { id: 'ALL', label: 'All reviews', icon: 'Star' },
+          { id: 'ALL', label: 'All reviews', icon: 'Star', sub: 'On companies’ profiles' },
         ]}
+        of={['report']}
         value={tab}
         onChange={(id) => show({ show: id, q: '', company: '' })}
       />

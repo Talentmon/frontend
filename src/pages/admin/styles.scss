@@ -190,6 +190,96 @@
   }
   .tab-picker { display: none; }
 
+  // ---- A page's head: what it is, its switches and its tabs in one card (HeadCard.jsx; OwnerHeader mockup, 2026-12-28) ----
+  .head-card { container: head-card / inline-size; overflow: hidden; }
+  .head-top { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; min-height: 116px; padding: 22px 24px; }
+  .head-title { flex: 1 1 380px; min-width: 0; p { max-width: 88ch; margin-top: 3px; font-size: 15.2px; color: var(--adp-text-2); } }
+  .head-side { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; .seg { background: #EEF0F4; } }
+
+  // The picked tab's cream and its gold line slide to it.
+  .head-tabs {
+    position: relative;
+    display: grid;
+    border-top: 1px solid var(--adp-line-soft);
+    background: var(--adp-foot);
+
+    &::before, &::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: var(--tab-from);
+      width: var(--tab-width);
+      transition: left .32s cubic-bezier(.3, .7, .3, 1), width .32s cubic-bezier(.3, .7, .3, 1);
+      pointer-events: none;
+    }
+    &::before { top: 0; background: linear-gradient(180deg, #FFFDF8, #FDF3E1); }
+    &::after { height: 3px; background: var(--adp-gold); }
+  }
+  .head-tab {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 15px 20px 17px;
+    border-left: 1px solid var(--adp-line-soft);
+    text-align: left;
+
+    &:first-child { border-left: 0; }
+    &:focus-visible { outline-offset: -4px; border-radius: 12px; }
+    .itile { color: var(--adp-muted); transition: background-color .25s, color .25s, border-color .25s; }
+    &:hover .itile { border-color: #EBCF98; color: var(--adp-gold-icon); }
+    &:hover .head-tab-name { color: var(--adp-ink); }
+    &.on .itile { border-color: var(--adp-gold); background: var(--adp-gold); color: var(--adp-on-gold); }
+    &.on .head-tab-name { font-weight: 700; color: var(--adp-ink); }
+    &.on .head-tab-sub, .head-tab-sub.hot { font-weight: 600; color: var(--adp-amber-text); }
+  }
+  .head-tab-text { min-width: 0; }
+  .head-tab-name { display: block; font-size: 14.7px; line-height: 20px; font-weight: 600; color: #3F4A58; white-space: nowrap; }
+  .head-tab-sub {
+    display: block;
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--adp-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    // Something waits there to be done.
+    &.hot::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--adp-gold); }
+  }
+
+  .head-card .tab-picker { padding: 0 24px 20px; }
+
+  // Short of room, first the icons go, then the tabs become the phones' dropdown: the more tabs, the sooner.
+  .head-card.crowded {
+    .head-tab { gap: 10px; padding: 15px 10px 17px 14px; }
+    .head-tab-name { font-size: 13.8px; }
+  }
+  @container head-card (max-width: 1339px) {
+    .crowded .head-tab .itile { display: none; }
+  }
+  @container head-card (max-width: 1299px) {
+    .head-card:not(.few) .head-tab .itile { display: none; }
+  }
+  @container head-card (max-width: 1099px) {
+    .head-card.crowded .head-tabs { display: none; }
+    .head-card.crowded .tab-picker { display: block; }
+  }
+  @container head-card (max-width: 1052px) {
+    .head-side { justify-content: flex-start; width: 100%; }
+  }
+  @container head-card (max-width: 1023px) {
+    .head-tab { padding: 13px 8px 15px 12px; }
+    .head-tab-name { font-size: 13.8px; }
+  }
+  @container head-card (max-width: 899px) {
+    .head-tab .itile { display: none; }
+    .head-card:not(.few) .head-tabs { display: none; }
+    .head-card:not(.few) .tab-picker { display: block; }
+  }
+
   // ---- Icon tile ----
   .itile {
     flex: none;
@@ -699,8 +789,18 @@
     h1 { font-size: 24px; }
     .phead { flex-direction: column; align-items: stretch; gap: 14px; }
     .phead-text { flex: none; }
-    .phead .seg { display: grid; width: 100%; button { gap: 5px; padding: 0 4px; font-size: 13px; } }
-    .tabs:not(.jump) { display: none; }
+    .head-top { align-items: flex-start; gap: 13px; min-height: 0; padding: 18px 16px 14px; }
+    .head-top .itile { width: 44px; height: 44px; border-radius: 13px; }
+    .head-title { flex-basis: 200px; }
+    .head-side .seg {
+      display: grid;
+      width: 100%;
+
+      button { gap: 4px; padding: 0 2px; font-size: 13px; }
+      .adp-count { min-width: 18px; height: 18px; padding: 0 5px; font-size: 11px; }
+    }
+    .tabs:not(.jump), .head-card .head-tabs { display: none; }
+    .head-card .tab-picker { padding: 0 16px 16px; }
     .tab-picker { display: block; .ui-select__trigger { height: 46px; } }
     .cols, .stack, .posts { gap: 14px; }
     .card-head { padding: 15px 16px; }
@@ -743,7 +843,7 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .bone { animation: none; }
-    .tab::after, .track i, .fading { transition: none; }
+    .tab::after, .head-tabs::before, .head-tabs::after, .head-tab .itile, .track i, .fading { transition: none; }
   }
 }
 

@@ -95,9 +95,10 @@
     }
   }
 
-  /* role visibility (aside only) */
-  .role-block { display: none; }
-  .role-block.on { display: block; }
+  /* role visibility (aside only): both in one place, one fades into the other */
+  .aside-body { display: grid; align-items: center; }
+  .role-block { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity .26s, visibility .26s; }
+  .role-block.on { opacity: 1; visibility: visible; }
 
   /* ---- main (form) ---- */
   .auth-main { position: relative; display: flex; flex-direction: column; padding: 28px 40px 40px; }

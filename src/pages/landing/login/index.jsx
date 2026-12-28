@@ -5,6 +5,7 @@ import apiClient from '../../../lib/apiClient';
 import { homePathFor, useCurrentUser } from '../../../lib/CurrentUserContext';
 import { setRememberLogin } from '../../../lib/rememberMe';
 import CodeInput, { isFullCode } from '../../../components/ui/CodeInput';
+import ContentSwap from '../../../components/ui/ContentSwap';
 import ShowPassword from './ShowPassword';
 import './styles.scss';
 
@@ -445,48 +446,50 @@ const Login = () => {
                 <button type="button" className={`tab${uiRole === 'candidate' ? ' on' : ''}`} role="tab" onClick={() => setRole('candidate')}>Candidate</button>
                 <button type="button" className={`tab${uiRole === 'hr' ? ' on' : ''}`} role="tab" onClick={() => setRole('hr')}>Company</button>
               </div>
-              {uiRole === 'hr' && (
-                <div className={`field${errors.almostCompanyName ? ' invalid' : ''}`}>
-                  <label htmlFor="almostCompanyName">Company name</label>
-                  <div className="ctrl">
-                    <input
-                      id="almostCompanyName"
-                      type="text"
-                      autoComplete="organization"
-                      placeholder="Acme d.o.o."
-                      value={almostCompanyName}
-                      onChange={(e) => {
-                        setAlmostCompanyName(e.target.value);
-                        setErrors((prev) => ({ ...prev, almostCompanyName: undefined }));
-                      }}
-                    />
+              <ContentSwap id={uiRole}>
+                {uiRole === 'hr' && (
+                  <div className={`field${errors.almostCompanyName ? ' invalid' : ''}`}>
+                    <label htmlFor="almostCompanyName">Company name</label>
+                    <div className="ctrl">
+                      <input
+                        id="almostCompanyName"
+                        type="text"
+                        autoComplete="organization"
+                        placeholder="Acme d.o.o."
+                        value={almostCompanyName}
+                        onChange={(e) => {
+                          setAlmostCompanyName(e.target.value);
+                          setErrors((prev) => ({ ...prev, almostCompanyName: undefined }));
+                        }}
+                      />
+                    </div>
+                    {errors.almostCompanyName && <span className="field-hint error">{errors.almostCompanyName}</span>}
                   </div>
-                  {errors.almostCompanyName && <span className="field-hint error">{errors.almostCompanyName}</span>}
-                </div>
-              )}
-              <button
-                type="button"
-                className="btn-submit"
-                disabled={submitting}
-                onClick={async () => {
-                  const companyName = almostCompanyName.trim();
-                  if (uiRole === 'hr' && !companyName) {
-                    setErrors((prev) => ({ ...prev, almostCompanyName: 'This field is required.' }));
-                    return;
-                  }
-                  setSubmitting(true);
-                  try {
-                    await finishWithRole(uiRole === 'hr' ? 'COMPANY' : 'CANDIDATE', companyName);
-                  } catch (err) {
-                    setNote(firstClerkError(err, 'Something went wrong.'));
-                  } finally {
-                    setSubmitting(false);
-                  }
-                }}
-              >
-                <span>Continue</span>
-              </button>
-              <p className={`form-note${note ? ' show' : ''}`}>{note}</p>
+                )}
+                <button
+                  type="button"
+                  className="btn-submit"
+                  disabled={submitting}
+                  onClick={async () => {
+                    const companyName = almostCompanyName.trim();
+                    if (uiRole === 'hr' && !companyName) {
+                      setErrors((prev) => ({ ...prev, almostCompanyName: 'This field is required.' }));
+                      return;
+                    }
+                    setSubmitting(true);
+                    try {
+                      await finishWithRole(uiRole === 'hr' ? 'COMPANY' : 'CANDIDATE', companyName);
+                    } catch (err) {
+                      setNote(firstClerkError(err, 'Something went wrong.'));
+                    } finally {
+                      setSubmitting(false);
+                    }
+                  }}
+                >
+                  <span>Continue</span>
+                </button>
+                <p className={`form-note${note ? ' show' : ''}`}>{note}</p>
+              </ContentSwap>
             </div>
           </main>
         </div>
@@ -558,266 +561,122 @@ const Login = () => {
           </div>
 
           <div className="auth-card">
-            {step === 'verify' && (
-              <>
-                <div className="card-head">
-                  <h2>Check your email</h2>
-                  <p>We sent a 6-digit code to confirm your address.</p>
-                </div>
-                <form onSubmit={handleVerifySubmit} noValidate>
-                  <div className="field">
-                    <CodeInput id="verifyCode" label="Verification code" value={verifyCode} onChange={setVerifyCode} />
+            <ContentSwap id={step}>
+              {step === 'verify' && (
+                <>
+                  <div className="card-head">
+                    <h2>Check your email</h2>
+                    <p>We sent a 6-digit code to confirm your address.</p>
                   </div>
-                  <button type="submit" className="btn-submit" disabled={submitting || !signUpLoaded}>
-                    <span>Confirm &amp; continue</span>
-                    <ArrowIcon />
-                  </button>
-                  <p className={`form-note${note ? ' show' : ''}`}>{note}</p>
-                </form>
-                <div className="card-foot">
-                  <span>Didn&apos;t get it? <button type="button" className="link-btn" onClick={handleResendCode}>Resend code →</button></span>
-                </div>
-              </>
-            )}
-
-            {step === 'login-code' && (
-              <>
-                <div className="card-head">
-                  <h2>Check your email</h2>
-                  <p>You&apos;re logging in from a new device or browser, so we sent a 6-digit code to {secondFactor?.email} to make sure it&apos;s you.</p>
-                </div>
-                <form onSubmit={handleLoginCodeSubmit} noValidate>
-                  <div className="field">
-                    <CodeInput id="loginCode" label="Verification code" value={loginCode} onChange={setLoginCode} />
-                  </div>
-                  <button type="submit" className="btn-submit" disabled={submitting || !signInLoaded || !loginCode}>
-                    <span>{submitting ? 'Please wait…' : 'Confirm & log in'}</span>
-                    <ArrowIcon />
-                  </button>
-                  <p className={`form-note${note ? ' show' : ''}`}>{note}</p>
-                </form>
-                <div className="card-foot">
-                  <span>
-                    Didn&apos;t get it? <button type="button" className="link-btn" onClick={handleResendLoginCode}>Resend code →</button>
-                    {' · '}
-                    <button type="button" className="link-btn" onClick={() => switchMode('login')}>Back to log in</button>
-                  </span>
-                </div>
-              </>
-            )}
-
-            {step === 'reset-request' && (
-              <>
-                <div className="card-head">
-                  <h2>Reset your password</h2>
-                  <p>Enter your account email and we&apos;ll send you a 6-digit code.</p>
-                </div>
-                <form onSubmit={handleResetRequest} noValidate>
-                  <div className={`field${errors.resetEmail ? ' invalid' : ''}`}>
-                    <label htmlFor="resetEmail">Email</label>
-                    <div className="ctrl">
-                      <input
-                        id="resetEmail"
-                        type="email"
-                        autoComplete="email"
-                        placeholder="you@email.com"
-                        value={resetEmail}
-                        onChange={(e) => setResetEmail(e.target.value)}
-                        required
-                      />
+                  <form onSubmit={handleVerifySubmit} noValidate>
+                    <div className="field">
+                      <CodeInput id="verifyCode" label="Verification code" value={verifyCode} onChange={setVerifyCode} />
                     </div>
-                    {errors.resetEmail && <span className="field-hint error">{errors.resetEmail}</span>}
+                    <button type="submit" className="btn-submit" disabled={submitting || !signUpLoaded}>
+                      <span>Confirm &amp; continue</span>
+                      <ArrowIcon />
+                    </button>
+                    <p className={`form-note${note ? ' show' : ''}`}>{note}</p>
+                  </form>
+                  <div className="card-foot">
+                    <span>Didn&apos;t get it? <button type="button" className="link-btn" onClick={handleResendCode}>Resend code →</button></span>
                   </div>
-                  <button type="submit" className="btn-submit" disabled={submitting || !signInLoaded}>
-                    <span>{submitting ? 'Please wait…' : 'Send code'}</span>
-                    <ArrowIcon />
-                  </button>
-                  <p className={`form-note${note ? ' show' : ''}`}>{note}</p>
-                </form>
-                <div className="card-foot">
-                  <span>Remembered it? <button type="button" className="link-btn" onClick={() => switchMode('login')}>Back to log in →</button></span>
-                </div>
-              </>
-            )}
+                </>
+              )}
 
-            {step === 'reset' && (
-              <>
-                <div className="card-head">
-                  <h2>Set a new password</h2>
-                  <p>We sent a 6-digit code to {resetEmail}.</p>
-                </div>
-                <form onSubmit={handleResetSubmit} noValidate>
-                  <div className={`field${errors.resetCode ? ' invalid' : ''}`}>
-                    <CodeInput id="resetCode" label="Code from the email" value={resetCode} onChange={setResetCode} invalid={!!errors.resetCode} />
-                    {errors.resetCode && <span className="field-hint error">{errors.resetCode}</span>}
+              {step === 'login-code' && (
+                <>
+                  <div className="card-head">
+                    <h2>Check your email</h2>
+                    <p>You&apos;re logging in from a new device or browser, so we sent a 6-digit code to {secondFactor?.email} to make sure it&apos;s you.</p>
                   </div>
-
-                  <div className={`field${errors.newPassword ? ' invalid' : ''}`}>
-                    <label htmlFor="newPassword">New password</label>
-                    <div className="ctrl">
-                      <input
-                        id="newPassword"
-                        name="newPassword"
-                        type={showPassword ? 'text' : 'password'}
-                        autoComplete="new-password"
-                        placeholder="••••••••"
-                        required
-                      />
+                  <form onSubmit={handleLoginCodeSubmit} noValidate>
+                    <div className="field">
+                      <CodeInput id="loginCode" label="Verification code" value={loginCode} onChange={setLoginCode} />
                     </div>
-                    {errors.newPassword && <span className="field-hint error">{errors.newPassword}</span>}
+                    <button type="submit" className="btn-submit" disabled={submitting || !signInLoaded || !loginCode}>
+                      <span>{submitting ? 'Please wait…' : 'Confirm & log in'}</span>
+                      <ArrowIcon />
+                    </button>
+                    <p className={`form-note${note ? ' show' : ''}`}>{note}</p>
+                  </form>
+                  <div className="card-foot">
+                    <span>
+                      Didn&apos;t get it? <button type="button" className="link-btn" onClick={handleResendLoginCode}>Resend code →</button>
+                      {' · '}
+                      <button type="button" className="link-btn" onClick={() => switchMode('login')}>Back to log in</button>
+                    </span>
                   </div>
+                </>
+              )}
 
-                  <div className={`field${errors.confirmNewPassword ? ' invalid' : ''}`}>
-                    <label htmlFor="confirmNewPassword">Confirm new password</label>
-                    <div className="ctrl">
-                      <input
-                        id="confirmNewPassword"
-                        name="confirmNewPassword"
-                        type={showPassword ? 'text' : 'password'}
-                        autoComplete="new-password"
-                        placeholder="••••••••"
-                        onPaste={(e) => e.preventDefault()}
-                        onDrop={(e) => e.preventDefault()}
-                        onCopy={(e) => e.preventDefault()}
-                        required
-                      />
-                    </div>
-                    {errors.confirmNewPassword ? (
-                      <span className="field-hint error">{errors.confirmNewPassword}</span>
-                    ) : (
-                      <span className="field-hint">Type it again — pasting is disabled here.</span>
-                    )}
+              {step === 'reset-request' && (
+                <>
+                  <div className="card-head">
+                    <h2>Reset your password</h2>
+                    <p>Enter your account email and we&apos;ll send you a 6-digit code.</p>
                   </div>
-
-                  <ShowPassword on={showPassword} onChange={setShowPassword} />
-
-                  <div className="row-between">
-                    <label className="remember">
-                      <input type="checkbox" name="remember" />
-                      <span className="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2"><path d="M20 6 9 17l-5-5" /></svg></span>
-                      Remember me
-                    </label>
-                    <button type="button" className="forgot" onClick={() => switchMode('login')}>Back to log in</button>
-                  </div>
-
-                  <button type="submit" className="btn-submit" disabled={submitting || !signInLoaded}>
-                    <span>{submitting ? 'Please wait…' : 'Save password & log in'}</span>
-                    <ArrowIcon />
-                  </button>
-                  <p className={`form-note${note ? ' show' : ''}`}>{note}</p>
-                </form>
-                <div className="card-foot">
-                  <span>Didn&apos;t get it? <button type="button" className="link-btn" onClick={handleResendResetCode}>Resend code →</button></span>
-                </div>
-              </>
-            )}
-
-            {step === 'form' && (
-              <>
-                {/* TABS */}
-                <div className="tabs" role="tablist" aria-label="Choose account type">
-                  <span className={`tab-ind${uiRole === 'hr' ? ' to-hr' : ''}`} aria-hidden="true" />
-                  <button
-                    type="button"
-                    className={`tab${uiRole === 'candidate' ? ' on' : ''}`}
-                    role="tab"
-                    aria-selected={uiRole === 'candidate'}
-                    onClick={() => switchRole('candidate')}
-                  >
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
-                    Candidate
-                  </button>
-                  <button
-                    type="button"
-                    className={`tab${uiRole === 'hr' ? ' on' : ''}`}
-                    role="tab"
-                    aria-selected={uiRole === 'hr'}
-                    onClick={() => switchRole('hr')}
-                  >
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><rect x="3" y="8" width="18" height="12" rx="2" /><path d="M8 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>
-                    Company
-                  </button>
-                </div>
-
-                {/* HEADING */}
-                <div className="card-head">
-                  {mode === 'signup' ? (
-                    uiRole === 'hr' ? (
-                      <>
-                        <h2>Create your account</h2>
-                        <p>Set up your hiring dashboard.</p>
-                      </>
-                    ) : (
-                      <>
-                        <h2>Create your account</h2>
-                        <p>Set up your candidate profile.</p>
-                      </>
-                    )
-                  ) : uiRole === 'hr' ? (
-                    <>
-                      <h2>Welcome back</h2>
-                      <p>Log in to your hiring dashboard.</p>
-                    </>
-                  ) : (
-                    <>
-                      <h2>Welcome back</h2>
-                      <p>Log in to manage your profile.</p>
-                    </>
-                  )}
-                </div>
-
-                {/* FORM */}
-                <form onSubmit={handleSubmit} noValidate>
-                  {mode === 'signup' && uiRole === 'hr' && (
-                    <div className={`field${errors.companyName ? ' invalid' : ''}`}>
-                      <label htmlFor="companyName">Company name</label>
-                      <div className="ctrl">
-                        <input key="companyName" id="companyName" name="companyName" type="text" autoComplete="organization" placeholder="Acme d.o.o." required />
-                      </div>
-                      {errors.companyName && <span className="field-hint error">{errors.companyName}</span>}
-                    </div>
-                  )}
-
-                  {mode === 'signup' && uiRole === 'candidate' && (
-                    <div className={`field${errors.fullName ? ' invalid' : ''}`}>
-                      <label htmlFor="fullName">Full name</label>
-                      <div className="ctrl">
-                        <input key="fullName" id="fullName" name="fullName" type="text" autoComplete="name" placeholder="Jovana Kovacevic" required />
-                      </div>
-                      {errors.fullName && <span className="field-hint error">{errors.fullName}</span>}
-                    </div>
-                  )}
-
-                  <div className={`field${errors.email ? ' invalid' : ''}`}>
-                    <label htmlFor="email">Email</label>
-                    <div className="ctrl">
-                      <input ref={emailRef} id="email" name="email" type="email" autoComplete="email" placeholder="you@email.com" required />
-                    </div>
-                    {errors.email && <span className="field-hint error">{errors.email}</span>}
-                  </div>
-
-                  <div className={`field${errors.password ? ' invalid' : ''}`}>
-                    <label htmlFor="password">Password</label>
-                    <div className="ctrl">
-                      <input
-                        id="password"
-                        name="password"
-                        type={showPassword ? 'text' : 'password'}
-                        autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-                        placeholder="••••••••"
-                        required
-                      />
-                    </div>
-                    {errors.password && <span className="field-hint error">{errors.password}</span>}
-                  </div>
-
-                  {mode === 'signup' && (
-                    <div className={`field${errors.confirmPassword ? ' invalid' : ''}`}>
-                      <label htmlFor="confirmPassword">Confirm password</label>
+                  <form onSubmit={handleResetRequest} noValidate>
+                    <div className={`field${errors.resetEmail ? ' invalid' : ''}`}>
+                      <label htmlFor="resetEmail">Email</label>
                       <div className="ctrl">
                         <input
-                          id="confirmPassword"
-                          name="confirmPassword"
+                          id="resetEmail"
+                          type="email"
+                          autoComplete="email"
+                          placeholder="you@email.com"
+                          value={resetEmail}
+                          onChange={(e) => setResetEmail(e.target.value)}
+                          required
+                        />
+                      </div>
+                      {errors.resetEmail && <span className="field-hint error">{errors.resetEmail}</span>}
+                    </div>
+                    <button type="submit" className="btn-submit" disabled={submitting || !signInLoaded}>
+                      <span>{submitting ? 'Please wait…' : 'Send code'}</span>
+                      <ArrowIcon />
+                    </button>
+                    <p className={`form-note${note ? ' show' : ''}`}>{note}</p>
+                  </form>
+                  <div className="card-foot">
+                    <span>Remembered it? <button type="button" className="link-btn" onClick={() => switchMode('login')}>Back to log in →</button></span>
+                  </div>
+                </>
+              )}
+
+              {step === 'reset' && (
+                <>
+                  <div className="card-head">
+                    <h2>Set a new password</h2>
+                    <p>We sent a 6-digit code to {resetEmail}.</p>
+                  </div>
+                  <form onSubmit={handleResetSubmit} noValidate>
+                    <div className={`field${errors.resetCode ? ' invalid' : ''}`}>
+                      <CodeInput id="resetCode" label="Code from the email" value={resetCode} onChange={setResetCode} invalid={!!errors.resetCode} />
+                      {errors.resetCode && <span className="field-hint error">{errors.resetCode}</span>}
+                    </div>
+
+                    <div className={`field${errors.newPassword ? ' invalid' : ''}`}>
+                      <label htmlFor="newPassword">New password</label>
+                      <div className="ctrl">
+                        <input
+                          id="newPassword"
+                          name="newPassword"
+                          type={showPassword ? 'text' : 'password'}
+                          autoComplete="new-password"
+                          placeholder="••••••••"
+                          required
+                        />
+                      </div>
+                      {errors.newPassword && <span className="field-hint error">{errors.newPassword}</span>}
+                    </div>
+
+                    <div className={`field${errors.confirmNewPassword ? ' invalid' : ''}`}>
+                      <label htmlFor="confirmNewPassword">Confirm new password</label>
+                      <div className="ctrl">
+                        <input
+                          id="confirmNewPassword"
+                          name="confirmNewPassword"
                           type={showPassword ? 'text' : 'password'}
                           autoComplete="new-password"
                           placeholder="••••••••"
@@ -827,69 +686,217 @@ const Login = () => {
                           required
                         />
                       </div>
-                      {errors.confirmPassword ? (
-                        <span className="field-hint error">{errors.confirmPassword}</span>
+                      {errors.confirmNewPassword ? (
+                        <span className="field-hint error">{errors.confirmNewPassword}</span>
                       ) : (
                         <span className="field-hint">Type it again — pasting is disabled here.</span>
                       )}
                     </div>
-                  )}
 
-                  <ShowPassword on={showPassword} onChange={setShowPassword} />
+                    <ShowPassword on={showPassword} onChange={setShowPassword} />
 
-                  {mode === 'login' && (
                     <div className="row-between">
                       <label className="remember">
                         <input type="checkbox" name="remember" />
                         <span className="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2"><path d="M20 6 9 17l-5-5" /></svg></span>
                         Remember me
                       </label>
-                      <button type="button" className="forgot" onClick={openForgotPassword}>Forgot password?</button>
+                      <button type="button" className="forgot" onClick={() => switchMode('login')}>Back to log in</button>
                     </div>
-                  )}
 
-                  {mode === 'signup' && (
-                    <div className={`field terms-field${errors.terms ? ' invalid' : ''}`}>
-                      <label className="remember">
-                        <input type="checkbox" name="terms" />
-                        <span className="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2"><path d="M20 6 9 17l-5-5" /></svg></span>
-                        <span className="terms-text">I agree to the <a href="/terms-of-service" target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>Terms</a> and <a href="/privacy-policy" target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>Privacy Policy</a>.</span>
-                      </label>
-                      {errors.terms && <span className="field-hint error">{errors.terms}</span>}
+                    <button type="submit" className="btn-submit" disabled={submitting || !signInLoaded}>
+                      <span>{submitting ? 'Please wait…' : 'Save password & log in'}</span>
+                      <ArrowIcon />
+                    </button>
+                    <p className={`form-note${note ? ' show' : ''}`}>{note}</p>
+                  </form>
+                  <div className="card-foot">
+                    <span>Didn&apos;t get it? <button type="button" className="link-btn" onClick={handleResendResetCode}>Resend code →</button></span>
+                  </div>
+                </>
+              )}
+
+              {step === 'form' && (
+                <>
+                  {/* TABS */}
+                  <div className="tabs" role="tablist" aria-label="Choose account type">
+                    <span className={`tab-ind${uiRole === 'hr' ? ' to-hr' : ''}`} aria-hidden="true" />
+                    <button
+                      type="button"
+                      className={`tab${uiRole === 'candidate' ? ' on' : ''}`}
+                      role="tab"
+                      aria-selected={uiRole === 'candidate'}
+                      onClick={() => switchRole('candidate')}
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
+                      Candidate
+                    </button>
+                    <button
+                      type="button"
+                      className={`tab${uiRole === 'hr' ? ' on' : ''}`}
+                      role="tab"
+                      aria-selected={uiRole === 'hr'}
+                      onClick={() => switchRole('hr')}
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><rect x="3" y="8" width="18" height="12" rx="2" /><path d="M8 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>
+                      Company
+                    </button>
+                  </div>
+
+                  <ContentSwap id={`${uiRole}|${mode}`}>
+                    {/* HEADING */}
+                    <div className="card-head">
+                      {mode === 'signup' ? (
+                        uiRole === 'hr' ? (
+                          <>
+                            <h2>Create your account</h2>
+                            <p>Set up your hiring dashboard.</p>
+                          </>
+                        ) : (
+                          <>
+                            <h2>Create your account</h2>
+                            <p>Set up your candidate profile.</p>
+                          </>
+                        )
+                      ) : uiRole === 'hr' ? (
+                        <>
+                          <h2>Welcome back</h2>
+                          <p>Log in to your hiring dashboard.</p>
+                        </>
+                      ) : (
+                        <>
+                          <h2>Welcome back</h2>
+                          <p>Log in to manage your profile.</p>
+                        </>
+                      )}
                     </div>
-                  )}
 
-                  {mode === 'signup' && <div id="clerk-captcha" />}
+                    {/* FORM */}
+                    <form onSubmit={handleSubmit} noValidate>
+                      {mode === 'signup' && uiRole === 'hr' && (
+                        <div className={`field${errors.companyName ? ' invalid' : ''}`}>
+                          <label htmlFor="companyName">Company name</label>
+                          <div className="ctrl">
+                            <input key="companyName" id="companyName" name="companyName" type="text" autoComplete="organization" placeholder="Acme d.o.o." required />
+                          </div>
+                          {errors.companyName && <span className="field-hint error">{errors.companyName}</span>}
+                        </div>
+                      )}
 
-                  <button type="submit" className="btn-submit" disabled={submitting || (mode === 'login' ? !signInLoaded : !signUpLoaded)}>
-                    <span>
-                      {submitting
-                        ? 'Please wait…'
-                        : mode === 'signup'
-                          ? (uiRole === 'hr' ? 'Create account' : 'Create profile')
-                          : (uiRole === 'hr' ? 'Log in to dashboard' : 'Log in to my profile')}
-                    </span>
-                    <ArrowIcon />
-                  </button>
-                  <p className={`form-note${note ? ' show' : ''}`}>{note}</p>
-                </form>
+                      {mode === 'signup' && uiRole === 'candidate' && (
+                        <div className={`field${errors.fullName ? ' invalid' : ''}`}>
+                          <label htmlFor="fullName">Full name</label>
+                          <div className="ctrl">
+                            <input key="fullName" id="fullName" name="fullName" type="text" autoComplete="name" placeholder="Jovana Kovacevic" required />
+                          </div>
+                          {errors.fullName && <span className="field-hint error">{errors.fullName}</span>}
+                        </div>
+                      )}
 
-                {/* FOOTER */}
-                <div className="card-foot">
-                  {mode === 'signup' ? (
-                    <span>Already have an account? <button type="button" className="link-btn" onClick={() => switchMode('login')}>Log in →</button></span>
-                  ) : uiRole === 'hr' ? (
-                    <span>New to Talentmon? <button type="button" className="link-btn" onClick={() => switchMode('signup')}>Make account →</button></span>
-                  ) : (
-                    <span>Don&apos;t have a profile yet? <button type="button" className="link-btn" onClick={() => switchMode('signup')}>Create one free →</button></span>
-                  )}
-                </div>
+                      <div className={`field${errors.email ? ' invalid' : ''}`}>
+                        <label htmlFor="email">Email</label>
+                        <div className="ctrl">
+                          <input ref={emailRef} id="email" name="email" type="email" autoComplete="email" placeholder="you@email.com" required />
+                        </div>
+                        {errors.email && <span className="field-hint error">{errors.email}</span>}
+                      </div>
 
-                {mode === 'login' && (
-                  <p className="legal">By continuing you agree to our <a href="/terms-of-service" target="_blank" rel="noreferrer">Terms</a> and <a href="/privacy-policy" target="_blank" rel="noreferrer">Privacy Policy</a>.</p>
-                )}
-              </>
-            )}
+                      <div className={`field${errors.password ? ' invalid' : ''}`}>
+                        <label htmlFor="password">Password</label>
+                        <div className="ctrl">
+                          <input
+                            id="password"
+                            name="password"
+                            type={showPassword ? 'text' : 'password'}
+                            autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+                            placeholder="••••••••"
+                            required
+                          />
+                        </div>
+                        {errors.password && <span className="field-hint error">{errors.password}</span>}
+                      </div>
+
+                      {mode === 'signup' && (
+                        <div className={`field${errors.confirmPassword ? ' invalid' : ''}`}>
+                          <label htmlFor="confirmPassword">Confirm password</label>
+                          <div className="ctrl">
+                            <input
+                              id="confirmPassword"
+                              name="confirmPassword"
+                              type={showPassword ? 'text' : 'password'}
+                              autoComplete="new-password"
+                              placeholder="••••••••"
+                              onPaste={(e) => e.preventDefault()}
+                              onDrop={(e) => e.preventDefault()}
+                              onCopy={(e) => e.preventDefault()}
+                              required
+                            />
+                          </div>
+                          {errors.confirmPassword ? (
+                            <span className="field-hint error">{errors.confirmPassword}</span>
+                          ) : (
+                            <span className="field-hint">Type it again — pasting is disabled here.</span>
+                          )}
+                        </div>
+                      )}
+
+                      <ShowPassword on={showPassword} onChange={setShowPassword} />
+
+                      {mode === 'login' && (
+                        <div className="row-between">
+                          <label className="remember">
+                            <input type="checkbox" name="remember" />
+                            <span className="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2"><path d="M20 6 9 17l-5-5" /></svg></span>
+                            Remember me
+                          </label>
+                          <button type="button" className="forgot" onClick={openForgotPassword}>Forgot password?</button>
+                        </div>
+                      )}
+
+                      {mode === 'signup' && (
+                        <div className={`field terms-field${errors.terms ? ' invalid' : ''}`}>
+                          <label className="remember">
+                            <input type="checkbox" name="terms" />
+                            <span className="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2"><path d="M20 6 9 17l-5-5" /></svg></span>
+                            <span className="terms-text">I agree to the <a href="/terms-of-service" target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>Terms</a> and <a href="/privacy-policy" target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>Privacy Policy</a>.</span>
+                          </label>
+                          {errors.terms && <span className="field-hint error">{errors.terms}</span>}
+                        </div>
+                      )}
+
+                      {mode === 'signup' && <div id="clerk-captcha" />}
+
+                      <button type="submit" className="btn-submit" disabled={submitting || (mode === 'login' ? !signInLoaded : !signUpLoaded)}>
+                        <span>
+                          {submitting
+                            ? 'Please wait…'
+                            : mode === 'signup'
+                              ? (uiRole === 'hr' ? 'Create account' : 'Create profile')
+                              : (uiRole === 'hr' ? 'Log in to dashboard' : 'Log in to my profile')}
+                        </span>
+                        <ArrowIcon />
+                      </button>
+                      <p className={`form-note${note ? ' show' : ''}`}>{note}</p>
+                    </form>
+
+                    {/* FOOTER */}
+                    <div className="card-foot">
+                      {mode === 'signup' ? (
+                        <span>Already have an account? <button type="button" className="link-btn" onClick={() => switchMode('login')}>Log in →</button></span>
+                      ) : uiRole === 'hr' ? (
+                        <span>New to Talentmon? <button type="button" className="link-btn" onClick={() => switchMode('signup')}>Make account →</button></span>
+                      ) : (
+                        <span>Don&apos;t have a profile yet? <button type="button" className="link-btn" onClick={() => switchMode('signup')}>Create one free →</button></span>
+                      )}
+                    </div>
+
+                    {mode === 'login' && (
+                      <p className="legal">By continuing you agree to our <a href="/terms-of-service" target="_blank" rel="noreferrer">Terms</a> and <a href="/privacy-policy" target="_blank" rel="noreferrer">Privacy Policy</a>.</p>
+                    )}
+                  </ContentSwap>
+                </>
+              )}
+            </ContentSwap>
           </div>
         </main>
       </div>

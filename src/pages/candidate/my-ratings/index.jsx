@@ -1,5 +1,6 @@
 import { Fragment, useState, useRef, useCallback, useEffect, useLayoutEffect } from 'react';
 import Icon from 'components/AppIcon';
+import ContentSwap from 'components/ui/ContentSwap';
 import Select from 'components/ui/Select';
 import ReportPanel from 'pages/company/company-profile-settings/components/ReportPanel';
 import { REPLY_REPORT_REASONS } from 'utils/reviewRules';
@@ -163,7 +164,7 @@ const Thread = ({ rating, onRejoin, onReport }) => {
       {/* Always rendered, so it can slide open and shut; inert while shut. */}
       <div className={`${styles.threadWrap} ${open ? styles.threadWrapOpen : ''}`} inert={!open}>
         <div className={styles.threadInner}>
-          <div className={styles.thread}>
+          <ContentSwap id={`${reporting}|${count}`} className={styles.thread}>
             <div className={styles.msg}>
               <div className={styles.msgHead}>
                 <span className={styles.msgWho}>
@@ -281,7 +282,7 @@ const Thread = ({ rating, onRejoin, onReport }) => {
                 {error && <p className={styles.formError}>{error}</p>}
               </div>
             )}
-          </div>
+          </ContentSwap>
         </div>
       </div>
     </>

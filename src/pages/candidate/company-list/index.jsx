@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import Select from 'components/ui/Select';
+import Unfold from 'components/ui/Unfold';
 import { cn } from 'utils/cn';
 import RatingStars from '../my-ratings/components/RatingStars';
 import { listCompanies, getCompanyFilterOptions, companyToListCard } from '../companiesApi';
@@ -333,7 +334,7 @@ const CompanyList = () => {
             )}
           </div>
         ) : (
-          <>
+          <Unfold when={page}>
             <div className={styles.grid}>
               {companies.map((c) => <CompanyCard key={c.id} c={c} />)}
             </div>
@@ -349,7 +350,7 @@ const CompanyList = () => {
                 )}
               </div>
             )}
-          </>
+          </Unfold>
         )}
       </main>
     </div>

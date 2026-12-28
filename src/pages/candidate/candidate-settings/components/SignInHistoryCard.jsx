@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { format, isToday, isYesterday } from 'date-fns';
 import Icon from 'components/AppIcon';
 import ContentSwap from 'components/ui/ContentSwap';
+import Unfold from 'components/ui/Unfold';
 import SectionHead from 'pages/company/company-profile-settings/components/SectionHead';
 import styles from 'pages/company/company-profile-settings/styles/company.module.scss';
 import { getSignInHistory } from '../settingsApi';
@@ -55,7 +56,7 @@ const SignInHistoryCard = ({ refreshKey, load = getSignInHistory }) => {
             {!error && rows?.length === 0 && <p className={styles.devNote}>No sign-ins recorded yet.</p>}
 
             {shown.length > 0 && (
-              <ul className={styles.devList}>
+              <Unfold as="ul" when={all} className={styles.devList}>
                 {shown.map((row) => (
                   <li key={row.id} className={styles.devRow}>
                     <span className={styles.devIcon}>
@@ -71,7 +72,7 @@ const SignInHistoryCard = ({ refreshKey, load = getSignInHistory }) => {
                     <time className={s.historyTime} dateTime={row.createdAt}>{when(row.createdAt)}</time>
                   </li>
                 ))}
-              </ul>
+              </Unfold>
             )}
 
             {rows && rows.length > FIRST && (

@@ -1,6 +1,7 @@
 import { Fragment, useState, useEffect } from 'react';
 import Icon from 'components/AppIcon';
 import { closing } from 'components/ui/closing';
+import ContentSwap from 'components/ui/ContentSwap';
 import StarInput from './StarInput';
 import Stars from './Stars';
 import { CATS, calcStars, COMMENT_MAX, fmtDate } from '../utils';
@@ -110,139 +111,141 @@ const RatingModal = ({ company, mode, initialData, rulesNote, onSave, onNotConta
         </header>
 
         <div className={styles.modalBody}>
-          {/* Did they get in touch at all? Gone once answered Yes: a wrong Yes is undone with Cancel. */}
-          {asksContact && contacted !== true && (
-            <YesNo
-              title={`Did ${company.company} contact you?`}
-              hint="If not, nothing is published. You can still rate them later."
-              value={contacted}
-              onChange={setContacted}
-              yesLabel={`Yes, ${company.company} contacted me`}
-              noLabel={`No, ${company.company} didn’t contact me`}
-            />
-          )}
-
-          {contacted === false && (
-            <p className={styles.infoBox}>
-              <Icon name="Info" size={17} />
-              <span>
-                Thanks for telling us. Nothing about {company.company} is published, and you can still rate them
-                {company.closesAt ? ` until ${fmtDate(company.closesAt)}.` : ' later.'}
-              </span>
-            </p>
-          )}
-
-          {showForm && (
-            <>
-              {/* Category rows */}
-              <div className={styles.rateBlock}>
-                <span className={styles.eyebrow}>Your experience</span>
-                {CATS.map((cat) => (
-                  <div key={cat.key} className={styles.rateRow}>
-                    <div className={styles.rateLabel}>
-                      <span className={styles.rateName}>{cat.label}</span>
-                      <span className={styles.rateHint}>{cat.hint}</span>
-                    </div>
-                    <StarInput value={cats[cat.key]} onChange={(val) => setCat(cat.key, val)} />
-                  </div>
-                ))}
-              </div>
-
-              {/* Salary minimum question */}
+          <ContentSwap id={contacted} className={styles.modalParts}>
+            {/* Did they get in touch at all? Gone once answered Yes: a wrong Yes is undone with Cancel. */}
+            {asksContact && contacted !== true && (
               <YesNo
-                title="Was your salary minimum honored?"
-                hint="If not, the overall rating can’t go above 3."
-                value={minPay}
-                onChange={setMinPay}
-                yesLabel="Yes, the salary minimum was honored"
-                noLabel="No, the salary minimum was not honored"
+                title={`Did ${company.company} contact you?`}
+                hint="If not, nothing is published. You can still rate them later."
+                value={contacted}
+                onChange={setContacted}
+                yesLabel={`Yes, ${company.company} contacted me`}
+                noLabel={`No, ${company.company} didn’t contact me`}
               />
+            )}
 
-              {/* Live overall rating: exactly what gets saved and shown. Until the
-                  three required categories are rated there is none yet. */}
-              <div className={styles.overall}>
-                <div className={styles.overallMain}>
-                  <span className={`${styles.eyebrow} ${styles.eyebrowGold}`}>Overall</span>
-                  {stars > 0 ? (
-                    <>
-                      <span className={styles.score}>
-                        <span className={styles.overallNum}>{stars.toFixed(1)}</span>
-                        <span className={styles.scoreOf}>/5</span>
-                      </span>
-                      <Stars value={stars} size="sm" />
-                    </>
-                  ) : (
-                    <span className={styles.overallEmpty}>Shows once you rate the first three</span>
+            {contacted === false && (
+              <p className={styles.infoBox}>
+                <Icon name="Info" size={17} />
+                <span>
+                  Thanks for telling us. Nothing about {company.company} is published, and you can still rate them
+                  {company.closesAt ? ` until ${fmtDate(company.closesAt)}.` : ' later.'}
+                </span>
+              </p>
+            )}
+
+            {showForm && (
+              <>
+                {/* Category rows */}
+                <div className={styles.rateBlock}>
+                  <span className={styles.eyebrow}>Your experience</span>
+                  {CATS.map((cat) => (
+                    <div key={cat.key} className={styles.rateRow}>
+                      <div className={styles.rateLabel}>
+                        <span className={styles.rateName}>{cat.label}</span>
+                        <span className={styles.rateHint}>{cat.hint}</span>
+                      </div>
+                      <StarInput value={cats[cat.key]} onChange={(val) => setCat(cat.key, val)} />
+                    </div>
+                  ))}
+                </div>
+
+                {/* Salary minimum question */}
+                <YesNo
+                  title="Was your salary minimum honored?"
+                  hint="If not, the overall rating can’t go above 3."
+                  value={minPay}
+                  onChange={setMinPay}
+                  yesLabel="Yes, the salary minimum was honored"
+                  noLabel="No, the salary minimum was not honored"
+                />
+
+                {/* Live overall rating: exactly what gets saved and shown. Until the
+                    three required categories are rated there is none yet. */}
+                <div className={styles.overall}>
+                  <div className={styles.overallMain}>
+                    <span className={`${styles.eyebrow} ${styles.eyebrowGold}`}>Overall</span>
+                    {stars > 0 ? (
+                      <>
+                        <span className={styles.score}>
+                          <span className={styles.overallNum}>{stars.toFixed(1)}</span>
+                          <span className={styles.scoreOf}>/5</span>
+                        </span>
+                        <Stars value={stars} size="sm" />
+                      </>
+                    ) : (
+                      <span className={styles.overallEmpty}>Shows once you rate the first three</span>
+                    )}
+                  </div>
+                  {minPay === false && stars > 0 && (
+                    <span className={styles.cappedPill}>Capped at 3 · minimum not honored</span>
                   )}
                 </div>
-                {minPay === false && stars > 0 && (
-                  <span className={styles.cappedPill}>Capped at 3 · minimum not honored</span>
-                )}
-              </div>
 
-              {/* Comment */}
-              <div className={styles.formField}>
-                <label htmlFor="rm-review" className={styles.fieldLabel}>
-                  Your comment<span>Optional</span>
-                </label>
-                <textarea
-                  id="rm-review"
-                  className={styles.textarea}
-                  rows={commentRows(review)}
-                  value={review}
-                  maxLength={COMMENT_MAX}
-                  onChange={(e) => setReview(e.target.value)}
-                  placeholder="What were the process, communication and culture like?"
-                />
-              </div>
-
-              {/* Recommendation (optional) */}
-              <div className={styles.formField}>
-                <span className={styles.fieldLabel}>
-                  Would you recommend them?<span>Optional, you can stay neutral</span>
-                </span>
-                <div className={styles.recToggle} role="group" aria-label="Would you recommend them?">
-                  {[
-                    { val: true, label: 'Recommend', icon: 'ThumbsUp', onCls: styles.recBtnYesOn },
-                    { val: false, label: 'Don’t recommend', icon: 'ThumbsDown', onCls: styles.recBtnNoOn },
-                  ].map((opt) => {
-                    const isOn = recommend === opt.val;
-                    return (
-                      <button
-                        key={String(opt.val)}
-                        type="button"
-                        aria-label={opt.label}
-                        aria-pressed={isOn}
-                        className={`${styles.recBtn} ${isOn ? opt.onCls : ''}`}
-                        onClick={() => toggleRecommend(opt.val)}
-                      >
-                        <span className={styles.recBtnFace}>
-                          <Icon name={opt.icon} size={17} />
-                          {opt.label}
-                        </span>
-                        {isOn && (
-                          <span
-                            className={styles.recBtnX}
-                            aria-label="Clear recommendation choice"
-                            onClick={(e) => { e.stopPropagation(); setRecommend(null); }}
-                          >
-                            <Icon name="X" size={12} />
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
+                {/* Comment */}
+                <div className={styles.formField}>
+                  <label htmlFor="rm-review" className={styles.fieldLabel}>
+                    Your comment<span>Optional</span>
+                  </label>
+                  <textarea
+                    id="rm-review"
+                    className={styles.textarea}
+                    rows={commentRows(review)}
+                    value={review}
+                    maxLength={COMMENT_MAX}
+                    onChange={(e) => setReview(e.target.value)}
+                    placeholder="What were the process, communication and culture like?"
+                  />
                 </div>
-              </div>
 
-              {rulesNote && (
-                <p className={`${styles.infoBox} ${styles.rulesNote}`}>
-                  <Icon name="Info" size={16} />
-                  <span>{rulesNote}</span>
-                </p>
-              )}
-            </>
-          )}
+                {/* Recommendation (optional) */}
+                <div className={styles.formField}>
+                  <span className={styles.fieldLabel}>
+                    Would you recommend them?<span>Optional, you can stay neutral</span>
+                  </span>
+                  <div className={styles.recToggle} role="group" aria-label="Would you recommend them?">
+                    {[
+                      { val: true, label: 'Recommend', icon: 'ThumbsUp', onCls: styles.recBtnYesOn },
+                      { val: false, label: 'Don’t recommend', icon: 'ThumbsDown', onCls: styles.recBtnNoOn },
+                    ].map((opt) => {
+                      const isOn = recommend === opt.val;
+                      return (
+                        <button
+                          key={String(opt.val)}
+                          type="button"
+                          aria-label={opt.label}
+                          aria-pressed={isOn}
+                          className={`${styles.recBtn} ${isOn ? opt.onCls : ''}`}
+                          onClick={() => toggleRecommend(opt.val)}
+                        >
+                          <span className={styles.recBtnFace}>
+                            <Icon name={opt.icon} size={17} />
+                            {opt.label}
+                          </span>
+                          {isOn && (
+                            <span
+                              className={styles.recBtnX}
+                              aria-label="Clear recommendation choice"
+                              onClick={(e) => { e.stopPropagation(); setRecommend(null); }}
+                            >
+                              <Icon name="X" size={12} />
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {rulesNote && (
+                  <p className={`${styles.infoBox} ${styles.rulesNote}`}>
+                    <Icon name="Info" size={16} />
+                    <span>{rulesNote}</span>
+                  </p>
+                )}
+              </>
+            )}
+          </ContentSwap>
         </div>
 
         <footer className={styles.modalFoot}>

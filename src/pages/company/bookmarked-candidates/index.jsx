@@ -9,7 +9,7 @@ import ReorderScopeModal from './components/ReorderScopeModal';
 import BulkActionsToolbar, { BulkUnlockedModal } from './components/BulkActionsToolbar';
 import BookmarkedCandidatesGrid from './components/BookmarkedCandidatesGrid';
 import EmptyBookmarksState from './components/EmptyBookmarksState';
-import Toast from './components/Toast';
+import Toast from 'components/ui/Toast';
 import UnlockConfirmModal from '../candidate-search-dashboard/components/UnlockConfirmModal';
 import BuyCreditsModal from '../candidate-search-dashboard/components/BuyCreditsModal';
 import CandidatePreviewDrawer from '../candidate-search-dashboard/components/CandidatePreviewDrawer';

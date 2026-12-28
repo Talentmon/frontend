@@ -6,7 +6,7 @@ import CandidateGrid from './components/CandidateGrid';
 import CandidatePreviewDrawer from './components/CandidatePreviewDrawer';
 import UnlockConfirmModal from './components/UnlockConfirmModal';
 import BuyCreditsModal from './components/BuyCreditsModal';
-import Toast from './components/Toast';
+import Toast from 'components/ui/Toast';
 import styles from './styles/dashboard.module.scss';
 import { formatCredits } from 'utils/formatCredits';
 import { hasCredits, setCreditBalance, useCreditBalance } from 'lib/creditBalance';

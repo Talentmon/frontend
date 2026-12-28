@@ -1,0 +1,28 @@
+@use '../../styles/opening' as *;
+
+.toast {
+  @include toast-in;
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  z-index: 1400;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 0.85em 1.3em;
+  border-radius: 999px;
+  background: #0b1a2c;
+  box-shadow: 0 20px 40px -16px rgba(0, 0, 0, 0.5);
+  color: #e9f0f7;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transform: translateX(-50%);
+  pointer-events: none;
+
+  svg {
+    flex: none;
+    color: #e6a93c;
+  }
+}

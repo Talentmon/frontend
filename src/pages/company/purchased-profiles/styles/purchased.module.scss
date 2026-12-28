@@ -1481,39 +1481,6 @@ $t-quiet: #5b6573;
   display: none;
 }
 
-// ===== Toast =====
-.toast {
-  position: fixed;
-  bottom: 24px;
-  left: 50%;
-  transform: translateX(-50%) translateY(20px);
-  background: $ink;
-  color: #e9f0f7;
-  padding: 0.85em 1.3em;
-  border-radius: 99px;
-  font-size: 0.9rem;
-  font-weight: 500;
-  box-shadow: 0 20px 40px -16px rgba(0, 0, 0, 0.5);
-  opacity: 0;
-  transition: 0.3s $ease;
-  z-index: 1400;
-  display: flex;
-  align-items: center;
-  gap: 0.6em;
-  pointer-events: none;
-
-  &.show {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-    pointer-events: auto;
-  }
-
-  svg {
-    color: $gold;
-    flex: none;
-  }
-}
-
 // ===== Feedback modal =====
 .overlay {
   position: fixed;

@@ -7,6 +7,8 @@ import UsageAnalytics from './components/UsageAnalytics';
 import LowBalanceAlertSettings from './components/LowBalanceAlertSettings';
 import PaymentMethods from './components/PaymentMethods';
 import Icon from 'components/AppIcon';
+import { closing } from 'components/ui/closing';
+import Toast from 'components/ui/Toast';
 import ContentSwap from 'components/ui/ContentSwap';
 import CreditCoin from 'components/ui/CreditCoin';
 import Select from 'components/ui/Select';
@@ -330,7 +332,7 @@ const CreditManagement = () => {
       </main>
       {/* Purchase Confirmation Modal */}
       {showPurchaseModal && selectedPackage && (
-        <div className={styles.modalOverlay} onClick={handleCloseModal}>
+        <div ref={closing} className={styles.modalOverlay} onClick={handleCloseModal}>
           <div
             ref={purchaseDialogRef}
             className={styles.modal}
@@ -430,11 +432,7 @@ const CreditManagement = () => {
         </div>
       )}
 
-      {/* Toast */}
-      <div className={`${styles.toast} ${toastMsg ? styles.show : ''}`}>
-        <Icon name="CheckCircle" size={17} />
-        <span>{toastMsg}</span>
-      </div>
+      <Toast message={toastMsg} />
     </div>
   );
 };

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import Icon from 'components/AppIcon';
+import Toast from 'components/ui/Toast';
 import ContentSwap from 'components/ui/ContentSwap';
 import PurchasedProfileCard from './components/PurchasedProfileCard';
 import PurchasedProfilesTable from './components/PurchasedProfilesTable';
@@ -479,16 +480,7 @@ const PurchasedProfiles = () => {
           onSubmitFeedback={handleSubmitFeedback}
         />
 
-        {/* Notification */}
-        {notification && (
-          <div className={`${styles.toast} ${styles.show}`}>
-            <Icon
-              name={notification?.type === 'success' ? 'CheckCircle' : 'AlertCircle'}
-              size={17}
-            />
-            <span>{notification?.message}</span>
-          </div>
-        )}
+        <Toast message={notification?.message} failed={notification?.type !== 'success'} />
       </div>
     </>
   );

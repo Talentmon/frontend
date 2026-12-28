@@ -171,6 +171,11 @@ const TermsOfService = () => (
       suspend or terminate accounts that violate these Terms.
     </p>
     <p>
+      We tell a company why its account is suspended. Until we lift the suspension, its team can't use the
+      Service, the CVs it unlocked included, and its profile isn't shown to candidates. Nothing is deleted, and
+      its credits stay on its balance. It can still write to support and delete its account.
+    </p>
+    <p>
       When a company account is deleted, its profile is removed from the Service and every team member loses
       access. Any unused credits are forfeited and are not refunded (see our{' '}
       <a href="/refund-policy">Refund Policy</a>). Some records are kept after deletion, as described in our{' '}

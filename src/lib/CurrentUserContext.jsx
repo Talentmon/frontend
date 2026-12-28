@@ -90,6 +90,17 @@ export function CurrentUserProvider({ children }) {
     refetch().catch(() => {});
   }, [isLoaded, isSignedIn, refetch, clerk]);
 
+  // Suspended while a page was open: the backend refuses its next request, and /auth/me says why (RequireAuth shows it).
+  const companySuspended = !!state.company?.suspendedAt;
+  useEffect(() => {
+    if (!state.company || companySuspended) return undefined;
+    const id = apiClient.interceptors.response.use(undefined, (err) => {
+      if (err?.response?.status === 403 && err.response.data?.error === 'CompanySuspendedException') refetch({ silent: true }).catch(() => {});
+      return Promise.reject(err);
+    });
+    return () => apiClient.interceptors.response.eject(id);
+  }, [state.company, companySuspended, refetch]);
+
   const role = state.user?.role ?? null;
 
   return (
@@ -110,6 +121,7 @@ export function CurrentUserProvider({ children }) {
         role,
         // Always true for non-company roles, so callers can gate on it without checking role first.
         companyProfileComplete: role !== 'COMPANY' || !!state.company?.profileComplete,
+        companySuspended,
         refetch,
       }}
     >

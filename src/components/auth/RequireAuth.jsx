@@ -1,5 +1,6 @@
 import { Navigate, useLocation } from 'react-router';
 import { useCurrentUser } from '../../lib/CurrentUserContext';
+import CompanySuspended from './CompanySuspended';
 import NoCompanyAccess from './NoCompanyAccess';
 import { AuthLoadError, AuthLoading } from './AuthStatus';
 
@@ -7,10 +8,12 @@ import { AuthLoadError, AuthLoading } from './AuthStatus';
  * Wrap a route element to require a signed-in Clerk session and (optionally)
  * one of `roles`. `requireCompleteProfile` additionally keeps a company with
  * an unfinished profile on its profile settings (the backend enforces the
- * same gate on the APIs these pages call).
+ * same gate on the APIs these pages call). A company Talentmon suspended gets
+ * that news instead of any page without `allowSuspended` (the bar around the
+ * pages and Help, where support is).
  */
-const RequireAuth = ({ roles, requireCompleteProfile = false, children }) => {
-  const { clerkLoaded, isSignedIn, loading, loadError, role, company, companyProfileComplete, refetch } = useCurrentUser();
+const RequireAuth = ({ roles, requireCompleteProfile = false, allowSuspended = false, children }) => {
+  const { clerkLoaded, isSignedIn, loading, loadError, role, company, companyProfileComplete, companySuspended, refetch } = useCurrentUser();
   const location = useLocation();
 
   if (!clerkLoaded || loading) {
@@ -39,6 +42,10 @@ const RequireAuth = ({ roles, requireCompleteProfile = false, children }) => {
   // A company login with no active team seat (removed from the team).
   if (role === 'COMPANY' && !company) {
     return <NoCompanyAccess />;
+  }
+
+  if (companySuspended && !allowSuspended) {
+    return <CompanySuspended />;
   }
 
   if (requireCompleteProfile && !companyProfileComplete) {

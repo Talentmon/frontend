@@ -5,7 +5,6 @@ import {
   CANDIDATE_STATE,
   candidateDeletionLabel,
   count,
-  dateTime,
   errorText,
   getCandidatePage,
   missingParts,
@@ -13,6 +12,7 @@ import {
   showCandidate,
 } from '../adminApi';
 import { useAdminConfirm } from '../components/AdminDialog';
+import AdminRecord from '../components/AdminRecord';
 import { useAdminToast } from '../components/AdminToast';
 import {
   AdminPage,
@@ -21,7 +21,6 @@ import {
   Badge,
   CardHead,
   Empty,
-  IconTile,
   LoadFailed,
   Note,
   PageLoading,
@@ -170,32 +169,14 @@ const NeverFoundBy = ({ exclusions: { currentEmployer, blocked, employers, every
   );
 };
 
-const AdminRecord = ({ admins: { openings, changes } }) => {
-  const rows = [
-    ...openings.map((o, i) => ({ key: `o${i}`, icon: 'Eye', by: o.by, at: o.lastAt, what: `Opened the CV ${o.count === 1 ? 'once' : `${o.count} times`}` })),
-    ...changes.map((c) => (c.action === 'HIDDEN'
-      ? { key: c.id, icon: 'EyeOff', by: c.by, at: c.createdAt, what: 'Hid the profile', why: c.note }
-      : { key: c.id, icon: 'Eye', by: c.by, at: c.createdAt, what: 'Showed the profile again' })),
-  ].sort((a, b) => new Date(b.at) - new Date(a.at));
-  return (
-    <section className="card">
-      <CardHead icon="ShieldCheck" title="What admins did" />
-      <div className="card-body items">
-        {!rows.length && <p className="muted">Nobody has opened the CV or hidden the profile.</p>}
-        {rows.map(({ key, icon, by, at, what, why }) => (
-          <div key={key} className="item done">
-            <IconTile icon={icon} tone="grey" size="s" iconSize={17} />
-            <div className="item-text">
-              <div className="item-line"><b>{by || 'A former admin'}</b><span className="muted small">{dateTime(at)}</span></div>
-              <span className="sub">{what}</span>
-              {why && <span className="sub">“{why}”</span>}
-            </div>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
+const ADMIN_ACTION = {
+  HIDDEN: { icon: 'EyeOff', what: 'Hid the profile' },
+  SHOWN: { icon: 'Eye', what: 'Showed the profile again' },
 };
+const adminRows = ({ openings, changes }) => [
+  ...openings.map((o, i) => ({ key: `o${i}`, icon: 'Eye', by: o.by, at: o.lastAt, what: `Opened the CV ${o.count === 1 ? 'once' : `${o.count} times`}` })),
+  ...changes.map((c) => ({ key: c.id, by: c.by, at: c.createdAt, why: c.note, ...ADMIN_ACTION[c.action] })),
+].sort((a, b) => new Date(b.at) - new Date(a.at));
 
 const OneCandidate = ({ candidateId }) => {
   const [data, setData] = useState(null);
@@ -267,7 +248,7 @@ const OneCandidate = ({ candidateId }) => {
             <Account candidate={candidate} />
             <NeverFoundBy exclusions={data.neverFoundBy} />
             <SupportRequestsCard support={data.support} from="CANDIDATE" empty="They haven’t written to support." />
-            <AdminRecord admins={data.admins} />
+            <AdminRecord rows={adminRows(data.admins)} empty="Nobody has opened the CV or hidden the profile." />
           </div>
         </div>
       )}

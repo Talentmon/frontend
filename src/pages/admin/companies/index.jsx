@@ -24,8 +24,8 @@ import useCanEdit from '../useCanEdit';
 import MatchCard, { reviewsText } from './MatchCard';
 import './companies.scss';
 
-// Admin → Companies: every company, by its details or by its credits and money; the deleted ones; and those that may
-// be a deleted one come back. What the page shows is in the address, so coming back to it finds it as it was.
+// Admin → Companies: every company, by its details or by its credits and money; the suspended ones; the deleted ones;
+// and those that may be a deleted one come back. What the page shows is in the address, so coming back to it finds it as it was.
 
 const VIEWS = [
   { id: 'basics', label: 'Basics' },
@@ -53,8 +53,21 @@ const BASIC_COLUMNS = [
   REGISTERED,
   {
     id: 'profile',
-    cell: (c) => c.missingFields.length > 0 && <Badge dot tone="amber" title="Some of the company’s own details are missing">Profile incomplete</Badge>,
+    cell: (c) => (
+      <div className="badges">
+        {c.suspendedAt
+          ? <Badge dot tone="red">Suspended</Badge>
+          : c.missingFields.length > 0 && <Badge dot tone="amber" title="Some of the company’s own details are missing">Profile incomplete</Badge>}
+      </div>
+    ),
   },
+];
+const SUSPENDED_COLUMNS = [
+  { ...NAME, width: '25%' },
+  { id: 'suspended', label: 'Suspended', desc: true, sortBy: (c) => time(c.suspendedAt), cell: (c) => dateCell(c.suspendedAt) },
+  { id: 'why', label: 'Reason', width: '35%', cell: (c) => c.suspendedReason },
+  LOCATION,
+  REGISTERED,
 ];
 const DELETED_COLUMNS = [
   { ...NAME, width: '25%' },
@@ -77,18 +90,27 @@ const statusOptions = (items) => [
 /** A row of MONEY_COLUMNS out of a row of the directory. */
 const asCustomer = (c) => ({ ...c.money, id: c.id, name: c.name, rating: c.reviews.averageRating, reviewCount: c.reviews.total });
 
-const DirectoryList = ({ directory, deleted, shown, show }) => {
+const LISTS = {
+  active: { label: 'All companies', columns: BASIC_COLUMNS, empty: 'No companies found.' },
+  suspended: { label: 'Suspended companies', columns: SUSPENDED_COLUMNS, empty: 'No company is suspended.' },
+  deleted: { label: 'Deleted companies', columns: DELETED_COLUMNS, empty: 'No companies found.' },
+};
+
+/** `list`: a key of LISTS. Only the whole list has a status to pick, and the money columns. */
+const DirectoryList = ({ directory, list, shown, show }) => {
   const { items, limit, counts } = directory;
   const [typed, setTyped] = useTypedSearch(shown.q, (q) => show({ q }));
-  const inMoney = !deleted && shown.view === 'money';
-  const rows = deleted ? items : items.filter(hasStatus(shown.status)).filter((c) => !inMoney || c.money);
-  const total = deleted ? counts.deleted : counts.active;
+  const { label, columns, empty } = LISTS[list];
+  const whole = list === 'active';
+  const inMoney = whole && shown.view === 'money';
+  const rows = whole ? items.filter(hasStatus(shown.status)).filter((c) => !inMoney || c.money) : items;
+  const total = counts[list];
 
   return (
     <>
       <FilterBar>
         <SearchField label="Search name, email or website…" value={typed} onChange={(e) => setTyped(e.target.value)} />
-        {!deleted && <Select className="pick" aria-label="Status" value={shown.status} onChange={(status) => show({ status })} options={statusOptions(items)} />}
+        {whole && <Select className="pick" aria-label="Status" value={shown.status} onChange={(status) => show({ status })} options={statusOptions(items)} />}
       </FilterBar>
       <div className="showing">
         <span>
@@ -96,17 +118,17 @@ const DirectoryList = ({ directory, deleted, shown, show }) => {
             ? `Showing ${rows.length} of the newest ${limit} companies, out of ${total}. Search to find the others.`
             : `Showing ${rows.length} of ${count(total, 'company', 'companies')}`}
         </span>
-        {!deleted && <Segmented label="Columns" options={VIEWS} value={shown.view} onChange={(view) => show({ view, sort: '' })} />}
+        {whole && <Segmented label="Columns" options={VIEWS} value={shown.view} onChange={(view) => show({ view, sort: '' })} />}
       </div>
       <AdminTable
-        label={deleted ? 'Deleted companies' : 'All companies'}
+        label={label}
         size="wide"
-        columns={deleted ? DELETED_COLUMNS : inMoney ? MONEY_COLUMNS : BASIC_COLUMNS}
+        columns={inMoney ? MONEY_COLUMNS : columns}
         rows={inMoney ? rows.map(asCustomer) : rows}
         sort={parseSort(shown.sort)}
         onSort={(sort) => show({ sort: sortText(sort) })}
         opens={(c) => `/admin/companies/${c.id}`}
-        empty="No companies found."
+        empty={shown.q ? 'No companies found.' : empty}
         emptyIcon="Building2"
       />
     </>
@@ -115,7 +137,7 @@ const DirectoryList = ({ directory, deleted, shown, show }) => {
 
 const AdminCompanies = () => {
   const [shown, show] = useAddress({ show: 'active', q: '', status: 'all', view: 'basics', sort: '' });
-  const tab = ['deleted', 'matches'].includes(shown.show) ? shown.show : 'active';
+  const tab = ['suspended', 'deleted', 'matches'].includes(shown.show) ? shown.show : 'active';
   const [directory, setDirectory] = useState(null); // the answer, with the tab it belongs to
   const [counts, setCounts] = useState(null);
   const [matches, setMatches] = useState(null);
@@ -132,7 +154,7 @@ const AdminCompanies = () => {
   useEffect(() => {
     let current = true;
     setFailed(false);
-    const lists = [getCompanyDirectory({ status: tab === 'deleted' ? 'deleted' : 'active', search: shown.q })];
+    const lists = [getCompanyDirectory({ status: tab === 'matches' ? 'active' : tab, search: shown.q })];
     if (tab === 'matches') lists.push(getCompanyMatches());
     Promise.all(lists)
       .then(([data, pairs]) => {
@@ -180,6 +202,7 @@ const AdminCompanies = () => {
 
   const tabs = [
     { id: 'active', label: 'All companies', icon: 'Building2', count: counts?.active },
+    { id: 'suspended', label: 'Suspended', icon: 'Ban', count: counts?.suspended },
     { id: 'deleted', label: 'Deleted companies', icon: 'Trash2', count: counts?.deleted },
     { id: 'matches', label: 'Possible matches', icon: 'Link2', count: counts?.pendingMatches, hot: true },
   ];
@@ -188,7 +211,7 @@ const AdminCompanies = () => {
   return (
     <AdminPage>
       {dialog}
-      <PageHead title="Companies" sub="Every company on Talentmon — active, deleted, and deleted ones that may have registered again." />
+      <PageHead title="Companies" sub="Every company on Talentmon — active, suspended, deleted, and deleted ones that may have registered again." />
       <Tabs label="Company lists" tabs={tabs} value={tab} onChange={(next) => show({ show: next, q: '', status: 'all', sort: '' })} />
 
       {failed ? (
@@ -196,7 +219,7 @@ const AdminCompanies = () => {
       ) : !loaded ? (
         <PageLoading />
       ) : tab !== 'matches' ? (
-        <DirectoryList key={tab} directory={directory} deleted={tab === 'deleted'} shown={shown} show={show} />
+        <DirectoryList key={tab} directory={directory} list={tab} shown={shown} show={show} />
       ) : !matches.length ? (
         <section className="card"><Empty good icon="CircleCheck">No possible matches waiting.</Empty></section>
       ) : (

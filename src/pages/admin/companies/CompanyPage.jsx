@@ -12,8 +12,11 @@ import {
   eur,
   getCompanyPage,
   getCompanyTransactions,
+  restoreCompany,
   shortDate,
 } from '../adminApi';
+import { useAdminConfirm } from '../components/AdminDialog';
+import AdminRecord from '../components/AdminRecord';
 import AdminTable from '../components/AdminTable';
 import { useAdminToast } from '../components/AdminToast';
 import { AdminPage, Avatar, BackLink, Badge, CardHead, Empty, IconTile, LoadFailed, MoreFoot, Note, PageLoading, Stars, Strip } from '../components/PageParts';
@@ -23,11 +26,13 @@ import { useWayBack } from '../listAddress';
 import useCanEdit from '../useCanEdit';
 import CorrectBalanceDialog from './CorrectBalanceDialog';
 import { fieldValue, PROFILE_FIELDS } from './profileFields';
+import SuspendCompanyDialog from './SuspendCompanyDialog';
 import './companyPage.scss';
 
 // Admin → Companies → one company: its credits and money, every payment and change of balance, the team, its
 // support requests and its profile. A billing error is put right here: a balance corrected, or a payment that
-// brought no credits checked with Paddle. Refunds are made in Paddle and show up by themselves.
+// brought no credits checked with Paddle. Refunds are made in Paddle and show up by themselves. A company that breaks
+// the Terms is suspended here, and let back in.
 
 const SECTIONS = [
   { id: 'payments', label: 'Payments', icon: 'Wallet' },
@@ -294,10 +299,16 @@ const profileGroups = (company) => {
   ].filter(Boolean);
 };
 
+const ADMIN_ACTION = {
+  SUSPENDED: { icon: 'Ban', what: 'Suspended the company' },
+  RESTORED: { icon: 'CircleCheck', what: 'Let it back in' },
+};
+const adminRows = (actions) => actions.map(({ id, action, note, by, createdAt }) => ({ key: id, by, at: createdAt, why: note, ...ADMIN_ACTION[action] }));
+
 const Profile = ({ company }) => (
   <section className="card" id="profile">
     <CardHead icon="Building2" title="Company profile">
-      {!company.deletedAt && (
+      {!company.deletedAt && !company.suspendedAt && (
         <a className="link with-icon" href={`/company-details/${company.id}`} target="_blank" rel="noreferrer">See it as candidates do<Icon name="ExternalLink" size={15} /></a>
       )}
     </CardHead>
@@ -355,7 +366,7 @@ const numbers = ({ credits, money, hires, unlocks }) => {
   ];
 };
 
-const Head = ({ data, onCorrect }) => {
+const Head = ({ data, children }) => {
   const { company } = data;
   const { reviews } = company;
   const status = COMPANY_STATUS[data.status];
@@ -367,6 +378,7 @@ const Head = ({ data, onCorrect }) => {
         <div className="profile-name">
           <div>
             <h1>{company.name}</h1>
+            {company.suspendedAt && <Badge dot tone="red">Suspended</Badge>}
             {status && <Badge dot tone={status.tone} title={status.title}>{status.label}</Badge>}
             {company.deletedAt && <Badge dot>Deleted {[shortDate(company.deletedAt), DELETION_REASON_LABEL[company.deletionReason]].filter(Boolean).join(' · ')}</Badge>}
             {company.missingFields.length > 0 && <Badge tone="amber" title="Some of the company’s own details are missing">Profile incomplete</Badge>}
@@ -383,7 +395,7 @@ const Head = ({ data, onCorrect }) => {
             <div><Stars value={reviews.averageRating} /><span className="sub">{count(reviews.total, 'review')}</span></div>
           </div>
         )}
-        {onCorrect && <button type="button" className="btn primary" onClick={onCorrect}><Icon name="Scale" size={18} />Correct the balance</button>}
+        {children}
       </div>
       <Strip inset cells={numbers(data)} />
     </section>
@@ -395,6 +407,9 @@ const OneCompany = ({ companyId }) => {
   const [history, setHistory] = useState(null);
   const [failed, setFailed] = useState(null); // 'missing' | 'error'
   const [correcting, setCorrecting] = useState(false);
+  const [suspending, setSuspending] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [dialog, confirm] = useAdminConfirm();
   const canEdit = useCanEdit();
   const toast = useAdminToast();
 
@@ -417,15 +432,56 @@ const OneCompany = ({ companyId }) => {
     load();
   };
 
+  const suspended = () => {
+    setSuspending(false);
+    toast(`${data.company.name} is suspended, and it has been told.`);
+    load();
+  };
+
+  const letBackIn = async () => {
+    const sure = await confirm({
+      icon: 'CircleCheck',
+      title: `Let ${data.company.name} back in?`,
+      text: 'Everything is as the company left it: its credits, the CVs it unlocked and its public profile. The company is told.',
+      confirmLabel: 'Let it back in',
+    });
+    if (!sure) return;
+    setBusy(true);
+    try {
+      await restoreCompany(companyId);
+      await load();
+      toast(`${data.company.name} is back in, and it has been told.`);
+    } catch (err) {
+      toast.failed(errorText(err, 'Could not let the company back in — please try again.'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   if (failed === 'missing') return <section className="card"><Empty icon="Building2">There is no such company.</Empty></section>;
   if (failed === 'error') return <LoadFailed onRetry={load}>The company couldn’t be loaded.</LoadFailed>;
   if (!data) return <PageLoading />;
 
   const { company, credits, support } = data;
-  const mayCorrect = canEdit && !company.deletedAt;
+  const mayEdit = canEdit && !company.deletedAt;
   return (
     <>
-      <Head data={data} onCorrect={mayCorrect && (() => setCorrecting(true))} />
+      {dialog}
+      <Head data={data}>
+        {mayEdit && (
+          <div className="actions">
+            <button type="button" className="btn primary" onClick={() => setCorrecting(true)}><Icon name="Scale" size={18} />Correct the balance</button>
+            {company.suspendedAt
+              ? <button type="button" className="btn" disabled={busy} onClick={letBackIn}><Icon name="CircleCheck" size={18} />{busy ? 'Saving…' : 'Let it back in'}</button>
+              : <button type="button" className="btn" onClick={() => setSuspending(true)}><Icon name="Ban" size={18} />Suspend</button>}
+          </div>
+        )}
+      </Head>
+      {company.suspendedAt && (
+        <Note tone="red" icon="Ban">
+          {company.deletedAt ? 'It was suspended when the account was deleted, since' : 'Suspended on'} {shortDate(company.suspendedAt)}. The reason the company read: “{company.suspendedReason}”
+        </Note>
+      )}
       {support.open > 0 && (
         <Note tone="amber" icon="LifeBuoy">
           {support.open === 1 ? '1 support request waits' : `${support.open} support requests wait`} for an answer.{' '}
@@ -439,7 +495,7 @@ const OneCompany = ({ companyId }) => {
       </nav>
       <div className="cols wide company-sections">
         <div className="stack">
-          <Payments payments={data.payments} canEdit={mayCorrect} onPaid={load} />
+          <Payments payments={data.payments} canEdit={mayEdit} onPaid={load} />
           <BalanceHistory companyId={companyId} history={history} setHistory={setHistory} />
           <SearchesCard
             id="searches"
@@ -454,8 +510,10 @@ const OneCompany = ({ companyId }) => {
           <Team team={data.team} />
           <SupportRequestsCard id="support" support={support} from="COMPANY" empty="It hasn’t written to support." />
           <Profile company={company} />
+          <AdminRecord rows={adminRows(data.adminActions)} empty="No admin has changed anything on the account." />
         </div>
       </div>
+      {suspending && <SuspendCompanyDialog data={data} onClose={() => setSuspending(false)} onDone={suspended} />}
       {correcting && (
         <CorrectBalanceDialog company={company} balance={credits.balance} onClose={() => setCorrecting(false)} onStale={load} onDone={corrected} />
       )}

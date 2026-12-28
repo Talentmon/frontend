@@ -14,6 +14,9 @@ const TYPE_LOOK = {
   team: { icon: 'Users', bg: '#EEF1F5', fg: '#3E4C5E' },
   suggestion: { icon: 'Lightbulb', bg: '#EFEBFE', fg: '#5B3FD1' },
   'suggestion-status': { icon: 'Lightbulb', bg: '#EFEBFE', fg: '#5B3FD1' },
+  // Talentmon closed the company's account, and opened it again (Admin → Companies)
+  'company-suspended': { icon: 'Ban', bg: '#FDECEC', fg: '#B42318' },
+  'company-restored': { icon: 'CircleCheck', bg: '#E7F4EC', fg: '#1C6B45' },
   // Help → Contact support (the same looks as the candidate bell)
   'support-reply': { icon: 'LifeBuoy', bg: '#E8F1FD', fg: '#1F5FAD' },
   'support-closed': { icon: 'LifeBuoy', bg: '#F1F3F6', fg: '#5B6472' },
@@ -36,6 +39,8 @@ const ACTION_LABEL = {
   'credit-correction': 'View History',
   suggestion: 'View suggestion',
   'suggestion-status': 'View suggestion',
+  'company-suspended': 'Contact support',
+  'company-restored': 'Open Search',
   'support-reply': 'View request',
   'support-closed': 'View request',
   review: 'Open Reputation',

@@ -84,14 +84,14 @@ const Routes = () => {
         </Route>
 
         {/* Company-facing */}
-        <Route element={<RequireAuth roles={['COMPANY']}><AppLayout header={<Header />} className="company-app" /></RequireAuth>}>
+        <Route element={<RequireAuth roles={['COMPANY']} allowSuspended><AppLayout header={<Header />} className="company-app" /></RequireAuth>}>
           <Route path="/bookmarked-candidates" element={<RequireAuth roles={['COMPANY']} requireCompleteProfile><BookmarkedCandidatesPage /></RequireAuth>} />
           <Route path="/credit-management" element={<RequireAuth roles={['COMPANY']} requireCompleteProfile><CreditManagement /></RequireAuth>} />
           <Route path="/candidate-search-dashboard" element={<RequireAuth roles={['COMPANY']} requireCompleteProfile><CandidateSearchDashboard /></RequireAuth>} />
           <Route path="/purchased-profiles" element={<RequireAuth roles={['COMPANY']} requireCompleteProfile><PurchasedProfiles /></RequireAuth>} />
           <Route path="/company-profile-settings" element={<RequireAuth roles={['COMPANY']}><CompanyProfileSettings /></RequireAuth>} />
           {/* No requireCompleteProfile: the guide is most useful while the profile is still being filled in */}
-          <Route path="/help" element={<RequireAuth roles={['COMPANY']}><CompanyHelp /></RequireAuth>} />
+          <Route path="/help" element={<RequireAuth roles={['COMPANY']} allowSuspended><CompanyHelp /></RequireAuth>} />
           <Route path="/suggestions" element={<RequireAuth roles={['COMPANY']} requireCompleteProfile><Suggestions /></RequireAuth>} />
         </Route>
 

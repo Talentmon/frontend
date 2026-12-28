@@ -7,8 +7,8 @@ import s from '../styles/settings.module.scss';
 
 /**
  * Every company that unlocked the candidate, newest first (`rows` from
- * GET /candidates/me/unlocks). A company still on the platform links to its
- * page; a deleted one keeps its name.
+ * GET /candidates/me/unlocks). A company with a public page links to it; a
+ * deleted one, or one Talentmon suspended, keeps its name.
  */
 const UnlockLogModal = ({ rows, onClose }) => {
   const dialogRef = useRef(null);
@@ -48,12 +48,12 @@ const UnlockLogModal = ({ rows, onClose }) => {
                     {company.logoUrl ? <img src={company.logoUrl} alt="" /> : company.name.charAt(0).toUpperCase()}
                   </span>
                   <div className={s.logMain}>
-                    {company.deleted ? (
-                      <b>{company.name}</b>
-                    ) : (
+                    {company.hasPage ? (
                       <Link className={s.logLink} to={`/company-details/${company.id}`}>{company.name}</Link>
+                    ) : (
+                      <b>{company.name}</b>
                     )}
-                    {company.deleted && <span>No longer on Talentmon</span>}
+                    {!company.hasPage && <span>{company.deleted ? 'No longer on Talentmon' : 'Not on Talentmon right now'}</span>}
                   </div>
                   <time className={s.logDate} dateTime={unlockedAt}>{format(new Date(unlockedAt), 'd MMM yyyy')}</time>
                 </li>

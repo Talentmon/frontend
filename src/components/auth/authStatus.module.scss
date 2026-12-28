@@ -1,6 +1,6 @@
 @use '../../styles/mixins' as *;
 
-// RequireAuth while /auth/me loads, or when it couldn't be loaded.
+// RequireAuth while /auth/me loads, when it couldn't be loaded, and for a suspended company.
 $ink: #0b1a2c;
 $gold: #e6a93c;
 $gold-2: #f2c871;
@@ -70,6 +70,34 @@ $slate: #5b6b7f;
   }
 }
 
+.wide {
+  max-width: 520px;
+}
+
+// Why the company was suspended, in the admin's words.
+.reason {
+  margin: 0 0 20px;
+  padding: 12px 14px;
+  text-align: left;
+  background: #f6f7f9;
+  border-radius: 12px;
+
+  span {
+    display: block;
+    margin-bottom: 2px;
+    color: $slate;
+    font-size: 0.8rem;
+  }
+
+  b {
+    color: $ink;
+    font-size: 0.92rem;
+    font-weight: 600;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+}
+
 .icon {
   display: inline-flex;
   align-items: center;
@@ -79,6 +107,11 @@ $slate: #5b6b7f;
   border-radius: 12px;
   background: #fdf3e1;
   color: #c98a1f;
+
+  &.stop {
+    background: #fdecec;
+    color: #b42318;
+  }
 }
 
 .actions {
@@ -98,6 +131,7 @@ $slate: #5b6b7f;
   border-radius: 10px;
   font-weight: 700;
   font-size: 0.9rem;
+  text-decoration: none;
   cursor: pointer;
   transition: background-color 0.2s ease, border-color 0.2s ease;
 }
@@ -123,7 +157,24 @@ $slate: #5b6b7f;
   }
 }
 
+.quiet {
+  margin-top: 18px;
+  padding: 4px 6px;
+  border: 0;
+  background: none;
+  color: $slate;
+  font-size: 0.85rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+
+  &:hover {
+    color: #b42318;
+  }
+}
+
 .retry:focus-visible,
+.quiet:focus-visible,
 .signOut:focus-visible {
   outline: 2px solid $gold;
   outline-offset: 2px;

@@ -94,7 +94,7 @@ export { companyVisual };
 export const ROLE_LABEL = { OWNER: 'Owner', ADMIN: 'Admin', ANALYST: 'Analyst' };
 
 // ---- Companies page (directory + returning-company matches) ----
-/** status: 'active' | 'deleted'. Returns { items (each active one with its `money`, as getCompanies), counts: { active, deleted, pendingMatches }, limit }. */
+/** status: 'active' (the suspended ones too) | 'suspended' | 'deleted'. Returns { items (each but a deleted one with its `money`, as getCompanies), counts: { active, suspended, deleted, pendingMatches }, limit }. */
 export function getCompanyDirectory({ status, search }) {
   return apiClient.get('/admin/company-directory', { params: { status, search: search || undefined } }).then((r) => r.data);
 }
@@ -123,6 +123,13 @@ export function getCompanyTransactions(id, page) {
 /** dto: { amount (negative takes off), reason (the company reads it), expectedBalance (the one on screen) }. Returns { balance }. */
 export function correctCompanyCredits(id, dto) {
   return apiClient.post(`/admin/company-directory/${id}/credits`, dto).then((r) => r.data);
+}
+/** Closes its account to everything but support and deleting it, and takes it off the public pages; the company reads the reason. */
+export function suspendCompany(id, reason) {
+  return apiClient.post(`/admin/company-directory/${id}/suspend`, { reason }).then((r) => r.data);
+}
+export function restoreCompany(id) {
+  return apiClient.post(`/admin/company-directory/${id}/restore`).then((r) => r.data);
 }
 /** Asks Paddle about a payment that got no credits, and adds them if it was paid. Returns { paddleStatus, status }. */
 export function checkPayment(id) {

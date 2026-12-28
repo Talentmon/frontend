@@ -26,9 +26,10 @@ const MENU_LINKS = [
 const Header = () => {
   // Until the company profile is complete, every page except profile
   // settings is locked (RequireAuth + backend gate) — the nav shows that
-  // instead of linking somewhere that would just bounce back.
-  const { company, companyProfileComplete } = useCurrentUser();
-  const navLocked = !companyProfileComplete;
+  // instead of linking somewhere that would just bounce back. The same while
+  // Talentmon has the company suspended.
+  const { company, companyProfileComplete, companySuspended } = useCurrentUser();
+  const navLocked = !companyProfileComplete || companySuspended;
   const companyName = company?.name || '';
 
   // Every company page's browser tab says just "Talentmon" (user, 2026-12-08); the pages set no title of their own.
@@ -39,7 +40,7 @@ const Header = () => {
         homePath={navLocked ? '/company-profile-settings' : '/candidate-search-dashboard'}
         navItems={NAV_ITEMS}
         locked={navLocked}
-        lockedTitle="Complete your company profile to unlock"
+        lockedTitle={companySuspended ? 'Your company’s account is suspended' : 'Complete your company profile to unlock'}
         menuLinks={MENU_LINKS}
         controls={(
           <>

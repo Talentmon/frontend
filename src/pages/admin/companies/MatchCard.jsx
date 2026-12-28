@@ -46,7 +46,9 @@ const MatchCard = ({ match, canEdit, busy, onDecide }) => {
       theirs: `${shortDate(deletedCompany.deletedAt)}${reason ? ` · ${reason}` : ''}${deletedCompany.deletionComment ? ` · “${deletedCompany.deletionComment}”` : ''}`,
     },
     { label: 'Reviews', ours: reviewsText(company.reviews), theirs: reviewsText(deletedCompany.reviews) },
-  ];
+    // Worth knowing before anything else: a suspended company that deleted its account and signed up again.
+    deletedCompany.suspendedAt && { label: 'Suspended', ours: '—', theirs: <b className="red">{shortDate(deletedCompany.suspendedAt)} · “{deletedCompany.suspendedReason}”</b> },
+  ].filter(Boolean);
   // What they share is always on top; the rest of the profile only when asked for.
   const rows = all ? [...same, ...fields.filter((row) => !row.same), registered, ...rest] : [...same, ...rest];
 

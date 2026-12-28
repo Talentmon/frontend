@@ -392,7 +392,10 @@ const Head = ({ data, children }) => {
         {reviews.total > 0 && (
           <div className="score">
             <b>{reviews.averageRating.toFixed(1)}</b>
-            <div><Stars value={reviews.averageRating} /><span className="sub">{count(reviews.total, 'review')}</span></div>
+            <div>
+              <Stars value={reviews.averageRating} />
+              <Link className="name-link sub" to={`/admin/reviews?show=ALL&company=${company.id}`}>{count(reviews.total, 'review')}</Link>
+            </div>
           </div>
         )}
         {children}

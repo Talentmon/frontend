@@ -21,9 +21,13 @@ export function deleteReview(id) {
 export function markNotContacted(companyId) {
   return apiClient.post('/candidates/me/reviews/not-contacted', { companyId }).then((r) => r.data);
 }
-/** The one answer to the company's reply. */
+/** The one answer to the company's reply (once more if Talentmon removed it). */
 export function addRejoinder(id, text) {
   return apiClient.post(`/candidates/me/reviews/${id}/rejoinder`, { text }).then((r) => r.data);
+}
+/** Reports the company's reply for breaking a rule. */
+export function reportReply(id, reason, details) {
+  return apiClient.post(`/candidates/me/reviews/${id}/reply/report`, { reason, details: details || undefined }).then((r) => r.data);
 }
 
 const withVisual = (row) => ({ ...row, color: companyVisual(row.companyId, row.company)?.color });

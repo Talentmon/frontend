@@ -6,6 +6,8 @@ const TYPE_LOOK = {
   'review-contacted': { icon: 'Star', bg: '#FDF3E1', fg: '#9A6410' },
   'review-reply': { icon: 'MessageSquareReply', bg: '#FDF3E1', fg: '#9A6410' },
   'review-removed': { icon: 'Flag', bg: '#FDECEC', fg: '#B42318' },
+  'review-reply-removed': { icon: 'Flag', bg: '#FDECEC', fg: '#B42318' },
+  'review-report': { icon: 'Flag', bg: '#EEF1F5', fg: '#3E4C5E' },
   // Talentmon hid a profile that didn't look genuine, or showed it again (Admin → Candidates)
   'profile-hidden': { icon: 'EyeOff', bg: '#FDECEC', fg: '#B42318' },
   'profile-shown': { icon: 'Eye', bg: '#E8F6EE', fg: '#1F7A50' },
@@ -20,6 +22,8 @@ const ACTION_LABEL = {
   'review-contacted': 'Open My Ratings',
   'review-reply': 'Open My Ratings',
   'review-removed': 'Open My Ratings',
+  'review-reply-removed': 'Open My Ratings',
+  'review-report': 'Open My Ratings',
   'profile-hidden': 'Contact support',
   'profile-shown': 'Open My CV',
   'suggestion-status': 'View suggestion',
@@ -33,6 +37,7 @@ const EMPHASIS = {
   'review-contacted': /^()(.+?)( marked you as contacted)$/,
   'review-reply': /^()(.+?)( replied to your review)$/,
   'review-removed': /^(Talentmon removed your review of )(.+)$/,
+  'review-reply-removed': /^(Talentmon removed your answer to )(.+)$/,
   'suggestion-status': /^(Your suggestion is now )(.+)$/,
 };
 

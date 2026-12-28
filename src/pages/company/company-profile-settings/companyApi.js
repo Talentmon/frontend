@@ -192,7 +192,7 @@ export async function uploadCompanyLogo(file) {
 export function getMyReviews() {
   return apiClient.get('/companies/me/reviews').then((r) => r.data);
 }
-/** The company's one public reply to a review (final). Returns the whole Reputation data again. */
+/** The company's one public reply to a review (final; once more if Talentmon removed it). Returns the whole Reputation data again. */
 export function replyToReview(id, text) {
   return apiClient.post(`/companies/me/reviews/${id}/reply`, { text }).then((r) => r.data);
 }
@@ -200,15 +200,10 @@ export function replyToReview(id, text) {
 export function reportReview(id, reason, details) {
   return apiClient.post(`/companies/me/reviews/${id}/report`, { reason, details: details || undefined }).then((r) => r.data);
 }
-
-// The only grounds for reporting a review (backend ReviewReportReason).
-export const REPORT_REASONS = [
-  { value: 'INSULTS', label: 'Insults or threats' },
-  { value: 'DISCRIMINATION', label: 'Discrimination' },
-  { value: 'PERSONAL_DATA', label: 'Personal data' },
-  { value: 'SPAM', label: 'Spam or advertising' },
-  { value: 'UNRELATED', label: 'Not about this company' },
-];
+/** The same for the candidate's answer to the company's reply. */
+export function reportAnswer(id, reason, details) {
+  return apiClient.post(`/companies/me/reviews/${id}/rejoinder/report`, { reason, details: details || undefined }).then((r) => r.data);
+}
 
 /**
  * Maps `GET /companies/me/reviews` onto the shape ReputationManagementTab and
@@ -256,6 +251,10 @@ export function reviewsToReputationData(data) {
       canReply: !!r.canReply,
       // OPEN: Talentmon is checking it; KEPT: checked, no rule broken.
       reportStatus: r.reportStatus || null,
+      // The same for the candidate's answer.
+      answerReportStatus: r.rejoinderReportStatus || null,
+      // Talentmon removed the company's reply: { label, text, final (no new one either) }.
+      replyRemoved: r.replyRemoved || null,
     })),
   };
 }

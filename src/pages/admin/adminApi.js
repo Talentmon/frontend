@@ -306,15 +306,26 @@ export function deleteSupportRequest(id) {
   return apiClient.delete(`/admin/support/${id}`).then((r) => r.data);
 }
 
-// ---- Reported reviews (companies' reports of reviews that break the rules) ----
-/** status: OPEN (to decide) or RESOLVED (the last 50 decided). */
+// ---- Reviews, and the reports of texts that break the rules ----
+/**
+ * status: OPEN (to decide) or RESOLVED (the last 50 decided). Each has `target`: REVIEW, REPLY (the company's, reported
+ * by the candidate) or ANSWER (the candidate's), and `byAdmin` with `admin` when nobody reported it.
+ */
 export function getReviewReports(status = 'OPEN') {
   return apiClient.get('/admin/review-reports', { params: { status } }).then((r) => r.data);
 }
 export function getOpenReportCount() {
   return apiClient.get('/admin/review-reports/open-count').then((r) => r.data?.open ?? 0);
 }
-/** decision: REMOVE (takes the review off the company's profile) or KEEP. */
+/** decision: REMOVE (takes the text off the company's profile) or KEEP. */
 export function resolveReviewReport(id, decision) {
   return apiClient.patch(`/admin/review-reports/${id}`, { decision }).then((r) => r.data);
+}
+/** Every review on the companies' profiles, or on one's, newest first. Returns { items: [{ company, review }], total, page, limit, company }. */
+export function getAllReviews({ companyId, search, page }) {
+  return apiClient.get('/admin/reviews', { params: { companyId: companyId || undefined, search: search || undefined, page } }).then((r) => r.data);
+}
+/** Removes a text nobody reported: the review, or with `replyId` a reply or an answer under it. reason: a rule it breaks. */
+export function removeReviewText(id, { reason, replyId }) {
+  return apiClient.post(`/admin/reviews/${id}/remove`, { reason, replyId }).then((r) => r.data);
 }

@@ -23,7 +23,7 @@ const WaitingCard = ({ waiting }) => {
       sub: `Newest ${shortDate(suggestions?.newestAt)}`,
       to: suggestions?.candidate && !suggestions.company ? '/admin/suggestions?board=CANDIDATE' : '/admin/suggestions',
     },
-    { title: 'Reported reviews to decide', icon: 'Flag', tone: 'red', n: reports?.count, sub: `Waiting since ${shortDate(reports?.oldestAt)}`, to: '/admin/reviews' },
+    { title: 'Reports to decide', icon: 'Flag', tone: 'red', n: reports?.count, sub: `Waiting since ${shortDate(reports?.oldestAt)}`, to: '/admin/reviews' },
     { title: 'Requests waiting for an answer', icon: 'LifeBuoy', tone: 'blue', n: support?.count, sub: `Waiting since ${shortDate(support?.oldestAt)}`, to: '/admin/support' },
   ];
 

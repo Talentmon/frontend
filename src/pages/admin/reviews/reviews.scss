@@ -34,6 +34,10 @@
     }
   }
   .reply.candidate { margin-left: 22px; border: 1px solid var(--adp-gold-line); background: #FFF9EC; }
+  // The one of the texts that was reported.
+  .reply.marked { border: 1px solid var(--adp-red-line); background: #FEF3F2; }
+  .reply-foot { display: flex; justify-content: flex-end; margin-top: 8px; }
+  .review-remove { margin-left: auto; }
   .judge { flex: 1 1 230px; }
 
   @media (max-width: 767px) {

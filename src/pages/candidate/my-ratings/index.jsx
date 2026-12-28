@@ -1,6 +1,8 @@
 import { Fragment, useState, useRef, useCallback, useEffect, useLayoutEffect } from 'react';
 import Icon from 'components/AppIcon';
 import Select from 'components/ui/Select';
+import ReportPanel from 'pages/company/company-profile-settings/components/ReportPanel';
+import { REPLY_REPORT_REASONS } from 'utils/reviewRules';
 import RatingStars, { StarDot, StarSolid, StarEmpty } from './components/RatingStars';
 import RatingModal from './components/RatingModal';
 import Toast from './components/Toast';
@@ -13,6 +15,7 @@ import {
   deleteReview,
   markNotContacted,
   addRejoinder,
+  reportReply,
   ratedToFrontend,
   pendingToFrontend,
   ratingFormToPayload,
@@ -102,8 +105,9 @@ const ANSWER_MAX = 8 * 21 + 15;
 // The company's reply and the candidate's one answer, behind "Show comments",
 // per the 2026-12-09 designs (CandMyRatings, CandReplyPending). Open from the
 // start while the reply still waits for that answer.
-const Thread = ({ rating, onRejoin }) => {
+const Thread = ({ rating, onRejoin, onReport }) => {
   const [open, setOpen] = useState(!!rating.canRejoin);
+  const [reporting, setReporting] = useState(false);
   const [text, setText] = useState('');
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -120,6 +124,7 @@ const Thread = ({ rating, onRejoin }) => {
   if (!rating.reply) return null;
 
   const count = rating.rejoinder ? 2 : 1;
+  const { rejoinderRemoved: gone, replyReportStatus } = rating;
 
   const send = async () => {
     setBusy(true);
@@ -167,7 +172,49 @@ const Thread = ({ rating, onRejoin }) => {
                 <span className={styles.msgDate}>{fmtDate(rating.reply.createdAt)}</span>
               </div>
               <p>{rating.reply.text}</p>
+              {!rating.removed && !reporting && (
+                <div className={styles.msgFoot}>
+                  {replyReportStatus === 'OPEN' && <span><Icon name="Clock" size={13} />Reported · Talentmon is checking it</span>}
+                  {replyReportStatus === 'KEPT' && <span><Icon name="ShieldCheck" size={13} />Checked by Talentmon · no rule broken</span>}
+                  {!replyReportStatus && (
+                    <button type="button" onClick={() => setReporting(true)} aria-label={`Report the reply from ${rating.company}`}>
+                      <Icon name="Flag" size={13} />
+                      Report
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
+
+            {reporting && (
+              <div className={styles.reportBox}>
+                <ReportPanel
+                  title="Report the company’s reply"
+                  reasons={REPLY_REPORT_REASONS}
+                  placeholder="E.g. which part gives away who you are."
+                  note="We check the text against the review rules, not who is right. A reply you disagree with stays up, but you can answer it."
+                  error={errorText}
+                  onSend={onReport}
+                  onClose={() => setReporting(false)}
+                />
+              </div>
+            )}
+
+            {gone && (
+              <div className={`${styles.msg} ${styles.msgOwn} ${styles.msgGone}`}>
+                <div className={styles.msgHead}>
+                  <span className={styles.msgWho}>
+                    <RemovedFlag size={14} />
+                    Talentmon removed your answer
+                  </span>
+                  <span className={styles.msgRule}>Rule broken: {gone.label.toLowerCase()}</span>
+                </div>
+                <p>{gone.text}</p>
+                <span className={styles.msgNext}>
+                  {gone.final ? 'It was your second one, so you can’t answer this reply again.' : 'Only you can see it now. You can write one new answer.'}
+                </span>
+              </div>
+            )}
 
             {rating.rejoinder && (
               <div className={`${styles.msg} ${styles.msgOwn}`}>
@@ -208,7 +255,7 @@ const Thread = ({ rating, onRejoin }) => {
                   <div className={styles.rejoinBar}>
                     <span className={styles.rejoinOnce}>
                       <Icon name="Lock" size={13} />
-                      You can answer once. It can’t be edited or deleted.
+                      {gone ? 'This is your one new answer. It can’t be edited or deleted.' : 'You can answer once. It can’t be edited or deleted.'}
                     </span>
                     {confirming ? (
                       <span className={styles.rejoinConfirm}>
@@ -303,7 +350,7 @@ const RemovedHead = ({ rating, onEdit }) => {
 };
 
 // The review itself: company, stars, categories, pills, text and the exchange.
-const RatedBody = ({ rating, onRejoin }) => {
+const RatedBody = ({ rating, onRejoin, onReport }) => {
   const removed = !!rating.removed;
   const paragraphs = (rating.review || '').split('\n').map((p) => p.trim()).filter(Boolean);
   const hasPills = rating.minPay !== null || rating.recommend !== null;
@@ -396,7 +443,7 @@ const RatedBody = ({ rating, onRejoin }) => {
             <p key={i} className={styles.rcText}>{p}</p>
           ))}
 
-          <Thread rating={rating} onRejoin={onRejoin} />
+          <Thread rating={rating} onRejoin={onRejoin} onReport={onReport} />
         </div>
       )}
     </>
@@ -405,7 +452,7 @@ const RatedBody = ({ rating, onRejoin }) => {
 
 // Card for one review the candidate wrote. A removed one gets the red strip on
 // top, and the review itself is greyed out under "Only you can see this".
-const RatedCard = ({ rating, onEdit, onDelete, onRejoin }) => {
+const RatedCard = ({ rating, onEdit, onDelete, onRejoin, onReport }) => {
   const hint = editHint(rating);
   const { removed } = rating;
 
@@ -420,12 +467,12 @@ const RatedCard = ({ rating, onEdit, onDelete, onRejoin }) => {
               Only you can see this
             </span>
             <div className={styles.dimmed}>
-              <RatedBody rating={rating} onRejoin={onRejoin} />
+              <RatedBody rating={rating} onRejoin={onRejoin} onReport={onReport} />
             </div>
           </div>
         </>
       ) : (
-        <RatedBody rating={rating} onRejoin={onRejoin} />
+        <RatedBody rating={rating} onRejoin={onRejoin} onReport={onReport} />
       )}
 
       <footer className={styles.rcFoot}>
@@ -780,6 +827,12 @@ const MyRatingsPage = () => {
     showToast('Your answer has been published.');
   };
 
+  const handleReport = async (ratingId, reason, details) => {
+    const updated = await reportReply(ratingId, reason, details);
+    setRated(prev => prev.map(r => (r.id === ratingId ? ratedToFrontend(updated) : r)));
+    showToast('Reported. We’ll tell you what we decide.');
+  };
+
   const handleDelete = (rating) => {
     const idx = rated.findIndex(r => r.id === rating.id);
     if (idx === -1) return;
@@ -937,6 +990,7 @@ const MyRatingsPage = () => {
                 onEdit={() => openEditRating(rating)}
                 onDelete={() => handleDelete(rating)}
                 onRejoin={(text) => handleRejoin(rating.id, text)}
+                onReport={(reason, details) => handleReport(rating.id, reason, details)}
               />
             ))
           )}

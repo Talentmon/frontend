@@ -857,7 +857,7 @@ const CompanyHelp = () => {
                 items={[
                   { icon: 'Lock', title: 'Completely anonymous', text: 'You see the score and the comment, never who left it.' },
                   { icon: 'Reply', title: 'One reply each', text: 'Reply once to each review, signed as your company; the candidate can answer once. Neither can be edited or deleted. If they update the review, you can reply again.' },
-                  { icon: 'Flag', title: 'Report only rule breaks', text: 'Insults, discrimination, personal data, spam or text not about you. Talentmon checks the text against these rules, not who is right.' },
+                  { icon: 'Flag', title: 'Report only rule breaks', text: 'Insults, discrimination, personal data, spam or text not about you, in a review or in the candidate’s answer. Talentmon checks the text against these rules, not who is right.' },
                 ]}
               />
               <ShotPanel

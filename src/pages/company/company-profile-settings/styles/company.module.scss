@@ -1367,6 +1367,40 @@ $sticky-from: 921px;  // the two-column layout; below it everything scrolls
   .rcReplyWho svg { color: #9A6410; }
 }
 
+// A reply Talentmon removed: only the company still sees it, and why it went.
+.rcReplyGone {
+  background: #FDF4F3;
+  border-color: #F6DCDA;
+
+  .rcReplyHead { flex-wrap: wrap; gap: 4px 10px; }
+  .rcReplyWho { color: #B42318; svg { color: #B42318; } }
+  .rcReplyText { opacity: .6; }
+}
+
+.rcReplyRule {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: #B42318;
+}
+
+.rcReplyNext {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 18px;
+  color: #5B4444;
+}
+
+// Report, or what came of it, at the end of the candidate's answer.
+.rcAnswerFoot {
+  display: flex;
+  margin: 0 -6px -6px 0;
+
+  .rcReportBtn { height: 28px; padding: 0 8px; font-size: 12.5px; }
+  .rcReportBtn:hover { background: #F6ECD6; }
+  .rcStatus { padding: 0 6px 6px 0; }
+}
+
 .rcReplyHead {
   display: flex;
   align-items: center;

@@ -1322,6 +1322,81 @@ $phone: 680px;
   white-space: nowrap;
 }
 
+// Under the company's reply: Report, or what came of the report.
+.msgFoot {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 -7px -7px 0;
+
+  span,
+  button {
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 8px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    line-height: 16px;
+    color: $slate;
+  }
+
+  button {
+    font-weight: 600;
+    transition: background-color 0.2s ease, color 0.2s ease;
+
+    &:hover {
+      background: $hover-bg;
+      color: $ink;
+    }
+    @include focus-ring;
+  }
+
+  svg {
+    flex: none;
+  }
+}
+
+.reportBox {
+  overflow: hidden;
+  border: 1px solid #f3dedb;
+  border-top: 0;
+  border-radius: 13px;
+}
+
+// An answer Talentmon removed: only the candidate still sees it, and why it went.
+.msgGone {
+  background: #fdf4f3;
+  border-color: #f6dcda;
+
+  .msgHead {
+    flex-wrap: wrap;
+    gap: 4px 10px;
+  }
+
+  .msgWho,
+  .msgWho svg {
+    color: $red;
+  }
+
+  p {
+    opacity: 0.6;
+  }
+}
+
+.msgRule {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: $red;
+}
+
+.msgNext {
+  font-size: 12.5px;
+  line-height: 18px;
+  color: #5b4444;
+}
+
 // "Answer the company": the answer box under the company's reply (CandReplyPending),
 // in the "Your answer" look, with the field and its Send button in one frame.
 .rejoinForm {

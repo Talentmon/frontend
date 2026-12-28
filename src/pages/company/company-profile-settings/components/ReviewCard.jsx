@@ -1,7 +1,8 @@
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import Icon from 'components/AppIcon';
 import AutoTextarea from 'components/ui/AutoTextarea';
 import { cn } from 'utils/cn';
+import { REPLY_REPORT_REASONS, REPORT_REASONS } from 'utils/reviewRules';
 import { shownCats } from '../../../candidate/company-details/PublicReviewCard';
 import RatingStars from '../../../candidate/my-ratings/components/RatingStars';
 import {
@@ -18,11 +19,11 @@ import {
   ThumbDownIcon,
   ThumbUpIcon,
 } from '../../../candidate/company-details/components/icons';
-import { REPORT_REASONS, replyToReview, reportReview } from '../companyApi';
+import { replyToReview, reportAnswer, reportReview } from '../companyApi';
 import styles from '../styles/company.module.scss';
+import ReportPanel from './ReportPanel';
 
 const REPLY_MAX = 1500;
-const DETAILS_MAX = 500;
 
 const errorText = (err, fallback) => {
   const message = err?.response?.data?.message;
@@ -31,23 +32,18 @@ const errorText = (err, fallback) => {
 
 // Under a rating: Reply (once, public, signed as the company, final) and
 // Report (a rating that breaks a rule). Either one opens in place of the
-// card's footer, per the 2026-12-14 "CompanyReputation" design.
-const ReviewActions = ({ review, companyName, onChange }) => {
-  const [mode, setMode] = useState(null); // 'reply' | 'report'
+// card's footer, per the 2026-12-14 "CompanyReputation" design; so does the
+// report of the candidate's answer, whose button is on the answer itself.
+const ReviewActions = ({ review, companyName, onChange, mode, setMode }) => { // mode: null, 'reply', 'report' or 'reportAnswer'
   const [text, setText] = useState('');
-  const [reason, setReason] = useState('');
-  const [details, setDetails] = useState('');
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const uid = useId();
 
   // Cancel throws away what was typed or picked.
   const close = () => {
     setMode(null);
     setText('');
-    setReason('');
-    setDetails('');
     setConfirming(false);
     setError('');
   };
@@ -96,7 +92,9 @@ const ReviewActions = ({ review, companyName, onChange }) => {
             <span>
               {confirming
                 ? 'Are you sure you want to publish this reply?'
-                : 'Each rating gets one reply from you. It’s final once published, and the candidate can respond to it once.'}
+                : review.replyRemoved
+                  ? 'This is your one new reply. It’s final once published, and if it breaks a rule too, you can’t write another one.'
+                  : 'Each rating gets one reply from you. It’s final once published, and the candidate can respond to it once.'}
             </span>
           </span>
           <div className={styles.rcBtns}>
@@ -125,62 +123,29 @@ const ReviewActions = ({ review, companyName, onChange }) => {
 
   if (mode === 'report') {
     return (
-      <div className={cn(styles.rcPanel, styles.rcPanelReport)}>
-        <div className={styles.rcReportHead}>
-          <span className={styles.rcReportIcon} aria-hidden="true"><FlagIcon /></span>
-          <div className={styles.rcReportTitles}>
-            <span className={styles.rcReportTitle}>Report this rating</span>
-            <span className={styles.rcReportSub} id={`${uid}-rule`}>Which rule does it break?</span>
-          </div>
-        </div>
-        <div className={styles.rcOpts} role="radiogroup" aria-labelledby={`${uid}-rule`}>
-          {REPORT_REASONS.map((r) => (
-            <label key={r.value} className={cn(styles.rcOpt, reason === r.value && styles.rcOptOn)}>
-              <input
-                type="radio"
-                name={`${uid}-reason`}
-                value={r.value}
-                checked={reason === r.value}
-                onChange={() => setReason(r.value)}
-                disabled={busy}
-              />
-              <span className={styles.rcOptRing} aria-hidden="true" />
-              {r.label}
-            </label>
-          ))}
-        </div>
-        <label className={cn(styles.rcField, styles.rcFieldDetails)}>
-          <span className={styles.rcFieldLabel}>Details <span className={styles.rcOptional}>· optional</span></span>
-          <AutoTextarea
-            rows={2}
-            className={cn(styles.rcTextarea, styles.rcTextareaSm)}
-            value={details}
-            maxLength={DETAILS_MAX}
-            onChange={(e) => setDetails(e.target.value)}
-            placeholder="E.g. which part names a person."
-            disabled={busy}
-          />
-        </label>
-        {error && <p className={styles.rcError} role="alert">{error}</p>}
-        <div className={styles.rcPanelFoot}>
-          <span className={cn(styles.rcNote, styles.rcNoteWide)}>
-            <InfoIcon />
-            <span>We check the text against the review rules, not who is right. A rating you disagree with stays up, but you can reply to it.</span>
-          </span>
-          <div className={styles.rcBtns}>
-            <button type="button" className={styles.btnSm} onClick={close} disabled={busy}>Cancel</button>
-            <button
-              type="button"
-              className={styles.rcSendReport}
-              onClick={() => run(() => reportReview(review.id, reason, details.trim()), 'Could not send your report — please try again.')}
-              disabled={!reason || busy}
-            >
-              <FlagIcon width={2.1} />
-              {busy ? 'Sending…' : 'Send report'}
-            </button>
-          </div>
-        </div>
-      </div>
+      <ReportPanel
+        title="Report this rating"
+        reasons={REPORT_REASONS}
+        placeholder="E.g. which part names a person."
+        note="We check the text against the review rules, not who is right. A rating you disagree with stays up, but you can reply to it."
+        error={errorText}
+        onSend={async (reason, details) => onChange(await reportReview(review.id, reason, details))}
+        onClose={close}
+      />
+    );
+  }
+
+  if (mode === 'reportAnswer') {
+    return (
+      <ReportPanel
+        title="Report the candidate’s answer"
+        reasons={REPLY_REPORT_REASONS}
+        placeholder="E.g. which part names a person."
+        note="We check the text against the review rules, not who is right. An answer you disagree with stays up."
+        error={errorText}
+        onSend={async (reason, details) => onChange(await reportAnswer(review.id, reason, details))}
+        onClose={close}
+      />
     );
   }
 
@@ -189,7 +154,7 @@ const ReviewActions = ({ review, companyName, onChange }) => {
       {review.canReply && (
         <button type="button" className={styles.rcReplyBtn} onClick={() => setMode('reply')}>
           <ReplyIcon />
-          Reply
+          {review.replyRemoved ? 'Write a new reply' : 'Reply'}
         </button>
       )}
       {review.reportStatus === 'OPEN' && (
@@ -212,7 +177,9 @@ const ReviewActions = ({ review, companyName, onChange }) => {
 // the stars, the salary and recommend pills, the company's reply and the
 // candidate's answer when there are any, then Reply / Report.
 const ReviewCard = ({ review, companyName, onChange }) => {
+  const [mode, setMode] = useState(null); // what is open in the footer's place
   const cats = review.cats ? shownCats(review.cats) : [];
+  const { replyRemoved, answerReportStatus } = review;
   return (
     <article className={styles.rcCard}>
       <div className={styles.rcMain}>
@@ -267,8 +234,22 @@ const ReviewCard = ({ review, companyName, onChange }) => {
           </div>
         )}
 
-        {(review.reply || review.rejoinder) && (
+        {(review.reply || review.rejoinder || replyRemoved) && (
           <div className={styles.rcThread}>
+            {replyRemoved && (
+              <div className={cn(styles.rcReply, styles.rcReplyGone)}>
+                <div className={styles.rcReplyHead}>
+                  <span className={styles.rcReplyWho}><FlagIcon />Talentmon removed your reply</span>
+                  <span className={styles.rcReplyRule}>Rule broken: {replyRemoved.label.toLowerCase()}</span>
+                </div>
+                <p className={styles.rcReplyText}>{replyRemoved.text}</p>
+                <p className={styles.rcReplyNext}>
+                  {replyRemoved.final
+                    ? 'It was your second one, so you can’t reply to this rating again unless the candidate updates it.'
+                    : 'Only you can see it now. You can write one new reply.'}
+                </p>
+              </div>
+            )}
             {review.reply && (
               <div className={styles.rcReply}>
                 <div className={styles.rcReplyHead}>
@@ -285,13 +266,25 @@ const ReviewCard = ({ review, companyName, onChange }) => {
                   <span className={styles.rcReplyDate}>{review.rejoinder.date}</span>
                 </div>
                 <p className={styles.rcReplyText}>{review.rejoinder.text}</p>
+                {onChange && (
+                  <div className={styles.rcAnswerFoot}>
+                    {answerReportStatus === 'OPEN' && <span className={styles.rcStatus}><ClockIcon />Reported · Talentmon is checking it</span>}
+                    {answerReportStatus === 'KEPT' && <span className={styles.rcStatus}><Icon name="ShieldCheck" size={13} />Checked by Talentmon · no rule broken</span>}
+                    {!answerReportStatus && (
+                      <button type="button" className={styles.rcReportBtn} aria-label="Report the candidate’s answer" onClick={() => setMode('reportAnswer')}>
+                        <FlagIcon />
+                        Report
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
             )}
           </div>
         )}
       </div>
 
-      {onChange && <ReviewActions review={review} companyName={companyName} onChange={onChange} />}
+      {onChange && <ReviewActions review={review} companyName={companyName} onChange={onChange} mode={mode} setMode={setMode} />}
     </article>
   );
 };

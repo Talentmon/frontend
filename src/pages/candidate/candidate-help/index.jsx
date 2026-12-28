@@ -56,7 +56,7 @@ const STATUSES = [
 
 const AFTER_RATING = [
   { icon: 'Lock', title: 'Anonymous', text: 'Companies and candidates see your stars and comment, never who wrote them.' },
-  { icon: 'Reply', title: 'One reply each', text: 'The company can reply once, signed as the company, and you can answer that reply once.' },
+  { icon: 'Reply', title: 'One reply each', text: 'The company can reply once, signed as the company, and you can answer that reply once. If the reply breaks a rule, you can report it to Talentmon.' },
   {
     icon: 'FileClock',
     title: 'Changing your review',

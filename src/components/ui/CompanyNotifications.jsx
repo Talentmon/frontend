@@ -24,6 +24,7 @@ const TYPE_LOOK = {
   'review-updated': { icon: 'Star', bg: '#FDF3E1', fg: '#9A6410' },
   'review-rejoinder': { icon: 'MessageSquareReply', bg: '#FDF3E1', fg: '#9A6410' },
   'review-report': { icon: 'Flag', bg: '#EEF1F5', fg: '#3E4C5E' },
+  'review-reply-removed': { icon: 'Flag', bg: '#FDECEC', fg: '#B42318' },
   'review-reminder': { icon: 'CalendarClock', bg: '#EAF2FE', fg: '#2C5FA8' },
 };
 
@@ -47,6 +48,7 @@ const ACTION_LABEL = {
   'review-updated': 'Open Reputation',
   'review-rejoinder': 'Open Reputation',
   'review-report': 'Open Reputation',
+  'review-reply-removed': 'Open Reputation',
   'review-reminder': 'Open in Purchased',
 };
 

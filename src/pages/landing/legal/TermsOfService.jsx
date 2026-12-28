@@ -11,7 +11,7 @@ const KEY_POINTS = [
   'Unlocked candidate data is for your own recruiting only: no scraping, reselling or sharing outside your organization.',
   'By unlocking a candidate, a company agrees that this candidate may rate and review it.',
   "Candidates own their profiles and their reviews of companies. A company can't edit or remove reviews, but it can reply once to each one.",
-  'Talentmon removes a review only when it breaks the review rules, never because a company disagrees with it.',
+  'Talentmon removes a review, a reply or an answer only when it breaks the review rules, never because someone disagrees with it.',
   'You can delete your account at any time. Unused credits are forfeited when a company account is deleted.',
 ];
 
@@ -141,18 +141,25 @@ const TermsOfService = () => (
       company registers again, its earlier reviews may be linked to the new account.
     </p>
     <p>
-      A company can publish one reply to each review, and the candidate can answer that reply once. Neither
-      the reply nor the answer can be edited or deleted. A candidate can correct a review within 48 hours of
+      A company can publish one reply to each review, and the candidate can answer that reply once. Whoever
+      wrote the reply or the answer can't edit or delete it. A candidate can correct a review within 48 hours of
       posting it, as long as the company hasn't replied, and can update it once a year, or at once after the
       company hires them; an update hides the earlier reply and answer, and the company can reply again.
     </p>
     <p>
-      Reviews must not contain insults or threats, discrimination, personal data of anyone (names, contact
-      details or similar), spam or advertising, or content that isn't about the company. A company can report a
-      review that breaks one of these rules. Talentmon checks the text of the review against these rules, not
-      who is right, and removes a review only when it breaks one of them. The candidate is told why and can
-      rewrite the review once. If the rewritten review breaks a rule too, it stays removed, and the candidate
-      can write a new review of that company a year later.
+      Reviews, replies and answers must not contain insults or threats, discrimination, personal data of anyone
+      (names, contact details or similar), spam or advertising, or content that isn't about the company or the
+      review. A company can report a review of it or a candidate's answer that breaks one of these rules, and a
+      candidate can report the company's reply. Talentmon can also remove such a text without a report. Talentmon
+      checks the text against these rules, not who is right, and removes it only when it breaks one of them.
+      Whoever wrote it is told why.
+    </p>
+    <p>
+      A candidate whose review was removed can rewrite it once. If the rewritten review breaks a rule too, it
+      stays removed, and the candidate can write a new review of that company a year later. In the same way, a
+      company or a candidate whose reply or answer was removed can write one new one; if that one is removed too,
+      they can write again only after the candidate updates the review. When a company's reply is removed, the
+      candidate's answer to it is removed with it.
     </p>
 
     <h2>10. Suggestions</h2>

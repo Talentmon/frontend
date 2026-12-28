@@ -1,5 +1,6 @@
 import { forwardRef, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Icon from 'components/AppIcon';
+import ContentSwap from 'components/ui/ContentSwap';
 import { noteTime } from 'utils/formatDate';
 import useNotesFold from 'hooks/useNotesFold';
 import dashboardStyles from '../styles/dashboard.module.scss';
@@ -308,59 +309,61 @@ const CardNotes = ({
         key={note?.id}
         className={`${styles.cnNote} ${isEditing ? styles.editing : ''} ${isConfirming ? styles.confirming : ''}`}
       >
-        {isViewing && <span className={styles.cnText}>{note?.text}</span>}
-        <div className={`${styles.cnFoot} ${isViewing ? styles.ruled : ''}`}>
-          <CardNoteMeta note={note} />
-          {isViewing && (
-            <span className={styles.cnActions}>
-              <button
-                type="button"
-                className={styles.cnAction}
-                onClick={() => startEdit(note)}
-                aria-label="Edit note"
-                tabIndex={tabIndex}
-              >
-                <Icon name="Pencil" size={14} />
-              </button>
-              <button
-                type="button"
-                className={`${styles.cnAction} ${styles.del}`}
-                onClick={() => askDelete(note)}
-                aria-label="Delete note"
-                tabIndex={tabIndex}
-              >
-                <Icon name="Trash2" size={14} />
-              </button>
-            </span>
-          )}
-        </div>
-        {isEditing && (
-          <NoteEditor
-            note={note}
-            draft={editDraft}
-            setDraft={setEditDraft}
-            saving={savingEdit}
-            onSave={handleSaveEdit}
-            onCancel={closeNote}
-            tabIndex={tabIndex}
-          />
-        )}
-        {isConfirming && (
-          <div className={styles.cnConfirm}>
-            <span className={styles.cnConfirmText}>
-              <span className={styles.cnConfirmTitle}>Delete this note?</span>
-              <span className={styles.cnConfirmPreview}>{note?.text}</span>
-            </span>
-            <span className={styles.cnConfirmBtns}>
-              <button type="button" className={styles.cnGhost} onClick={closeNote} tabIndex={tabIndex}>
-                Cancel
-              </button>
-              <button type="button" className={styles.cnDelete} onClick={() => handleDelete(note)} tabIndex={tabIndex}>
-                Delete
-              </button>
-            </span>
+        <ContentSwap id={isEditing ? 'edit' : isConfirming ? 'delete' : 'view'} className={styles.cnBody}>
+          {isViewing && <span className={styles.cnText}>{note?.text}</span>}
+          <div className={`${styles.cnFoot} ${isViewing ? styles.ruled : ''}`}>
+            <CardNoteMeta note={note} />
+            {isViewing && (
+              <span className={styles.cnActions}>
+                <button
+                  type="button"
+                  className={styles.cnAction}
+                  onClick={() => startEdit(note)}
+                  aria-label="Edit note"
+                  tabIndex={tabIndex}
+                >
+                  <Icon name="Pencil" size={14} />
+                </button>
+                <button
+                  type="button"
+                  className={`${styles.cnAction} ${styles.del}`}
+                  onClick={() => askDelete(note)}
+                  aria-label="Delete note"
+                  tabIndex={tabIndex}
+                >
+                  <Icon name="Trash2" size={14} />
+                </button>
+              </span>
+            )}
           </div>
-        )}
+          {isEditing && (
+            <NoteEditor
+              note={note}
+              draft={editDraft}
+              setDraft={setEditDraft}
+              saving={savingEdit}
+              onSave={handleSaveEdit}
+              onCancel={closeNote}
+              tabIndex={tabIndex}
+            />
+          )}
+          {isConfirming && (
+            <div className={styles.cnConfirm}>
+              <span className={styles.cnConfirmText}>
+                <span className={styles.cnConfirmTitle}>Delete this note?</span>
+                <span className={styles.cnConfirmPreview}>{note?.text}</span>
+              </span>
+              <span className={styles.cnConfirmBtns}>
+                <button type="button" className={styles.cnGhost} onClick={closeNote} tabIndex={tabIndex}>
+                  Cancel
+                </button>
+                <button type="button" className={styles.cnDelete} onClick={() => handleDelete(note)} tabIndex={tabIndex}>
+                  Delete
+                </button>
+              </span>
+            </div>
+          )}
+        </ContentSwap>
       </li>
     );
   };

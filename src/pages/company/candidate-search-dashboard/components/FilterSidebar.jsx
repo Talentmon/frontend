@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import Icon from 'components/AppIcon';
+import ContentSwap from 'components/ui/ContentSwap';
+import Unfold from 'components/ui/Unfold';
 import Input from 'components/ui/Input';
 import Select from 'components/ui/Select';
 import Combobox from 'components/ui/Combobox';
@@ -886,7 +888,7 @@ const FilterSidebar = ({
         {savedFilters?.length > 0 && (
           <div className={styles.savedFilters}>
             <h4 className={styles.savedFiltersTitle}>Your filters</h4>
-            <ul className={styles.savedFiltersList} id="saved-filter-list">
+            <Unfold as="ul" when={showAllSaved} className={styles.savedFiltersList} id="saved-filter-list">
               {visibleSavedFilters?.map((entry) => {
                 const isCurrent = isSavedFilterCurrent(entry);
                 return (
@@ -914,7 +916,7 @@ const FilterSidebar = ({
                   </li>
                 );
               })}
-            </ul>
+            </Unfold>
             {savedFilters?.length > SAVED_FILTERS_PREVIEW && (
               <button
                 type="button"
@@ -1001,64 +1003,66 @@ const FilterSidebar = ({
       </div>
       {/* Pinned footer: Save filter left, Apply filters right; naming a new filter takes the row */}
       <div className={styles.filtersFoot}>
-        {isNamingFilter ? (
-          <div className={styles.saveFilterRow}>
-            <label htmlFor="filter-name" className={styles.srOnly}>Filter name</label>
-            <Input
-              id="filter-name"
-              autoFocus
-              className={INPUT_CLASS}
-              placeholder="Filter name"
-              value={filterNameDraft}
-              onChange={(e) => setFilterNameDraft(e?.target?.value)}
-              onKeyDown={(e) => {
-                if (e?.key === 'Enter') handleConfirmSaveFilter();
-                if (e?.key === 'Escape') handleCancelSaveFilter();
-              }}
-            />
-            <button
-              type="button"
-              className={styles.saveFilterConfirm}
-              onClick={handleConfirmSaveFilter}
-              disabled={!filterNameDraft?.trim()}
-              aria-label="Save filter with this name"
-            >
-              <Icon name="Check" size={18} strokeWidth={2.6} />
-            </button>
-            <button
-              type="button"
-              className={styles.saveFilterCancel}
-              onClick={handleCancelSaveFilter}
-              aria-label="Cancel"
-            >
-              <Icon name="X" size={16} strokeWidth={2.4} />
-            </button>
-          </div>
-        ) : (
-          <div className={styles.footActions}>
-            <button
-              type="button"
-              className={styles.saveFilterBtn}
-              onClick={handleSaveFilter}
-              disabled={getActiveFiltersCount() === 0}
-              title={activeSavedFilterId ? 'Update the saved filter with these fields' : undefined}
-            >
-              <Icon name="Save" size={16} />
-              {activeSavedFilterId ? 'Update filter' : 'Save filter'}
-            </button>
-            <button
-              type="button"
-              className={styles.applyFiltersBtn}
-              onClick={handleApply}
-              // On while a helper waits for picks too: a click shows what's missing.
-              disabled={!hasChanges && !orphans.length}
-              title={hasChanges || orphans.length ? undefined : 'The results already show these filters'}
-            >
-              <Icon name="Search" size={16} strokeWidth={2.4} />
-              Apply filters
-            </button>
-          </div>
-        )}
+        <ContentSwap id={isNamingFilter}>
+          {isNamingFilter ? (
+            <div className={styles.saveFilterRow}>
+              <label htmlFor="filter-name" className={styles.srOnly}>Filter name</label>
+              <Input
+                id="filter-name"
+                autoFocus
+                className={INPUT_CLASS}
+                placeholder="Filter name"
+                value={filterNameDraft}
+                onChange={(e) => setFilterNameDraft(e?.target?.value)}
+                onKeyDown={(e) => {
+                  if (e?.key === 'Enter') handleConfirmSaveFilter();
+                  if (e?.key === 'Escape') handleCancelSaveFilter();
+                }}
+              />
+              <button
+                type="button"
+                className={styles.saveFilterConfirm}
+                onClick={handleConfirmSaveFilter}
+                disabled={!filterNameDraft?.trim()}
+                aria-label="Save filter with this name"
+              >
+                <Icon name="Check" size={18} strokeWidth={2.6} />
+              </button>
+              <button
+                type="button"
+                className={styles.saveFilterCancel}
+                onClick={handleCancelSaveFilter}
+                aria-label="Cancel"
+              >
+                <Icon name="X" size={16} strokeWidth={2.4} />
+              </button>
+            </div>
+          ) : (
+            <div className={styles.footActions}>
+              <button
+                type="button"
+                className={styles.saveFilterBtn}
+                onClick={handleSaveFilter}
+                disabled={getActiveFiltersCount() === 0}
+                title={activeSavedFilterId ? 'Update the saved filter with these fields' : undefined}
+              >
+                <Icon name="Save" size={16} />
+                {activeSavedFilterId ? 'Update filter' : 'Save filter'}
+              </button>
+              <button
+                type="button"
+                className={styles.applyFiltersBtn}
+                onClick={handleApply}
+                // On while a helper waits for picks too: a click shows what's missing.
+                disabled={!hasChanges && !orphans.length}
+                title={hasChanges || orphans.length ? undefined : 'The results already show these filters'}
+              >
+                <Icon name="Search" size={16} strokeWidth={2.4} />
+                Apply filters
+              </button>
+            </div>
+          )}
+        </ContentSwap>
       </div>
     </div>
   );

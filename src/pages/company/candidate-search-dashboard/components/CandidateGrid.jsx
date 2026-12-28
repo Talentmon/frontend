@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import CandidateCard from './CandidateCard';
 import Icon from 'components/AppIcon';
+import Unfold from 'components/ui/Unfold';
 import styles from '../styles/dashboard.module.scss';
 
 // Matches the CSS transition duration on .page/.grid (grid-template-columns,
@@ -104,7 +105,8 @@ const CandidateGrid = ({
   }
 
   return (
-    <div className={styles.gridWrap}>
+    // "Load more" gives it another last one.
+    <Unfold when={candidates?.at(-1)?.id} className={styles.gridWrap}>
       <div className={gridClassName}>
         {candidates?.map((candidate) => (
           <CandidateCard
@@ -130,7 +132,7 @@ const CandidateGrid = ({
           </button>
         </div>
       )}
-    </div>
+    </Unfold>
   );
 };
 

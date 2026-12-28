@@ -44,6 +44,7 @@ $phone-max: 767px;
   &.show {
     opacity: 1;
     visibility: visible;
+    @starting-style { opacity: 0; } // the first time, see .drawer
   }
 
   // .pushed is set from JS once the viewport crosses the host page's own
@@ -81,6 +82,9 @@ $phone-max: 767px;
   &.open {
     transform: translateX(0);
     pointer-events: auto;
+
+    // The first CV brings the drawer to the page already open: it slides in all the same.
+    @starting-style { transform: translateX(100%); }
   }
 
   // Mirrors the drawer onto the left edge — used by pages whose results sit
@@ -95,6 +99,7 @@ $phone-max: 767px;
 
     &.open {
       transform: translateX(0);
+      @starting-style { transform: translateX(-100%); }
     }
   }
 

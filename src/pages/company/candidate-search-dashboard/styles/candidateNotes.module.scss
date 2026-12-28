@@ -216,9 +216,7 @@ $cn-focus-ring: 0 0 0 3px rgba(230, 169, 60, 0.18);
   background: $white;
   border: 1px solid #f0e4cc;
   border-radius: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
+  transition: border-color 0.2s, background-color 0.2s;
 
   &.editing {
     border-color: $gold;
@@ -228,6 +226,12 @@ $cn-focus-ring: 0 0 0 3px rgba(230, 169, 60, 0.18);
     background: #fff8f7;
     border-color: #f3c9c6;
   }
+}
+
+.cnBody {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
 
 .cnText {

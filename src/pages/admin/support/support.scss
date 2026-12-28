@@ -1,22 +1,6 @@
-// Admin → Support. Builds on ../styles.scss and the cards of ../suggestions/suggestions.scss.
+// Admin → Support, per the Admin mockup (2026-12-28). Builds on ../styles.scss.
 .admin-panel {
-  .sp-no { font-weight: 700; font-variant-numeric: tabular-nums; }
-
-  .sp-agent {
-    margin: -8px 0 16px;
-    font-size: .8rem;
-    line-height: 1.5;
-    color: var(--adp-slate-2);
-    overflow-wrap: anywhere;
-  }
-
-  .sp-reply {
-    padding: 14px 18px;
-    border-left: 3px solid var(--adp-gold);
-    border-radius: 4px 12px 12px 4px;
-    background: var(--adp-soft);
-
-    span { font-size: .84rem; font-weight: 600; color: var(--adp-slate); }
-    p { margin-top: 6px; font-size: .94rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
-  }
+  .request-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 8px; }
+  .request-browser { margin-top: 9px; font-size: 12px; line-height: 1.5; color: var(--adp-muted); overflow-wrap: anywhere; }
+  .post-text .reply { margin-top: 16px; }
 }

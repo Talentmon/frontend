@@ -1,63 +1,47 @@
-// Admin → Suggestions, and the cards Reviews and Support have the same. Builds on ../styles.scss.
+// Admin → Suggestions, per the Admin mockup (2026-12-28). Builds on ../styles.scss.
 .admin-panel {
-  .sg-card { margin-bottom: 16px; }
-  .sg-hidden { border-style: dashed; box-shadow: none; > :not(.card-foot) { opacity: .75; } }
-  .sg-card > .flash { margin: 16px 0 0; }
-
-  .sg-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px 20px;
-
-    .co-cell { flex: 1 1 260px; }
-    .co-logo { width: 42px; height: 42px; border-radius: 12px; font-size: 1.05rem; }
-    .co-link + .pill { margin-left: 8px; }
-    .co-sub { overflow-wrap: anywhere; }
-  }
-  .sg-meta {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px 12px;
-    font-size: .86rem;
-  }
-  .sg-votes {
+  .suggestion-status {
     display: inline-flex;
-    gap: 12px;
+    align-items: center;
+    gap: 9px;
+    min-height: 24px;
+    font-size: 13.8px;
     font-weight: 700;
-    font-variant-numeric: tabular-nums;
 
-    span { display: inline-flex; align-items: center; gap: 5px; }
-    .up { color: var(--adp-green-text); }
-    .down { color: var(--adp-red-text); }
+    > span:last-child { padding-left: 10px; border-left: 1px solid var(--adp-edge); font-weight: 500; color: var(--adp-muted); }
   }
-
-  .sg-text {
-    max-width: 860px;
-    margin: 16px 0 18px;
-    font-size: .97rem;
-    line-height: 1.6;
-    color: #2B3541;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
-
-  .sg-form {
-    display: grid;
-    grid-template-columns: 220px minmax(0, 1fr);
-    gap: 16px;
-
-    @media (max-width: 680px) { grid-template-columns: minmax(0, 1fr); }
-  }
-  .sg-field {
-    display: grid;
-    align-content: start;
+  .votes {
+    display: inline-flex;
+    align-items: center;
     gap: 7px;
-
-    > span { font-size: 14px; font-weight: 600; line-height: 18px; color: #1E293B; }
-    em { font-style: normal; font-weight: 400; color: var(--adp-slate); }
-    .ui-select__trigger { height: 42px; border-color: var(--adp-edge); border-radius: 10px; }
+    height: 36px;
+    padding: 0 11px;
+    border: 1px solid #E1E5EA;
+    border-radius: 10px;
+    background: var(--adp-white);
+    font-weight: 700;
   }
+  .choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      height: 40px;
+      padding: 0 15px 0 12px;
+      border: 1px solid var(--adp-edge);
+      border-radius: 11px;
+      background: var(--adp-white);
+      font-weight: 600;
+
+      &::before { content: ''; flex: none; width: 17px; height: 17px; border: 1.5px solid #B4BCC6; border-radius: 50%; background: var(--adp-white); }
+      &:hover { border-color: var(--adp-gold); }
+      &.on { border-color: var(--adp-gold); box-shadow: 0 0 0 1px var(--adp-gold); }
+      &.on::before { border: 5px solid var(--adp-gold); }
+    }
+  }
+  .answer-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
 }

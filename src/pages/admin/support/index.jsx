@@ -1,222 +1,213 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
-import { useConfirmDialog } from 'components/ui/ConfirmDialog';
+import Icon from 'components/AppIcon';
 import TextareaField from 'components/ui/TextareaField';
+import { dateTime, deleteSupportRequest, errorText, getSupportRequests, shortDate, updateSupportRequest } from '../adminApi';
+import { useAdminConfirm } from '../components/AdminDialog';
 import { useAdminBar } from '../components/AdminLayout';
-import { AdminPage, Empty, Flash, PageHead, Segmented, Tabs } from '../components/PageParts';
-import { companyVisual, dateTime, deleteSupportRequest, errorText, getSupportRequests, shortDate, updateSupportRequest } from '../adminApi';
-import { REQUEST_STATUSES, REQUEST_TYPE_BY_VALUE } from '../../candidate/candidate-help/supportApi';
-import '../suggestions/suggestions.scss';
+import { useAdminToast } from '../components/AdminToast';
+import { AdminPage, Avatar, Badge, Empty, LoadFailed, PageHead, PageLoading, Segmented, Tabs } from '../components/PageParts';
+import { useAddress } from '../listAddress';
+import { requestStatus, requestType } from '../requests';
+import useCanEdit from '../useCanEdit';
 import './support.scss';
 
-// Admin → Support: the requests sent from Help → Contact support by candidates and
-// companies (a company's request also names the team member who sent it). The team
-// answers each one once, which is final, or closes it without a reply (and can reopen
-// it). The sender hears about either in the bell (a company: the whole team).
+// Admin → Support: the requests sent from Help → Contact support by candidates and companies (a company's request
+// also names the team member who sent it). The team answers each one once, which is final, or closes it without a
+// reply (and can reopen it). The sender hears about either in the bell (a company: the whole team). The list and
+// the sender are in the address.
 
 const REPLY_MAX = 2000;
 
-const RequestAdminCard = ({ request, onChanged, onDeleted }) => {
-  const [reply, setReply] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [note, setNote] = useState(null);
-  const [confirmDialog, askConfirm] = useConfirmDialog();
-  // A candidate, or a company with the member who sent it.
-  const fromCompany = request.side === 'COMPANY';
-  const sender = (fromCompany ? request.company : request.candidate) || { id: request.id, name: 'Unknown sender' };
-  const visual = companyVisual(sender.id, sender.name);
-  const who = fromCompany ? 'company' : 'candidate';
-  const type = REQUEST_TYPE_BY_VALUE[request.type] || REQUEST_TYPE_BY_VALUE.OTHER;
-  const status = REQUEST_STATUSES[request.status] || REQUEST_STATUSES.OPEN;
-
-  const run = async (action, okText) => {
-    setBusy(true);
-    setNote(null);
-    try {
-      const updated = await action();
-      if (updated) onChanged({ ...request, ...updated });
-      if (okText) setNote({ kind: 'ok', text: okText });
-    } catch (err) {
-      setNote({ kind: 'err', text: errorText(err, 'Could not save — please try again.') });
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const answer = async () => {
-    const text = reply.trim();
-    if (!text) return;
-    const ok = await askConfirm({
-      title: 'Send this reply?',
-      message: 'It is final: the request is answered and can’t get a second reply.',
-      confirmLabel: 'Send reply',
-    });
-    if (!ok) return;
-    run(() => updateSupportRequest(request.id, { reply: text }), `Sent — the ${who} has been notified.`);
-  };
-  const close = () => run(() => updateSupportRequest(request.id, { status: 'CLOSED' }), `Closed — the ${who} has been notified.`);
-  const reopen = () => run(() => updateSupportRequest(request.id, { status: 'OPEN' }), 'Reopened.');
-  const remove = async () => {
-    const ok = await askConfirm({
-      title: 'Delete this request?',
-      message: `It’s gone for good, and the ${who} won’t see it any more.`,
-      confirmLabel: 'Delete request',
-      tone: 'danger',
-    });
-    if (!ok) return;
-    run(async () => {
-      await deleteSupportRequest(request.id);
-      onDeleted(request.id);
-    });
-  };
-
-  return (
-    <div className="card sg-card">
-      {confirmDialog}
-      <div className="sg-head">
-        <div className="co-cell">
-          <span className="co-logo" style={{ background: visual.color }}>{visual.initial}</span>
-          <div>
-            {fromCompany && request.company
-              ? <Link className="co-link" to={`/admin/companies/${sender.id}`} title="Open the company: balance, payments, team">{sender.name}</Link>
-              : request.candidate
-                ? <Link className="co-link" to={`/admin/candidates/${sender.id}`} title="Open the candidate: whether companies find them, the CV">{sender.name}</Link>
-                : <b>{sender.name}</b>}
-            {sender.deletedAt && <span className="pill red">Deleted</span>}
-            <span className="co-sub">
-              {fromCompany
-                ? `Company · sent by ${request.member?.name || request.member?.email || 'a former member'}${request.member?.name && request.member?.email ? ` (${request.member.email})` : ''}`
-                : `Candidate · ${sender.email || '—'}`}
-            </span>
-          </div>
-        </div>
-        <div className="sg-meta">
-          <span className="sp-no">#{request.number}</span>
-          <span className="pill">{type.short}</span>
-          <span className={`pill ${status.tone}`}>{status.label}</span>
-          <span className="muted" title={dateTime(request.createdAt)}>{shortDate(request.createdAt)}</span>
-        </div>
-      </div>
-
-      <p className="sg-text">{request.message}</p>
-      {request.userAgent && <p className="sp-agent" title="The sender's browser">{request.userAgent}</p>}
-
-      {request.status === 'ANSWERED' && (
-        <div className="sp-reply">
-          <span>Your reply · {shortDate(request.repliedAt)}</span>
-          <p>{request.reply}</p>
-        </div>
-      )}
-
-      {request.status === 'OPEN' && (
-        <label className="sg-field">
-          <span>Reply to the {who} <em>(once: it answers the request)</em></span>
-          <TextareaField
-            value={reply}
-            onChange={(e) => setReply(e.target.value)}
-            limit={REPLY_MAX}
-            placeholder="Write your answer…"
-            disabled={busy}
-          />
-        </label>
-      )}
-
-      <div className="card-foot">
-        <span>{request.status === 'CLOSED' && request.closedAt ? `Closed ${shortDate(request.closedAt)}` : ''}</span>
-        <div className="btns">
-          <button type="button" className="btn-del" disabled={busy} onClick={remove}>Delete</button>
-          {request.status === 'OPEN' && (
-            <>
-              <button type="button" className="btn-no" disabled={busy} onClick={close}>Close without reply</button>
-              <button type="button" className="btn-yes" disabled={busy || !reply.trim()} onClick={answer}>Send reply</button>
-            </>
-          )}
-          {request.status === 'CLOSED' && (
-            <button type="button" className="btn-no" disabled={busy} onClick={reopen}>Reopen</button>
-          )}
-        </div>
-      </div>
-      {note && <Flash kind={note.kind}>{note.text}</Flash>}
-    </div>
-  );
-};
-
 const TABS = [
-  { id: 'OPEN', label: 'Open', icon: 'Inbox' },
-  { id: 'ANSWERED', label: 'Answered', icon: 'Reply' },
-  { id: 'CLOSED', label: 'Closed', icon: 'Archive' },
-  { id: 'ALL', label: 'All requests', icon: 'List' },
+  { id: 'OPEN', label: 'Open', icon: 'MessageSquare', hot: true },
+  { id: 'ANSWERED', label: 'Answered', icon: 'Send' },
+  { id: 'CLOSED', label: 'Closed', icon: 'CircleCheck' },
+  { id: 'ALL', label: 'All requests', icon: 'Layers' },
 ];
-
 const SENDERS = [
   { id: 'ALL', label: 'Everyone' },
   { id: 'CANDIDATE', label: 'Candidates' },
   { id: 'COMPANY', label: 'Companies' },
 ];
+const inTab = (tab) => (r) => tab === 'ALL' || r.status === tab;
+const isFrom = (sender) => (r) => sender === 'ALL' || r.side === sender;
+const time = (r) => new Date(r.createdAt).getTime();
 
-const AdminSupport = () => {
-  const [items, setItems] = useState(null);
-  const [tab, setTab] = useState('OPEN');
-  const [from, setFrom] = useState('ALL');
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    getSupportRequests()
-      .then(setItems)
-      .catch(() => setError('Could not load the requests — please refresh.'));
-  }, []);
-
-  const mine = useMemo(() => (items || []).filter((r) => from === 'ALL' || r.side === from), [items, from]);
-  const counts = useMemo(
-    () => Object.fromEntries(TABS.map((t) => [t.id, t.id === 'ALL' ? mine.length : mine.filter((r) => r.status === t.id).length])),
-    [mine],
+const Sender = ({ request: { side, company, candidate, member } }) => {
+  const fromCompany = side === 'COMPANY';
+  const sender = (fromCompany ? company : candidate) || { id: side, name: 'Unknown sender' };
+  const sentBy = member ? `${member.name || member.email}${member.name && member.email ? ` (${member.email})` : ''}` : 'a former member';
+  const name = sender.name || 'No name yet';
+  return (
+    <>
+      <Avatar id={sender.id} name={name} size="m" />
+      <div>
+        {company || candidate ? <Link className="name-link" to={`/admin/${fromCompany ? 'companies' : 'candidates'}/${sender.id}`}>{name}</Link> : <b>{name}</b>}
+        <span className="sub">
+          {fromCompany ? `Company · sent by ${sentBy}` : `Candidate · ${sender.email || '—'}`}
+          {sender.deletedAt && ' · deleted'}
+        </span>
+      </div>
+    </>
   );
-  // Open ones per sender, for the switch; the bar counts them all.
-  const openBySender = useMemo(() => Object.fromEntries(SENDERS.map((sd) => [
-    sd.id, (items || []).filter((r) => r.status === 'OPEN' && (sd.id === 'ALL' || r.side === sd.id)).length,
-  ])), [items]);
+};
 
-  useAdminBar({ openSupport: items ? openBySender.ALL : undefined });
+const RequestCard = ({ request, canEdit, confirm, onChanged, onDeleted }) => {
+  const [replying, setReplying] = useState(false);
+  const [reply, setReply] = useState('');
+  const [busy, setBusy] = useState(false);
+  const toast = useAdminToast();
+  const who = request.side === 'COMPANY' ? 'company' : 'candidate';
+  const status = requestStatus(request.status);
+  const open = request.status === 'OPEN';
+  const closed = request.status === 'CLOSED';
 
-  // Open ones oldest first (the longest waiting on top); the rest newest first.
-  const visible = useMemo(() => {
-    const list = mine.filter((r) => tab === 'ALL' || r.status === tab);
-    const age = (r) => new Date(r.createdAt).getTime();
-    return list.sort(tab === 'OPEN' ? (a, b) => age(a) - age(b) : (a, b) => age(b) - age(a));
-  }, [mine, tab]);
+  const run = async (action, done) => {
+    setBusy(true);
+    try {
+      await action();
+      toast(done);
+    } catch (err) {
+      toast.failed(errorText(err, 'Could not save — please try again.'));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const change = async (dto) => onChanged({ ...request, ...(await updateSupportRequest(request.id, dto)) });
 
-  const changed = (updated) => setItems((list) => list.map((r) => (r.id === updated.id ? updated : r)));
-  const deleted = (id) => setItems((list) => list.filter((r) => r.id !== id));
+  const answer = async () => {
+    const sure = await confirm({
+      icon: 'Send',
+      title: 'Send this reply?',
+      text: 'It is final: the request is answered and can’t get a second reply.',
+      confirmLabel: 'Send reply',
+    });
+    if (sure) run(() => change({ reply: reply.trim() }), `Sent — the ${who} has been notified.`);
+  };
+  const remove = async () => {
+    const sure = await confirm({
+      icon: 'Trash2',
+      danger: true,
+      title: 'Delete this request?',
+      text: `It’s gone for good, and the ${who} won’t see it any more.`,
+      confirmLabel: 'Delete request',
+    });
+    if (!sure) return;
+    run(async () => {
+      await deleteSupportRequest(request.id);
+      onDeleted(request.id);
+    }, 'Request deleted.');
+  };
 
   return (
-    <AdminPage narrow>
+    <section className="card post">
+      <div className="post-head"><Sender request={request} /><Badge dot tone={status.tone}>{status.label}</Badge></div>
+      <div className="post-text">
+        <div className="request-head">
+          <span className="caps">#{request.number}</span>
+          <span className="tag">{requestType(request.type)}</span>
+          <span className="muted small" title={dateTime(request.createdAt)}>{shortDate(request.createdAt)}</span>
+        </div>
+        <p className="typed">{request.message}</p>
+        {request.userAgent && <p className="request-browser" title="The sender’s browser">{request.userAgent}</p>}
+        {request.status === 'ANSWERED' && <div className="reply"><b>Your reply · {shortDate(request.repliedAt)}</b><p className="typed">{request.reply}</p></div>}
+      </div>
+
+      {open && replying ? (
+        <div className="answer">
+          <label>
+            <span className="answer-label">Reply to the {who} <span>(once: it answers the request)</span></span>
+            <TextareaField value={reply} onChange={(e) => setReply(e.target.value)} limit={REPLY_MAX} disabled={busy} autoFocus />
+          </label>
+          <div className="actions">
+            <button type="button" className="btn" disabled={busy} onClick={() => setReplying(false)}>Cancel</button>
+            <button type="button" className="btn primary" disabled={busy || !reply.trim()} onClick={answer}><Icon name="Send" size={17} />{busy ? 'Sending…' : 'Send reply'}</button>
+          </div>
+        </div>
+      ) : (canEdit || closed) && (
+        <div className="card-foot">
+          {closed && <span className="muted">Closed {shortDate(request.closedAt)}</span>}
+          {canEdit && (
+            <div className="actions">
+              <button type="button" className="btn compact quiet danger" disabled={busy} onClick={remove}><Icon name="Trash2" size={16} />Delete</button>
+              {closed && <button type="button" className="btn compact" disabled={busy} onClick={() => run(() => change({ status: 'OPEN' }), 'Reopened.')}><Icon name="Undo2" size={16} />Reopen</button>}
+              {open && (
+                <>
+                  <button type="button" className="btn compact quiet" disabled={busy} onClick={() => run(() => change({ status: 'CLOSED' }), `Closed — the ${who} has been notified.`)}>Close without reply</button>
+                  <button type="button" className="btn compact primary" disabled={busy} onClick={() => setReplying(true)}><Icon name="MessageSquare" size={16} />Reply</button>
+                </>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+    </section>
+  );
+};
+
+const AdminSupport = () => {
+  const [shown, show] = useAddress({ show: 'OPEN', from: 'ALL' });
+  const tab = TABS.some((t) => t.id === shown.show) ? shown.show : 'OPEN';
+  const from = SENDERS.some((s) => s.id === shown.from) ? shown.from : 'ALL';
+  const [items, setItems] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const [dialog, confirm] = useAdminConfirm();
+  const canEdit = useCanEdit();
+
+  const load = () => {
+    setFailed(false);
+    getSupportRequests().then(setItems).catch(() => setFailed(true));
+  };
+  useEffect(load, []);
+
+  // The open ones of each sender, for the switch; the bar counts them all.
+  const openFrom = (sender) => items?.filter(isFrom(sender)).filter(inTab('OPEN')).length;
+  useAdminBar({ openSupport: openFrom('ALL') });
+
+  const ofSender = useMemo(() => items?.filter(isFrom(from)), [items, from]);
+  // Open ones oldest first (the longest waiting on top); the rest newest first.
+  const visible = useMemo(() => ofSender?.filter(inTab(tab)).sort((a, b) => (tab === 'OPEN' ? time(a) - time(b) : time(b) - time(a))), [ofSender, tab]);
+
+  return (
+    <AdminPage>
+      {dialog}
       <PageHead title="Support" sub="Requests sent from Help → Contact support by candidates and companies. Answer each one once, or close it without a reply.">
         <Segmented
           label="Sender"
-          options={SENDERS.map((sd) => ({ ...sd, count: openBySender[sd.id], countTitle: `${openBySender[sd.id]} open` }))}
+          options={SENDERS.map((s) => ({ ...s, count: openFrom(s.id), countTitle: `${openFrom(s.id)} open` }))}
           value={from}
-          onChange={setFrom}
+          onChange={(id) => show({ from: id })}
         />
       </PageHead>
-
       <Tabs
-        label="Which requests"
-        tabs={TABS.map((t) => ({ ...t, count: items ? counts[t.id] : undefined, hot: t.id === 'OPEN' && counts.OPEN > 0 }))}
+        label="Request lists"
+        tabs={TABS.map((t) => ({ ...t, count: ofSender?.filter(inTab(t.id)).length }))}
         value={tab}
-        onChange={setTab}
+        onChange={(id) => show({ show: id })}
       />
 
-      {error && <Flash kind="err">{error}</Flash>}
-      {items === null && !error && <p className="loading">Loading…</p>}
-      {items && visible.length === 0 && (
-        <div className="card">
-          <Empty icon="Inbox">{tab === 'OPEN' ? 'Nothing waiting — every request is answered or closed.' : 'No requests here.'}</Empty>
-        </div>
+      {failed ? <LoadFailed onRetry={load}>The requests couldn’t be loaded.</LoadFailed> : !items ? <PageLoading /> : (
+        <>
+          {!visible.length && (
+            <section className="card">
+              <Empty good icon="LifeBuoy">{tab === 'OPEN' ? 'Nothing waiting — every request is answered or closed.' : 'No requests here.'}</Empty>
+            </section>
+          )}
+          <div className="posts">
+            {visible.map((r) => (
+              <RequestCard
+                key={r.id}
+                request={r}
+                canEdit={canEdit}
+                confirm={confirm}
+                onChanged={(updated) => setItems((list) => list.map((x) => (x.id === updated.id ? updated : x)))}
+                onDeleted={(id) => setItems((list) => list.filter((x) => x.id !== id))}
+              />
+            ))}
+          </div>
+        </>
       )}
-
-      {visible.map((r) => (
-        <RequestAdminCard key={r.id} request={r} onChanged={changed} onDeleted={deleted} />
-      ))}
     </AdminPage>
   );
 };

@@ -1,272 +1,178 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
-import Icon from 'components/AppIcon';
-import { useConfirmDialog } from 'components/ui/ConfirmDialog';
-import { useAdminBar } from '../components/AdminLayout';
-import CompanyLink from '../components/CompanyLink';
-import { AdminPage, CardHead, Empty, Flash, PageHead, SearchField, Tabs } from '../components/PageParts';
+import { useEffect, useState } from 'react';
+import Select from 'components/ui/Select';
 import {
+  COMPANY_SIZE_LABEL,
+  COMPANY_STATUS,
+  DELETION_REASON_LABEL,
+  confirmCompanyMatch,
+  count,
+  errorText,
   getCompanyDirectory,
   getCompanyMatches,
-  confirmCompanyMatch,
   rejectCompanyMatch,
   shortDate,
-  COMPANY_SIZE_LABEL,
-  DELETION_REASON_LABEL,
-  MATCH_SIGNAL_LABEL,
-  STRONG_MATCH_SIGNALS,
 } from '../adminApi';
-import { fieldValue, PROFILE_FIELDS } from './profileFields';
+import { useAdminConfirm } from '../components/AdminDialog';
+import { useAdminBar } from '../components/AdminLayout';
+import AdminTable from '../components/AdminTable';
+import { useAdminToast } from '../components/AdminToast';
+import CompanyLink from '../components/CompanyLink';
+import { MONEY_COLUMNS } from '../components/moneyColumns';
+import { AdminPage, Badge, Empty, FilterBar, LoadFailed, PageHead, PageLoading, SearchField, Segmented, Tabs } from '../components/PageParts';
+import { parseSort, sortText, useAddress, useTypedSearch } from '../listAddress';
+import useCanEdit from '../useCanEdit';
+import MatchCard, { reviewsText } from './MatchCard';
 import './companies.scss';
 
-const reviewsLabel = (reviews) =>
-  reviews?.total ? (
-    <span className="rate"><Icon name="Star" size={13} fill="currentColor" />{reviews.averageRating.toFixed(1)} <span className="muted">· {reviews.total}</span></span>
-  ) : (
-    <span className="muted">No reviews</span>
-  );
+// Admin → Companies: every company, by its details or by its credits and money; the deleted ones; and those that may
+// be a deleted one come back. What the page shows is in the address, so coming back to it finds it as it was.
 
-const place = (c) => [c.location, c.country].filter(Boolean).join(', ') || '—';
+const VIEWS = [
+  { id: 'basics', label: 'Basics' },
+  { id: 'money', label: 'Credits & money' },
+];
+const SIZES = Object.keys(COMPANY_SIZE_LABEL);
 
-const host = (url) => {
-  if (!url) return null;
-  try {
-    return new URL(/^https?:\/\//i.test(url) ? url : `https://${url}`).hostname.replace(/^www\./, '');
-  } catch {
-    return null;
-  }
-};
-const emailDomains = (c) => [c.email, c.contactEmail].filter(Boolean).map((e) => e.split('@')[1]?.toLowerCase()).filter(Boolean);
+const place = (c) => [c.location, c.country].filter(Boolean).join(', ');
+const time = (date) => (date ? +new Date(date) : null);
+const dateCell = (date) => <span className="nowrap">{shortDate(date)}</span>;
 
-const DirectoryTable = ({ status, items }) => {
-  const navigate = useNavigate();
-  const deleted = status === 'deleted';
-  if (!items.length) return <Empty icon={deleted ? 'Trash2' : 'Building2'}>No companies found.</Empty>;
+const NAME = { id: 'name', label: 'Company', width: '27%', sortBy: (c) => c.name, cell: (c) => <CompanyLink company={c}><span className="sub">{c.email}</span></CompanyLink> };
+const LOCATION = { id: 'location', label: 'Location', sortBy: place, cell: (c) => place(c) || '—' };
+const INDUSTRY = { id: 'industry', label: 'Industry', sortBy: (c) => c.industry, cell: (c) => c.industry || '—' };
+const REVIEWS = { id: 'reviews', label: 'Reviews', desc: true, sortBy: (c) => c.reviews.averageRating, cell: (c) => reviewsText(c.reviews) };
+const REGISTERED = { id: 'registered', label: 'Registered', desc: true, sortBy: (c) => time(c.createdAt), cell: (c) => dateCell(c.createdAt) };
+
+const BASIC_COLUMNS = [
+  NAME,
+  LOCATION,
+  INDUSTRY,
+  { id: 'size', label: 'Size', desc: true, sortBy: (c) => (c.size ? SIZES.indexOf(c.size) : null), cell: (c) => <span className="nowrap">{COMPANY_SIZE_LABEL[c.size] || '—'}</span> },
+  { id: 'team', label: 'Team', right: true, desc: true, sortBy: (c) => c.teamSize, cell: (c) => c.teamSize },
+  REVIEWS,
+  REGISTERED,
+  {
+    id: 'profile',
+    cell: (c) => c.missingFields.length > 0 && <Badge dot tone="amber" title="Some of the company’s own details are missing">Profile incomplete</Badge>,
+  },
+];
+const DELETED_COLUMNS = [
+  { ...NAME, width: '25%' },
+  LOCATION,
+  INDUSTRY,
+  { id: 'deleted', label: 'Deleted', desc: true, sortBy: (c) => time(c.deletedAt), cell: (c) => dateCell(c.deletedAt) },
+  { id: 'reason', label: 'Reason', sortBy: (c) => DELETION_REASON_LABEL[c.deletionReason], cell: (c) => DELETION_REASON_LABEL[c.deletionReason] || '—' },
+  REVIEWS,
+  REGISTERED,
+];
+
+const INCOMPLETE = 'incomplete';
+const hasStatus = (status) => (c) => status === 'all' || (status === INCOMPLETE ? c.missingFields.length > 0 : c.money?.status === status);
+const statusOptions = (items) => [
+  ['all', 'All statuses'],
+  ...Object.entries(COMPANY_STATUS).map(([id, { label }]) => [id, label]),
+  [INCOMPLETE, 'Profile incomplete'],
+].map(([value, label]) => ({ value, label: `${label} (${items.filter(hasStatus(value)).length})` }));
+
+/** A row of MONEY_COLUMNS out of a row of the directory. */
+const asCustomer = (c) => ({ ...c.money, id: c.id, name: c.name, rating: c.reviews.averageRating, reviewCount: c.reviews.total });
+
+const DirectoryList = ({ directory, deleted, shown, show }) => {
+  const { items, limit, counts } = directory;
+  const [typed, setTyped] = useTypedSearch(shown.q, (q) => show({ q }));
+  const inMoney = !deleted && shown.view === 'money';
+  const rows = deleted ? items : items.filter(hasStatus(shown.status)).filter((c) => !inMoney || c.money);
+  const total = deleted ? counts.deleted : counts.active;
+
   return (
-    <div className="tbl-scroll">
-      <table>
-        <thead>
-          <tr>
-            <th>Company</th>
-            <th>Location</th>
-            <th>Industry</th>
-            {deleted ? (
-              <>
-                <th>Deleted</th>
-                <th>Reason</th>
-              </>
-            ) : (
-              <>
-                <th>Size</th>
-                <th className="num">Team</th>
-              </>
-            )}
-            <th>Reviews</th>
-            <th>Registered</th>
-            {!deleted && <th aria-label="Profile status" />}
-          </tr>
-        </thead>
-        <tbody>
-          {/* The whole row opens the company's page; the name is its link, for the keyboard and a new tab. */}
-          {items.map((c) => (
-            <tr key={c.id} className="dir-row" onClick={() => navigate(`/admin/companies/${c.id}`)}>
-              <td><CompanyLink company={c}><span className="co-sub">{c.email}</span></CompanyLink></td>
-              <td>{place(c)}</td>
-              <td>{c.industry || '—'}</td>
-              {deleted ? (
-                <>
-                  <td>{shortDate(c.deletedAt)}</td>
-                  <td>{DELETION_REASON_LABEL[c.deletionReason] || '—'}</td>
-                </>
-              ) : (
-                <>
-                  <td>{c.size ? COMPANY_SIZE_LABEL[c.size] : '—'}</td>
-                  <td className="num">{c.teamSize}</td>
-                </>
-              )}
-              <td>{reviewsLabel(c.reviews)}</td>
-              <td>{shortDate(c.createdAt)}</td>
-              {!deleted && <td>{c.missingFields?.length > 0 && <span className="pill amber">Profile incomplete</span>}</td>}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-};
-
-const signalText = (signal, match) => {
-  const label = MATCH_SIGNAL_LABEL[signal] || signal;
-  if (signal === 'EMAIL_DOMAIN') {
-    const domains = emailDomains(match.deletedCompany);
-    const shared = emailDomains(match.company).find((d) => domains.includes(d));
-    return shared ? `${label} · ${shared}` : label;
-  }
-  if (signal === 'WEBSITE') {
-    const site = host(match.company.website);
-    return site ? `${label} · ${site}` : label;
-  }
-  return label;
-};
-
-const MatchCard = ({ match, busy, onConfirm, onReject }) => {
-  const { company, deletedCompany, signals } = match;
-  const hit = (field) => field.signals.some((s) => signals.includes(s));
-  const moving = deletedCompany.reviews?.total || 0;
-  return (
-    <div className="card match">
-      <CardHead
-        icon="GitCompareArrows"
-        title={(
-          <>
-            <Link className="co-link" to={`/admin/companies/${company.id}`}>{company.name}</Link>
-            {' '}<span className="match-vs">looks like</span>{' '}
-            <Link className="co-link" to={`/admin/companies/${deletedCompany.id}`}>{deletedCompany.name}</Link>
-          </>
-        )}
-        sub={`Suggested ${shortDate(match.createdAt)}`}
-      >
-        <div className="sig-list">
-          {signals.map((s) => (
-            <span key={s} className={`pill${STRONG_MATCH_SIGNALS.has(s) ? ' amber' : ''}`}>{signalText(s, match)}</span>
-          ))}
-        </div>
-      </CardHead>
-
-      <div className="tbl-scroll">
-        <table className="cmp">
-          <thead>
-            <tr>
-              <th />
-              <th>New company <span className="pill green">Active</span></th>
-              <th>Deleted company <span className="pill red">Deleted</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            {PROFILE_FIELDS.map((field) => (
-              <tr key={field.key} className={hit(field) ? 'hit' : ''}>
-                <th scope="row">{hit(field) && <Icon name="Check" size={15} strokeWidth={3} role="img" aria-label="matches" />}{field.label}</th>
-                <td>{fieldValue(field, company)}</td>
-                <td>{fieldValue(field, deletedCompany)}</td>
-              </tr>
-            ))}
-            <tr>
-              <th scope="row">Registered</th>
-              <td>{shortDate(company.createdAt)}</td>
-              <td>{shortDate(deletedCompany.createdAt)}</td>
-            </tr>
-            <tr>
-              <th scope="row">Deleted</th>
-              <td className="muted">—</td>
-              <td>
-                {shortDate(deletedCompany.deletedAt)}
-                {deletedCompany.deletionReason && <> · {DELETION_REASON_LABEL[deletedCompany.deletionReason]}</>}
-                {deletedCompany.deletionComment && <span className="co-sub">“{deletedCompany.deletionComment}”</span>}
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">Reviews</th>
-              <td>{reviewsLabel(company.reviews)}</td>
-              <td>{reviewsLabel(deletedCompany.reviews)}</td>
-            </tr>
-          </tbody>
-        </table>
+    <>
+      <FilterBar>
+        <SearchField label="Search name, email or website…" value={typed} onChange={(e) => setTyped(e.target.value)} />
+        {!deleted && <Select className="pick" aria-label="Status" value={shown.status} onChange={(status) => show({ status })} options={statusOptions(items)} />}
+      </FilterBar>
+      <div className="showing">
+        <span>
+          {items.length >= limit && !shown.q
+            ? `Showing ${rows.length} of the newest ${limit} companies, out of ${total}. Search to find the others.`
+            : `Showing ${rows.length} of ${count(total, 'company', 'companies')}`}
+        </span>
+        {!deleted && <Segmented label="Columns" options={VIEWS} value={shown.view} onChange={(view) => show({ view, sort: '' })} />}
       </div>
-
-      <div className="card-foot">
-        <span className="match-q">Is this the same company?</span>
-        <div className="btns">
-          <button type="button" className="btn-no" disabled={busy} onClick={() => onReject(match)}>No, different companies</button>
-          <button type="button" className="btn-yes" disabled={busy} onClick={() => onConfirm(match)}>
-            {moving > 0 ? `Yes — move ${moving} ${moving === 1 ? 'review' : 'reviews'}` : 'Yes, same company'}
-          </button>
-        </div>
-      </div>
-    </div>
+      <AdminTable
+        label={deleted ? 'Deleted companies' : 'All companies'}
+        size="wide"
+        columns={deleted ? DELETED_COLUMNS : inMoney ? MONEY_COLUMNS : BASIC_COLUMNS}
+        rows={inMoney ? rows.map(asCustomer) : rows}
+        sort={parseSort(shown.sort)}
+        onSort={(sort) => show({ sort: sortText(sort) })}
+        opens={(c) => `/admin/companies/${c.id}`}
+        empty="No companies found."
+        emptyIcon="Building2"
+      />
+    </>
   );
 };
 
 const AdminCompanies = () => {
-  const [tab, setTab] = useState('active');
-  const [search, setSearch] = useState('');
-  const [debouncedSearch, setDebouncedSearch] = useState('');
-  const [directory, setDirectory] = useState(null);
+  const [shown, show] = useAddress({ show: 'active', q: '', status: 'all', view: 'basics', sort: '' });
+  const tab = ['deleted', 'matches'].includes(shown.show) ? shown.show : 'active';
+  const [directory, setDirectory] = useState(null); // the answer, with the tab it belongs to
   const [counts, setCounts] = useState(null);
   const [matches, setMatches] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [busyId, setBusyId] = useState(null);
-  const [flash, setFlash] = useState(null);
-  const [error, setError] = useState('');
-  const [confirmDialog, askConfirm] = useConfirmDialog();
+  const [dialog, confirm] = useAdminConfirm();
+  const canEdit = useCanEdit();
+  const toast = useAdminToast();
 
   useAdminBar({ pendingMatches: counts?.pendingMatches });
 
+  // The directory also brings the tabs' counts, so it is asked for on every tab.
   useEffect(() => {
-    const t = setTimeout(() => setDebouncedSearch(search.trim()), 300);
-    return () => clearTimeout(t);
-  }, [search]);
-
-  // The directory call also brings the tab counts, so it runs on every tab.
-  const loadDirectory = useCallback(() => {
-    const status = tab === 'deleted' ? 'deleted' : 'active';
-    setError('');
-    return getCompanyDirectory({ status, search: tab === 'matches' ? undefined : debouncedSearch })
-      .then((data) => {
+    let current = true;
+    setFailed(false);
+    const lists = [getCompanyDirectory({ status: tab === 'deleted' ? 'deleted' : 'active', search: shown.q })];
+    if (tab === 'matches') lists.push(getCompanyMatches());
+    Promise.all(lists)
+      .then(([data, pairs]) => {
+        if (!current) return;
         setCounts(data.counts);
-        if (tab !== 'matches') setDirectory({ status, ...data });
+        setDirectory({ tab, ...data });
+        if (pairs) setMatches(pairs);
       })
-      .catch(() => setError('Could not load companies — please refresh.'));
-  }, [tab, debouncedSearch]);
+      .catch(() => current && setFailed(true));
+    return () => { current = false; };
+  }, [tab, shown.q, attempt]);
 
-  useEffect(() => {
-    loadDirectory();
-  }, [loadDirectory]);
-
-  useEffect(() => {
-    if (tab !== 'matches') return;
-    getCompanyMatches()
-      .then(setMatches)
-      .catch(() => setError('Could not load possible matches — please refresh.'));
-  }, [tab]);
-
-  const switchTab = (next) => {
-    setTab(next);
-    setSearch('');
-    setDebouncedSearch('');
-    setFlash(null);
-  };
-
-  const decide = async (match, confirmed) => {
-    if (confirmed) {
-      const n = match.deletedCompany.reviews?.total || 0;
-      const ok = await askConfirm({
-        title: `Are ${match.company.name} and ${match.deletedCompany.name} the same company?`,
-        message: n > 0
-          ? `${match.deletedCompany.name}'s ${n} ${n === 1 ? 'review moves' : 'reviews move'} to ${match.company.name}. Where a candidate reviewed both, their newer review is kept.\n\nThis can't be undone.`
-          : "There are no reviews to move. This can't be undone.",
-        confirmLabel: n > 0 ? `Yes, move ${n} ${n === 1 ? 'review' : 'reviews'}` : 'Yes, same company',
+  const decide = async (match, same) => {
+    const { company, deletedCompany } = match;
+    const n = deletedCompany.reviews?.total || 0;
+    if (same) {
+      const sure = await confirm({
+        icon: 'Link2',
+        title: `Are ${company.name} and ${deletedCompany.name} the same company?`,
+        text: n > 0
+          ? `${deletedCompany.name}’s ${count(n, 'review')} ${n === 1 ? 'moves' : 'move'} to ${company.name}. Where a candidate reviewed both, their newer review is kept. This can’t be undone.`
+          : 'There are no reviews to move. This can’t be undone.',
+        confirmLabel: n > 0 ? `Yes, move ${count(n, 'review')}` : 'Yes, same company',
       });
-      if (!ok) return;
+      if (!sure) return;
     }
     setBusyId(match.id);
-    setFlash(null);
     try {
-      if (confirmed) {
-        const result = await confirmCompanyMatch(match.id);
-        const moved = result.movedReviews > 0
-          ? `${result.movedReviews} ${result.movedReviews === 1 ? 'review' : 'reviews'} moved to ${match.company.name}.`
-          : `Confirmed — no reviews needed moving to ${match.company.name}.`;
-        const twice = result.reviewsReviewedTwice > 0
-          ? ` ${result.reviewsReviewedTwice} ${result.reviewsReviewedTwice === 1 ? 'candidate had' : 'candidates had'} reviewed both — their newer review was kept.`
-          : '';
-        setFlash({ kind: 'ok', text: moved + twice });
+      if (same) {
+        const { movedReviews: moved, reviewsReviewedTwice: twice } = await confirmCompanyMatch(match.id);
+        const kept = twice > 0 ? ` ${count(twice, 'candidate')} had reviewed both: their newer review was kept.` : '';
+        toast(`${moved > 0 ? `${count(moved, 'review')} moved to ${company.name}.` : `${company.name} and ${deletedCompany.name} are now marked as the same company.`}${kept}`);
       } else {
         await rejectCompanyMatch(match.id);
-        setFlash({ kind: 'ok', text: `Marked as different companies — ${match.company.name} won't be suggested with ${match.deletedCompany.name} again.` });
+        toast(`Marked as different companies — ${company.name} won’t be suggested with ${deletedCompany.name} again.`);
       }
       setMatches((prev) => prev.filter((m) => m.id !== match.id));
-      setCounts((prev) => (prev ? { ...prev, pendingMatches: Math.max(0, prev.pendingMatches - 1) } : prev));
+      setCounts((prev) => ({ ...prev, pendingMatches: Math.max(0, prev.pendingMatches - 1) }));
     } catch (err) {
-      setFlash({ kind: 'err', text: err?.response?.data?.message || 'Could not save the decision — please try again.' });
+      toast.failed(errorText(err, 'Could not save the decision — please try again.'));
     } finally {
       setBusyId(null);
     }
@@ -275,63 +181,26 @@ const AdminCompanies = () => {
   const tabs = [
     { id: 'active', label: 'All companies', icon: 'Building2', count: counts?.active },
     { id: 'deleted', label: 'Deleted companies', icon: 'Trash2', count: counts?.deleted },
-    { id: 'matches', label: 'Possible matches', icon: 'GitCompareArrows', count: counts?.pendingMatches, hot: counts?.pendingMatches > 0 },
+    { id: 'matches', label: 'Possible matches', icon: 'Link2', count: counts?.pendingMatches, hot: true },
   ];
-  const showDirectory = tab !== 'matches' && directory?.status === tab;
+  const loaded = directory?.tab === tab && (tab !== 'matches' || matches);
 
   return (
     <AdminPage>
-      {confirmDialog}
+      {dialog}
       <PageHead title="Companies" sub="Every company on Talentmon — active, deleted, and deleted ones that may have registered again." />
+      <Tabs label="Company lists" tabs={tabs} value={tab} onChange={(next) => show({ show: next, q: '', status: 'all', sort: '' })} />
 
-      <Tabs label="Which companies" tabs={tabs} value={tab} onChange={switchTab} />
-
-      {error && <Flash kind="err">{error}</Flash>}
-      {flash && <Flash kind={flash.kind}>{flash.text}</Flash>}
-
-      {tab !== 'matches' && (
-        <div className="card tbl-card">
-          <CardHead
-            icon={tab === 'deleted' ? 'Trash2' : 'Building2'}
-            title={tab === 'deleted' ? 'Deleted companies' : 'All companies'}
-            sub={tab === 'deleted'
-              ? 'Hidden from everyone — kept so a company that registers again can be recognised. Click one for its page.'
-              : 'Basic and contact information as each company entered it. Click one for its page: balance, payments, team.'}
-          >
-            <SearchField label="Search companies" placeholder="Search name, email or website…" value={search} onChange={(e) => setSearch(e.target.value)} />
-          </CardHead>
-          {showDirectory ? (
-            <>
-              <DirectoryTable status={tab} items={directory.items} />
-              {directory.items.length >= directory.limit && (
-                <div className="tbl-foot">Showing the newest {directory.limit}. Search to narrow it down.</div>
-              )}
-            </>
-          ) : (
-            !error && <p className="loading">Loading…</p>
-          )}
-        </div>
-      )}
-
-      {tab === 'matches' && (
-        <>
-          <p className="csub mb">
-            A company lands here when it shares at least one strong detail (email, email domain, website, registration number,
-            tax ID, phone or name) with a deleted company. <b>Yes</b> moves the deleted company&apos;s reviews to the new one;
-            <b> No</b> keeps them apart for good.
-          </p>
-          {matches === null && !error && <p className="loading">Loading…</p>}
-          {matches?.length === 0 && <div className="card"><Empty icon="GitCompareArrows">No possible matches waiting.</Empty></div>}
-          {matches?.map((match) => (
-            <MatchCard
-              key={match.id}
-              match={match}
-              busy={busyId === match.id}
-              onConfirm={(m) => decide(m, true)}
-              onReject={(m) => decide(m, false)}
-            />
-          ))}
-        </>
+      {failed ? (
+        <LoadFailed onRetry={() => setAttempt((n) => n + 1)}>{tab === 'matches' ? 'The possible matches couldn’t be loaded.' : 'The companies couldn’t be loaded.'}</LoadFailed>
+      ) : !loaded ? (
+        <PageLoading />
+      ) : tab !== 'matches' ? (
+        <DirectoryList key={tab} directory={directory} deleted={tab === 'deleted'} shown={shown} show={show} />
+      ) : !matches.length ? (
+        <section className="card"><Empty good icon="CircleCheck">No possible matches waiting.</Empty></section>
+      ) : (
+        matches.map((match) => <MatchCard key={match.id} match={match} canEdit={canEdit} busy={busyId === match.id} onDecide={decide} />)
       )}
     </AdminPage>
   );

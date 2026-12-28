@@ -1,0 +1,176 @@
+// What only the Owner panel has (Admin mockup, 2026-12-28); the cards, rows of numbers and tables are in ../styles.scss.
+.admin-panel {
+  // ---- Waiting for you ----
+  .waiting { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .waiting-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    min-width: 0;
+    padding: 18px 20px;
+    border-left: 1px solid var(--adp-line-soft);
+    transition: background-color .15s;
+
+    &:first-child { border-left: 0; border-radius: 0 0 0 19px; }
+    &:last-child { border-radius: 0 0 19px; }
+    &:hover { background: #FFFBF3; }
+    &:focus-visible { outline-offset: -3px; }
+    > div { min-width: 0; }
+  }
+  .waiting-icon {
+    position: relative;
+    flex: none;
+
+    .adp-count { position: absolute; top: -8px; right: -8px; box-shadow: 0 0 0 2px var(--adp-white); }
+  }
+  .waiting-go { display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; font-size: 13.8px; font-weight: 700; color: var(--adp-gold-text); }
+
+  // ---- What companies paid, and what came of it ----
+  .money { display: grid; grid-template-columns: minmax(0, 1.75fr) repeat(3, minmax(0, 1fr)); gap: 14px; padding: 18px; .itile { margin-bottom: 12px; } }
+  .paid { padding: 18px 22px; border: 1px solid var(--adp-gold-line); border-radius: 16px; background: var(--adp-cream); }
+  .paid-sums {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 26px;
+
+    .num-label { font-size: 13.8px; line-height: 1.5; font-weight: 600; color: #5C4A25; }
+    .num-value { font-size: 32px; line-height: 40px; letter-spacing: -.02em; }
+    .num-hint { color: #5C5340; }
+  }
+  .paid-split { display: flex; gap: 2px; height: 9px; margin: 14px 0 9px; border-radius: 5px; overflow: hidden; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--adp-text-2); > span { display: inline-flex; align-items: center; gap: 7px; } }
+  .chart ~ .legend { margin-top: 16px; }
+
+  // ---- The parts of an amount, in every bar and legend ----
+  .net { background: #E9A835; }
+  .fee { background: #6B7C93; }
+  .unknown { background: #C7CED6; }
+
+  // ---- Steps one after another: the loop, the funnel ----
+  .steps { display: flex; }
+  .step {
+    flex: 1 1 0;
+    min-width: 0;
+    margin-left: -10px;
+    padding: 16px 34px 16px 40px;
+    clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 50%, calc(100% - 18px) 100%, 0 100%, 18px 50%);
+
+    &:first-child { margin-left: 0; padding-left: 24px; border-radius: 14px 0 0 14px; clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 50%, calc(100% - 18px) 100%, 0 100%); }
+    &:last-child { border-radius: 0 14px 14px 0; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 18px 50%); }
+    &.blue { background: #EFF4FE; }
+    &.amber { background: #FEF7E8; }
+    &.green { background: #EDF8F2; }
+    p { margin-top: 3px; font-size: 13.8px; color: var(--adp-text-2); }
+  }
+  .step-head { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; }
+  .step-value { font-family: var(--adp-display); font-size: 28px; line-height: 34px; font-weight: 700; letter-spacing: -.01em; }
+  .step-name { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; }
+
+  // ---- A column a month (MonthBars) ----
+  .chart { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: end; gap: 6px; height: 262px; border-bottom: 1px solid #DDE2E8; }
+  .month {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    height: 100%;
+    border-radius: 12px 12px 0 0;
+
+    &:hover, &:focus-visible { background: var(--adp-soft); .month-tip { opacity: 1; } }
+    &:nth-child(-n + 2) .month-tip { left: 0; transform: none; }
+    &:nth-last-child(-n + 2) .month-tip { right: 0; left: auto; transform: none; }
+  }
+  .month-value { margin-bottom: 6px; font-family: var(--adp-display); font-size: 13px; font-weight: 700; white-space: nowrap; &.none { font-weight: 500; color: #6B7482; } }
+  .month-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: min(44px, 72%);
+    height: calc(var(--part) * (100% - 72px)); // the rest is for the amount on top and the box that shows on hover
+    min-height: 4px;
+    border-radius: 8px 8px 0 0;
+    overflow: hidden;
+
+    i { flex: 1 1 0; min-height: 2px; }
+    .net { background: linear-gradient(180deg, #F5C76A, #E9A835); }
+  }
+  .month-tip {
+    position: absolute;
+    bottom: calc(100% - 42px);
+    left: 50%;
+    z-index: 5;
+    display: grid;
+    padding: 11px 14px;
+    border-radius: 12px;
+    background: var(--adp-ink);
+    color: #FFFFFF;
+    font-size: 13px;
+    line-height: 1.6;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateX(-50%);
+    transition: opacity .12s;
+    pointer-events: none;
+  }
+  .month-part {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    b { margin-left: auto; padding-left: 18px; }
+    // Lighter on the dark box than in the columns.
+    .fee { background: #8FA3BC; }
+    .unknown { background: #D9DEE5; }
+  }
+  .month-names { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; margin-top: 9px; font-size: 13px; text-align: center; color: var(--adp-muted); .now { font-weight: 700; color: var(--adp-ink); } }
+
+  // ---- A name and a number over a bar: packages, runway ----
+  .bar-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; &:not(.big) > span { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 7px; } }
+  .bar-head.big { margin-bottom: 11px; }
+
+  // ---- Pool freshness ----
+  .pool { display: flex; align-items: center; flex-wrap: wrap; gap: 20px 30px; }
+  .pool .ring > span { font-size: 28px; small { font-family: Inter, system-ui, sans-serif; font-size: 12px; font-weight: 500; color: var(--adp-muted); } }
+  .pool-parts {
+    flex: 1 1 230px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+
+    .num-label { display: flex; align-items: center; gap: 7px; }
+    .num-value { font-size: 24px; line-height: 30px; }
+  }
+  .paid.stat { padding: 15px 16px; .stat-value { font-size: 26px; } }
+
+  @media (max-width: 1439px) {
+    .money { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .money .paid { grid-column: 1 / -1; }
+  }
+  @media (max-width: 1199px) {
+    .waiting { grid-template-columns: 1fr 1fr; }
+    .waiting-item:nth-child(n) { border-radius: 0; }
+    .waiting-item:nth-child(3) { border-left: 0; }
+    .waiting-item:nth-child(n + 3) { border-top: 1px solid var(--adp-line-soft); }
+  }
+  @media (max-width: 767px) {
+    .money { grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px; .tile:last-child { grid-column: 1 / -1; } }
+    .paid { padding: 15px 16px; }
+    .paid-sums { gap: 4px 14px; .num-value { font-size: 25px; line-height: 34px; } }
+    .steps { flex-direction: column; gap: 8px; }
+    .step:nth-child(n) { margin: 0; padding: 13px 16px; border-radius: 14px; clip-path: none; }
+    .chart, .month-names { gap: 2px; }
+    .chart { height: 210px; }
+    .month-names { font-size: 12px; }
+    .month-value { display: none; } // no room for twelve amounts: a tap shows a month's
+    .month-bar { height: calc(var(--part) * (100% - 20px)); }
+    .month-tip { bottom: 100%; }
+    .month:nth-child(-n + 5) .month-tip { left: 0; transform: none; }
+    .month:nth-last-child(-n + 5) .month-tip { right: 0; left: auto; transform: none; }
+  }
+  @media (max-width: 520px) {
+    .waiting { grid-template-columns: minmax(0, 1fr); }
+    .waiting-item { border-left: 0; }
+    .waiting-item:nth-child(n + 2) { border-top: 1px solid var(--adp-line-soft); }
+  }
+}

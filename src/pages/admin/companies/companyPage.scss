@@ -1,96 +1,30 @@
-// One company's page, and what one candidate's page has the same: who it is, the lists. Builds on ../styles.scss.
+// Admin → Companies → one company, per the Admin mockup (2026-12-28). Builds on ../styles.scss.
 .admin-panel {
-  .cp-back {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: 24px;
-    font-size: .9rem;
-    font-weight: 600;
-    color: var(--adp-slate);
+  // The page's sections, under the bar while it scrolls; a section stops below them.
+  .jump { position: sticky; top: 8px; z-index: 10; .tab { height: 48px; } }
+  .company-sections .card { scroll-margin-top: 76px; }
 
-    &:hover { color: var(--adp-ink); }
-  }
-  .cp-back + .phead { padding-top: 16px; }
-  .cp-back ~ .card, .cp-back ~ .admin-load-error { margin-top: 16px; }
+  // Seven columns in two thirds of the page
+  #payments .table :is(th, td):not(:first-child, :last-child) { padding-inline: 7px; }
+  // A payment's state, with what Paddle answered under it
+  .payment-state { .btn { margin-top: 8px; } .sub { max-width: 230px; margin-top: 5px; } }
 
-  .phead:has(.cp-who) { align-items: flex-start; }
-  .cp-who {
-    flex: 1 1 300px;
-    display: flex;
-    gap: 16px;
-    min-width: 0;
-
-    > div { min-width: 0; }
-    h1, p { overflow-wrap: anywhere; }
-    .co-logo { width: 60px; height: 60px; border-radius: 16px; font-size: 1.5rem; }
-  }
-  .cp-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-
-  .cp-link { display: inline-flex; align-items: center; gap: 6px; font-size: .9rem; font-weight: 600; color: var(--adp-gold-text); &:hover { text-decoration: underline; } }
-
-  .cp-table { min-width: 860px; }
-  .cp-when { white-space: nowrap; }
-  .cp-table .cp-in { color: var(--adp-green-text); }
-  .cp-table .cp-out, .csub.cp-out { color: var(--adp-red-text); }
-
-  // What was given back of a payment, under its row
-  tr.has-more td { border-bottom-color: transparent; }
-  tr.has-more:hover + .cp-more { background: rgba(238, 240, 242, .5); }
-  .cp-more td { padding-top: 0; font-size: .84rem; line-height: 1.6; color: var(--adp-slate); }
-  .cp-more span { display: block; }
-  .cp-more b { font-weight: 600; color: var(--adp-ink); }
-
-  .cp-id {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: .84rem;
-    color: var(--adp-slate);
-    white-space: nowrap;
-
-    &:hover { color: var(--adp-ink); }
-  }
-  .cp-check {
-    margin-left: 10px;
-    font-size: .84rem;
-    font-weight: 600;
-    color: var(--adp-gold-text);
-    white-space: nowrap;
-
-    &:hover:not(:disabled) { text-decoration: underline; }
-    &:disabled { color: var(--adp-slate-2); }
-  }
-
-  .cp-pair { align-items: start; }
-  .cp-list {
-    li { display: flex; justify-content: space-between; gap: 16px; padding: 13px 0; border-top: 1px solid var(--adp-line-soft); font-size: .92rem; }
-    li:first-child { padding-top: 0; border-top: none; }
-    li:last-child { padding-bottom: 0; }
-    li > div { min-width: 0; overflow-wrap: anywhere; }
-    b { font-weight: 600; }
-    .co-link + .pill { margin-left: 8px; }
-  }
-  .cp-list .cp-right { flex: none; text-align: right; }
-  .cp-text .co-sub { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
-  .cp-rest { margin-top: 14px; }
-
-  // What the company wrote in its profile
-  .dir-grid {
+  // ---- The profile ----
+  .profile-box { padding: 16px 18px; border: 1px solid var(--adp-line-soft); border-radius: 16px; background: var(--adp-soft); .typed { margin-top: 5px; } }
+  .profile-box + .profile-box { margin-top: 6px; }
+  .facts {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-    gap: 18px 28px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 20px;
+    margin-top: 13px;
 
-    dt { font-size: .82rem; color: var(--adp-slate); }
-    dd { margin-top: 4px; font-size: .94rem; font-weight: 500; line-height: 1.45; overflow-wrap: anywhere; }
-    a { color: var(--adp-blue-text); &:hover { text-decoration: underline; } }
-    .wide { grid-column: 1 / -1; }
-    .cp-about { max-width: 900px; font-weight: 400; line-height: 1.6; white-space: pre-wrap; }
+    &.one { grid-template-columns: minmax(0, 1fr); gap: 13px; }
+    > div { display: flex; align-items: center; gap: 11px; min-width: 0; > div { min-width: 0; } }
+    dt { font-size: 13px; line-height: 18px; color: var(--adp-muted); }
+    dd { font-weight: 700; line-height: 20px; overflow-wrap: anywhere; a:hover { text-decoration: underline; } }
   }
 
-  @media (max-width: 640px) {
-    .phead:has(.cp-who) > button { width: 100%; }
-    .cp-who { gap: 12px; }
-    .cp-who .co-logo { width: 46px; height: 46px; border-radius: 13px; font-size: 1.15rem; }
+  @media (max-width: 767px) {
+    .facts { grid-template-columns: minmax(0, 1fr); }
   }
 }

@@ -1,199 +1,190 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
+import { Link } from 'react-router';
 import {
+  CANDIDATE_DELETION_REASONS,
   CANDIDATE_STATE,
   candidateDeletionLabel,
-  companyVisual,
+  count,
   getCandidateDirectory,
   missingParts,
   shortDate,
 } from '../adminApi';
-import { AdminPage, CardHead, Empty, Flash, MoreFoot, PageHead, SearchField, Tabs } from '../components/PageParts';
+import AdminTable from '../components/AdminTable';
+import { useAdminToast } from '../components/AdminToast';
+import { AdminPage, Avatar, Badge, LoadFailed, MoreFoot, PageHead, PageLoading, SearchField, StrengthRing, Tabs } from '../components/PageParts';
+import { parseSort, sortText, useAddress, useListPlace, useTypedSearch } from '../listAddress';
 import './candidates.scss';
 
-// Admin → Candidates: everyone with an account, by whether companies can find them in Search and what
-// keeps the others out, and the deleted accounts with the reason each one gave. A row opens the
-// candidate's page. The tab and the search are in the address, so coming back finds them again.
+// Admin → Candidates: everyone with an account, by whether companies can find them in Search and what keeps the
+// others out, and the deleted accounts with the reason each one gave. What the page shows is in the address, so
+// coming back to it finds it as it was.
 
 const TABS = [
-  { id: 'all', label: 'All candidates', icon: 'Users', sub: 'Everyone with an account. Click one to see why companies can or can’t find them, and the CV.' },
-  { id: 'inSearch', label: 'Show in Search', icon: 'Search', sub: 'Companies can find them: the CV has everything Search needs, and nobody hides it.' },
-  { id: 'incomplete', label: 'Unfinished CV', icon: 'FilePen', sub: 'Companies can’t find them yet: the CV lacks something Search needs.' },
-  { id: 'notLooking', label: 'Not interested', icon: 'UserMinus', sub: 'They set their own status to Not interested, which takes them out of Search.' },
+  { id: 'all', label: 'All candidates', icon: 'Users', tip: 'Everyone with an account.' },
+  { id: 'inSearch', label: 'Show in Search', icon: 'Search', tip: 'Companies find these candidates in Search.' },
+  { id: 'incomplete', label: 'Unfinished CV', icon: 'Pencil', tip: 'Something is missing on the CV, so companies can’t find them yet.' },
+  { id: 'notLooking', label: 'Not interested', icon: 'Minus', tip: 'They chose this status themselves.' },
   // An old setting without a screen now: the tab shows only while somebody still has it.
-  { id: 'hidden', label: 'Hidden by choice', icon: 'EyeOff', sub: 'They hid their profile from every company.', onlyWithSome: true },
-  { id: 'hiddenByUs', label: 'Hidden by Talentmon', icon: 'ShieldOff', sub: 'Hidden from companies on this page. Each candidate has been told why.' },
-  { id: 'deleted', label: 'Deleted', icon: 'Trash2', sub: 'The CV and the contact details went with the account. What stays is the code, the reason and who unlocked it.' },
+  { id: 'hidden', label: 'Hidden by choice', icon: 'EyeOff', tip: 'They hid the profile from every company.', onlyWithSome: true },
+  { id: 'hiddenByUs', label: 'Hidden by Talentmon', icon: 'ShieldCheck', tip: 'An admin hid the profile, with a reason the candidate can read.' },
+  { id: 'deleted', label: 'Deleted', icon: 'Trash2', tip: 'Deleted accounts. No name, contact or CV is kept.' },
 ];
 
-const place = (c) => [c.location, c.country].filter(Boolean).join(', ') || '—';
+const CandidateLink = ({ candidate, children }) => (
+  <Link className="name-link" to={`/admin/candidates/${candidate.id}`} state={useListPlace()}>{children}</Link>
+);
+const dateCell = (date) => <span className="nowrap">{shortDate(date)}</span>;
+const UNLOCKS = { id: 'unlocks', label: 'Unlocked by', right: true, desc: true, sortBy: true, cell: (c) => c.unlockCount };
+const REGISTERED = { id: 'registered', label: 'Registered', desc: true, sortBy: true, cell: (c) => dateCell(c.createdAt) };
 
-const Rows = ({ show, items }) => {
-  const navigate = useNavigate();
-  const { search } = useLocation();
-  const deleted = show === 'deleted';
-  const open = (id) => navigate(`/admin/candidates/${id}`, { state: { list: search } });
+// The ids are the names the backend sorts by.
+const COLUMNS = [
+  {
+    id: 'name',
+    label: 'Candidate',
+    width: '21%',
+    sortBy: true,
+    cell: (c) => (
+      <div className="who-cell">
+        <Avatar id={c.id} name={c.name || c.anonCode} />
+        <div>
+          <div className="badges">
+            <CandidateLink candidate={c}>{c.name || 'No name yet'}</CandidateLink>
+            {c.uploadFlagged && <Badge tone="red" title="Sends files unusually often">Many uploads</Badge>}
+          </div>
+          <span className="sub">{c.email}</span>
+        </div>
+      </div>
+    ),
+  },
+  { id: 'position', label: 'Position', width: '14%', sortBy: true, cell: (c) => c.roleTitle || '—' },
+  { id: 'location', label: 'Location', width: '15%', sortBy: true, cell: (c) => [c.location, c.country].filter(Boolean).join(', ') || '—' },
+  {
+    id: 'state',
+    label: 'In Search',
+    width: '19%',
+    sortBy: true,
+    cell: ({ state, hidden, missing }) => (
+      <div className="candidate-state">
+        <Badge dot tone={CANDIDATE_STATE[state].tone}>{CANDIDATE_STATE[state].label}</Badge>
+        {hidden ? <span className="sub">{hidden.reason}</span> : missing.length > 0 && <span className="sub">Missing: {missingParts(missing)}</span>}
+      </div>
+    ),
+  },
+  { id: 'strength', label: 'CV strength', right: true, desc: true, sortBy: true, cell: (c) => <StrengthRing percent={c.profileStrength} /> },
+  UNLOCKS,
+  REGISTERED,
+  { id: 'lastSignIn', label: 'Last sign-in', desc: true, sortBy: true, cell: (c) => dateCell(c.lastSignInAt) },
+];
+const DELETED_COLUMNS = [
+  { id: 'name', label: 'Candidate', width: '14%', sortBy: true, cell: (c) => <CandidateLink candidate={c}>{c.anonCode}</CandidateLink> },
+  REGISTERED,
+  { id: 'deleted', label: 'Deleted', desc: true, sortBy: true, cell: (c) => dateCell(c.deletedAt) },
+  { id: 'reason', label: 'Reason', sortBy: true, cell: (c) => candidateDeletionLabel(c.deletionReason) },
+  { id: 'comment', label: 'Comment', width: '32%', sortBy: true, cell: (c) => (c.deletionComment ? `“${c.deletionComment}”` : '—') },
+  UNLOCKS,
+];
 
-  return (
-    <div className="tbl-scroll">
-      <table className="cd-table">
-        <thead>
-          {deleted ? (
-            <tr><th>Candidate</th><th>Registered</th><th>Deleted</th><th>Reason</th><th>Comment</th><th className="num">Unlocked by</th></tr>
-          ) : (
-            <tr><th>Candidate</th><th>Position</th><th>Location</th><th>In Search</th><th className="num">CV strength</th><th className="num">Unlocked by</th><th>Registered</th><th>Last sign-in</th></tr>
-          )}
-        </thead>
-        <tbody>
-          {/* The whole row opens the page; the name is its link, for the keyboard and a new tab. */}
-          {items.map((c) => {
-            const name = deleted ? c.anonCode : c.name || 'No name yet';
-            const visual = companyVisual(c.id, c.name || c.anonCode);
-            const state = CANDIDATE_STATE[c.state];
-            return (
-              <tr key={c.id} className="dir-row" onClick={() => open(c.id)}>
-                <td>
-                  <div className="co-cell">
-                    {!deleted && <span className="co-logo" style={{ background: visual.color }}>{visual.initial}</span>}
-                    <div>
-                      <Link className="co-link" to={`/admin/candidates/${c.id}`} state={{ list: search }} onClick={(e) => e.stopPropagation()}>{name}</Link>
-                      {!deleted && <span className="co-sub">{c.email}</span>}
-                    </div>
-                  </div>
-                </td>
-                {deleted ? (
-                  <>
-                    <td className="cd-date">{shortDate(c.createdAt)}</td>
-                    <td className="cd-date">{shortDate(c.deletedAt)}</td>
-                    <td>{candidateDeletionLabel(c.deletionReason)}</td>
-                    <td className="cd-comment">{c.deletionComment || <span className="muted">—</span>}</td>
-                    <td className="num">{c.unlockCount}</td>
-                  </>
-                ) : (
-                  <>
-                    <td>{c.roleTitle || <span className="muted">—</span>}</td>
-                    <td>{place(c)}</td>
-                    <td className="cd-state">
-                      <span className={`pill ${state.tone}`}>{state.label}</span>
-                      {c.uploadFlagged && <span className="pill red" title="Uploaded files unusually often, worth a look">Many uploads</span>}
-                      {c.hidden && <span className="co-sub">{c.hidden.reason}</span>}
-                      {!c.hidden && c.missing.length > 0 && <span className="co-sub">Missing: {missingParts(c.missing)}</span>}
-                    </td>
-                    <td className="num">{c.profileStrength}%</td>
-                    <td className="num">{c.unlockCount}</td>
-                    <td className="cd-date">{shortDate(c.createdAt)}</td>
-                    <td className="cd-date">{shortDate(c.lastSignInAt)}</td>
-                  </>
-                )}
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
-  );
-};
+const WhyTheyLeft = ({ reasons }) => (
+  <section className="card why-left">
+    <b>Why they left:</b>
+    {CANDIDATE_DELETION_REASONS.map((reason) => {
+      const n = reasons.find((r) => r.reason === reason)?.count || 0;
+      return <Badge key={reason} tone={n > 0 && 'amber'}>{candidateDeletionLabel(reason)}<b>{n}</b></Badge>;
+    })}
+  </section>
+);
 
 const AdminCandidates = () => {
-  const [params, setParams] = useSearchParams();
-  const tab = TABS.find((t) => t.id === params.get('show')) || TABS[0];
-  const query = params.get('q') || '';
-  const [typed, setTyped] = useState(query);
-  const [list, setList] = useState(null); // the answer, with the tab it belongs to
+  const [shown, show] = useAddress({ show: 'all', q: '', sort: '' });
+  const tab = TABS.find((t) => t.id === shown.show) || TABS[0];
+  const sort = parseSort(shown.sort);
+  const [typed, setTyped] = useTypedSearch(shown.q, (q) => show({ q }));
+  const [list, setList] = useState(null); // the answer, with the tab, search and order it belongs to
   const [counts, setCounts] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [loadingMore, setLoadingMore] = useState(false);
-  const [error, setError] = useState('');
+  const toast = useAdminToast();
 
-  const go = (show, q) => {
-    const next = {};
-    if (show !== 'all') next.show = show;
-    if (q) next.q = q;
-    setParams(next, { replace: true });
-  };
-
-  // What is typed goes into the address, and so into the request, once the typing stops.
-  useEffect(() => {
-    const q = typed.trim();
-    if (q === query) return undefined;
-    const timer = setTimeout(() => go(tab.id, q), 300);
-    return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [typed]);
+  const load = (page) => getCandidateDirectory({ show: tab.id, search: shown.q, sort, page });
+  const key = [tab.id, shown.q, shown.sort].join('|');
 
   useEffect(() => {
     let current = true;
-    setError('');
-    getCandidateDirectory({ show: tab.id, search: query, page: 1 })
+    setFailed(false);
+    load(1)
       .then((data) => {
         if (!current) return;
-        setList({ show: tab.id, query, ...data });
+        setList({ key, tab: tab.id, ...data });
         setCounts(data.counts);
       })
-      .catch(() => current && setError('Could not load the candidates — please refresh.'));
+      .catch(() => current && setFailed(true));
     return () => { current = false; };
-  }, [tab.id, query]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `load` reads what `key` holds
+  }, [key, attempt]);
 
-  const switchTab = (id) => {
-    setTyped('');
-    go(id, '');
-  };
-
-  const shown = list?.show === tab.id ? list : null;
   const more = async () => {
     setLoadingMore(true);
-    setError('');
     try {
-      const next = await getCandidateDirectory({ show: tab.id, search: query, page: shown.page + 1 });
-      // Another tab or search meanwhile: this page belongs to a list that isn't on screen.
-      setList((prev) => (prev.show === shown.show && prev.query === shown.query
-        ? { ...prev, ...next, items: [...prev.items, ...next.items.filter((c) => !prev.items.some((p) => p.id === c.id))] }
-        : prev));
+      const next = await load(list.page + 1);
+      // Another tab, search or order meanwhile: this page belongs to a list that isn't on screen.
+      setList((prev) => (prev.key === key ? { ...prev, ...next, items: [...prev.items, ...next.items.filter((c) => !prev.items.some((p) => p.id === c.id))] } : prev));
     } catch {
-      setError('Could not load more candidates — please try again.');
+      toast.failed('Could not load more candidates — please try again.');
     } finally {
       setLoadingMore(false);
     }
   };
 
+  const switchTab = (id) => {
+    setTyped('');
+    show({ show: id, q: '', sort: '' });
+  };
+
+  const deleted = tab.id === 'deleted';
+  const { items, total, deletionReasons } = list || {};
   return (
     <AdminPage>
       <PageHead title="Candidates" sub="Who companies can find in Search, what keeps the others out, and why accounts were deleted." />
-
       <Tabs
-        label="Which candidates"
+        label="Candidate lists"
         tabs={TABS.filter((t) => !t.onlyWithSome || t.id === tab.id || counts?.[t.id] > 0).map((t) => ({ ...t, count: counts?.[t.id] }))}
         value={tab.id}
         onChange={switchTab}
       />
 
-      {error && <Flash kind="err">{error}</Flash>}
-
-      <div className="card tbl-card">
-        <CardHead icon={tab.icon} title={tab.label} sub={tab.sub}>
-          <SearchField
-            label="Search candidates"
-            placeholder={tab.id === 'deleted' ? 'Search code…' : 'Name, email, phone or code…'}
-            value={typed}
-            onChange={(e) => setTyped(e.target.value)}
-          />
-        </CardHead>
-        {tab.id === 'deleted' && shown?.deletionReasons?.length > 0 && (
-          <div className="cd-reasons">
-            <span className="muted">Why they left:</span>
-            {shown.deletionReasons.map((r) => (
-              <span key={r.reason || 'none'} className="pill">{candidateDeletionLabel(r.reason)} <b>{r.count}</b></span>
-            ))}
+      {failed ? (
+        <LoadFailed onRetry={() => setAttempt((n) => n + 1)}>The candidates couldn’t be loaded.</LoadFailed>
+      ) : list?.tab !== tab.id ? (
+        <PageLoading />
+      ) : (
+        <>
+          {deleted && deletionReasons.length > 0 && <WhyTheyLeft reasons={deletionReasons} />}
+          <section className="card filter-bar">
+            <SearchField label={deleted ? 'Search code…' : 'Name, email, phone or code…'} value={typed} onChange={(e) => setTyped(e.target.value)} />
+          </section>
+          <div className="showing">
+            <span>Showing {items.length} of {count(counts[tab.id], 'candidate')}</span>
+            <span className="small">{tab.tip}</span>
           </div>
-        )}
-        {!shown && !error && <p className="loading">Loading…</p>}
-        {shown && !shown.items.length && <Empty icon={query ? 'SearchX' : tab.icon}>{query ? 'Nobody matches the search.' : 'Nobody here.'}</Empty>}
-        {shown?.items.length > 0 && (
-          <>
-            <Rows show={tab.id} items={shown.items} />
-            {shown.items.length < shown.total && <MoreFoot shown={shown.items.length} total={shown.total} loading={loadingMore} onMore={more} />}
-          </>
-        )}
-      </div>
+          <div className={`fading${list.key !== key ? ' refetching' : ''}`}>
+            <AdminTable
+              label={tab.label}
+              size="wide"
+              columns={deleted ? DELETED_COLUMNS : COLUMNS}
+              rows={items}
+              sort={sort}
+              onSort={(next) => show({ sort: sortText(next) })}
+              presorted
+              opens={(c) => `/admin/candidates/${c.id}`}
+              empty={shown.q ? 'Nobody matches the search.' : 'Nobody here.'}
+              emptyIcon="Users"
+            />
+          </div>
+          {items.length < total && <MoreFoot shown={items.length} total={total} loading={loadingMore} onMore={more} />}
+        </>
+      )}
     </AdminPage>
   );
 };

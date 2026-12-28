@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import Icon from 'components/AppIcon';
 import { formatLocation } from 'utils/countries';
 import { candidateToBasics, sectionsFromBackend } from '../../candidate/candidate-profile/candidateApi';
 import { CvHeader, CvSheet, contactGroups } from '../../candidate/candidate-profile/cv/CvParts';
@@ -56,12 +57,12 @@ const CandidateCv = ({ candidateId, onOpened }) => {
 
   if (!cv) {
     return (
-      <div className="card cd-closed">
-        <CardHead icon="FileText" title="The CV" sub="All of it, with the name and contact. It’s personal data, so each opening is recorded: who and when.">
-          <button type="button" className="btn-yes" disabled={busy} onClick={open}>{busy ? 'Opening…' : 'Open the CV'}</button>
+      <section className="card cv-closed">
+        <CardHead icon="Briefcase" title="The CV" sub="All of it, with the name and contact. It’s personal data, so each opening is recorded: who and when.">
+          <button type="button" className="btn primary" disabled={busy} onClick={open}><Icon name="Eye" size={18} />{busy ? 'Opening…' : 'Open the CV'}</button>
         </CardHead>
-        {error && <p className="csub cp-out" role="alert">{error}</p>}
-      </div>
+        {error && <div className="card-body"><p className="red" role="alert">{error}</p></div>}
+      </section>
     );
   }
 
@@ -71,13 +72,13 @@ const CandidateCv = ({ candidateId, onOpened }) => {
       {hidden.length > 0 && (
         <Note
           tone="plain"
-          className="cd-hidden"
-          action={<button type="button" className="btn-no" onClick={() => setShowHidden((on) => !on)}>{showHidden ? 'Hide it again' : 'Show it too'}</button>}
+          icon="EyeOff"
+          action={<button type="button" className="btn compact" onClick={() => setShowHidden((on) => !on)}>{showHidden ? 'Hide it again' : 'Show it too'}</button>}
         >
-          <b>{showHidden ? 'Shown here, but companies don’t see it:' : 'Kept off the CV by the candidate:'}</b> {hidden.join(', ')}.
+          {showHidden ? 'Shown here, but companies don’t see it:' : 'Kept off the CV by the candidate:'} {hidden.join(', ')}.
         </Note>
       )}
-      <CvSheet card fit={788}>
+      <CvSheet card fit={788} className="cv-paper">
         <CvHeader
           photo={showHidden ? basics.photoUrl : basics.photo}
           initials={initials(basics.name)}

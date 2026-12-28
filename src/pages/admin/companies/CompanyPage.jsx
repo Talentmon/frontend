@@ -1,23 +1,26 @@
-import { Fragment, useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
+import { scrollToSection } from 'components/ui/appScroll';
 import Icon from 'components/AppIcon';
 import {
   checkPayment,
-  companyVisual,
   COMPANY_STATUS,
+  count,
   dateTime,
   DELETION_REASON_LABEL,
   errorText,
   eur,
   getCompanyPage,
   getCompanyTransactions,
-  getMe,
   shortDate,
 } from '../adminApi';
-import AdminLoadError from '../components/AdminLoadError';
-import { AdminPage, CardHead, Empty, Flash, MoreFoot, Note } from '../components/PageParts';
+import AdminTable from '../components/AdminTable';
+import { useAdminToast } from '../components/AdminToast';
+import { AdminPage, Avatar, BackLink, Badge, CardHead, Empty, IconTile, LoadFailed, MoreFoot, Note, PageLoading, Stars, Strip } from '../components/PageParts';
 import SearchesCard from '../components/SearchesCard';
 import SupportRequestsCard from '../components/SupportRequestsCard';
+import { useWayBack } from '../listAddress';
+import useCanEdit from '../useCanEdit';
 import CorrectBalanceDialog from './CorrectBalanceDialog';
 import { fieldValue, PROFILE_FIELDS } from './profileFields';
 import './companyPage.scss';
@@ -26,218 +29,374 @@ import './companyPage.scss';
 // support requests and its profile. A billing error is put right here: a balance corrected, or a payment that
 // brought no credits checked with Paddle. Refunds are made in Paddle and show up by themselves.
 
+const SECTIONS = [
+  { id: 'payments', label: 'Payments', icon: 'Wallet' },
+  { id: 'history', label: 'Balance history', icon: 'Coins' },
+  { id: 'searches', label: 'What it searches for', icon: 'Search' },
+  { id: 'team', label: 'Team', icon: 'Users' },
+  { id: 'support', label: 'Support requests', icon: 'LifeBuoy' },
+  { id: 'profile', label: 'Company profile', icon: 'Building2' },
+];
+
+// ---- Payments ----
 const CHECKOUT_OPEN_MS = 60 * 60_000;
 
-const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-
-/** A payment's state in a word, in the tone of the status pills. */
+/** A payment's state in a word. */
 const paymentState = (payment) => {
   if (payment.status === 'REFUNDED') {
     const disputed = payment.adjustments.some((a) => a.action === 'chargeback' && a.status === 'approved');
-    return disputed ? { label: 'Disputed', tone: 'red' } : { label: 'Refunded', tone: '' };
+    return disputed ? { label: 'Disputed', tone: 'red' } : { label: 'Refunded' };
   }
   if (payment.status === 'SUCCEEDED') return payment.refundedCents > 0 ? { label: 'Partly refunded', tone: 'amber' } : { label: 'Paid', tone: 'green' };
   if (payment.status === 'FAILED') return { label: 'Payment failed', tone: 'red' };
-  return Date.now() - new Date(payment.at).getTime() < CHECKOUT_OPEN_MS ? { label: 'Checkout open', tone: 'blue' } : { label: 'Not paid', tone: '' };
+  return Date.now() - new Date(payment.at).getTime() < CHECKOUT_OPEN_MS ? { label: 'Checkout open', tone: 'blue' } : { label: 'Not paid' };
 };
 const isUnpaid = (payment) => payment.status === 'PENDING' || payment.status === 'FAILED';
 
-// Paddle's words for money going back, in ours.
-const ADJUSTMENT_LABEL = {
-  refund: 'Refund',
-  credit: 'Refund',
-  chargeback: 'Dispute',
-  chargeback_warning: 'Warning of a dispute',
-  chargeback_reverse: 'Dispute won',
-  chargeback_warning_reverse: 'Warning withdrawn',
-  credit_reverse: 'Refund undone',
+// Paddle's words for money going back, in ours: what happened, and its state once Paddle approved it.
+const ADJUSTMENT = {
+  refund: { what: 'Refund', label: 'Refunded' },
+  credit: { what: 'Refund', label: 'Refunded' },
+  chargeback: { what: 'Dispute', label: 'Disputed', tone: 'red' },
+  chargeback_warning: { what: 'Warning of a dispute', label: 'Warning', tone: 'amber' },
+  chargeback_reverse: { what: 'Dispute won', label: 'Won back', tone: 'green' },
+  chargeback_warning_reverse: { what: 'Warning withdrawn', label: 'Withdrawn', tone: 'green' },
+  credit_reverse: { what: 'Refund undone', label: 'Undone' },
 };
-const ADJUSTMENT_STATUS = {
-  pending_approval: 'waiting for Paddle to approve it',
-  rejected: 'refused by Paddle',
-  reversed: 'undone',
+const NOT_APPROVED = {
+  pending_approval: { label: 'Waiting for Paddle', tone: 'amber' },
+  rejected: { label: 'Refused by Paddle' },
+  reversed: { label: 'Undone' },
 };
+const adjustmentState = ({ action, status }) => NOT_APPROVED[status] || ADJUSTMENT[action] || { label: status };
+
+const creditsBack = ({ creditsTakenBack: back, credits }) =>
+  back === credits ? `Its ${count(credits, 'credit')} came off the balance.` : `${back} of its ${count(credits, 'credit')} came off the balance: the rest was already spent.`;
+
+/** Each payment, and under it a row for whatever was given back of it. */
+const paymentRows = (payments) => payments.flatMap((payment) => {
+  const { adjustments, creditsTakenBack, credits } = payment;
+  const newestCounted = adjustments.find((a) => a.netCents !== null);
+  return [
+    { id: payment.id, payment },
+    ...adjustments.map((adjustment) => ({
+      id: adjustment.id,
+      adjustment,
+      note: [adjustment.reason, adjustment === newestCounted && creditsTakenBack !== null && credits !== null && creditsBack(payment)].filter(Boolean).join(' · '),
+    })),
+  ];
+});
 
 const CopyId = ({ id }) => {
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     if (!copied) return undefined;
-    const timer = setTimeout(() => setCopied(false), 2000);
+    const timer = setTimeout(() => setCopied(false), 1600);
     return () => clearTimeout(timer);
   }, [copied]);
   return (
     <button
       type="button"
-      className="cp-id"
-      title="Copy the ID, then search for it in Paddle → Transactions"
+      className="btn compact"
+      title={`Copy ${id}, then search for it in Paddle → Transactions`}
       aria-label={`Copy Paddle ID ${id}`}
       onClick={() => navigator.clipboard?.writeText(id).then(() => setCopied(true), () => {})}
     >
-      {copied ? 'Copied' : `${id.slice(0, 8)}…${id.slice(-4)}`}
-      <Icon name={copied ? 'Check' : 'Copy'} size={13} />
+      {copied ? 'Copied' : `${id.slice(0, 9)}…${id.slice(-4)}`}
+      <Icon name={copied ? 'Check' : 'Copy'} size={15} />
     </button>
   );
 };
 
-const Payments = ({ payments, canEdit, checkingId, onCheck }) => {
+const back = (cents) => (cents === null ? '—' : <b className="red">{eur(-cents)}</b>);
+const paymentColumns = ({ canEdit, checkingId, answers, onCheck }) => [
+  { id: 'date', label: 'Date', cell: ({ payment, adjustment }) => <span className="nowrap">{payment ? dateTime(payment.at) : shortDate(adjustment.happenedAt)}</span> },
+  {
+    id: 'package',
+    label: 'Package',
+    cell: ({ payment, adjustment, note }) => (payment
+      ? <><b>{payment.packageName || '—'}</b>{payment.credits !== null && <span className="sub">{count(payment.credits, 'credit')}</span>}</>
+      : <>{ADJUSTMENT[adjustment.action]?.what || adjustment.action} of {eur(adjustment.amountCents)}{note && <span className="sub">{note}</span>}</>),
+  },
+  { id: 'by', label: 'By', cell: ({ payment }) => (payment ? payment.by || '—' : 'Paddle') },
+  { id: 'amount', label: 'Amount', right: true, cell: ({ payment, adjustment }) => (payment ? <b>{eur(payment.amountCents)}</b> : back(adjustment.netCents === null ? null : adjustment.amountCents)) },
+  {
+    id: 'left',
+    label: 'Left to you',
+    right: true,
+    cell: ({ payment, adjustment }) => {
+      if (adjustment) return back(adjustment.netCents);
+      if (isUnpaid(payment)) return '—';
+      return payment.netCents === null ? <span className="muted" title="Paddle’s fee isn’t recorded for this payment.">not known</span> : eur(payment.netCents);
+    },
+  },
+  {
+    id: 'status',
+    label: 'Status',
+    cell: ({ payment, adjustment }) => {
+      const { label, tone } = payment ? paymentState(payment) : adjustmentState(adjustment);
+      const answer = payment && answers[payment.id];
+      return (
+        <div className="payment-state">
+          <Badge dot tone={tone}>{label}</Badge>
+          {payment && isUnpaid(payment) && canEdit && !answer && (
+            <button type="button" className="btn compact" disabled={checkingId === payment.id} onClick={() => onCheck(payment)}>
+              {checkingId === payment.id ? 'Checking…' : 'Check with Paddle'}
+            </button>
+          )}
+          {answer && <span className="sub">{answer}</span>}
+        </div>
+      );
+    },
+  },
+  { id: 'paddle', label: 'Paddle ID', cell: ({ payment }) => payment && <CopyId id={payment.paddleTransactionId} /> },
+];
+
+const Payments = ({ payments, canEdit, onPaid }) => {
   const [showUnpaid, setShowUnpaid] = useState(false);
+  const [checkingId, setCheckingId] = useState(null);
+  const [answers, setAnswers] = useState({}); // what Paddle said about a checkout, under its state
+  const toast = useAdminToast();
   const unpaid = payments.filter(isUnpaid).length;
   const shown = showUnpaid ? payments : payments.filter((p) => !isUnpaid(p));
 
+  const check = async (payment) => {
+    setCheckingId(payment.id);
+    try {
+      const { status } = await checkPayment(payment.id);
+      const paid = status === 'SUCCEEDED';
+      const answer = paid ? 'Paddle has it paid, so its credits are on the balance now.' : 'Paddle says this checkout was never paid, so there is nothing to add.';
+      if (paid) await onPaid();
+      setAnswers((prev) => ({ ...prev, [payment.id]: answer }));
+      toast(answer);
+    } catch (err) {
+      toast.failed(errorText(err, 'Could not reach Paddle — please try again.'));
+    } finally {
+      setCheckingId(null);
+    }
+  };
+
   return (
-    <div className="card tbl-card mb">
-      <CardHead icon="CreditCard" title="Payments" sub="Refunds are made in Paddle (search there by the ID) and show up here by themselves.">
+    <section className="card" id="payments">
+      <CardHead icon="Wallet" title="Payments" sub="Refunds are made in Paddle (search there by the ID) and show up here by themselves.">
         {unpaid > 0 && (
-          <button type="button" className="btn-no" aria-pressed={showUnpaid} onClick={() => setShowUnpaid((on) => !on)}>
+          <button type="button" className="btn compact" aria-expanded={showUnpaid} onClick={() => setShowUnpaid((on) => !on)}>
             {showUnpaid ? 'Hide' : 'Show'} {count(unpaid, 'unpaid checkout')}
           </button>
         )}
       </CardHead>
-      {!shown.length ? (
-        <Empty icon="CreditCard">{unpaid ? 'No payment has gone through.' : 'No payments yet.'}</Empty>
-      ) : (
-        <div className="tbl-scroll">
-          <table className="cp-table">
-            <thead>
-              <tr>
-                <th>Date</th><th>Package</th><th>By</th><th className="num">Amount</th><th className="num">Left to you</th><th>Status</th><th>Paddle ID</th>
-              </tr>
-            </thead>
-            <tbody>
-              {shown.map((p) => {
-                const state = paymentState(p);
-                return (
-                  <Fragment key={p.id}>
-                    <tr className={p.adjustments.length ? 'has-more' : undefined}>
-                      <td className="cp-when" title={dateTime(p.at)}>{shortDate(p.at)}</td>
-                      <td>{p.packageName || '—'}{p.credits !== null && <span className="co-sub">{count(p.credits, 'credit')}</span>}</td>
-                      <td>{p.by || '—'}</td>
-                      <td className="num">{eur(p.amountCents)}</td>
-                      <td className="num">{isUnpaid(p) ? '—' : p.netCents === null ? <span className="muted" title="Paddle’s fee isn’t recorded for this payment.">not known</span> : eur(p.netCents)}</td>
-                      <td>
-                        <span className={`pill ${state.tone}`}>{state.label}</span>
-                        {isUnpaid(p) && canEdit && (
-                          <button type="button" className="cp-check" disabled={checkingId === p.id} onClick={() => onCheck(p)}>
-                            {checkingId === p.id ? 'Checking…' : 'Check with Paddle'}
-                          </button>
-                        )}
-                      </td>
-                      <td><CopyId id={p.paddleTransactionId} /></td>
-                    </tr>
-                    {p.adjustments.length > 0 && (
-                      <tr className="cp-more">
-                        <td colSpan={7}>
-                          {p.adjustments.map((a) => (
-                            <span key={a.id}>
-                              <b>{ADJUSTMENT_LABEL[a.action] || a.action} of {eur(a.amountCents)}</b>
-                              {[shortDate(a.happenedAt), ADJUSTMENT_STATUS[a.status], a.reason].filter(Boolean).map((part) => ` · ${part}`)}
-                            </span>
-                          ))}
-                          {p.creditsTakenBack !== null && p.credits !== null && (
-                            <span>
-                              {p.creditsTakenBack === p.credits
-                                ? `Its ${count(p.credits, 'credit')} came off the balance.`
-                                : `${p.creditsTakenBack} of its ${count(p.credits, 'credit')} came off the balance: the rest was already spent.`}
-                            </span>
-                          )}
-                        </td>
-                      </tr>
-                    )}
-                  </Fragment>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </div>
+      <AdminTable
+        label="Payments"
+        columns={paymentColumns({ canEdit, checkingId, answers, onCheck: check })}
+        rows={paymentRows(shown)}
+        empty={unpaid ? 'No payment has gone through.' : 'No payments yet.'}
+        emptyIcon="Wallet"
+      />
+    </section>
   );
 };
 
-const TX_LABEL = {
-  PURCHASE: (t) => `Bought ${t.packageName ? `the ${t.packageName} package` : 'credits'}`,
-  UNLOCK: (t) => (
-    <>
-      Unlocked {t.candidateId ? <Link className="co-link" to={`/admin/candidates/${t.candidateId}`}>{t.candidateName || 'a profile'}</Link> : t.candidateName || 'a profile'}
-    </>
-  ),
-  REFUND: (t) => (t.paidCents > 0 ? 'Refund undone' : 'Refund'),
-  ADJUSTMENT: () => 'Correction',
+// ---- Balance history ----
+const CHANGE = {
+  PURCHASE: (t) => <b>Bought {t.packageName ? `the ${t.packageName} package` : 'credits'}</b>,
+  UNLOCK: (t) => {
+    const name = t.candidateName || 'a profile';
+    return <>Unlocked {t.candidateId ? <Link className="link" to={`/admin/candidates/${t.candidateId}`}>{name}</Link> : <b>{name}</b>}</>;
+  },
+  REFUND: (t) => <b>{t.paidCents > 0 ? 'Refund undone' : 'Refund'}</b>,
+  ADJUSTMENT: () => <b>Correction</b>,
+};
+const whoChanged = (t) => {
+  if (t.by) return t.by;
+  if (t.type === 'ADJUSTMENT') return t.admin ? `${t.admin} (admin)` : 'Talentmon';
+  return t.type === 'REFUND' ? 'Paddle' : '—';
 };
 
-const History = ({ history, loadingMore, onMore }) => (
-  <div className="card tbl-card mb">
-    <CardHead icon="History" title="Balance history" sub="Every change of the balance. The company sees the same in its own History, without the names of admins." />
-    {!history ? <p className="loading">Loading…</p> : !history.items.length ? <Empty icon="History">Nothing has changed the balance yet.</Empty> : (
-      <>
-        <div className="tbl-scroll">
-          <table className="cp-table">
-            <thead><tr><th>Date</th><th>What</th><th>By</th><th className="num">Amount</th><th className="num">Credits</th><th className="num">Balance</th></tr></thead>
-            <tbody>
-              {history.items.map((t) => (
-                <tr key={t.id}>
-                  <td className="cp-when">{dateTime(t.createdAt)}</td>
-                  <td>{TX_LABEL[t.type](t)}{t.note && <span className="co-sub">{t.note}</span>}</td>
-                  <td>{t.by || (t.type === 'ADJUSTMENT' ? (t.admin ? `${t.admin} (admin)` : 'Talentmon') : t.type === 'REFUND' ? 'Paddle' : '—')}</td>
-                  <td className="num">{t.paidCents ? eur(t.paidCents) : '—'}</td>
-                  <td className={`num ${t.amount > 0 ? 'cp-in' : t.amount < 0 ? 'cp-out' : ''}`}>{t.amount > 0 && '+'}{t.amount < 0 && '−'}{Math.abs(t.amount)}</td>
-                  <td className="num">{t.balanceAfter}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        {history.items.length < history.total && <MoreFoot shown={history.items.length} total={history.total} loading={loadingMore} onMore={onMore} />}
-      </>
-    )}
-  </div>
+const HISTORY_COLUMNS = [
+  { id: 'date', label: 'Date', cell: (t) => <span className="nowrap">{dateTime(t.createdAt)}</span> },
+  { id: 'what', label: 'What', width: '34%', cell: (t) => <>{CHANGE[t.type](t)}{t.note && <span className="sub">{t.note}</span>}</> },
+  { id: 'by', label: 'By', cell: whoChanged },
+  { id: 'amount', label: 'Amount', right: true, cell: (t) => (t.paidCents ? eur(t.paidCents) : '—') },
+  { id: 'credits', label: 'Credits', right: true, cell: (t) => <b className={t.amount < 0 ? 'red' : 'green'}>{t.amount < 0 ? '−' : '+'}{Math.abs(t.amount)}</b> },
+  { id: 'balance', label: 'Balance', right: true, cell: (t) => <b>{t.balanceAfter}</b> },
+];
+
+const BalanceHistory = ({ companyId, history, setHistory }) => {
+  const [loading, setLoading] = useState(false);
+  const toast = useAdminToast();
+
+  const more = () => {
+    setLoading(true);
+    getCompanyTransactions(companyId, history.page + 1)
+      .then((next) => setHistory((prev) => ({ ...next, items: [...prev.items, ...next.items.filter((t) => !prev.items.some((p) => p.id === t.id))] })))
+      .catch(() => toast.failed('Could not load more of the history — please try again.'))
+      .finally(() => setLoading(false));
+  };
+
+  return (
+    <section className="card" id="history">
+      <CardHead icon="Coins" title="Balance history" sub="Every change of the balance. The company sees the same in its own History, without the names of admins." />
+      <AdminTable label="Balance history" columns={HISTORY_COLUMNS} rows={history.items} empty="Nothing has changed the balance yet." emptyIcon="Coins" />
+      {history.items.length < history.total && <MoreFoot shown={history.items.length} total={history.total} loading={loading} onMore={more} />}
+    </section>
+  );
+};
+
+// ---- The team and the profile ----
+const Team = ({ team }) => (
+  <section className="card" id="team">
+    <CardHead icon="Users" title="Team" tag={team.length} />
+    <div className="card-body items">
+      {!team.length && <p className="muted">Nobody is on the team.</p>}
+      {team.map((m) => {
+        const invited = m.status === 'PENDING';
+        return (
+          <div key={m.id} className="item">
+            <Avatar id={m.id} name={m.name || m.email} />
+            <div className="item-text">
+              <b>{m.name || m.email}</b>
+              {m.name && <span className="sub">{m.email}</span>}
+              {invited
+                ? <Badge dot tone="amber">Invited {shortDate(m.invitedAt)}</Badge>
+                : <span className="sub">{m.lastSignInAt ? `Last sign-in ${shortDate(m.lastSignInAt)}` : 'No sign-in recorded'}</span>}
+            </div>
+            {m.role === 'OWNER' && <Badge tone="amber">Owner</Badge>}
+          </div>
+        );
+      })}
+    </div>
+  </section>
 );
 
-const Team = ({ team }) => (
-  <div className="card">
-    <CardHead icon="Users" title="Team" tag={team.length || null} />
-    {!team.length && <p className="csub">Nobody is on the team.</p>}
-    <ul className="cp-list">
-      {team.map((m) => (
-        <li key={m.id}>
-          <div><b>{m.name || m.email}</b>{m.name && <span className="co-sub">{m.email}</span>}</div>
-          <div className="cp-right">
-            {m.status === 'PENDING' ? <span className="pill amber">Invited {shortDate(m.invitedAt)}</span> : m.role === 'OWNER' && <span className="pill">Owner</span>}
-            {m.status !== 'PENDING' && <span className="co-sub">{m.lastSignInAt ? `Last sign-in ${shortDate(m.lastSignInAt)}` : 'No sign-in recorded'}</span>}
-          </div>
-        </li>
-      ))}
-    </ul>
-  </div>
-);
+const NOTHING = <span className="muted">—</span>;
+
+const profileGroups = (company) => {
+  const { reviews } = company;
+  const said = (group) => PROFILE_FIELDS.filter((field) => field.group === group).map((field) => ({ label: field.label, icon: field.icon, value: fieldValue(field, company) }));
+  return [
+    {
+      title: 'Company',
+      facts: [
+        ...said('company'),
+        { label: 'Reviews', icon: 'Star', value: reviews.total ? `${reviews.averageRating.toFixed(1)} · ${count(reviews.total, 'review')}` : 'No reviews' },
+        { label: 'Registered', icon: 'Clock', value: shortDate(company.createdAt) },
+      ],
+    },
+    { title: 'Contact', narrow: true, facts: said('contact') },
+    { title: 'Address and billing', facts: [...said('address'), { label: 'Pays in', icon: 'Wallet', value: company.paymentCurrency || NOTHING }] },
+    company.deletedAt && {
+      title: 'Deleted account',
+      facts: [
+        { label: 'Deleted', icon: 'Trash2', value: [shortDate(company.deletedAt), DELETION_REASON_LABEL[company.deletionReason]].filter(Boolean).join(' · ') },
+        { label: 'Comment when deleting', icon: 'MessageSquare', value: company.deletionComment || NOTHING },
+      ],
+    },
+  ].filter(Boolean);
+};
 
 const Profile = ({ company }) => (
-  <div className="card">
+  <section className="card" id="profile">
     <CardHead icon="Building2" title="Company profile">
-      {!company.deletedAt && <a className="cp-link" href={`/company-details/${company.id}`} target="_blank" rel="noreferrer">See it as candidates do<Icon name="ExternalLink" size={15} /></a>}
+      {!company.deletedAt && (
+        <a className="link with-icon" href={`/company-details/${company.id}`} target="_blank" rel="noreferrer">See it as candidates do<Icon name="ExternalLink" size={15} /></a>
+      )}
     </CardHead>
-    <dl className="dir-grid">
-      {PROFILE_FIELDS.map((field) => (
-        <div key={field.key}><dt>{field.label}</dt><dd>{fieldValue(field, company)}</dd></div>
+    <div className="card-body items">
+      <div className="profile-box">
+        <span className="caps">About</span>
+        <p className="typed">{company.description || NOTHING}</p>
+      </div>
+      {profileGroups(company).map(({ title, narrow, facts }) => (
+        <div key={title} className="profile-box">
+          <span className="caps">{title}</span>
+          <dl className={`facts${narrow ? ' one' : ''}`}>
+            {facts.map(({ label, icon, value }) => (
+              <div key={label}><IconTile icon={icon} tone="white" size="xs" iconSize={16} /><div><dt>{label}</dt><dd>{value}</dd></div></div>
+            ))}
+          </dl>
+        </div>
       ))}
-      <div><dt>Pays in</dt><dd>{company.paymentCurrency || <span className="muted">—</span>}</dd></div>
-      <div><dt>Reviews</dt><dd>{company.reviews.total ? `${company.reviews.averageRating.toFixed(1)}★ · ${company.reviews.total}` : <span className="muted">—</span>}</dd></div>
-      {company.description && <div className="wide"><dt>About</dt><dd className="cp-about">{company.description}</dd></div>}
-      {company.deletionComment && <div className="wide"><dt>Comment when deleting</dt><dd className="cp-about">{company.deletionComment}</dd></div>}
-    </dl>
-  </div>
+    </div>
+  </section>
 );
 
-const CompanyPage = () => {
-  const { companyId } = useParams();
+// ---- The page ----
+const numbers = ({ credits, money, hires, unlocks }) => {
+  const { netCents, vatCents, feeCents, unknownCount, unknownCents } = money.payout;
+  const nothingKnown = unknownCount > 0 && unknownCount === money.purchaseCount;
+  const unknown = unknownCount > 0 && `${nothingKnown ? '' : 'without '}${count(unknownCount, 'purchase')} (${eur(unknownCents)}), fee not known`;
+  const taken = !nothingKnown && `after ${vatCents ? `${eur(vatCents)} VAT and ` : ''}${eur(feeCents)} Paddle fee`;
+  const lasts = credits.runwayMonths < 1 ? 'under a month' : `about ${count(credits.runwayMonths, 'month')}`;
+  return [
+    {
+      label: 'Balance',
+      icon: 'Coins',
+      main: true,
+      value: credits.balance,
+      valueTone: credits.bought > 0 && credits.balance <= 5 && 'red',
+      hint: credits.runwayMonths === null ? 'nothing spent in 30 days' : `${credits.spentLast30d} spent in 30 days, lasts ${lasts}`,
+    },
+    {
+      label: 'Paid',
+      icon: 'Wallet',
+      tone: 'green',
+      value: eur(money.paidCents),
+      hint: `${count(money.purchaseCount, 'purchase')}${money.refundedCents > 0 ? `, after ${eur(money.refundedCents)} refunded` : ''}`,
+    },
+    { label: 'Left to you', icon: 'Percent', value: nothingKnown ? '—' : eur(netCents), hint: money.purchaseCount ? [taken, unknown].filter(Boolean).join(', ') : 'no purchases yet' },
+    {
+      label: 'Credits bought / spent',
+      icon: 'Flame',
+      tone: 'blue',
+      value: `${credits.bought} / ${credits.spent}`,
+      hint: credits.corrected ? `${credits.corrected > 0 ? '+' : '−'}${Math.abs(credits.corrected)} by corrections` : 'no corrections',
+    },
+    { label: 'Hired', icon: 'Award', tone: 'grey', value: hires, hint: `of ${count(unlocks, 'unlocked profile')}` },
+  ];
+};
+
+const Head = ({ data, onCorrect }) => {
+  const { company } = data;
+  const { reviews } = company;
+  const status = COMPANY_STATUS[data.status];
+  const place = [company.location, company.country].filter(Boolean).join(', ');
+  return (
+    <section className="card">
+      <div className="profile-head">
+        <Avatar id={company.id} name={company.name} size="xl" />
+        <div className="profile-name">
+          <div>
+            <h1>{company.name}</h1>
+            {status && <Badge dot tone={status.tone} title={status.title}>{status.label}</Badge>}
+            {company.deletedAt && <Badge dot>Deleted {[shortDate(company.deletedAt), DELETION_REASON_LABEL[company.deletionReason]].filter(Boolean).join(' · ')}</Badge>}
+            {company.missingFields.length > 0 && <Badge tone="amber" title="Some of the company’s own details are missing">Profile incomplete</Badge>}
+          </div>
+          <div className="meta">
+            <span><Icon name="Mail" size={16} aria-hidden="true" />{company.email}</span>
+            {place && <span><Icon name="MapPin" size={16} aria-hidden="true" />{place}</span>}
+            <span><Icon name="Clock" size={16} aria-hidden="true" />registered {shortDate(company.createdAt)}</span>
+          </div>
+        </div>
+        {reviews.total > 0 && (
+          <div className="score">
+            <b>{reviews.averageRating.toFixed(1)}</b>
+            <div><Stars value={reviews.averageRating} /><span className="sub">{count(reviews.total, 'review')}</span></div>
+          </div>
+        )}
+        {onCorrect && <button type="button" className="btn primary" onClick={onCorrect}><Icon name="Scale" size={18} />Correct the balance</button>}
+      </div>
+      <Strip inset cells={numbers(data)} />
+    </section>
+  );
+};
+
+const OneCompany = ({ companyId }) => {
   const [data, setData] = useState(null);
   const [history, setHistory] = useState(null);
   const [failed, setFailed] = useState(null); // 'missing' | 'error'
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [canEdit, setCanEdit] = useState(false);
   const [correcting, setCorrecting] = useState(false);
-  const [checkingId, setCheckingId] = useState(null);
-  const [flash, setFlash] = useState(null);
+  const canEdit = useCanEdit();
+  const toast = useAdminToast();
 
   const load = useCallback(
     () =>
@@ -250,138 +409,66 @@ const CompanyPage = () => {
         .catch((err) => setFailed([400, 404].includes(err?.response?.status) ? 'missing' : 'error')),
     [companyId],
   );
-
-  useEffect(() => {
-    setData(null);
-    setHistory(null);
-    setFlash(null);
-    load();
-  }, [load]);
-
-  // An analyst reads; owners and admins also put things right.
-  useEffect(() => {
-    getMe().then((me) => setCanEdit(me.role !== 'ANALYST')).catch(() => {});
-  }, []);
-
-  const more = () => {
-    setLoadingMore(true);
-    getCompanyTransactions(companyId, history.page + 1)
-      .then((next) => setHistory((prev) => ({ ...next, items: [...prev.items, ...next.items.filter((t) => !prev.items.some((p) => p.id === t.id))] })))
-      .catch(() => setFlash({ kind: 'err', text: 'Could not load more of the history — please try again.' }))
-      .finally(() => setLoadingMore(false));
-  };
-
-  const check = async (payment) => {
-    setCheckingId(payment.id);
-    setFlash(null);
-    try {
-      const { status } = await checkPayment(payment.id);
-      if (status === 'SUCCEEDED') {
-        await load();
-        setFlash({ kind: 'ok', text: 'Paddle has it paid, so its credits are on the balance now.' });
-      } else {
-        setFlash({ kind: 'ok', text: 'Paddle says this checkout was never paid, so there is nothing to add.' });
-      }
-    } catch (err) {
-      setFlash({ kind: 'err', text: errorText(err, 'Could not reach Paddle — please try again.') });
-    } finally {
-      setCheckingId(null);
-    }
-  };
+  useEffect(() => { load(); }, [load]);
 
   const corrected = (amount, balance) => {
     setCorrecting(false);
-    setFlash({ kind: 'ok', text: `${count(Math.abs(amount), 'credit')} ${amount > 0 ? 'added' : 'taken off'}. The balance is ${balance} now, and the company has been told.` });
+    toast(`${count(Math.abs(amount), 'credit')} ${amount > 0 ? 'added' : 'taken off'}. The balance is ${balance} now, and the company has been told.`);
     load();
   };
 
-  const company = data?.company;
-  const visual = company && companyVisual(company.id, company.name);
-  const status = data?.status && COMPANY_STATUS[data.status];
-  const { credits, money } = data || {};
-  const netUnknown = money && money.payout.unknownCount > 0 && money.payout.unknownCount === money.purchaseCount;
+  if (failed === 'missing') return <section className="card"><Empty icon="Building2">There is no such company.</Empty></section>;
+  if (failed === 'error') return <LoadFailed onRetry={load}>The company couldn’t be loaded.</LoadFailed>;
+  if (!data) return <PageLoading />;
 
+  const { company, credits, support } = data;
+  const mayCorrect = canEdit && !company.deletedAt;
+  return (
+    <>
+      <Head data={data} onCorrect={mayCorrect && (() => setCorrecting(true))} />
+      {support.open > 0 && (
+        <Note tone="amber" icon="LifeBuoy">
+          {support.open === 1 ? '1 support request waits' : `${support.open} support requests wait`} for an answer.{' '}
+          <Link className="link" to="/admin/support?from=COMPANY">Open Support</Link>
+        </Note>
+      )}
+      <nav className="tabs jump" aria-label="Sections on this page">
+        {SECTIONS.map(({ id, label, icon }) => (
+          <button key={id} type="button" className="tab" onClick={() => scrollToSection(document.getElementById(id))}><Icon name={icon} size={17} />{label}</button>
+        ))}
+      </nav>
+      <div className="cols wide company-sections">
+        <div className="stack">
+          <Payments payments={data.payments} canEdit={mayCorrect} onPaid={load} />
+          <BalanceHistory companyId={companyId} history={history} setHistory={setHistory} />
+          <SearchesCard
+            id="searches"
+            icon="History"
+            title="What it searches for"
+            sub="Its searches with filters, newest first. The same filters again on the same day count once."
+            companyId={companyId}
+            empty="It hasn’t searched with filters yet."
+          />
+        </div>
+        <div className="stack">
+          <Team team={data.team} />
+          <SupportRequestsCard id="support" support={support} from="COMPANY" empty="It hasn’t written to support." />
+          <Profile company={company} />
+        </div>
+      </div>
+      {correcting && (
+        <CorrectBalanceDialog company={company} balance={credits.balance} onClose={() => setCorrecting(false)} onStale={load} onDone={corrected} />
+      )}
+    </>
+  );
+};
+
+const CompanyPage = () => {
+  const { companyId } = useParams();
   return (
     <AdminPage>
-      <Link className="cp-back" to="/admin/companies"><Icon name="ArrowLeft" size={16} />Companies</Link>
-
-      {failed === 'missing' && <div className="card"><Empty icon="Building2">There is no such company.</Empty></div>}
-      {failed === 'error' && <AdminLoadError text="The company couldn’t be loaded." onRetry={load} />}
-      {!data && !failed && <p className="loading">Loading…</p>}
-
-      {data && (
-        <>
-          <div className="phead">
-            <div className="cp-who">
-              <span className="co-logo" style={{ background: visual.color }}>{visual.initial}</span>
-              <div>
-                <h1>{company.name}</h1>
-                <p>
-                  {[company.email, [company.location, company.country].filter(Boolean).join(', '), `registered ${shortDate(company.createdAt)}`].filter(Boolean).join(' · ')}
-                </p>
-                <div className="cp-pills">
-                  {status && <span className={`pill ${status.tone}`} title={status.title}>{status.label}</span>}
-                  {company.deletedAt && <span className="pill red">Deleted {shortDate(company.deletedAt)}{company.deletionReason && ` · ${DELETION_REASON_LABEL[company.deletionReason]}`}</span>}
-                  {company.missingFields.length > 0 && <span className="pill amber">Profile incomplete</span>}
-                </div>
-              </div>
-            </div>
-            {canEdit && !company.deletedAt && (
-              <button type="button" className="btn-yes" onClick={() => setCorrecting(true)}>Correct the balance</button>
-            )}
-          </div>
-
-          {flash && <Flash kind={flash.kind}>{flash.text}</Flash>}
-          {data.support.open > 0 && (
-            <Note tone="amber" className="mb">
-              <b>{count(data.support.open, 'support request')}</b> {data.support.open === 1 ? 'waits' : 'wait'} for an answer. <Link to="/admin/support">Open Support</Link>
-            </Note>
-          )}
-
-          <div className="kpis five">
-            <div className="kpi hero">
-              <div className="kl">Balance</div>
-              <div className="kn">{credits.balance}</div>
-              <div className="kd">{credits.runwayMonths === null ? 'nothing spent in 30 days' : `${credits.spentLast30d} spent in 30 days, lasts ${credits.runwayMonths < 1 ? 'under a month' : `~${credits.runwayMonths} mo`}`}</div>
-            </div>
-            <div className="kpi">
-              <div className="kl">Paid</div>
-              <div className="kn">{eur(money.paidCents)}</div>
-              <div className="kd">{count(money.purchaseCount, 'purchase')}</div>
-              {money.refundedCents > 0 && <div className="kd warn">after {eur(money.refundedCents)} refunded</div>}
-            </div>
-            <div className="kpi">
-              <div className="kl">Left to you</div>
-              <div className="kn">{netUnknown ? '—' : eur(money.payout.netCents)}</div>
-              {!netUnknown && <div className="kd">after {eur(money.payout.vatCents)} VAT, {eur(money.payout.feeCents)} Paddle fee</div>}
-              {money.payout.unknownCount > 0 && <div className="kd warn">{!netUnknown && 'without '}{count(money.payout.unknownCount, 'purchase')} ({eur(money.payout.unknownCents)}), fee not known</div>}
-            </div>
-            <div className="kpi">
-              <div className="kl">Credits bought / spent</div>
-              <div className="kn">{credits.bought} / {credits.spent}</div>
-              {credits.corrected !== 0 && <div className="kd">{credits.corrected > 0 ? '+' : '−'}{Math.abs(credits.corrected)} by corrections</div>}
-            </div>
-            <div className="kpi">
-              <div className="kl">Hired</div>
-              <div className="kn">{data.hires}</div>
-              <div className="kd">of {count(data.unlocks, 'unlocked profile')}</div>
-            </div>
-          </div>
-
-          <Payments payments={data.payments} canEdit={canEdit && !company.deletedAt} checkingId={checkingId} onCheck={check} />
-          <History history={history} loadingMore={loadingMore} onMore={more} />
-          <SearchesCard title="What it searches for" sub="Its searches with filters, newest first. The same filters again on the same day count once." companyId={company.id} empty="It hasn’t searched with filters yet." />
-          <div className="grid2 mb cp-pair">
-            <Team team={data.team} />
-            <SupportRequestsCard support={data.support} empty="It hasn’t written to support." />
-          </div>
-          <Profile company={company} />
-
-          {correcting && (
-            <CorrectBalanceDialog company={company} balance={credits.balance} onClose={() => setCorrecting(false)} onStale={load} onDone={corrected} />
-          )}
-        </>
-      )}
+      <BackLink to={useWayBack('/admin/companies')}>Companies</BackLink>
+      <OneCompany key={companyId} companyId={companyId} />
     </AdminPage>
   );
 };

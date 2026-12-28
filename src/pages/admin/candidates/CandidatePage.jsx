@@ -1,174 +1,210 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useLocation, useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 import Icon from 'components/AppIcon';
-import { useConfirmDialog } from 'components/ui/ConfirmDialog';
 import {
   CANDIDATE_STATE,
   candidateDeletionLabel,
-  companyVisual,
+  count,
   dateTime,
   errorText,
   getCandidatePage,
-  getMe,
   missingParts,
   shortDate,
   showCandidate,
 } from '../adminApi';
-import AdminLoadError from '../components/AdminLoadError';
-import { AdminPage, CardHead, Empty, Flash, Note } from '../components/PageParts';
+import { useAdminConfirm } from '../components/AdminDialog';
+import { useAdminToast } from '../components/AdminToast';
+import {
+  AdminPage,
+  Avatar,
+  BackLink,
+  Badge,
+  CardHead,
+  Empty,
+  IconTile,
+  LoadFailed,
+  Note,
+  PageLoading,
+  StrengthRing,
+  Strip,
+} from '../components/PageParts';
 import SupportRequestsCard from '../components/SupportRequestsCard';
+import { useWayBack } from '../listAddress';
+import useCanEdit from '../useCanEdit';
 import CandidateCv from './CandidateCv';
 import HideProfileDialog from './HideProfileDialog';
-import '../companies/companyPage.scss';
 import './candidates.scss';
 
 // Admin → Candidates → one candidate: whether companies can find them and why not, how far they got with
 // companies, the whole CV (on a click, on record), and hiding a profile that isn't genuine. A deleted
 // account has no name, contact or CV any more: only its code, the reason and who unlocked it.
 
-const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-
 // The candidate's own status (My CV → Your status).
 const STATUS_LABEL = { ACTIVE: 'Actively looking', OPEN: 'Open to offers', OFF: 'Not interested' };
 
-// How far a company got with the candidate (its Purchased page).
+// How far a company got with the candidate (its Purchased page), and how many of the four steps that is.
 const STAGE = {
-  NEW: { label: 'Just unlocked', tone: 'blue' },
-  CONTACTED: { label: 'Contacted', tone: 'amber' },
-  INTERVIEWED: { label: 'Interviewed', tone: 'amber' },
-  HIRED: { label: 'Hired', tone: 'green' },
-  REJECTED: { label: 'Rejected', tone: '' },
+  NEW: { label: 'Just unlocked', tone: 'blue', step: 1 },
+  CONTACTED: { label: 'Contacted', tone: 'amber', step: 2 },
+  INTERVIEWED: { label: 'Interviewed', tone: 'amber', step: 3 },
+  HIRED: { label: 'Hired', tone: 'green', step: 4 },
+  REJECTED: { label: 'Rejected', step: 4 },
 };
+const STEPS = [1, 2, 3, 4];
 
-/** Why companies can't find the candidate; nothing while they can. */
-const WhyNot = ({ state, missing, hidden }) => {
-  if (state === 'hiddenByUs') {
-    return <Note tone="red" className="mb"><b>Hidden from companies on {shortDate(hidden.at)}.</b> The reason the candidate reads: “{hidden.reason}”</Note>;
+/** Why companies can't find the candidate, or why the account was deleted; nothing while they can. */
+const StateNote = ({ data: { candidate, state, missing } }) => {
+  if (candidate.deletedAt) {
+    return <Note tone="plain">Why they left: {candidateDeletionLabel(candidate.deletionReason)}{candidate.deletionComment && `, “${candidate.deletionComment}”`}</Note>;
   }
-  if (state === 'notLooking') return <Note tone="plain" className="mb"><b>Companies can’t find this candidate:</b> their own status is Not interested.</Note>;
-  if (state === 'hidden') return <Note tone="plain" className="mb"><b>Companies can’t find this candidate:</b> they hid the profile from every company.</Note>;
-  if (state === 'incomplete') return <Note tone="amber" className="mb"><b>Companies can’t find this candidate yet.</b> Still missing on the CV: {missingParts(missing)}.</Note>;
+  if (state === 'hiddenByUs') {
+    return <Note tone="red" icon="EyeOff">Hidden from companies on {shortDate(candidate.hidden.at)}. The reason the candidate reads: “{candidate.hidden.reason}”</Note>;
+  }
+  if (state === 'notLooking') return <Note tone="plain">Companies can’t find this candidate: their own status is Not interested.</Note>;
+  if (state === 'hidden') return <Note tone="plain">Companies can’t find this candidate: they hid the profile from every company.</Note>;
+  if (state === 'incomplete') return <Note tone="amber">Companies can’t find this candidate yet. Still missing on the CV: {missingParts(missing)}.</Note>;
   return null;
 };
 
-const Kpis = ({ candidate, missing, reach, unlocks }) => {
-  const hires = unlocks.filter((u) => u.hire).length;
-  const stats = [
-    { label: 'Opened the CV', n: reach.views },
-    { label: 'Saved it', n: reach.saves },
-    { label: 'Unlocked it', n: reach.unlocks },
-    { label: 'Hired', n: hires },
-  ];
+const reachCells = ({ reach, unlocks }) => [
+  { label: 'Opened the CV', icon: 'Eye', tone: 'blue', value: reach.views },
+  { label: 'Saved it', icon: 'Bookmark', value: reach.saves },
+  { label: 'Unlocked it', icon: 'LockOpen', tone: 'violet', value: reach.unlocks },
+  { label: 'Hired', icon: 'Award', tone: 'green', value: unlocks.filter((u) => u.hire).length },
+].map((cell) => ({ ...cell, hint: cell.value === 1 ? 'company' : 'companies' }));
+
+const Head = ({ data, children }) => {
+  const { candidate, missing } = data;
+  const deleted = !!candidate.deletedAt;
+  const state = deleted ? { label: 'Deleted' } : CANDIDATE_STATE[data.state];
+  const place = [candidate.location, candidate.country].filter(Boolean).join(', ');
   return (
-    <div className="kpis five">
-      <div className="kpi hero">
-        <div className="kl">CV strength</div>
-        <div className="kn">{candidate.profileStrength}%</div>
-        <div className="kd">{missing.length ? `${count(missing.length, 'part')} missing for Search` : 'has all that Search needs'}</div>
-      </div>
-      {stats.map(({ label, n }) => (
-        <div key={label} className="kpi">
-          <div className="kl">{label}</div>
-          <div className="kn">{n}</div>
-          <div className="kd">{n === 1 ? 'company' : 'companies'}</div>
+    <section className="card">
+      <div className="profile-head">
+        <Avatar id={candidate.id} name={candidate.name || candidate.anonCode} size="xl" />
+        <div className="profile-name">
+          <div>
+            <h1>{deleted ? candidate.anonCode : candidate.name || 'No name yet'}</h1>
+            <Badge dot tone={state.tone}>{state.label}</Badge>
+            {!deleted && candidate.uploadFlagged && <Badge tone="red" title="Sends files unusually often">Many uploads</Badge>}
+          </div>
+          <div className="meta">
+            {candidate.roleTitle && <span><Icon name="Briefcase" size={16} aria-hidden="true" />{candidate.roleTitle}</span>}
+            {place && <span><Icon name="MapPin" size={16} aria-hidden="true" />{place}</span>}
+            <span><Icon name="Clock" size={16} aria-hidden="true" />registered {shortDate(candidate.createdAt)}{deleted && ` · deleted ${shortDate(candidate.deletedAt)}`}</span>
+          </div>
         </div>
-      ))}
-    </div>
+        {!deleted && (
+          <div className="score">
+            <StrengthRing percent={candidate.profileStrength} size={54} />
+            <div><b>CV strength</b><span className="sub">{missing.length ? `${count(missing.length, 'part')} missing for Search` : 'has all that Search needs'}</span></div>
+          </div>
+        )}
+        {children}
+      </div>
+      {!deleted && <Strip inset cells={reachCells(data)} />}
+    </section>
   );
 };
 
 const Unlocks = ({ unlocks }) => (
-  <div className="card">
-    <CardHead icon="LockOpen" title="Companies that unlocked the CV" tag={unlocks.length || null} />
-    {!unlocks.length && <p className="csub">None so far.</p>}
-    <ul className="cp-list">
-      {unlocks.map(({ id, at, company, status, hire }) => (
-        <li key={id}>
-          <div>
-            <Link className="co-link" to={`/admin/companies/${company.id}`}>{company.name}</Link>
-            {company.deletedAt && <span className="pill red">Deleted</span>}
-            {hire && <span className="co-sub">Hired {shortDate(hire.hireDate)}{hire.position && ` as ${hire.position}`}</span>}
+  <section className="card">
+    <CardHead icon="LockOpen" title="Companies that unlocked the CV" tag={unlocks.length} />
+    <div className="card-body items">
+      {!unlocks.length && <p className="muted">No company has unlocked it yet.</p>}
+      {unlocks.map(({ id, at, company, status, hire }) => {
+        const stage = STAGE[status];
+        return (
+          <div key={id} className="item">
+            <Avatar id={company.id} name={company.name} />
+            <div className="item-text">
+              <Link className="name-link" to={`/admin/companies/${company.id}`}>{company.name}</Link>
+              <span className="sub">
+                {company.deletedAt && 'Deleted company · '}Unlocked {shortDate(at)}
+                {hire && ` · Hired ${shortDate(hire.hireDate)}${hire.position ? ` as ${hire.position}` : ''}`}
+              </span>
+            </div>
+            {stage && (
+              <div>
+                <Badge dot tone={stage.tone}>{stage.label}</Badge>
+                <span className="stages" aria-hidden="true">{STEPS.map((step) => <i key={step} className={step <= stage.step ? stage.tone || 'grey' : undefined} />)}</span>
+              </div>
+            )}
           </div>
-          <div className="cp-right">
-            {STAGE[status] && <span className={`pill ${STAGE[status].tone}`}>{STAGE[status].label}</span>}
-            <span className="co-sub">Unlocked {shortDate(at)}</span>
-          </div>
-        </li>
-      ))}
-    </ul>
-  </div>
+        );
+      })}
+    </div>
+  </section>
 );
 
 const Account = ({ candidate }) => (
-  <div className="card">
+  <section className="card">
     <CardHead icon="UserRound" title="Account" />
-    <dl className="cd-facts">
-      <div><dt>Email</dt><dd>{candidate.email}</dd></div>
-      <div><dt>Status</dt><dd>{STATUS_LABEL[candidate.status]}</dd></div>
-      <div><dt>Registered</dt><dd>{shortDate(candidate.createdAt)}</dd></div>
-      <div><dt>Last sign-in</dt><dd>{candidate.lastSignInAt ? shortDate(candidate.lastSignInAt) : 'not recorded'}</dd></div>
-      <div><dt>Code</dt><dd title="What a company sees instead of the name until it unlocks the CV">{candidate.anonCode}</dd></div>
-    </dl>
-  </div>
+    <div className="card-body">
+      <dl className="account">
+        <div><dt>Email</dt><dd>{candidate.email}</dd></div>
+        <div><dt>Status</dt><dd>{STATUS_LABEL[candidate.status]}</dd></div>
+        <div><dt>Registered</dt><dd>{shortDate(candidate.createdAt)}</dd></div>
+        <div><dt>Last sign-in</dt><dd>{candidate.lastSignInAt ? shortDate(candidate.lastSignInAt) : 'not recorded'}</dd></div>
+        <div><dt>Code</dt><dd title="What a company sees instead of the name until it unlocks the CV">{candidate.anonCode}</dd></div>
+      </dl>
+    </div>
+  </section>
 );
 
 const NeverFoundBy = ({ exclusions: { currentEmployer, blocked, employers, everyoneWorkedFor } }) => {
   const rows = [
     currentEmployer && { key: 'current', what: currentEmployer, why: 'Current employer' },
-    ...blocked.map((b, i) => ({ key: `b${b.id || i}`, what: b.id ? <Link className="co-link" to={`/admin/companies/${b.id}`}>{b.name || 'A company'}</Link> : b.name, why: 'Blocked' })),
+    ...blocked.map((b, i) => ({ key: `b${b.id || i}`, what: b.id ? <Link className="name-link" to={`/admin/companies/${b.id}`}>{b.name || 'A company'}</Link> : b.name, why: 'Blocked' })),
     ...employers.map((name) => ({ key: `e${name}`, what: name, why: 'Hidden employer' })),
     everyoneWorkedFor && { key: 'all', what: 'Every employer on the CV', why: 'Privacy setting' },
   ].filter(Boolean);
   return (
-    <div className="card">
+    <section className="card">
       <CardHead icon="EyeOff" title="Never found by" />
-      {rows.length ? (
-        <ul className="cp-list">
-          {rows.map((r) => <li key={r.key}><div><b>{r.what}</b></div><div className="cp-right"><span className="co-sub">{r.why}</span></div></li>)}
-        </ul>
-      ) : <p className="csub">The candidate hides from no company.</p>}
-    </div>
+      <div className="card-body items">
+        {!rows.length && <p className="muted">The candidate hides from no company.</p>}
+        {rows.map((r) => <div key={r.key} className="item"><b className="item-text">{r.what}</b><Badge>{r.why}</Badge></div>)}
+      </div>
+    </section>
   );
 };
 
-const AdminRecord = ({ admins: { openings, changes } }) => (
-  <div className="card">
-    <CardHead icon="ShieldCheck" title="What admins did" />
-    {!openings.length && !changes.length && <p className="csub">Nobody has opened the CV or hidden the profile.</p>}
-    {openings.length > 0 && (
-      <ul className="cp-list">
-        {openings.map((o, i) => (
-          <li key={i}>
-            <div><b>{o.by || 'A former admin'}</b><span className="co-sub">Opened the CV {o.count === 1 ? 'once' : `${o.count} times`}</span></div>
-            <div className="cp-right"><span className="co-sub">{o.count > 1 && 'last '}{dateTime(o.lastAt)}</span></div>
-          </li>
+const AdminRecord = ({ admins: { openings, changes } }) => {
+  const rows = [
+    ...openings.map((o, i) => ({ key: `o${i}`, icon: 'Eye', by: o.by, at: o.lastAt, what: `Opened the CV ${o.count === 1 ? 'once' : `${o.count} times`}` })),
+    ...changes.map((c) => (c.action === 'HIDDEN'
+      ? { key: c.id, icon: 'EyeOff', by: c.by, at: c.createdAt, what: 'Hid the profile', why: c.note }
+      : { key: c.id, icon: 'Eye', by: c.by, at: c.createdAt, what: 'Showed the profile again' })),
+  ].sort((a, b) => new Date(b.at) - new Date(a.at));
+  return (
+    <section className="card">
+      <CardHead icon="ShieldCheck" title="What admins did" />
+      <div className="card-body items">
+        {!rows.length && <p className="muted">Nobody has opened the CV or hidden the profile.</p>}
+        {rows.map(({ key, icon, by, at, what, why }) => (
+          <div key={key} className="item done">
+            <IconTile icon={icon} tone="grey" size="s" iconSize={17} />
+            <div className="item-text">
+              <div className="item-line"><b>{by || 'A former admin'}</b><span className="muted small">{dateTime(at)}</span></div>
+              <span className="sub">{what}</span>
+              {why && <span className="sub">“{why}”</span>}
+            </div>
+          </div>
         ))}
-      </ul>
-    )}
-    {changes.length > 0 && (
-      <ul className={`cp-list${openings.length ? ' cd-changes' : ''}`}>
-        {changes.map((c) => (
-          <li key={c.id}>
-            <div><b>{c.by || 'A former admin'}</b><span className="co-sub">{c.action === 'HIDDEN' ? `Hid the profile: ${c.note}` : 'Showed it again'}</span></div>
-            <div className="cp-right"><span className="co-sub">{dateTime(c.createdAt)}</span></div>
-          </li>
-        ))}
-      </ul>
-    )}
-  </div>
-);
+      </div>
+    </section>
+  );
+};
 
-const CandidatePage = () => {
-  const { candidateId } = useParams();
-  const { state: from } = useLocation();
+const OneCandidate = ({ candidateId }) => {
   const [data, setData] = useState(null);
   const [failed, setFailed] = useState(null); // 'missing' | 'error'
-  const [canEdit, setCanEdit] = useState(false);
-  const [cvOpen, setCvOpen] = useState(false);
   const [hiding, setHiding] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [flash, setFlash] = useState(null);
-  const [confirmDialog, askConfirm] = useConfirmDialog();
+  const [dialog, confirm] = useAdminConfirm();
+  const canEdit = useCanEdit();
+  const toast = useAdminToast();
 
   const load = useCallback(
     () =>
@@ -177,126 +213,75 @@ const CandidatePage = () => {
         .catch((err) => setFailed([400, 404].includes(err?.response?.status) ? 'missing' : 'error')),
     [candidateId],
   );
-
-  useEffect(() => {
-    setData(null);
-    setFlash(null);
-    setCvOpen(false);
-    load();
-  }, [load]);
-
-  // An analyst reads; owners and admins also hide a profile.
-  useEffect(() => {
-    getMe().then((me) => setCanEdit(me.role !== 'ANALYST')).catch(() => {});
-  }, []);
-
-  // The opening is on record now: the page's own list of them too.
-  const cvOpened = () => {
-    setCvOpen(true);
-    load();
-  };
+  useEffect(() => { load(); }, [load]);
 
   const hidden = ({ bookmarksRemoved }) => {
     setHiding(false);
-    setFlash({
-      kind: 'ok',
-      text: `Hidden from companies, and the candidate has been told.${bookmarksRemoved ? ` It came off ${count(bookmarksRemoved, 'company’s', 'companies’')} Bookmarked.` : ''}`,
-    });
+    toast(`Hidden from companies, and the candidate has been told.${bookmarksRemoved ? ` It came off ${count(bookmarksRemoved, 'company’s', 'companies’')} Bookmarked.` : ''}`);
     load();
   };
 
   const showAgain = async () => {
-    const ok = await askConfirm({
+    const sure = await confirm({
+      icon: 'Eye',
       title: 'Show this profile to companies again?',
-      message: 'Search follows the candidate’s own status and CV again, and the candidate is told. The companies that had it in Bookmarked have to save it again.',
+      text: 'Search follows the candidate’s own status and CV again, and the candidate is told. The companies that had it in Bookmarked have to save it again.',
       confirmLabel: 'Show it again',
     });
-    if (!ok) return;
+    if (!sure) return;
     setBusy(true);
-    setFlash(null);
     try {
       await showCandidate(candidateId);
       await load();
-      setFlash({ kind: 'ok', text: 'Not hidden any more, and the candidate has been told.' });
+      toast('Not hidden any more, and the candidate has been told.');
     } catch (err) {
-      setFlash({ kind: 'err', text: errorText(err, 'Could not show the profile — please try again.') });
+      toast.failed(errorText(err, 'Could not show the profile — please try again.'));
     } finally {
       setBusy(false);
     }
   };
 
-  const candidate = data?.candidate;
-  const deleted = !!candidate?.deletedAt;
-  const name = candidate && (deleted ? candidate.anonCode : candidate.name || 'No name yet');
-  const visual = candidate && companyVisual(candidate.id, candidate.name || candidate.anonCode);
-  const state = data?.state && CANDIDATE_STATE[data.state];
+  if (failed === 'missing') return <section className="card"><Empty icon="UserX">There is no such candidate.</Empty></section>;
+  if (failed === 'error') return <LoadFailed onRetry={load}>The candidate couldn’t be loaded.</LoadFailed>;
+  if (!data) return <PageLoading />;
 
+  const { candidate, unlocks } = data;
+  const deleted = !!candidate.deletedAt;
+  return (
+    <>
+      {dialog}
+      <Head data={data}>
+        {canEdit && !deleted && (candidate.hidden
+          ? <button type="button" className="btn primary" disabled={busy} onClick={showAgain}><Icon name="Eye" size={18} />{busy ? 'Saving…' : 'Show it to companies again'}</button>
+          : <button type="button" className="btn" onClick={() => setHiding(true)}><Icon name="EyeOff" size={18} />Hide the profile</button>)}
+      </Head>
+      <StateNote data={data} />
+      {deleted ? <Unlocks unlocks={unlocks} /> : (
+        <div className="cols cv">
+          <div className="stack">
+            <Unlocks unlocks={unlocks} />
+            {/* The opening is on record now: the page's own list of them too. */}
+            <CandidateCv candidateId={candidateId} onOpened={load} />
+          </div>
+          <div className="stack">
+            <Account candidate={candidate} />
+            <NeverFoundBy exclusions={data.neverFoundBy} />
+            <SupportRequestsCard support={data.support} from="CANDIDATE" empty="They haven’t written to support." />
+            <AdminRecord admins={data.admins} />
+          </div>
+        </div>
+      )}
+      {hiding && <HideProfileDialog candidate={candidate} onClose={() => setHiding(false)} onDone={hidden} />}
+    </>
+  );
+};
+
+const CandidatePage = () => {
+  const { candidateId } = useParams();
   return (
     <AdminPage>
-      {confirmDialog}
-      {/* Back to the tab and search the page was opened from. */}
-      <Link className="cp-back" to={`/admin/candidates${from?.list || ''}`}><Icon name="ArrowLeft" size={16} />Candidates</Link>
-
-      {failed === 'missing' && <div className="card"><Empty icon="UserX">There is no such candidate.</Empty></div>}
-      {failed === 'error' && <AdminLoadError text="The candidate couldn’t be loaded." onRetry={load} />}
-      {!data && !failed && <p className="loading">Loading…</p>}
-
-      {data && (
-        <>
-          <div className="phead">
-            <div className="cp-who">
-              <span className="co-logo" style={{ background: visual.color }}>{deleted ? '–' : visual.initial}</span>
-              <div>
-                <h1>{name}</h1>
-                <p>
-                  {[candidate.roleTitle, [candidate.location, candidate.country].filter(Boolean).join(', '), `${candidate.roleTitle || candidate.location ? 'r' : 'R'}egistered ${shortDate(candidate.createdAt)}`].filter(Boolean).join(' · ')}
-                </p>
-                <div className="cp-pills">
-                  {state && <span className={`pill ${state.tone}`}>{state.label}</span>}
-                  {deleted && <span className="pill red">Deleted {shortDate(candidate.deletedAt)}</span>}
-                  {candidate.uploadFlagged && <span className="pill red" title="Uploaded files unusually often, worth a look">Many uploads</span>}
-                </div>
-              </div>
-            </div>
-            {canEdit && !deleted && (
-              candidate.hidden
-                ? <button type="button" className="btn-yes" disabled={busy} onClick={showAgain}>{busy ? 'Saving…' : 'Show it to companies again'}</button>
-                : <button type="button" className="btn-no" onClick={() => setHiding(true)}><Icon name="EyeOff" size={16} />Hide the profile</button>
-            )}
-          </div>
-
-          {flash && <Flash kind={flash.kind}>{flash.text}</Flash>}
-
-          {deleted ? (
-            <>
-              <Note tone="plain" className="mb">
-                <p><b>Why they left:</b> {candidateDeletionLabel(candidate.deletionReason)}{candidate.deletionComment && <>, “{candidate.deletionComment}”</>}</p>
-                <p>The name, the contact and the CV were deleted with the account.</p>
-              </Note>
-              <Unlocks unlocks={data.unlocks} />
-            </>
-          ) : (
-            <>
-              <WhyNot state={data.state} missing={data.missing} hidden={candidate.hidden} />
-              <Kpis candidate={candidate} missing={data.missing} reach={data.reach} unlocks={data.unlocks} />
-              <div className={`cd-cols${cvOpen ? ' open' : ''}`}>
-                <div className="cd-main">
-                  {data.unlocks.length > 0 && <Unlocks unlocks={data.unlocks} />}
-                  <CandidateCv key={candidateId} candidateId={candidateId} onOpened={cvOpened} />
-                </div>
-                <aside className="cd-side" aria-label="About the account">
-                  <Account candidate={candidate} />
-                  <NeverFoundBy exclusions={data.neverFoundBy} />
-                  <SupportRequestsCard support={data.support} empty="They haven’t written to support." />
-                  <AdminRecord admins={data.admins} />
-                </aside>
-              </div>
-            </>
-          )}
-
-          {hiding && <HideProfileDialog candidate={candidate} onClose={() => setHiding(false)} onDone={hidden} />}
-        </>
-      )}
+      <BackLink to={useWayBack('/admin/candidates')}>Candidates</BackLink>
+      <OneCandidate key={candidateId} candidateId={candidateId} />
     </AdminPage>
   );
 };

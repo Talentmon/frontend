@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import AppLayout from 'components/ui/AppLayout';
 import AdminAppBar from './AdminAppBar';
+import { AdminToastProvider } from './AdminToast';
 import '../styles.scss'; // the --adp-* colours and what the admin pages share, before each page's own styles
 
 const AdminBarContext = createContext(() => {});
@@ -26,7 +27,9 @@ const AdminLayout = () => {
     <AdminBarContext.Provider value={setOverrides}>
       {/* The browser tab says just "Talentmon", as on the company side; the pages set no title of their own. */}
       <title>Talentmon</title>
-      <AppLayout header={<AdminAppBar {...overrides} />} />
+      <AdminToastProvider>
+        <AppLayout header={<AdminAppBar {...overrides} />} />
+      </AdminToastProvider>
     </AdminBarContext.Provider>
   );
 };

@@ -1,0 +1,52 @@
+import { Link } from 'react-router';
+import Icon from 'components/AppIcon';
+import { shortDate } from '../adminApi';
+import { CardHead, IconTile } from '../components/PageParts';
+
+/** Everything that needs a decision, and the way to it. `waiting` is null while it loads, or when it couldn't be. */
+const WaitingCard = ({ waiting }) => {
+  const { matches, suggestions, reports, support } = waiting || {};
+  const more = matches ? matches.count - matches.names.length : 0;
+  const items = [
+    {
+      title: 'Possible returning companies',
+      icon: 'Building2',
+      n: matches?.count,
+      sub: `${matches?.names.join(', ')}${more > 0 ? ` and ${more} more` : ''}`,
+      to: '/admin/companies?show=matches',
+    },
+    {
+      title: 'New suggestions',
+      icon: 'Lightbulb',
+      tone: 'violet',
+      n: suggestions && suggestions.company + suggestions.candidate,
+      sub: `Newest ${shortDate(suggestions?.newestAt)}`,
+      to: suggestions?.candidate && !suggestions.company ? '/admin/suggestions?board=CANDIDATE' : '/admin/suggestions',
+    },
+    { title: 'Reported reviews to decide', icon: 'Flag', tone: 'red', n: reports?.count, sub: `Waiting since ${shortDate(reports?.oldestAt)}`, to: '/admin/reviews' },
+    { title: 'Requests waiting for an answer', icon: 'LifeBuoy', tone: 'blue', n: support?.count, sub: `Waiting since ${shortDate(support?.oldestAt)}`, to: '/admin/support' },
+  ];
+
+  return (
+    <section className="card">
+      <CardHead icon="Clock" title="Waiting for you" sub="What needs a decision from you or your team" />
+      <div className="waiting">
+        {items.map(({ title, icon, tone, n, sub, to }) => (
+          <Link key={title} className="waiting-item" to={to}>
+            <span className="waiting-icon">
+              <IconTile icon={icon} tone={n ? tone : 'grey'} />
+              {n > 0 && <span className="adp-count hot">{n}</span>}
+            </span>
+            <div>
+              <b>{title}</b>
+              <span className="sub">{n === undefined ? '—' : n ? sub : 'Nothing waiting'}</span>
+              {n > 0 && <span className="waiting-go">Review<Icon name="ChevronRight" size={14} /></span>}
+            </div>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+};
+
+export default WaitingCard;

@@ -2,6 +2,10 @@ import apiClient from 'lib/apiClient';
 import { companyVisual } from '../candidate/companiesApi';
 
 // ---- Dashboard ----
+/** What an admin has to act on: { matches: { count, names }, suggestions: { company, candidate, newestAt }, reports and support: { count, oldestAt } }. */
+export function getWaiting() {
+  return apiClient.get('/admin/waiting').then((r) => r.data);
+}
 export function getOverview(period) {
   return apiClient.get('/admin/overview', { params: { period } }).then((r) => r.data);
 }
@@ -18,12 +22,13 @@ export function getSupplyDemand(period) {
 export function getSearchDemand({ period, by }) {
   return apiClient.get('/admin/search-demand', { params: { period, by } }).then((r) => r.data);
 }
-/** The searches themselves, newest first: every company's, or one's. Returns { items, total, page, limit }. */
-export function getCompanySearches({ period, companyId, foundNobody, page }) {
-  return apiClient.get('/admin/company-searches', { params: { period, companyId, foundNobody, page } }).then((r) => r.data);
+/** The searches themselves, newest first: every company's, or one's. sort: company, found or when. Returns { items, total, page, limit }. */
+export function getCompanySearches({ period, companyId, foundNobody, sort, page }) {
+  return apiClient.get('/admin/company-searches', { params: { period, companyId, foundNobody, sort: sort?.id, sortDir: sort?.dir, page } }).then((r) => r.data);
 }
-export function getCompanies(query) {
-  return apiClient.get('/admin/companies', { params: query }).then((r) => r.data);
+/** Every company as a customer. sort: { id, dir }, the id a column of moneyColumns. Returns { summary, items, total, … }. */
+export function getCompanies({ search, status, sort, limit }) {
+  return apiClient.get('/admin/companies', { params: { search: search || undefined, status: status || undefined, sort: sort?.id, sortDir: sort?.dir, limit } }).then((r) => r.data);
 }
 
 // ---- Settings ----
@@ -67,20 +72,29 @@ export const eur = (cents) =>
     : `${cents < 0 ? '−' : ''}€${(Math.abs(cents) / 100).toLocaleString('en-US', { minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
 export const eurCents2 = (cents) => `€${((cents || 0) / 100).toFixed(2)}`;
 
+// "—" until a number is there: a report still loading, or one that failed, must not read as zero.
+export const num = (value) => value ?? '—';
+export const pct = (value) => (value === null || value === undefined ? '—' : `${value}%`);
+export const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+export const share = (part, whole) => (whole ? Math.round((part / whole) * 100) : 0);
+
+/** How long the Credits last at the pace of the last 30 days. */
+export const runwayLabel = (months) => (months === null || months === undefined ? '—' : months < 1 ? '< 1 mo' : `~${months} mo`);
+
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 /** '2026-12' → 'Dec' and 'Dec 2026'. */
 export const monthName = (key) => MONTHS[Number(key.slice(5)) - 1];
 export const monthTitle = (key) => `${monthName(key)} ${key.slice(0, 4)}`;
 
-/** Width% of a horizontal bar: nothing for zero, and never too thin to see for the rest. */
-export const barWidth = (value, max) => (value > 0 && max > 0 ? Math.max((value / max) * 100, 2) : 0);
+/** Width of a horizontal bar: nothing for zero, and never too thin to see for the rest. */
+export const barWidth = (value, max) => `${value > 0 && max > 0 ? Math.max((value / max) * 100, 2) : 0}%`;
 
 export { companyVisual };
 
 export const ROLE_LABEL = { OWNER: 'Owner', ADMIN: 'Admin', ANALYST: 'Analyst' };
 
 // ---- Companies page (directory + returning-company matches) ----
-/** status: 'active' | 'deleted'. Returns { items, counts: { active, deleted, pendingMatches }, limit }. */
+/** status: 'active' | 'deleted'. Returns { items (each active one with its `money`, as getCompanies), counts: { active, deleted, pendingMatches }, limit }. */
 export function getCompanyDirectory({ status, search }) {
   return apiClient.get('/admin/company-directory', { params: { status, search: search || undefined } }).then((r) => r.data);
 }
@@ -116,9 +130,9 @@ export function checkPayment(id) {
 }
 
 // ---- Candidates (who companies can find, and one candidate's page) ----
-/** show: 'all', a key of CANDIDATE_STATE or 'deleted'. Returns { items, total, page, limit, counts, deletionReasons (deleted only) }. */
-export function getCandidateDirectory({ show, search, page }) {
-  return apiClient.get('/admin/candidate-directory', { params: { show, search: search || undefined, page } }).then((r) => r.data);
+/** show: 'all', a key of CANDIDATE_STATE or 'deleted'. sort: { id, dir }, the newest first without it. Returns { items, total, page, limit, counts, deletionReasons (deleted only) }. */
+export function getCandidateDirectory({ show, search, sort, page }) {
+  return apiClient.get('/admin/candidate-directory', { params: { show, search: search || undefined, sort: sort?.id, sortDir: sort?.dir, page } }).then((r) => r.data);
 }
 /** Everything but the CV itself. */
 export function getCandidatePage(id) {
@@ -164,15 +178,17 @@ const CANDIDATE_DELETION_LABEL = {
   NEW_ACCOUNT: 'Wants to start a new account',
   OTHER: 'Other',
 };
+/** Every reason they could give, and null: none given. */
+export const CANDIDATE_DELETION_REASONS = [...Object.keys(CANDIDATE_DELETION_LABEL), null];
 export const candidateDeletionLabel = (reason) => CANDIDATE_DELETION_LABEL[reason] || 'No reason given';
 
 // Mirrors company-status.ts on the backend.
 export const COMPANY_STATUS = {
-  active: { label: 'Active', tone: 'green', title: 'Bought or unlocked in the last 60 days, and has credits' },
-  low: { label: 'Low', tone: 'red', title: 'Active, with 5 credits or fewer left' },
-  empty: { label: 'No credits', tone: 'red', title: 'Active, with no credits left' },
-  dormant: { label: 'Dormant', tone: '', title: 'Has bought before, but nothing bought or unlocked for 60 days' },
-  never: { label: 'Never bought', tone: 'blue', title: 'Signed up, hasn’t bought credits yet' },
+  active: { label: 'Active', tone: 'green', title: 'Bought or unlocked in the last 60 days and has credits' },
+  low: { label: 'Low', tone: 'red', title: 'Active, 5 credits or fewer' },
+  empty: { label: 'No credits', tone: 'red', title: 'Active, out of credits' },
+  dormant: { label: 'Dormant', tone: '', title: 'Bought before, nothing for 60 days' },
+  never: { label: 'Never bought', tone: 'blue', title: 'Signed up, hasn’t bought yet' },
 };
 
 export const COMPANY_SIZE_LABEL = { SMALL: '1–50', MID: '51–200', LARGE: '201–1000', ENTERPRISE: '1000+' };

@@ -1,176 +1,179 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router';
 import Icon from 'components/AppIcon';
-import { useConfirmDialog } from 'components/ui/ConfirmDialog';
+import { errorText, getReviewReports, resolveReviewReport, shortDate } from '../adminApi';
+import { useAdminConfirm } from '../components/AdminDialog';
 import { useAdminBar } from '../components/AdminLayout';
-import { AdminPage, Empty, Flash, Note, PageHead, Tabs } from '../components/PageParts';
-import { getOpenReportCount, getReviewReports, resolveReviewReport, companyVisual, shortDate } from '../adminApi';
-import '../suggestions/suggestions.scss';
+import { useAdminToast } from '../components/AdminToast';
+import { AdminPage, Avatar, Badge, Empty, IconTile, LoadFailed, Note, PageHead, PageLoading, Stars, Tabs } from '../components/PageParts';
+import { useAddress } from '../listAddress';
+import useCanEdit from '../useCanEdit';
 import './reviews.scss';
 
-// The review's own answers, as the candidate gave them.
-const answers = (review) => [
-  ['Hiring process', `${review.ratingProcess}/5`],
-  ['Communication', `${review.ratingComms}/5`],
-  ['Work culture', `${review.ratingCulture}/5`],
-  ['Benefits', review.ratingBenefits ? `${review.ratingBenefits}/5` : 'not rated'],
-  ['Salary minimum', review.minWageRespected ? 'honored' : 'not honored'],
-  ['Recommends', review.recommend == null ? '—' : review.recommend ? 'yes' : 'no'],
-];
+// Admin → Reviews: companies' reports of reviews that break the rules (insults, discrimination, personal data, spam,
+// not about the company). Removing takes the review off the company's profile and out of its numbers; the candidate
+// sees why and can rewrite it once. Removing the rewrite is final: a new review only a year later.
 
-const errorText = (err, fallback) => {
-  const message = err?.response?.data?.message;
-  return (Array.isArray(message) ? message[0] : message) || fallback;
-};
+const DECIDED = { REMOVED: { label: 'Removed' }, KEPT: { label: 'Kept', tone: 'green' } };
 
-const DECIDED = { REMOVED: 'Removed', KEPT: 'Kept' };
+const AspectRating = ({ label, value }) => (
+  <div>
+    <span className="muted">{label}</span>
+    {value && <Stars value={value} small />}
+    <b>{value ? `${value}/5` : 'not rated'}</b>
+  </div>
+);
 
-const ReportCard = ({ report, onDecided }) => {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const [confirmDialog, askConfirm] = useConfirmDialog();
-  const { review } = report;
-  const visual = companyVisual(report.company.id, report.company.name);
+const Verdict = ({ yes, icon, children }) => <Badge tone={yes ? 'green' : 'red'}><Icon name={icon} size={15} aria-hidden="true" />{children}</Badge>;
 
-  const decide = async (decision) => {
-    if (decision === 'REMOVE') {
-      const ok = await askConfirm({
-        title: 'Remove this review?',
-        message: `It comes off ${report.company.name}’s profile and out of its rating, and you can’t put it back. Both sides get a notification with the reason: ${report.reasonLabel}.\n\n${review.rewrittenAt
-          ? 'The candidate already rewrote it once, so this is final: they can write a new review only a year from now.'
-          : 'The candidate can rewrite it once.'}`,
-        confirmLabel: 'Remove review',
-        tone: 'danger',
-      });
-      if (!ok) return;
-    }
-    setBusy(true);
-    setError('');
-    try {
-      await resolveReviewReport(report.id, decision);
-      onDecided(report.id);
-    } catch (err) {
-      setError(errorText(err, 'Could not save — please try again.'));
-      setBusy(false);
-    }
-  };
-
+const Reply = ({ reply }) => {
+  const byCompany = reply.author === 'COMPANY';
   return (
-    <div className="card sg-card">
-      {confirmDialog}
-      <div className="sg-head">
-        <div className="co-cell">
-          <span className="co-logo" style={{ background: visual.color }}>{visual.initial}</span>
-          <div>
-            <b>{report.company.name}</b>
-            <span className="co-sub">reported a review on {shortDate(report.createdAt)}</span>
-          </div>
-        </div>
-        <div className="sg-meta">
-          <span className="pill red">{report.reasonLabel}</span>
-          {report.status !== 'OPEN' && <span className="pill">{DECIDED[report.status]}</span>}
-        </div>
-      </div>
-
-      {report.details && <p className="rr-details"><b>Company’s note:</b> {report.details}</p>}
-      {report.status === 'OPEN' && review.rewrittenAt && (
-        <Note tone="red">
-          <b>Rewritten</b> on {shortDate(review.rewrittenAt)} after an earlier removal. Removing it again is final: the
-          candidate can write a new review only a year later.
-        </Note>
-      )}
-
-      <div className="rr-review">
-        <div className="rr-review-head">
-          <span>Review{review.roleTitle ? ` · ${review.roleTitle}` : ''}</span>
-          <b><Icon name="Star" size={15} fill="currentColor" />{review.stars.toFixed(1)}</b>
-        </div>
-        <div className="rr-answers">
-          {answers(review).map(([label, value]) => (
-            <span key={label}>{label}: <b>{value}</b></span>
-          ))}
-        </div>
-        <p className="sg-text">{review.comment || <span className="muted">No comment — only stars.</span>}</p>
-        {review.replies.map((r) => (
-          <p key={r.createdAt} className="rr-reply">
-            <b>{r.author === 'COMPANY' ? 'Company’s reply' : 'Candidate’s answer'}</b> · {shortDate(r.createdAt)}<br />
-            {r.text}
-          </p>
-        ))}
-        <span className="rr-posted">
-          Posted {shortDate(review.createdAt)}{review.revisedAt ? ` · updated ${shortDate(review.revisedAt)}` : ''}
-        </span>
-      </div>
-
-      {report.status === 'OPEN' && (
-        <div className="card-foot">
-          <span>Judge the text against the rules only — not who is right. Both sides get a notification.</span>
-          <div className="btns">
-            <button type="button" className="btn-no" disabled={busy} onClick={() => decide('KEEP')}>Keep review</button>
-            <button type="button" className="btn-del" disabled={busy} onClick={() => decide('REMOVE')}>Remove review</button>
-          </div>
-        </div>
-      )}
-      {error && <Flash kind="err">{error}</Flash>}
+    <div className={`reply${byCompany ? '' : ' candidate'}`}>
+      <div className="item-line"><b>{byCompany ? 'Company’s reply' : 'Candidate’s answer'}</b><span className="muted small">{shortDate(reply.createdAt)}</span></div>
+      <p className="typed">{reply.text}</p>
     </div>
   );
 };
 
-/**
- * Admin → Reviews: companies' reports of reviews that break the rules
- * (insults, discrimination, personal data, spam, not about the company).
- * Removing takes the review off the company's profile and out of its numbers;
- * the candidate sees why and can rewrite it once. Removing the rewrite is
- * final: a new review only a year later.
- */
-const AdminReviews = () => {
-  const [tab, setTab] = useState('OPEN');
-  const [items, setItems] = useState(null);
-  const [error, setError] = useState('');
-  // For the badge in the admin bar, whichever tab is open.
-  const [openCount, setOpenCount] = useState(undefined);
+/** The review as the candidate wrote it, with what the two sides said under it. */
+const Review = ({ review }) => (
+  <div className="reported">
+    <div className="reported-head">
+      <IconTile icon="UserRound" tone="grey" />
+      <div>
+        <b>Review{review.roleTitle && ` · ${review.roleTitle}`}</b>
+        <span className="sub">Posted {shortDate(review.createdAt)}{review.revisedAt && ` · updated ${shortDate(review.revisedAt)}`}</span>
+      </div>
+      <div className="score s"><b>{review.stars.toFixed(1)}</b><Stars value={review.stars} small /></div>
+    </div>
+    <div className="aspects">
+      <AspectRating label="Hiring process" value={review.ratingProcess} />
+      <AspectRating label="Communication" value={review.ratingComms} />
+      <AspectRating label="Work culture" value={review.ratingCulture} />
+      <AspectRating label="Benefits" value={review.ratingBenefits} />
+    </div>
+    <p className="typed">{review.comment || <span className="muted">No comment — only stars.</span>}</p>
+    <div className="badges">
+      <Verdict yes={review.minWageRespected} icon={review.minWageRespected ? 'CircleCheck' : 'X'}>Salary minimum: {review.minWageRespected ? 'honored' : 'not honored'}</Verdict>
+      {review.recommend !== null && <Verdict yes={review.recommend} icon={review.recommend ? 'ThumbsUp' : 'ThumbsDown'}>Recommends: {review.recommend ? 'yes' : 'no'}</Verdict>}
+    </div>
+    {review.replies.map((r) => <Reply key={r.createdAt} reply={r} />)}
+  </div>
+);
 
-  useEffect(() => {
-    getOpenReportCount().then(setOpenCount).catch(() => {});
-  }, []);
-
-  useEffect(() => {
-    setItems(null);
-    setError('');
-    getReviewReports(tab)
-      .then(setItems)
-      .catch(() => setError('Could not load reports — please refresh.'));
-  }, [tab]);
-
-  useAdminBar({ openReports: openCount });
-
-  const decided = (id) => {
-    setItems((list) => list.filter((r) => r.id !== id));
-    setOpenCount((n) => (n ? n - 1 : 0));
-  };
-
+const ReportCard = ({ report, canEdit, busy, onDecide }) => {
+  const { company, review } = report;
+  const open = report.status === 'OPEN';
+  const decision = DECIDED[report.status];
   return (
-    <AdminPage narrow>
-      <PageHead title="Reported reviews" sub="Companies can report a review only for breaking a rule. Remove it if it does; otherwise keep it." />
+    <section className="card post">
+      <div className="post-head">
+        <Avatar id={company.id} name={company.name} size="m" />
+        <div>
+          <Link className="name-link" to={`/admin/companies/${company.id}`}>{company.name}</Link>
+          <span className="sub">reported a review on {shortDate(report.createdAt)}</span>
+        </div>
+        <span className="badges"><Badge tone="red">{report.reasonLabel}</Badge>{decision && <Badge dot tone={decision.tone}>{decision.label}</Badge>}</span>
+      </div>
 
-      <Tabs
-        label="Which reports"
-        tabs={[
-          { id: 'OPEN', label: 'To decide', icon: 'Flag', count: openCount, hot: openCount > 0 },
-          { id: 'RESOLVED', label: 'Decided (last 50)', icon: 'CircleCheck' },
-        ]}
-        value={tab}
-        onChange={setTab}
-      />
+      <div className="report">
+        <p className="typed"><b>Company’s note:</b> {report.details || '—'}</p>
+        {open && review.rewrittenAt && (
+          <Note tone="red">
+            Rewritten on {shortDate(review.rewrittenAt)} after an earlier removal. Removing it again is final: the candidate can write a new review only a year later.
+          </Note>
+        )}
+        <Review review={review} />
+      </div>
 
-      {error && <Flash kind="err">{error}</Flash>}
-      {items === null && !error && <p className="loading">Loading…</p>}
-      {items && items.length === 0 && (
-        <div className="card">
-          <Empty icon="Flag">{tab === 'OPEN' ? 'Nothing to decide — no open reports.' : 'No decided reports yet.'}</Empty>
+      {open && canEdit && (
+        <div className="card-foot">
+          <span className="judge muted small">Judge the text against the rules only — not who is right. Both sides get a notification.</span>
+          <div className="actions">
+            <button type="button" className="btn danger" disabled={busy} onClick={() => onDecide(report, 'REMOVE')}><Icon name="Trash2" size={17} />Remove review</button>
+            <button type="button" className="btn primary" disabled={busy} onClick={() => onDecide(report, 'KEEP')}><Icon name="Check" size={17} />Keep review</button>
+          </div>
         </div>
       )}
+      {decision && <div className="card-foot muted">{decision.label} on {shortDate(report.resolvedAt)}</div>}
+    </section>
+  );
+};
 
-      {items?.map((r) => <ReportCard key={r.id} report={r} onDecided={decided} />)}
+const AdminReviews = () => {
+  const [shown, show] = useAddress({ show: 'OPEN' });
+  const tab = shown.show === 'RESOLVED' ? 'RESOLVED' : 'OPEN';
+  const [reports, setReports] = useState(null); // { OPEN, RESOLVED }
+  const [failed, setFailed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [dialog, confirm] = useAdminConfirm();
+  const canEdit = useCanEdit();
+  const toast = useAdminToast();
+
+  const load = useCallback(() => {
+    setFailed(false);
+    return Promise.all([getReviewReports('OPEN'), getReviewReports('RESOLVED')])
+      .then(([OPEN, RESOLVED]) => setReports({ OPEN, RESOLVED }))
+      .catch(() => setFailed(true));
+  }, []);
+  useEffect(() => { load(); }, [load]);
+
+  useAdminBar({ openReports: reports?.OPEN.length });
+
+  const decide = async (report, decision) => {
+    const remove = decision === 'REMOVE';
+    if (remove) {
+      const sure = await confirm({
+        icon: 'Trash2',
+        danger: true,
+        title: 'Remove this review?',
+        text: [
+          `It comes off ${report.company.name}’s profile and out of its rating, and you can’t put it back. Both sides get a notification with the reason: ${report.reasonLabel}.`,
+          report.review.rewrittenAt
+            ? 'The candidate already rewrote it once, so this is final: they can write a new review only a year from now.'
+            : 'The candidate can rewrite it once.',
+        ],
+        confirmLabel: 'Remove review',
+      });
+      if (!sure) return;
+    }
+    setBusy(true);
+    try {
+      await resolveReviewReport(report.id, decision);
+      toast(`${remove ? 'Removed' : 'Kept'} — both sides have been notified.`);
+      // Both lists again: every other report of the same review was decided with it.
+      await load();
+    } catch (err) {
+      toast.failed(errorText(err, 'Could not save — please try again.'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const items = reports?.[tab];
+  return (
+    <AdminPage>
+      {dialog}
+      <PageHead title="Reported reviews" sub="Companies can report a review only for breaking a rule. Remove it if it does; otherwise keep it." />
+      <Tabs
+        label="Report lists"
+        tabs={[
+          { id: 'OPEN', label: 'To decide', icon: 'Flag', count: reports?.OPEN.length, hot: true },
+          { id: 'RESOLVED', label: 'Decided (last 50)', icon: 'CircleCheck', count: reports?.RESOLVED.length },
+        ]}
+        value={tab}
+        onChange={(id) => show({ show: id })}
+      />
+
+      {failed ? <LoadFailed onRetry={load}>The reports couldn’t be loaded.</LoadFailed> : !items ? <PageLoading /> : (
+        <>
+          {!items.length && <section className="card"><Empty good icon="CircleCheck">{tab === 'OPEN' ? 'Nothing to decide — no open reports.' : 'No decided reports yet.'}</Empty></section>}
+          <div className="posts">
+            {items.map((r) => <ReportCard key={r.id} report={r} canEdit={canEdit} busy={busy} onDecide={decide} />)}
+          </div>
+        </>
+      )}
     </AdminPage>
   );
 };

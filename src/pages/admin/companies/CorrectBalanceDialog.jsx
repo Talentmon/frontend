@@ -1,16 +1,19 @@
-import { useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { useState } from 'react';
 import TextareaField from 'components/ui/TextareaField';
-import useDialogFocus from 'hooks/useDialogFocus';
-import { correctCompanyCredits, errorText } from '../adminApi';
-import styles from '../components/formDialog.module.scss';
+import { correctCompanyCredits, count, errorText } from '../adminApi';
+import AdminDialog from '../components/AdminDialog';
+import styles from '../components/adminDialog.module.scss';
+import { Segmented } from '../components/PageParts';
 
 // Mirrors correct-credits.dto.ts on the backend.
 const MAX_CREDITS = 500;
 const REASON_MIN = 3;
 const REASON_MAX = 300;
 
-const credits = (n) => `${n} ${n === 1 ? 'credit' : 'credits'}`;
+const DIRECTIONS = [
+  { id: 'add', label: 'Add' },
+  { id: 'off', label: 'Take off' },
+];
 
 /**
  * Adds or takes off credits by hand. The company is told at once, in its bell and its History, with the reason
@@ -18,23 +21,20 @@ const credits = (n) => `${n} ${n === 1 ? 'credit' : 'credits'}`;
  * the dialog stays open with the new one.
  */
 const CorrectBalanceDialog = ({ company, balance, onClose, onStale, onDone }) => {
-  const ref = useRef(null);
-  const [adding, setAdding] = useState(true);
+  const [direction, setDirection] = useState('add');
   const [amount, setAmount] = useState('');
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  useDialogFocus(ref, { onClose, disabled: busy, initialFocus: '#correct-amount' });
 
   const n = Number(amount);
-  const tooMany = n > MAX_CREDITS;
-  const belowZero = !adding && n > balance;
-  const after = adding ? balance + n : balance - n;
-  const ready = n > 0 && !tooMany && !belowZero && reason.trim().length >= REASON_MIN;
+  const adding = direction === 'add';
+  const refused = n > MAX_CREDITS
+    ? `At most ${MAX_CREDITS} at a time.`
+    : !adding && n > balance && `There ${balance === 1 ? 'is' : 'are'} only ${balance} to take off.`;
+  const reasonLength = reason.trim().length;
 
-  const submit = async (e) => {
-    e.preventDefault();
-    if (!ready || busy) return;
+  const save = async () => {
     setBusy(true);
     setError('');
     const signed = adding ? n : -n;
@@ -48,38 +48,37 @@ const CorrectBalanceDialog = ({ company, balance, onClose, onStale, onDone }) =>
     }
   };
 
-  return createPortal(
-    <div className={styles.overlay} onClick={busy ? undefined : onClose}>
-      <form ref={ref} className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="correctBalanceTitle" onClick={(e) => e.stopPropagation()} onSubmit={submit}>
-        <h3 id="correctBalanceTitle" className={styles.title}>Correct the balance</h3>
-        <p className={styles.sub}>{company.name} has {credits(balance)}. For a billing error: this isn’t a purchase, so it doesn’t change the revenue.</p>
-
-        <div className={styles.row}>
-          <div className={styles.seg} role="group" aria-label="Add or take off">
-            {[[true, 'Add'], [false, 'Take off']].map(([value, label]) => (
-              <button key={label} type="button" className={adding === value ? styles.on : undefined} aria-pressed={adding === value} disabled={busy} onClick={() => setAdding(value)}>{label}</button>
-            ))}
-          </div>
-          <label className={styles.amount} htmlFor="correct-amount">
-            <input
-              id="correct-amount"
-              inputMode="numeric"
-              autoComplete="off"
-              placeholder="0"
-              value={amount}
-              disabled={busy}
-              aria-invalid={tooMany || belowZero || undefined}
-              onChange={(e) => setAmount(e.target.value.replace(/\D/g, '').slice(0, 4))}
-            />
-            <span>{n === 1 ? 'credit' : 'credits'}</span>
-          </label>
-        </div>
-        <p className={`${styles.after} ${tooMany || belowZero ? styles.bad : ''}`} role="status">
-          {tooMany && `At most ${MAX_CREDITS} at a time.`}
-          {belowZero && !tooMany && `There are only ${balance} to take off.`}
-          {!tooMany && !belowZero && n > 0 && <>Balance: {balance} → <b>{after}</b></>}
-        </p>
-
+  const verb = adding ? 'Add' : 'Take off';
+  return (
+    <AdminDialog
+      icon="Scale"
+      title="Correct the balance"
+      text={`${company.name} has ${count(balance, 'credit')}. For a billing error: this isn’t a purchase, so it doesn’t change the revenue.`}
+      confirmLabel={busy ? 'Saving…' : `${verb} ${n > 0 ? count(n, 'credit') : 'credits'}`}
+      confirmDisabled={!n || !!refused || reasonLength < REASON_MIN}
+      busy={busy}
+      error={error}
+      onConfirm={save}
+      onClose={onClose}
+    >
+      <div className={styles.row}>
+        <Segmented label="Add or take off" options={DIRECTIONS} value={direction} onChange={setDirection} />
+        <input
+          className="field"
+          inputMode="numeric"
+          autoComplete="off"
+          aria-label="Number of credits"
+          placeholder="Number of credits"
+          value={amount}
+          disabled={busy}
+          aria-invalid={!!refused || undefined}
+          onChange={(e) => setAmount(e.target.value.replace(/\D/g, '').slice(0, 4))}
+        />
+      </div>
+      {refused
+        ? <p className={styles.error} role="status">{refused}</p>
+        : <div className={styles.result} role="status">Balance: {balance}{n > 0 && <> → <b>{adding ? balance + n : balance - n}</b></>}</div>}
+      <div>
         <label className={styles.label} htmlFor="correct-reason">Reason <span>(the company reads it in its bell and History)</span></label>
         <TextareaField
           id="correct-reason"
@@ -89,17 +88,9 @@ const CorrectBalanceDialog = ({ company, balance, onClose, onStale, onDone }) =>
           disabled={busy}
           placeholder="You were charged on 3 December, but the credits didn’t arrive."
         />
-
-        {error && <p className={styles.error} role="alert">{error}</p>}
-        <div className={styles.actions}>
-          <button type="submit" className={styles.confirm} disabled={!ready || busy}>
-            {busy ? 'Saving…' : n > 0 ? `${adding ? 'Add' : 'Take off'} ${credits(n)}` : `${adding ? 'Add' : 'Take off'} credits`}
-          </button>
-          <button type="button" className={styles.cancel} disabled={busy} onClick={onClose}>Cancel</button>
-        </div>
-      </form>
-    </div>,
-    document.body,
+        <p className={styles.hint}>{reasonLength > 0 && reasonLength < REASON_MIN && `At least ${REASON_MIN} characters.`}</p>
+      </div>
+    </AdminDialog>
   );
 };
 

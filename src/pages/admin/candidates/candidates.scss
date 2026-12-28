@@ -1,54 +1,40 @@
-// Admin → Candidates: the list and one candidate's page. Builds on ../styles.scss and ../companies/companyPage.scss.
+// Admin → Candidates: the list and one candidate's page, per the Admin mockup (2026-12-28). Builds on ../styles.scss.
 .admin-panel {
-  .cd-table { min-width: 1160px; }
-  .cd-date { white-space: nowrap; }
-  .cd-state {
-    min-width: 170px;
-
-    .pill + .pill { margin-left: 6px; }
-    .co-sub { max-width: 260px; margin-top: 5px; }
-  }
-  .cd-comment { max-width: 320px; overflow-wrap: anywhere; }
-
-  .cd-reasons {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px 8px;
-    padding: 0 24px 18px;
-    font-size: .86rem;
-
-    .pill b { margin-left: 5px; color: var(--adp-ink); }
-
-    @media (max-width: 640px) { padding: 0 16px 16px; }
-  }
+  .why-left { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 20px 24px; > b { margin-right: 4px; } }
+  .candidate-state { .sub { max-width: 260px; margin-top: 4px; } }
 
   // ---- One candidate ----
-  // The cards two in a row under the closed CV; once it is open it has the width it has on My CV, and they
-  // stand beside it, or under it where there is no room.
-  .cd-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start; }
-  .cd-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; min-width: 0; }
-  .cd-side { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(max(420px, 50% - 9px), 100%), 1fr)); gap: 18px; align-items: start; min-width: 0; }
-  @media (min-width: 1181px) {
-    .cd-cols.open { grid-template-columns: minmax(0, 788px) minmax(0, 1fr); }
-    .cd-cols.open .cd-side { grid-template-columns: minmax(0, 1fr); }
-  }
-
-  .cd-closed .card-h { margin-bottom: 0; }
-  .cd-closed .cp-out { margin-top: 12px; }
-  .cd-hidden { align-items: center; flex-wrap: wrap; > svg { margin-top: 0; } }
-
-  .cd-facts {
+  // How far a company got: one bar a step, in the colour of the step it is at
+  .stages {
     display: grid;
-    gap: 13px;
+    grid-template-columns: repeat(4, 22px);
+    gap: 4px;
+    margin-top: 6px;
 
-    div { display: flex; justify-content: space-between; gap: 16px; font-size: .92rem; }
-    dt { flex: none; color: var(--adp-slate); }
-    dd { min-width: 0; font-weight: 500; text-align: right; overflow-wrap: anywhere; }
+    i { height: 4px; border-radius: 2px; background: #E1E5EA; }
+    .grey { background: #A9B2BD; }
+    .blue { background: var(--adp-blue); }
+    .amber { background: var(--adp-amber); }
+    .green { background: var(--adp-green); }
   }
-  .cd-changes { margin-top: 13px; padding-top: 13px; border-top: 1px solid var(--adp-line-soft); }
 
-  @media (max-width: 640px) {
-    .cd-closed .btn-yes { width: 100%; }
+  .cv-closed .card-head { padding: 22px 24px; border-bottom: 0; }
+  .cv-closed .card-body { padding-top: 0; }
+
+  .account {
+    > div { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding: 10px 0; border-top: 1px solid var(--adp-line-soft); }
+    > div:first-child { padding-top: 0; border-top: 0; }
+    > div:last-child { padding-bottom: 0; }
+    dt { color: var(--adp-text-2); }
+    dd { min-width: 0; font-weight: 700; text-align: right; overflow-wrap: anywhere; }
+  }
+  .done { align-items: flex-start; }
+
+  @media (max-width: 767px) {
+    .why-left { padding: 16px; }
+    .cv-closed .card-head { padding: 16px; .btn { width: 100%; } }
+  }
+  @media (max-width: 520px) {
+    .account > div { gap: 12px; }
   }
 }

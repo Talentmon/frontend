@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import Icon from 'components/AppIcon';
+import ContentSwap from 'components/ui/ContentSwap';
 import Select from 'components/ui/Select';
+import useSlidingThumb from 'hooks/useSlidingThumb';
 import { creditWord } from 'utils/formatCredits';
 import { formatPrice, getTransactions, transactionToFrontend } from '../creditsApi';
 import styles from '../styles/credits.module.scss';
@@ -89,18 +91,21 @@ const TransactionHistory = ({ balance, balanceLoaded = true }) => {
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [summary, setSummary] = useState(null);
-  const [loading, setLoading] = useState(true);
+  // Which list is on the page: while another is on its way, the old one stays, faded.
+  const [loadedList, setLoadedList] = useState(null);
   const [loadError, setLoadError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const [loadingMore, setLoadingMore] = useState(false);
   const [exporting, setExporting] = useState(false);
 
   const query = { type: TYPE_TO_BACKEND[filterType], sort: sortBy };
+  const list = `${filterType}|${sortBy}`;
+  const loading = loadedList !== list;
+  const filterRef = useSlidingThumb(filterType);
 
   useEffect(() => {
     let stale = false;
-    setLoading(true);
-    setLoadError(false);
+    setLoadedList(null);
     getTransactions({ ...query, page: 1, limit: PAGE_SIZE })
       .then((data) => {
         if (stale) return;
@@ -108,9 +113,10 @@ const TransactionHistory = ({ balance, balanceLoaded = true }) => {
         setTotal(data.total);
         setPage(1);
         setSummary(data.summary);
+        setLoadError(false);
       })
       .catch(() => { if (!stale) setLoadError(true); })
-      .finally(() => { if (!stale) setLoading(false); });
+      .finally(() => { if (!stale) setLoadedList(list); });
     return () => { stale = true; };
   // eslint-disable-next-line react-hooks/exhaustive-deps -- query is built from filterType and sortBy
   }, [filterType, sortBy, reloadKey]);
@@ -253,7 +259,7 @@ const TransactionHistory = ({ balance, balanceLoaded = true }) => {
 
       <div className={styles.histCard}>
         <div className={styles.histHead}>
-          <div className={styles.histSeg} role="group" aria-label="Show">
+          <div className={styles.histSeg} role="group" aria-label="Show" ref={filterRef}>
             {filterOptions.map((option) => (
               <button
                 key={option.value}
@@ -273,62 +279,61 @@ const TransactionHistory = ({ balance, balanceLoaded = true }) => {
           </div>
         </div>
 
-        {loading ? (
-          <div className={styles.histEmpty}>
-            <p>Loading…</p>
-          </div>
-        ) : loadError ? (
-          <div className={styles.histEmpty}>
-            <div className={styles.lbaLoadError} role="alert">
-              <Icon name="CloudOff" size={20} />
-              <span>Couldn’t load your transactions.</span>
-              <button type="button" className={styles.btnGhost} onClick={() => setReloadKey((k) => k + 1)}>Try again</button>
+        <ContentSwap id={loadError ? 'failed' : list} fallback={<div data-loading="" className={styles.histEmpty}><p>Loading…</p></div>}>
+          {loading ? (
+            null
+          ) : loadError ? (
+            <div className={styles.histEmpty}>
+              <div className={styles.lbaLoadError} role="alert">
+                <Icon name="CloudOff" size={20} />
+                <span>Couldn’t load your transactions.</span>
+                <button type="button" className={styles.btnGhost} onClick={() => setReloadKey((k) => k + 1)}>Try again</button>
+              </div>
             </div>
-          </div>
-        ) : transactions.length === 0 ? (
-          <div className={styles.histEmpty}>
-            <Icon name="Receipt" size={48} />
-            <p>No transactions to display</p>
-          </div>
-        ) : (
-          <table className={styles.htTable}>
-            <thead>
-              <tr className={styles.htCols}>
-                <th scope="col">Transaction</th>
-                <th scope="col" className={styles.htNum}>Credits</th>
-                <th scope="col" className={styles.htNum}>Amount</th>
-                <th scope="col" className={styles.htNum}>Balance</th>
-              </tr>
-            </thead>
-            {groups.map((group) => (
-              <tbody key={group.day ?? 'all'} className={styles.htGroup}>
-                {group.day && (
-                  <tr className={styles.htDay}>
-                    <th scope="rowgroup" colSpan={4}>{group.day}</th>
+          ) : transactions.length === 0 ? (
+            <div className={styles.histEmpty}>
+              <Icon name="Receipt" size={48} />
+              <p>No transactions to display</p>
+            </div>
+          ) : (
+            <>
+              <table className={styles.htTable}>
+                <thead>
+                  <tr className={styles.htCols}>
+                    <th scope="col">Transaction</th>
+                    <th scope="col" className={styles.htNum}>Credits</th>
+                    <th scope="col" className={styles.htNum}>Amount</th>
+                    <th scope="col" className={styles.htNum}>Balance</th>
                   </tr>
-                )}
-                {group.items.map(renderRow)}
-              </tbody>
-            ))}
-          </table>
-        )}
-
-        {!loading && transactions.length > 0 && (
-          <div className={styles.histFoot}>
-            <span className={styles.histFootCount}>
-              Showing {transactions.length} of {total} {total === 1 ? 'transaction' : 'transactions'}
-              {transactions.length < total && (
-                <button type="button" className={styles.histMore} onClick={loadMore} disabled={loadingMore}>
-                  {loadingMore ? 'Loading…' : 'Load more'}
+                </thead>
+                {groups.map((group) => (
+                  <tbody key={group.day ?? 'all'} className={styles.htGroup}>
+                    {group.day && (
+                      <tr className={styles.htDay}>
+                        <th scope="rowgroup" colSpan={4}>{group.day}</th>
+                      </tr>
+                    )}
+                    {group.items.map(renderRow)}
+                  </tbody>
+                ))}
+              </table>
+              <div className={styles.histFoot}>
+                <span className={styles.histFootCount}>
+                  Showing {transactions.length} of {total} {total === 1 ? 'transaction' : 'transactions'}
+                  {transactions.length < total && (
+                    <button type="button" className={styles.histMore} onClick={loadMore} disabled={loadingMore}>
+                      {loadingMore ? 'Loading…' : 'Load more'}
+                    </button>
+                  )}
+                </span>
+                <button type="button" className={styles.histExport} onClick={exportCsv} disabled={exporting}>
+                  <Icon name="Download" size={16} />
+                  {exporting ? 'Exporting…' : 'Export CSV'}
                 </button>
-              )}
-            </span>
-            <button type="button" className={styles.histExport} onClick={exportCsv} disabled={exporting}>
-              <Icon name="Download" size={16} />
-              {exporting ? 'Exporting…' : 'Export CSV'}
-            </button>
-          </div>
-        )}
+              </div>
+            </>
+          )}
+        </ContentSwap>
       </div>
     </div>
   );

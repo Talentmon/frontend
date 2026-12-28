@@ -130,7 +130,7 @@ const PaymentMethods = ({ onNotify = () => {}, onBuy }) => {
     main = (
       <>
         <CardFace />
-        <p className={styles.pmText}>Loading your cards…</p>
+        <p data-loading="" className={styles.pmText}>Loading your cards…</p>
       </>
     );
   } else if (loadError) {

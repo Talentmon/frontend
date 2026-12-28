@@ -1,6 +1,7 @@
 // Gold/ink theme for the credit management page.
 // Scoped via CSS Modules so it can't leak into the rest of the Tailwind-based app.
 @use '../../../../styles/mixins' as *;
+@use '../../../../styles/slidingThumb' as *;
 $ink: #0b1a2c;
 $ink-2: #10243a;
 $paper: #eef0f2;
@@ -57,6 +58,34 @@ $ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+// Folds to the side while the Purchase tab, where it leads, is open; the balance beside it glides over.
+.headBuy {
+  display: grid;
+  grid-template-columns: 1fr;
+  transition:
+    grid-template-columns 0.26s $ease,
+    margin-left 0.26s $ease,
+    opacity 0.2s,
+    visibility 0.2s;
+
+  > div {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.headBuyAway {
+  grid-template-columns: 0fr;
+  margin-left: -12px;
+  opacity: 0;
+  visibility: hidden;
 }
 
 .balChip {
@@ -130,6 +159,13 @@ $ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   @media (max-width: 767px) {
     display: none;
   }
+
+  // The line under the open one.
+  @include sliding-thumb {
+    top: auto;
+    height: 2px;
+    background: $gold;
+  }
 }
 
 .tabPicker {
@@ -175,7 +211,6 @@ $ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
   &.on {
     color: $gold-deep;
-    border-bottom-color: $gold;
   }
 }
 
@@ -1235,6 +1270,11 @@ $pkg-gap: 14px;
   padding: 4px;
   background: #f1f3f5;
   border-radius: 12px;
+
+  @include sliding-thumb(4px) {
+    border-radius: $r-sm;
+    background: $ink;
+  }
 }
 
 .histSegBtn {
@@ -1243,16 +1283,13 @@ $pkg-gap: 14px;
   font-size: 0.9rem;
   font-weight: 600;
   color: $slate;
-  transition:
-    background 0.18s,
-    color 0.18s;
+  transition: color 0.25s;
 
   &:hover {
     color: $ink;
   }
 
   &.on {
-    background: $ink;
     color: $white;
   }
 }
@@ -1611,12 +1648,6 @@ $pkg-gap: 14px;
       white-space: nowrap;
     }
   }
-}
-
-.anBusy {
-  opacity: 0.55;
-  pointer-events: none;
-  transition: opacity 0.2s;
 }
 
 .anMuted {

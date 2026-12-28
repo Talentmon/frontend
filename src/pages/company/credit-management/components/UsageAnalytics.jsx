@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import Icon from 'components/AppIcon';
+import ContentSwap from 'components/ui/ContentSwap';
+import useSlidingThumb from 'hooks/useSlidingThumb';
 import { creditWord } from 'utils/formatCredits';
 import { formatPrice, getUsageAnalytics } from '../creditsApi';
 import styles from '../styles/credits.module.scss';
@@ -88,18 +90,16 @@ const Kpi = ({ label, value, unit, hint, dark }) => (
 const UsageAnalytics = () => {
   const chartRef = useNoChartTabStops();
   const [months, setMonths] = useState(6);
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [data, setData] = useState(null); // the answer, with the period it is for
   const [failed, setFailed] = useState(false);
+  const periodRef = useSlidingThumb(months);
 
   useEffect(() => {
     let stale = false;
-    setLoading(true);
     setFailed(false);
     getUsageAnalytics(months)
-      .then((d) => { if (!stale) setData(d); })
-      .catch(() => { if (!stale) setFailed(true); })
-      .finally(() => { if (!stale) setLoading(false); });
+      .then((d) => { if (!stale) setData({ ...d, months }); })
+      .catch(() => { if (!stale) setFailed(true); });
     return () => { stale = true; };
   }, [months]);
 
@@ -110,8 +110,7 @@ const UsageAnalytics = () => {
     const notHired = totals.unlocked - totals.hires;
 
     return (
-      // The previous period stays on screen, dimmed, while the next one loads.
-      <div className={loading ? styles.anBusy : ''}>
+      <>
         {staleNew.count > 0 && (
           <div className={styles.anNotice}>
             <span className={styles.anNoticeIcon} aria-hidden="true"><Icon name="Clock" size={18} /></span>
@@ -275,7 +274,7 @@ const UsageAnalytics = () => {
             </div>
           </section>
         )}
-      </div>
+      </>
     );
   };
 
@@ -288,7 +287,7 @@ const UsageAnalytics = () => {
         </div>
 
         {!isEmpty && (
-          <div className={`${styles.histSeg} ${styles.anPeriod}`} role="group" aria-label="Period">
+          <div className={`${styles.histSeg} ${styles.anPeriod}`} role="group" aria-label="Period" ref={periodRef}>
             {PERIODS.map((period) => (
               <button
                 key={period.months}
@@ -304,29 +303,32 @@ const UsageAnalytics = () => {
         )}
       </div>
 
-      {failed ? (
-        <div className={styles.anCard}>
-          <p className={styles.anMuted}>Couldn't load analytics. Please try again in a moment.</p>
-        </div>
-      ) : !data ? (
-        <div className={styles.anCard}>
-          <p className={styles.anMuted}>Loading…</p>
-        </div>
-      ) : isEmpty ? (
-        <div className={`${styles.anCard} ${styles.anEmpty}`}>
-          <span className={styles.anEmptyIcon} aria-hidden="true"><Icon name="BarChart3" size={28} /></span>
-          <h3>No hiring data yet</h3>
-          <p>
-            Unlock candidate profiles and track them on the Purchased page. Your hire rate, cost per hire and time to hire
-            will show up here.
-          </p>
-          <Link to="/candidate-search-dashboard" className={styles.btnPrimary}>
-            <Icon name="Search" size={16} />Find candidates
-          </Link>
-        </div>
-      ) : (
-        renderBody()
-      )}
+      <ContentSwap
+        id={failed ? 'failed' : data?.months}
+        fallback={<div data-loading="" className={styles.anCard}><p className={styles.anMuted}>Loading…</p></div>}
+      >
+        {failed ? (
+          <div className={styles.anCard}>
+            <p className={styles.anMuted}>Couldn't load analytics. Please try again in a moment.</p>
+          </div>
+        ) : data?.months !== months ? (
+          null
+        ) : isEmpty ? (
+          <div className={`${styles.anCard} ${styles.anEmpty}`}>
+            <span className={styles.anEmptyIcon} aria-hidden="true"><Icon name="BarChart3" size={28} /></span>
+            <h3>No hiring data yet</h3>
+            <p>
+              Unlock candidate profiles and track them on the Purchased page. Your hire rate, cost per hire and time to hire
+              will show up here.
+            </p>
+            <Link to="/candidate-search-dashboard" className={styles.btnPrimary}>
+              <Icon name="Search" size={16} />Find candidates
+            </Link>
+          </div>
+        ) : (
+          renderBody()
+        )}
+      </ContentSwap>
     </div>
   );
 };

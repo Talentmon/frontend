@@ -59,7 +59,7 @@ const CreditPackages = ({ onPurchase }) => {
     return (
       <div>
         <PackagesHead />
-        <p style={{ color: '#8693A0' }}>Loading packages…</p>
+        <p data-loading="" style={{ color: '#8693A0' }}>Loading packages…</p>
       </div>
     );
   }

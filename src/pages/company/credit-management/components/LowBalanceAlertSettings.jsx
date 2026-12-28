@@ -165,7 +165,7 @@ const LowBalanceAlertSettings = ({ balance, balanceLoaded, pacePerMonth, onBuy }
     return (
       <div className={styles.settingsCard}>
         {head}
-        <p className={styles.lbaLoading}>Loading…</p>
+        <p data-loading="" className={styles.lbaLoading}>Loading…</p>
       </div>
     );
   }

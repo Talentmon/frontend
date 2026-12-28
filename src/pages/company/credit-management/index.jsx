@@ -7,11 +7,13 @@ import UsageAnalytics from './components/UsageAnalytics';
 import LowBalanceAlertSettings from './components/LowBalanceAlertSettings';
 import PaymentMethods from './components/PaymentMethods';
 import Icon from 'components/AppIcon';
+import ContentSwap from 'components/ui/ContentSwap';
 import CreditCoin from 'components/ui/CreditCoin';
 import Select from 'components/ui/Select';
 import { usePaddleCheckout } from 'lib/usePaddleCheckout';
 import { refreshCreditBalance, useCreditBalance } from 'lib/creditBalance';
 import useDialogFocus from 'hooks/useDialogFocus';
+import useSlidingThumb from 'hooks/useSlidingThumb';
 import { scrollPageToTop } from 'components/ui/appScroll';
 import { useCurrentUser } from 'lib/CurrentUserContext';
 import { creditWord, formatCredits } from 'utils/formatCredits';
@@ -50,6 +52,7 @@ const CreditManagement = () => {
   useEffect(() => {
     if (askedTab) setActiveTab(askedTab);
   }, [visit, askedTab]);
+  const tabsRef = useSlidingThumb(activeTab);
   // Another tab starts at its top, not where the last one was left (as on Company profile settings).
   const firstTab = useRef(true);
   useEffect(() => {
@@ -277,12 +280,14 @@ const CreditManagement = () => {
               <span className={styles.balChipUnit}>{creditWord(balanceLoaded ? currentBalance : 2)}</span>
             </div>
 
-            {/* It only leads to the Purchase tab, so it's left out while that tab is open. */}
-            {activeTab !== 'purchase' && (
-              <button className={styles.btnPrimary} onClick={() => setActiveTab('purchase')}>
-                <Icon name="Plus" size={16} />Buy Credits
-              </button>
-            )}
+            {/* It only leads to the Purchase tab, so it folds away while that tab is open. */}
+            <div className={`${styles.headBuy} ${activeTab === 'purchase' ? styles.headBuyAway : ''}`} inert={activeTab === 'purchase'}>
+              <div>
+                <button className={styles.btnPrimary} onClick={() => setActiveTab('purchase')}>
+                  <Icon name="Plus" size={16} />Buy Credits
+                </button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -304,12 +309,13 @@ const CreditManagement = () => {
         </div>
 
         {/* Navigation Tabs */}
-        <nav className={styles.tabs}>
+        <nav className={styles.tabs} ref={tabsRef}>
           {tabs?.map((tab) => (
             <button
               key={tab?.id}
               onClick={() => setActiveTab(tab?.id)}
               className={`${styles.tab} ${activeTab === tab?.id ? styles.on : ''}`}
+              aria-current={activeTab === tab?.id ? 'page' : undefined}
             >
               <Icon name={tab?.icon} size={18} />
               <span>{tab?.name}</span>
@@ -319,7 +325,7 @@ const CreditManagement = () => {
 
         {/* Tab Content */}
         <div className={styles.panel}>
-          {renderTabContent()}
+          <ContentSwap id={activeTab}>{renderTabContent()}</ContentSwap>
         </div>
       </main>
       {/* Purchase Confirmation Modal */}

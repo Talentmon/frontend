@@ -23,6 +23,7 @@ import { cn } from "../../utils/cn";
 import useListEscape from "../../hooks/useListEscape";
 import Input from "./Input";
 import useTrackedRect from "./useTrackedRect";
+import { useClosing } from "./closing";
 
 // The list is at most max-h-60 (240px) plus padding, and a search box when
 // searchable. Open upward when that won't fit below but there's more room above.
@@ -74,6 +75,7 @@ const Select = React.forwardRef(({
     // Where the field is, kept current every frame while the list is open.
     const rect = useTrackedRect(boxRef, isOpen);
     const listRef = useRef(null);
+    const list = useClosing(listRef);
     const triggerRef = useRef(null);
     const searchRef = useRef(null);
     const instanceId = useId();
@@ -377,12 +379,12 @@ const Select = React.forwardRef(({
                 {/* Dropdown */}
                 {isOpen && rect && createPortal(
                     <div
-                        ref={listRef}
+                        ref={list}
                         data-floating-menu=""
                         style={{
                             position: "fixed",
                             ...(opensUp(rect, searchable)
-                                ? { bottom: window.innerHeight - rect.top + 4 }
+                                ? { bottom: window.innerHeight - rect.top + 4, "--menu-from": "4px" }
                                 : { top: rect.bottom + 4 }),
                             left: rect.left,
                             ...(fitOptions

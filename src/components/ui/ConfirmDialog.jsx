@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Icon from 'components/AppIcon';
 import useDialogFocus from 'hooks/useDialogFocus';
+import { closing } from './closing';
 import styles from './confirmDialog.module.scss';
 
 /**
@@ -16,7 +17,7 @@ export function ConfirmDialog({ title, message, confirmLabel = 'Confirm', cancel
   const paragraphs = typeof message === 'string' ? message.split('\n\n') : null;
 
   return createPortal(
-    <div className={styles.overlay} onClick={onCancel}>
+    <div ref={closing} className={styles.overlay} onClick={onCancel}>
       <div
         ref={ref}
         className={styles.dialog}

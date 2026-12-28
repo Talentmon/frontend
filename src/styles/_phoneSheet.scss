@@ -7,6 +7,8 @@
 // Not for panels with a text field: iOS keeps a fixed sheet behind the
 // keyboard, so those stay by their button.
 
+@use 'opening' as *;
+
 $phone-sheet-max: 767px;
 
 @keyframes phone-sheet-up {
@@ -57,5 +59,6 @@ $phone-sheet-max: 767px;
     inset: 0;
     z-index: 1200;
     background: rgba(11, 26, 44, 0.45);
+    @include fade-in;
   }
 }

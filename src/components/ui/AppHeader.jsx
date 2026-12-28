@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import Icon from '../AppIcon';
 import { HEADER_FOCUS, headerTray } from './headerStyles';
+import { useClosing } from './closing';
 
 const NavIcon = ({ icon }) => (typeof icon === 'string'
   ? <Icon name={icon} size={16} strokeWidth={2.1} />
@@ -34,6 +35,7 @@ const AppHeader = ({
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const menuButtonRef = useRef(null);
   const menuRef = useRef(null);
+  const menu = useClosing(menuRef);
 
   // Like the bell and profile dropdowns: a click anywhere else closes the menu.
   useEffect(() => {
@@ -144,7 +146,7 @@ const AppHeader = ({
       </div>
       {/* Mobile Navigation Menu: a full-width strip on phones, a panel under the menu button on wider screens */}
       {isMobileMenuOpen && (
-        <div ref={menuRef} className="ui-header__menu">
+        <div ref={menu} className="ui-header__menu">
           <nav aria-label="Main" className="ui-header__menu-nav">
             {navItems?.map((item) => (locked ? lockedItem(item, mobileItemBase) : linkItem(item, mobileItemBase, closeMenu)))}
             {/* Always open, also while the links are locked (the company profile is where they unlock). */}

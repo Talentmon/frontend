@@ -25,6 +25,7 @@ import { CheckCheck, X } from "lucide-react";
 import { cn } from "../../utils/cn";
 import useListEscape from "../../hooks/useListEscape";
 import useTrackedRect from "./useTrackedRect";
+import { useClosing } from "./closing";
 
 const LIST_HEIGHT = 248;
 const opensUp = (rect) => {
@@ -55,6 +56,7 @@ const Combobox = React.forwardRef(({
     // Where the field is, kept current every frame while the list is open.
     const rect = useTrackedRect(boxRef, isOpen);
     const listRef = useRef(null);
+    const list = useClosing(listRef);
     const instanceId = useId();
     const comboId = id || `combo-${Math.random()?.toString(36)?.substr(2, 9)}`;
     const listId = `${instanceId}-list`;
@@ -287,12 +289,12 @@ const Combobox = React.forwardRef(({
                 rect &&
                 createPortal(
                     <div
-                        ref={listRef}
+                        ref={list}
                         data-floating-menu=""
                         style={{
                             position: "fixed",
                             ...(opensUp(rect)
-                                ? { bottom: window.innerHeight - rect.top + 4 }
+                                ? { bottom: window.innerHeight - rect.top + 4, "--menu-from": "4px" }
                                 : { top: rect.bottom + 4 }),
                             left: rect.left,
                             width: rect.width,

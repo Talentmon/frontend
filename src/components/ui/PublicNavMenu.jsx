@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router';
 import Icon from 'components/AppIcon';
+import { closing } from './closing';
 import '../../styles/publicNavMenu.scss';
 
 const isPageLink = (href) => href.startsWith('/') && !href.includes('#');
@@ -97,7 +98,7 @@ const PublicNavMenu = ({ groups }) => {
 
       {/* Dims the page under the bar; a tap on it closes the menu. In <body>, because
           the nav's backdrop blur would otherwise pin a fixed layer to the nav itself. */}
-      {open && createPortal(<div className="pnm-scrim" onClick={close} aria-hidden="true" />, document.body)}
+      {open && createPortal(<div ref={closing} className="pnm-scrim" onClick={close} aria-hidden="true" />, document.body)}
     </>
   );
 };

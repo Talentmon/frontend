@@ -1,5 +1,7 @@
 // ConfirmDialog: the app's yes/no question, always in the middle of the screen
 // (the look of the Remove confirmation on Bookmarked).
+@use '../../styles/opening' as *;
+
 $ink: #0b1a2c;
 $white: #ffffff;
 $gold: #e6a93c;
@@ -13,6 +15,7 @@ $red-bg: rgba(207, 75, 75, 0.1);
 $ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
 .overlay {
+  @include fade-in;
   position: fixed;
   inset: 0;
   z-index: 1400;

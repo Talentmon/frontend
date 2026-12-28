@@ -1,0 +1,39 @@
+// How things open over the page. components/ui/closing.js plays the same backwards when they close.
+
+@keyframes opening-fade {
+  from { opacity: 0; }
+}
+
+@keyframes opening-menu {
+  from {
+    opacity: 0;
+    transform: translateY(var(--menu-from, -4px));
+  }
+}
+
+@keyframes opening-toast {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+
+// The dimmed page behind a modal or a phone's sheet.
+@mixin fade-in {
+  animation: opening-fade 0.2s ease-out;
+
+  @media (prefers-reduced-motion: reduce) { animation: none; }
+}
+
+// A list or a menu under its button; one that opens upwards sets --menu-from: 4px.
+@mixin menu-in {
+  animation: opening-menu 0.14s ease-out;
+
+  @media (prefers-reduced-motion: reduce) { animation: none; }
+}
+
+@mixin toast-in {
+  animation: opening-toast 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  @media (prefers-reduced-motion: reduce) { animation: none; }
+}

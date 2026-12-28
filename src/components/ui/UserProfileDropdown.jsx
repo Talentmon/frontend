@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router';
 import { useClerk } from '@clerk/react';
 import Icon from '../AppIcon';
 import { HEADER_FOCUS, headerTray } from './headerStyles';
+import { closing } from './closing';
 
 /**
  * The profile button at the right of the bar and its menu (company, candidate and admin).
@@ -96,7 +97,7 @@ const UserProfileDropdown = ({ initials = '', name = '', email, items = [], sign
       {/* Dropdown Menu: under the button; on phones it spans the screen less a 16px gutter,
           since the menu button to the right leaves too little room for 320px. */}
       {isOpen && (
-        <div className="ui-profile__menu">
+        <div ref={closing} className="ui-profile__menu">
           {/* Who is signed in */}
           <div className="ui-profile__head">
             <div className="ui-profile__head-row">

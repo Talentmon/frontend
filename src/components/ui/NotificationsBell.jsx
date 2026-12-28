@@ -4,6 +4,7 @@ import Icon from '../AppIcon';
 import apiClient from '../../lib/apiClient';
 import useSlidingThumb from '../../hooks/useSlidingThumb';
 import ContentSwap from './ContentSwap';
+import { closing } from './closing';
 import { HEADER_FOCUS, headerTray } from './headerStyles';
 
 const FALLBACK_LOOK = { icon: 'Bell', bg: '#EEF1F5', fg: '#3E4C5E' };
@@ -210,6 +211,7 @@ const NotificationsBell = ({ looks = {}, actions = {}, emphasis = {}, linkOf = o
 
       {open && place && (
         <div
+          ref={closing}
           id="notif-panel"
           role="dialog"
           aria-labelledby="notif-title"

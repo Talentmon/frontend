@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import Icon from 'components/AppIcon';
+import Unfold from 'components/ui/Unfold';
 import { cn } from 'utils/cn';
 import { companyVisual } from '../adminApi';
 import '../styles.scss';
@@ -148,12 +149,16 @@ export const FilterBar = ({ children }) => (
   </section>
 );
 
-/** A list's foot: how much of it is on screen, and the rest a page at a time. */
+/** A list's foot: how much of it is on screen, and the rest a page at a time. Nothing once all of it is there. */
 export const MoreFoot = ({ shown, total, loading, onMore }) => (
-  <div className="showing">
-    <span>{shown} of {total}</span>
-    <button type="button" className="btn compact" disabled={loading} onClick={onMore}>{loading ? 'Loading…' : 'Show more'}</button>
-  </div>
+  <Unfold when={shown < total}>
+    {shown < total && (
+      <div className="showing">
+        <span>{shown} of {total}</span>
+        <button type="button" className="btn compact" disabled={loading} onClick={onMore}>{loading ? 'Loading…' : 'Show more'}</button>
+      </div>
+    )}
+  </Unfold>
 );
 
 export const Check = ({ checked, onChange, children }) => (

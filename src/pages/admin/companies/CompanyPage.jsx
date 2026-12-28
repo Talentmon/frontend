@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { scrollToSection } from 'components/ui/appScroll';
 import Icon from 'components/AppIcon';
+import ContentSwap from 'components/ui/ContentSwap';
+import Unfold from 'components/ui/Unfold';
 import {
   checkPayment,
   COMPANY_STATUS,
@@ -153,13 +155,15 @@ const Payments = ({ payments, canEdit, onPaid }) => {
           </button>
         )}
       </CardHead>
-      <AdminTable
-        label="Payments"
-        columns={paymentColumns({ canEdit, checkingId, answers, onCheck: check })}
-        rows={paymentRows(shown)}
-        empty={unpaid ? 'No payment has gone through.' : 'No payments yet.'}
-        emptyIcon="Wallet"
-      />
+      <ContentSwap id={showUnpaid}>
+        <AdminTable
+          label="Payments"
+          columns={paymentColumns({ canEdit, checkingId, answers, onCheck: check })}
+          rows={paymentRows(shown)}
+          empty={unpaid ? 'No payment has gone through.' : 'No payments yet.'}
+          emptyIcon="Wallet"
+        />
+      </ContentSwap>
     </section>
   );
 };
@@ -204,8 +208,10 @@ const BalanceHistory = ({ companyId, history, setHistory }) => {
   return (
     <section className="card" id="history">
       <CardHead icon="Coins" title="Balance history" sub="Every change of the balance. The company sees the same in its own History, without the names of admins." />
-      <AdminTable label="Balance history" columns={HISTORY_COLUMNS} rows={history.items} empty="Nothing has changed the balance yet." emptyIcon="Coins" />
-      {history.items.length < history.total && <MoreFoot shown={history.items.length} total={history.total} loading={loading} onMore={more} />}
+      <Unfold when={history.page}>
+        <AdminTable label="Balance history" columns={HISTORY_COLUMNS} rows={history.items} empty="Nothing has changed the balance yet." emptyIcon="Coins" />
+      </Unfold>
+      <MoreFoot shown={history.items.length} total={history.total} loading={loading} onMore={more} />
     </section>
   );
 };

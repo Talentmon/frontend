@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import Icon from 'components/AppIcon';
+import ContentSwap from 'components/ui/ContentSwap';
 import { formatLocation } from 'utils/countries';
 import { candidateToBasics, sectionsFromBackend } from '../../candidate/candidate-profile/candidateApi';
 import { CvHeader, CvSheet, contactGroups } from '../../candidate/candidate-profile/cv/CvParts';
@@ -60,17 +61,6 @@ const CandidateCv = ({ candidateId, canEdit, onChange }) => {
     }
   };
 
-  if (!cv) {
-    return (
-      <section className="card cv-closed">
-        <CardHead icon="Briefcase" title="The CV" sub="All of it, with the name and contact. It’s personal data, so each opening is recorded: who and when.">
-          <button type="button" className="btn primary" disabled={busy} onClick={open}><Icon name="Eye" size={18} />{busy ? 'Opening…' : 'Open the CV'}</button>
-        </CardHead>
-        {error && <div className="card-body"><p className="red" role="alert">{error}</p></div>}
-      </section>
-    );
-  }
-
   const photoRemoved = () => {
     setRemoving(false);
     setProfile((prev) => ({ ...prev, photoUrl: null }));
@@ -78,38 +68,51 @@ const CandidateCv = ({ candidateId, canEdit, onChange }) => {
     onChange();
   };
 
-  const { basics, sections, hidden } = cv;
+  const { basics, sections, hidden } = cv || {};
   return (
     <>
-      {hidden.length > 0 && (
-        <Note
-          tone="plain"
-          icon="EyeOff"
-          action={<button type="button" className="btn compact" onClick={() => setShowHidden((on) => !on)}>{showHidden ? 'Hide it again' : 'Show it too'}</button>}
-        >
-          {showHidden ? 'Shown here, but companies don’t see it:' : 'Kept off the CV by the candidate:'} {hidden.join(', ')}.
-        </Note>
-      )}
-      <CvSheet card fit={788} className="cv-paper">
-        <CvHeader
-          photo={showHidden ? basics.photoUrl : basics.photo}
-          initials={initials(basics.name)}
-          name={basics.name}
-          role={basics.role}
-          years={basics.years}
-          location={formatLocation(basics.location, basics.country)}
-          contacts={contactGroups({
-            email: basics.email,
-            phone: basics.phone ? [basics.phoneCode || DEFAULT_PHONE_CODE, basics.phone].join(' ') : '',
-            linkedin: basics.linkedin,
-            links: basics.links,
-          })}
-        />
-        <CvSections sections={showHidden ? allShown(sections) : sections} />
-      </CvSheet>
-      {canEdit && basics.photoUrl && (
-        <div className="account-buttons"><button type="button" className="btn compact" onClick={() => setRemoving(true)}><Icon name="ImageOff" size={15} />Remove the photo</button></div>
-      )}
+      <ContentSwap id={!cv ? 'closed' : showHidden ? 'all' : 'open'} className="stack">
+        {cv ? (
+          <>
+            {hidden.length > 0 && (
+              <Note
+                tone="plain"
+                icon="EyeOff"
+                action={<button type="button" className="btn compact" onClick={() => setShowHidden((on) => !on)}>{showHidden ? 'Hide it again' : 'Show it too'}</button>}
+              >
+                {showHidden ? 'Shown here, but companies don’t see it:' : 'Kept off the CV by the candidate:'} {hidden.join(', ')}.
+              </Note>
+            )}
+            <CvSheet card fit={788} className="cv-paper">
+              <CvHeader
+                photo={showHidden ? basics.photoUrl : basics.photo}
+                initials={initials(basics.name)}
+                name={basics.name}
+                role={basics.role}
+                years={basics.years}
+                location={formatLocation(basics.location, basics.country)}
+                contacts={contactGroups({
+                  email: basics.email,
+                  phone: basics.phone ? [basics.phoneCode || DEFAULT_PHONE_CODE, basics.phone].join(' ') : '',
+                  linkedin: basics.linkedin,
+                  links: basics.links,
+                })}
+              />
+              <CvSections sections={showHidden ? allShown(sections) : sections} />
+            </CvSheet>
+            {canEdit && basics.photoUrl && (
+              <div className="account-buttons"><button type="button" className="btn compact" onClick={() => setRemoving(true)}><Icon name="ImageOff" size={15} />Remove the photo</button></div>
+            )}
+          </>
+        ) : (
+          <section className="card cv-closed">
+            <CardHead icon="Briefcase" title="The CV" sub="All of it, with the name and contact. It’s personal data, so each opening is recorded: who and when.">
+              <button type="button" className="btn primary" disabled={busy} onClick={open}><Icon name="Eye" size={18} />{busy ? 'Opening…' : 'Open the CV'}</button>
+            </CardHead>
+            {error && <div className="card-body"><p className="red" role="alert">{error}</p></div>}
+          </section>
+        )}
+      </ContentSwap>
       {removing && (
         <RemovePictureDialog
           what="photo"

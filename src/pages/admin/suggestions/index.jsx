@@ -160,32 +160,34 @@ const SuggestionCard = ({ suggestion, board, canEdit, confirm, onChanged, onDele
       </div>
       <p className="post-text typed">{suggestion.text}</p>
 
-      {answering ? <AnswerForm suggestion={suggestion} board={board} onSave={save} onCancel={() => setAnswering(false)} /> : (
-        <>
-          {suggestion.teamReply && (
-            <div className="post-reply">
-              <div className="reply">
-                <div className="item-line"><b>Reply from the Talentmon team</b><span className="muted small">{shortDate(suggestion.teamRepliedAt)}</span></div>
-                <p className="typed">{suggestion.teamReply}</p>
-              </div>
-            </div>
-          )}
-          <div className="card-foot">
-            <span className="votes" title="Thumbs up"><Icon name="ThumbsUp" size={17} aria-hidden="true" />{suggestion.likes}</span>
-            <span className="votes" title="Thumbs down"><Icon name="ThumbsDown" size={17} aria-hidden="true" />{suggestion.dislikes}</span>
-            <span className="muted small">{saidWhen(suggestion)}</span>
-            {canEdit && (
-              <div className="actions">
-                <button type="button" className="btn compact quiet danger" disabled={busy} onClick={remove}><Icon name="Trash2" size={16} />Delete</button>
-                <button type="button" className="btn compact quiet" disabled={busy} onClick={toggleHidden}>
-                  <Icon name={suggestion.hidden ? 'Eye' : 'EyeOff'} size={16} />{suggestion.hidden ? `Show to ${board.everyone}` : 'Hide'}
-                </button>
-                <button type="button" className="btn compact" disabled={busy} onClick={() => setAnswering(true)}><Icon name="Pencil" size={16} />Status and reply</button>
+      <ContentSwap id={answering}>
+        {answering ? <AnswerForm suggestion={suggestion} board={board} onSave={save} onCancel={() => setAnswering(false)} /> : (
+          <>
+            {suggestion.teamReply && (
+              <div className="post-reply">
+                <div className="reply">
+                  <div className="item-line"><b>Reply from the Talentmon team</b><span className="muted small">{shortDate(suggestion.teamRepliedAt)}</span></div>
+                  <p className="typed">{suggestion.teamReply}</p>
+                </div>
               </div>
             )}
-          </div>
-        </>
-      )}
+            <div className="card-foot">
+              <span className="votes" title="Thumbs up"><Icon name="ThumbsUp" size={17} aria-hidden="true" />{suggestion.likes}</span>
+              <span className="votes" title="Thumbs down"><Icon name="ThumbsDown" size={17} aria-hidden="true" />{suggestion.dislikes}</span>
+              <span className="muted small">{saidWhen(suggestion)}</span>
+              {canEdit && (
+                <div className="actions">
+                  <button type="button" className="btn compact quiet danger" disabled={busy} onClick={remove}><Icon name="Trash2" size={16} />Delete</button>
+                  <button type="button" className="btn compact quiet" disabled={busy} onClick={toggleHidden}>
+                    <Icon name={suggestion.hidden ? 'Eye' : 'EyeOff'} size={16} />{suggestion.hidden ? `Show to ${board.everyone}` : 'Hide'}
+                  </button>
+                  <button type="button" className="btn compact" disabled={busy} onClick={() => setAnswering(true)}><Icon name="Pencil" size={16} />Status and reply</button>
+                </div>
+              )}
+            </div>
+          </>
+        )}
+      </ContentSwap>
     </section>
   );
 };

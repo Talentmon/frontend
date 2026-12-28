@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
+import Unfold from 'components/ui/Unfold';
 import { getSearchDemand, getTypedCount, num, shortDate } from '../adminApi';
 import AdminLoadError from '../components/AdminLoadError';
 import AdminTable from '../components/AdminTable';
@@ -34,7 +35,7 @@ const columnsOf = (kind) => [
  */
 const SearchDemand = ({ period, companiesTotal }) => {
   const [by, setBy] = useState('skills');
-  const [all, setAll] = useState(false);
+  const [allOf, setAllOf] = useState(null); // the kind that shows more than the first ones
   const [demand, setDemand] = useState(null); // the answer, with the period and the kind it is for
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -56,6 +57,7 @@ const SearchDemand = ({ period, companiesTotal }) => {
   const { label: when } = periodOf(demand?.period ?? period);
   const kind = KINDS.find((k) => k.id === (demand?.by ?? by));
   const items = demand?.wanted.items || [];
+  const all = allOf === kind.id;
   const shareOf = (n) => (demand?.searches ? `${Math.round((n / demand.searches) * 100)}% of searches` : undefined);
 
   if (demand && !demand.since) {
@@ -94,24 +96,25 @@ const SearchDemand = ({ period, companiesTotal }) => {
           tag={when}
           sub={`The most wanted first, by how many companies looked for it.${demand?.since ? ` Searches are kept since ${shortDate(demand.since)}.` : ''}`}
         >
-          <div className="seg-scroll"><Segmented label="Kind of filter" options={KINDS} value={by} onChange={(id) => { setBy(id); setAll(false); }} /></div>
+          <div className="seg-scroll"><Segmented label="Kind of filter" options={KINDS} value={by} onChange={setBy} /></div>
         </CardHead>
         {demand && (
           <div className={fading}>
-            <AdminTable
-              key={kind.id}
-              label="What companies search for"
-              columns={columnsOf(kind)}
-              rows={items}
-              limit={all ? undefined : FIRST}
-              rowKey={(w) => `${w.type}|${w.name}`}
-              size="narrow"
-              empty={demand.period === 'all' ? `Nobody has searched by ${kind.label.toLowerCase()} yet.` : `Nobody searched by ${kind.label.toLowerCase()} in this period.`}
-            />
+            <Unfold key={kind.id} when={all}>
+              <AdminTable
+                label="What companies search for"
+                columns={columnsOf(kind)}
+                rows={items}
+                limit={all ? undefined : FIRST}
+                rowKey={(w) => `${w.type}|${w.name}`}
+                size="narrow"
+                empty={demand.period === 'all' ? `Nobody has searched by ${kind.label.toLowerCase()} yet.` : `Nobody searched by ${kind.label.toLowerCase()} in this period.`}
+              />
+              {(all || items.length <= FIRST) && demand.wanted.total > items.length && <div className="showing">The {items.length} most wanted of {demand.wanted.total}.</div>}
+            </Unfold>
           </div>
         )}
-        {!all && items.length > FIRST && <MoreFoot shown={FIRST} total={items.length} onMore={() => setAll(true)} />}
-        {(all || items.length <= FIRST) && demand?.wanted.total > items.length && <div className="showing">The {items.length} most wanted of {demand.wanted.total}.</div>}
+        <MoreFoot shown={all ? items.length : FIRST} total={items.length} onMore={() => setAllOf(kind.id)} />
       </section>
 
       <SearchesCard

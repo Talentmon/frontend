@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import Icon from 'components/AppIcon';
+import ContentSwap from 'components/ui/ContentSwap';
 import { DELETION_REASON_LABEL, MATCH_SIGNAL_LABEL, STRONG_MATCH_SIGNALS, count, shortDate } from '../adminApi';
 import { Rating } from '../components/moneyColumns';
 import { Avatar, Badge } from '../components/PageParts';
@@ -71,7 +72,7 @@ const MatchCard = ({ match, canEdit, busy, onDecide }) => {
         </div>
       </div>
 
-      <div className="tray-scroll">
+      <ContentSwap id={all} className="tray-scroll">
         <table className="compare" aria-label="New company and deleted company side by side">
           <thead>
             <tr>
@@ -90,7 +91,7 @@ const MatchCard = ({ match, canEdit, busy, onDecide }) => {
             ))}
           </tbody>
         </table>
-      </div>
+      </ContentSwap>
 
       <div className="card-foot">
         <button type="button" className="btn compact" aria-expanded={all} onClick={() => setAll((on) => !on)}>

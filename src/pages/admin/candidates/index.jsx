@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import ContentSwap from 'components/ui/ContentSwap';
+import Unfold from 'components/ui/Unfold';
 import {
   CANDIDATE_DELETION_REASONS,
   CANDIDATE_STATE,
@@ -174,20 +175,22 @@ const AdminCandidates = () => {
               <span className="small">{tab.tip}</span>
             </div>
             <div className={`fading${list.key !== key ? ' refetching' : ''}`}>
-              <AdminTable
-                label={tab.label}
-                size="wide"
-                columns={deleted ? DELETED_COLUMNS : COLUMNS}
-                rows={items}
-                sort={sort}
-                onSort={(next) => show({ sort: sortText(next) })}
-                presorted
-                opens={(c) => `/admin/candidates/${c.id}`}
-                empty={shown.q ? 'Nobody matches the search.' : 'Nobody here.'}
-                emptyIcon="Users"
-              />
+              <Unfold key={tab.id} when={list.page}>
+                <AdminTable
+                  label={tab.label}
+                  size="wide"
+                  columns={deleted ? DELETED_COLUMNS : COLUMNS}
+                  rows={items}
+                  sort={sort}
+                  onSort={(next) => show({ sort: sortText(next) })}
+                  presorted
+                  opens={(c) => `/admin/candidates/${c.id}`}
+                  empty={shown.q ? 'Nobody matches the search.' : 'Nobody here.'}
+                  emptyIcon="Users"
+                />
+              </Unfold>
             </div>
-            {items.length < total && <MoreFoot shown={items.length} total={total} loading={loadingMore} onMore={more} />}
+            <MoreFoot key={tab.id} shown={items.length} total={total} loading={loadingMore} onMore={more} />
           </>
         )}
       </ContentSwap>

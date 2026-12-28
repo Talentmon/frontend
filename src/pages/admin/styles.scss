@@ -489,7 +489,7 @@
     min-height: 40px;
     color: var(--adp-text-2);
   }
-  .card > .showing { padding: 0 20px 16px; }
+  .card .showing { padding: 0 20px 16px; }
 
   // ---- Lists: every row a card of its own (AdminTable) ----
   .tray {

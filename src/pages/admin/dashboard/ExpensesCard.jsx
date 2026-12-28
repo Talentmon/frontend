@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Icon from 'components/AppIcon';
+import ContentSwap from 'components/ui/ContentSwap';
 import { count, deleteExpense, errorText, eur } from '../adminApi';
 import { useAdminConfirm } from '../components/AdminDialog';
 import AdminTable from '../components/AdminTable';
@@ -110,13 +111,15 @@ const ExpensesCard = ({ profit, periodLabel, onChanged }) => {
           {canEdit && <button type="button" className="btn primary" onClick={() => setEditing({})}><Icon name="Plus" size={17} />Add an expense</button>}
         </div>
       </CardHead>
-      <AdminTable
-        label="Expenses"
-        columns={[...COLUMNS, inPeriod(periodLabel), ...(canEdit ? [actions] : [])]}
-        rows={shown}
-        empty={rest ? `Nothing was paid in this period. ${count(rest, 'expense is', 'expenses are')} outside it.` : 'No expenses yet: hosting, tools, ads, accounting… Without them the profit is all that is left of the purchases.'}
-        emptyIcon="Receipt"
-      />
+      <ContentSwap id={everything}>
+        <AdminTable
+          label="Expenses"
+          columns={[...COLUMNS, inPeriod(periodLabel), ...(canEdit ? [actions] : [])]}
+          rows={shown}
+          empty={rest ? `Nothing was paid in this period. ${count(rest, 'expense is', 'expenses are')} outside it.` : 'No expenses yet: hosting, tools, ads, accounting… Without them the profit is all that is left of the purchases.'}
+          emptyIcon="Receipt"
+        />
+      </ContentSwap>
       {editing && <ExpenseDialog expense={editing.expense} onClose={() => setEditing(null)} onDone={saved} />}
       {dialog}
     </section>

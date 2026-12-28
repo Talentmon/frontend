@@ -3,6 +3,7 @@ import Icon from 'components/AppIcon';
 import { useConfirmDialog } from 'components/ui/ConfirmDialog';
 import ContentSwap from 'components/ui/ContentSwap';
 import Select from 'components/ui/Select';
+import Unfold from 'components/ui/Unfold';
 import useSlidingThumb from 'hooks/useSlidingThumb';
 import SectionHead from 'pages/company/company-profile-settings/components/SectionHead';
 import styles from 'pages/company/company-profile-settings/styles/company.module.scss';
@@ -47,8 +48,14 @@ const SearchField = ({ label, value, onChange }) => (
   </div>
 );
 
-const ShowAll = ({ rows, shown, onClick }) =>
-  rows.length > shown.length && <button type="button" className={`${styles.btnSm} ${s.showAll}`} onClick={onClick}>Show all {rows.length}</button>;
+const ShowAll = ({ rows, shown, onClick }) => {
+  const more = rows.length > shown.length;
+  return (
+    <Unfold when={more}>
+      {more && <button type="button" className={`${styles.btnSm} ${s.showAll}`} onClick={onClick}>Show all {rows.length}</button>}
+    </Unfold>
+  );
+};
 
 /** What candidates typed themselves and the list doesn't have: add it, say which entry it is, or leave it. */
 const TypedCard = ({ list, typed, canEdit, busy, onAdd, onSame, onLeave }) => {
@@ -62,7 +69,7 @@ const TypedCard = ({ list, typed, canEdit, busy, onAdd, onSame, onLeave }) => {
         title="Typed by candidates"
         subtitle={`On their CVs, but not in the list below, so candidates and companies aren’t offered ${typed.length === 1 ? 'it' : 'them'}. A name three candidates type joins the list by itself.`}
       />
-      <ul className={styles.memberList} aria-label="Typed by candidates">
+      <Unfold as="ul" when={showAll} className={styles.memberList} aria-label="Typed by candidates">
         {shown.map((row) => (
           <li className={s.entry} key={row.name}>
             <div className={s.entryMain}>
@@ -78,7 +85,7 @@ const TypedCard = ({ list, typed, canEdit, busy, onAdd, onSame, onLeave }) => {
             )}
           </li>
         ))}
-      </ul>
+      </Unfold>
       <ShowAll rows={typed} shown={shown} onClick={() => setShowAll(true)} />
     </div>
   );
@@ -96,7 +103,7 @@ const SortedCard = ({ list, sorted, catalog, canEdit, busy, onUndo }) => {
   return (
     <div className={styles.card}>
       <SectionHead icon="CheckCheck" title="Done automatically" subtitle="Names candidates typed that the app was sure about. Undo puts one back among those that wait for you." />
-      <ul className={styles.memberList} aria-label="Done automatically">
+      <Unfold as="ul" when={showAll} className={styles.memberList} aria-label="Done automatically">
         {shown.map((row) => (
           <li className={s.entry} key={row.name}>
             <div className={s.entryMain}>
@@ -106,7 +113,7 @@ const SortedCard = ({ list, sorted, catalog, canEdit, busy, onUndo }) => {
             {canEdit && <button type="button" className={styles.btnSm} disabled={busy} aria-label={`Undo ${row.name}`} onClick={() => onUndo(row)}>Undo</button>}
           </li>
         ))}
-      </ul>
+      </Unfold>
       <ShowAll rows={sorted} shown={shown} onClick={() => setShowAll(true)} />
     </div>
   );
@@ -117,14 +124,15 @@ const EntriesCard = ({ list, catalog, canEdit, busy, onEdit, onRemove }) => {
   const { noun, title, icon, groups, groupIds, allGroups } = OPEN_LISTS[list];
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState('');
-  const [showAll, setShowAll] = useState(false);
+  const [allOf, setAllOf] = useState(null); // the search and the group that show every row
 
   const groupName = new Map(catalog[groups].map((g) => [g.id, g.name]));
   const q = lower(query.trim());
+  const search = `${group}|${q}`;
   const found = catalog[list].filter(
     (entry) => (!group || entry[groupIds].includes(group)) && (!q || [entry.name, ...entry.aliases, entry.issuer || ''].some((text) => lower(text).includes(q))),
   );
-  const shown = showAll ? found : found.slice(0, FIRST);
+  const shown = allOf === search ? found : found.slice(0, FIRST);
 
   return (
     <div className={styles.card}>
@@ -135,18 +143,18 @@ const EntriesCard = ({ list, catalog, canEdit, busy, onEdit, onRemove }) => {
         aside={canEdit && <button type="button" className={styles.btnGold} disabled={busy} onClick={() => onEdit({ [groupIds]: group ? [group] : [] })}><Icon name="Plus" size={16} strokeWidth={2.4} />Add {noun}</button>}
       />
       <div className={s.filters}>
-        <SearchField label={`Search ${lower(title)}`} value={query} onChange={(text) => { setQuery(text); setShowAll(false); }} />
+        <SearchField label={`Search ${lower(title)}`} value={query} onChange={setQuery} />
         <Select
           aria-label={allGroups}
           searchable
           options={[{ value: '', label: allGroups }, ...catalog[groups].map((g) => ({ value: g.id, label: g.name }))]}
           value={group}
           placeholder={allGroups}
-          onChange={(id) => { setGroup(id); setShowAll(false); }}
+          onChange={setGroup}
         />
       </div>
       {found.length > 0 && (
-        <ul className={styles.memberList} aria-label={title}>
+        <Unfold as="ul" when={allOf} className={styles.memberList} aria-label={title}>
           {shown.map((entry) => (
             <li className={s.entry} key={entry.id}>
               <div className={s.entryMain}>
@@ -159,10 +167,10 @@ const EntriesCard = ({ list, catalog, canEdit, busy, onEdit, onRemove }) => {
               {canEdit && <RowButtons name={entry.name} busy={busy} onEdit={() => onEdit(entry)} onRemove={() => onRemove(entry)} />}
             </li>
           ))}
-        </ul>
+        </Unfold>
       )}
       {!found.length && <p className={s.none}>No {noun} like that{group ? ` in ${groupName.get(group)}` : ''}.</p>}
-      <ShowAll rows={found} shown={shown} onClick={() => setShowAll(true)} />
+      <ShowAll rows={found} shown={shown} onClick={() => setAllOf(search)} />
     </div>
   );
 };
@@ -213,7 +221,8 @@ const IndustriesCard = ({ industries, canEdit, busy, onEdit, onRemove }) => {
         <ul className={styles.memberList} aria-label="Industries">
           {found.map((industry) => {
             const subs = q && !has(industry) ? industry.subIndustries.filter(has) : industry.subIndustries;
-            const open = openIds.includes(industry.id) || (!!q && !has(industry));
+            const clicked = openIds.includes(industry.id);
+            const open = clicked || (!!q && !has(industry));
             return (
               <li key={industry.id} className={s.industry}>
                 <div className={s.entry}>
@@ -229,22 +238,24 @@ const IndustriesCard = ({ industries, canEdit, busy, onEdit, onRemove }) => {
                   <span className={s.used}>{industryUse(industry)}</span>
                   {canEdit && <RowButtons name={industry.name} busy={busy} onEdit={() => onEdit('industries', industry)} onRemove={() => onRemove('industries', industry)} />}
                 </div>
-                {open && (
-                  <ul className={s.subs} aria-label={`${industry.name}: subindustries`}>
-                    {subs.map((sub) => (
-                      <li className={s.entry} key={sub.id}>
-                        <div className={s.entryMain}>{sub.name}</div>
-                        <span className={s.used}>{sub.jobs > 0 && count(sub.jobs, 'job')}</span>
-                        {canEdit && (
-                          <RowButtons name={sub.name} busy={busy} onEdit={() => onEdit('sub-industries', { ...sub, industryId: industry.id })} onRemove={() => onRemove('sub-industries', sub)} />
-                        )}
-                      </li>
-                    ))}
-                    {canEdit && (
-                      <li><button type="button" className={s.addSub} disabled={busy} onClick={() => onEdit('sub-industries', { industryId: industry.id })}><Icon name="Plus" size={15} strokeWidth={2.4} />Add subindustry</button></li>
-                    )}
-                  </ul>
-                )}
+                <Unfold when={clicked}>
+                  {open && (
+                    <ul className={s.subs} aria-label={`${industry.name}: subindustries`}>
+                      {subs.map((sub) => (
+                        <li className={s.entry} key={sub.id}>
+                          <div className={s.entryMain}>{sub.name}</div>
+                          <span className={s.used}>{sub.jobs > 0 && count(sub.jobs, 'job')}</span>
+                          {canEdit && (
+                            <RowButtons name={sub.name} busy={busy} onEdit={() => onEdit('sub-industries', { ...sub, industryId: industry.id })} onRemove={() => onRemove('sub-industries', sub)} />
+                          )}
+                        </li>
+                      ))}
+                      {canEdit && (
+                        <li><button type="button" className={s.addSub} disabled={busy} onClick={() => onEdit('sub-industries', { industryId: industry.id })}><Icon name="Plus" size={15} strokeWidth={2.4} />Add subindustry</button></li>
+                      )}
+                    </ul>
+                  )}
+                </Unfold>
               </li>
             );
           })}

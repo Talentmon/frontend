@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import Icon from 'components/AppIcon';
 import ContentSwap from 'components/ui/ContentSwap';
+import Unfold from 'components/ui/Unfold';
 import { count, errorText, getAllReviews, getReviewReports, resolveReviewReport, shortDate } from '../adminApi';
 import { useAdminConfirm } from '../components/AdminDialog';
 import { useAdminBar } from '../components/AdminLayout';
@@ -194,7 +195,7 @@ const AllReviews = ({ reviews: { list, stale, load, loading, more }, shown, show
       </FilterBar>
       <div className="showing"><span>{count(list.total, 'review')} on companies’ profiles</span></div>
       {!list.items.length && <section className="card"><Empty icon="Star">{q || companyId ? 'No such reviews.' : 'Nobody has reviewed a company yet.'}</Empty></section>}
-      <div className="posts" aria-busy={stale}>
+      <Unfold when={list.page} className="posts" aria-busy={stale}>
         {list.items.map(({ company, review }) => (
           <section key={review.id} className="card post">
             <div className="post-head">
@@ -207,8 +208,8 @@ const AllReviews = ({ reviews: { list, stale, load, loading, more }, shown, show
             <div className="report"><Review review={review} onRemove={canEdit && ((reply) => setRemoving({ company, review, reply }))} /></div>
           </section>
         ))}
-      </div>
-      {list.items.length < list.total && <MoreFoot shown={list.items.length} total={list.total} loading={loading} onMore={more} />}
+      </Unfold>
+      <MoreFoot shown={list.items.length} total={list.total} loading={loading} onMore={more} />
       {removing && <RemoveTextDialog {...removing} onClose={() => setRemoving(null)} onDone={removed} />}
     </>
   );

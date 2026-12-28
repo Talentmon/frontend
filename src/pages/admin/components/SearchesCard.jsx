@@ -1,4 +1,5 @@
 import { Fragment, useState } from 'react';
+import Unfold from 'components/ui/Unfold';
 import { dateTime, getCompanySearches, shortDate } from '../adminApi';
 import { searchInWords } from '../searchWords';
 import usePagedList from '../usePagedList';
@@ -48,20 +49,22 @@ const SearchesCard = ({ id, icon, title, sub, period, companyId, empty }) => {
       {failed && <div className="card-body"><AdminLoadError text="The searches couldn’t be loaded." onRetry={retry} /></div>}
       {list && (
         <div className={`fading${stale ? ' refetching' : ''}`}>
-          <AdminTable
-            label={title}
-            columns={companyId ? COLUMNS : [COMPANY, ...COLUMNS]}
-            rows={list.items}
-            sort={sort}
-            onSort={setSort}
-            presorted
-            size={companyId ? 'narrow' : undefined}
-            empty={foundNobody ? 'Every search found somebody.' : empty}
-            emptyIcon={foundNobody ? 'CircleCheck' : 'Search'}
-          />
+          <Unfold when={list.page}>
+            <AdminTable
+              label={title}
+              columns={companyId ? COLUMNS : [COMPANY, ...COLUMNS]}
+              rows={list.items}
+              sort={sort}
+              onSort={setSort}
+              presorted
+              size={companyId ? 'narrow' : undefined}
+              empty={foundNobody ? 'Every search found somebody.' : empty}
+              emptyIcon={foundNobody ? 'CircleCheck' : 'Search'}
+            />
+          </Unfold>
         </div>
       )}
-      {list?.total > list?.items.length && <MoreFoot shown={list.items.length} total={list.total} loading={loadingMore} onMore={more} />}
+      <MoreFoot shown={list?.items.length} total={list?.total} loading={loadingMore} onMore={more} />
     </section>
   );
 };

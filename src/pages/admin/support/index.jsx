@@ -116,34 +116,36 @@ const RequestCard = ({ request, canEdit, confirm, onChanged, onDeleted }) => {
         {request.status === 'ANSWERED' && <div className="reply"><b>Your reply · {shortDate(request.repliedAt)}</b><p className="typed">{request.reply}</p></div>}
       </div>
 
-      {open && replying ? (
-        <div className="answer">
-          <label>
-            <span className="answer-label">Reply to the {who} <span>(once: it answers the request)</span></span>
-            <TextareaField value={reply} onChange={(e) => setReply(e.target.value)} limit={REPLY_MAX} disabled={busy} autoFocus />
-          </label>
-          <div className="actions">
-            <button type="button" className="btn" disabled={busy} onClick={() => setReplying(false)}>Cancel</button>
-            <button type="button" className="btn primary" disabled={busy || !reply.trim()} onClick={answer}><Icon name="Send" size={17} />{busy ? 'Sending…' : 'Send reply'}</button>
-          </div>
-        </div>
-      ) : (canEdit || closed) && (
-        <div className="card-foot">
-          {closed && <span className="muted">Closed {shortDate(request.closedAt)}</span>}
-          {canEdit && (
+      <ContentSwap id={open && replying}>
+        {open && replying ? (
+          <div className="answer">
+            <label>
+              <span className="answer-label">Reply to the {who} <span>(once: it answers the request)</span></span>
+              <TextareaField value={reply} onChange={(e) => setReply(e.target.value)} limit={REPLY_MAX} disabled={busy} autoFocus />
+            </label>
             <div className="actions">
-              <button type="button" className="btn compact quiet danger" disabled={busy} onClick={remove}><Icon name="Trash2" size={16} />Delete</button>
-              {closed && <button type="button" className="btn compact" disabled={busy} onClick={() => run(() => change({ status: 'OPEN' }), 'Reopened.')}><Icon name="Undo2" size={16} />Reopen</button>}
-              {open && (
-                <>
-                  <button type="button" className="btn compact quiet" disabled={busy} onClick={() => run(() => change({ status: 'CLOSED' }), `Closed — the ${who} has been notified.`)}>Close without reply</button>
-                  <button type="button" className="btn compact primary" disabled={busy} onClick={() => setReplying(true)}><Icon name="MessageSquare" size={16} />Reply</button>
-                </>
-              )}
+              <button type="button" className="btn" disabled={busy} onClick={() => setReplying(false)}>Cancel</button>
+              <button type="button" className="btn primary" disabled={busy || !reply.trim()} onClick={answer}><Icon name="Send" size={17} />{busy ? 'Sending…' : 'Send reply'}</button>
             </div>
-          )}
-        </div>
-      )}
+          </div>
+        ) : (canEdit || closed) && (
+          <div className="card-foot">
+            {closed && <span className="muted">Closed {shortDate(request.closedAt)}</span>}
+            {canEdit && (
+              <div className="actions">
+                <button type="button" className="btn compact quiet danger" disabled={busy} onClick={remove}><Icon name="Trash2" size={16} />Delete</button>
+                {closed && <button type="button" className="btn compact" disabled={busy} onClick={() => run(() => change({ status: 'OPEN' }), 'Reopened.')}><Icon name="Undo2" size={16} />Reopen</button>}
+                {open && (
+                  <>
+                    <button type="button" className="btn compact quiet" disabled={busy} onClick={() => run(() => change({ status: 'CLOSED' }), `Closed — the ${who} has been notified.`)}>Close without reply</button>
+                    <button type="button" className="btn compact primary" disabled={busy} onClick={() => setReplying(true)}><Icon name="MessageSquare" size={16} />Reply</button>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </ContentSwap>
     </section>
   );
 };

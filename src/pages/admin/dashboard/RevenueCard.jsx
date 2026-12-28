@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Unfold from 'components/ui/Unfold';
 import { dateTime, eur, getRevenue } from '../adminApi';
 import AdminLoadError from '../components/AdminLoadError';
 import AdminTable from '../components/AdminTable';
@@ -37,10 +38,12 @@ const RevenueCard = ({ period, periodLabel }) => {
       {failed && <div className="card-body"><AdminLoadError text="The purchases couldn’t be loaded." onRetry={retry} /></div>}
       {list && (
         <div className={`fading${stale ? ' refetching' : ''}`}>
-          <AdminTable label="Credit purchases" columns={COLUMNS} rows={list.items} sort={sort} onSort={setSort} presorted size="wide" empty="No purchases in this period." emptyIcon="ShoppingCart" />
+          <Unfold when={list.page}>
+            <AdminTable label="Credit purchases" columns={COLUMNS} rows={list.items} sort={sort} onSort={setSort} presorted size="wide" empty="No purchases in this period." emptyIcon="ShoppingCart" />
+          </Unfold>
         </div>
       )}
-      {list?.total > list?.items.length && <MoreFoot shown={list.items.length} total={list.total} loading={loadingMore} onMore={more} />}
+      <MoreFoot shown={list?.items.length} total={list?.total} loading={loadingMore} onMore={more} />
     </section>
   );
 };

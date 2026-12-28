@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import Icon from 'components/AppIcon';
 import TextareaField from 'components/ui/TextareaField';
+import Unfold from 'components/ui/Unfold';
 import { cn } from 'utils/cn';
 import { count, dateTime, errorText, getAnnouncements, sendAnnouncement, shortDate, withdrawAnnouncement } from '../adminApi';
 import { useAdminConfirm } from '../components/AdminDialog';
@@ -91,7 +92,7 @@ const Write = ({ receivers, startAccount, onSent }) => {
               </label>
             ))}
           </fieldset>
-          {one && <AccountPicker account={account} onPick={setAccount} disabled={busy} />}
+          <Unfold when={one}>{one && <AccountPicker account={account} onPick={setAccount} disabled={busy} />}</Unfold>
           <div>
             <label className="write-label" htmlFor="notification-title">Title</label>
             <input id="notification-title" className="field" value={title} maxLength={TITLE_MAX} disabled={busy} autoComplete="off" placeholder="Maintenance on Sunday, 22:00–23:00" onChange={(e) => setWords({ title: e.target.value, text })} />

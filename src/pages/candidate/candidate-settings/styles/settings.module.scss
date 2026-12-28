@@ -194,6 +194,17 @@ $red: #cf4b4b;
 
 .pauseText b { color: $ink; }
 
+// Not in the Danger zone: its text isn't red.
+.pauseText.plain span { color: $slate; }
+
+.dataLink {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+
+  &:hover { color: $ink; }
+}
+
 // Phones/tablets: the section dropdown shows every section.
 .tabPickerMenu :global(.ui-select__list) {
   max-height: min(26rem, calc(100dvh - 160px));

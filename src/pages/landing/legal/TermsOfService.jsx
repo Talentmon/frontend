@@ -96,6 +96,13 @@ const TermsOfService = () => (
       shown (anonymized) to searching companies, and shown in full to a company that spends a credit to unlock
       it. Candidates may edit or delete their profile at any time.
     </p>
+    <p>
+      A candidate can download a copy of their data from the account settings at any time: their contact details
+      and settings, the whole CV, the companies that unlocked them, their reviews with the replies, their
+      suggestions, their messages to support, what we wrote to them and their sign-ins. The copy doesn't contain the notes and hiring
+      records companies keep for themselves, or the names of companies that only opened or saved the CV. The full
+      list is in our <a href="/privacy-policy#your-rights">Privacy Policy</a>.
+    </p>
 
     <h2>7. Accuracy of information</h2>
     <p>
@@ -174,13 +181,17 @@ const TermsOfService = () => (
 
     <h2>11. Termination and account deletion</h2>
     <p>
-      You may stop using the Service and delete your account at any time from your account settings. We may
-      suspend or terminate accounts that violate these Terms.
+      You may stop using the Service and delete your account at any time from your account settings, or ask us to
+      delete it. We may suspend or delete accounts that violate these Terms.
     </p>
     <p>
       We tell a company why its account is suspended. Until we lift the suspension, its team can't use the
       Service, the CVs it unlocked included, and its profile isn't shown to candidates. Nothing is deleted, and
       its credits stay on its balance. It can still write to support and delete its account.
+    </p>
+    <p>
+      When a candidate account is deleted, the CV and the personal data are removed from the Service. A company
+      that unlocked the profile earlier keeps the CV it got, and the candidate's reviews stay, without their name.
     </p>
     <p>
       When a company account is deleted, its profile is removed from the Service and every team member loses

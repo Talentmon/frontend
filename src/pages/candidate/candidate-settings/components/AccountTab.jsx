@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import Icon from 'components/AppIcon';
 import Select from 'components/ui/Select';
+import saveFile from 'utils/saveFile';
 import { getTimezoneOptions } from 'utils/timezones';
 import { PHONE_CODES, DEFAULT_PHONE_CODE } from 'pages/candidate/candidate-profile/edit/data';
 import SectionHead from 'pages/company/company-profile-settings/components/SectionHead';
@@ -9,7 +10,7 @@ import YourDevicesCard from 'pages/company/company-profile-settings/components/Y
 import { Group, Hint } from 'pages/company/company-profile-settings/components/FormBits';
 import PasswordGroup from 'pages/company/company-profile-settings/components/PasswordGroup';
 import styles from 'pages/company/company-profile-settings/styles/company.module.scss';
-import { pauseAccount } from '../settingsApi';
+import { getMyData, pauseAccount } from '../settingsApi';
 import SignInHistoryCard from './SignInHistoryCard';
 import s from '../styles/settings.module.scss';
 
@@ -20,7 +21,7 @@ const phoneCodeOptions = PHONE_CODES_SORTED.map((c) => ({ value: c.iso, label: `
 /**
  * The company Account settings for the one person a candidate account has:
  * login email and phone (the CV's: country code + number), language and time
- * zone, devices, sign-ins, password, then Pause and Delete. The phone is saved
+ * zone, devices, sign-ins, password, a copy of their data, then Pause and Delete. The phone is saved
  * with the page's Save; everything else saves as soon as it changes.
  */
 const AccountTab = ({
@@ -41,6 +42,7 @@ const AccountTab = ({
   // Bumped after a password change so the devices list drops the signed-out ones.
   const [devicesKey, setDevicesKey] = useState(0);
   const [pausing, setPausing] = useState(false);
+  const [downloading, setDownloading] = useState(false);
 
   const timezoneOptions = useMemo(() => getTimezoneOptions(prefs?.timezone), [prefs?.timezone]);
 
@@ -51,6 +53,17 @@ const AccountTab = ({
   const codeIso = PHONE_CODES_SORTED.some((c) => c.iso === pickedIso && c.code === phoneCode)
     ? pickedIso
     : PHONE_CODES_SORTED.find((c) => c.code === phoneCode)?.iso;
+
+  const handleDownload = async () => {
+    setDownloading(true);
+    try {
+      saveFile(await getMyData(), `talentmon-my-data-${new Date().toLocaleDateString('en-CA')}.xlsx`);
+    } catch {
+      fireToast('Could not make your file — please try again.', 'error');
+    } finally {
+      setDownloading(false);
+    }
+  };
 
   const handlePause = async () => {
     setPausing(true);
@@ -174,6 +187,22 @@ const AccountTab = ({
         <SectionHead icon="ShieldCheck" title="Data and security" subtitle="Keep your account safe." />
 
         <PasswordGroup fireToast={fireToast} onChanged={() => setDevicesKey((k) => k + 1)} />
+
+        <Group label="Your data" grid={false}>
+          <div className={`${styles.dangerBox} ${s.pauseBox}`}>
+            <span className={`${styles.dangerIcon} ${s.pauseIcon}`} aria-hidden="true"><Icon name="Download" size={18} /></span>
+            <div className={`${styles.dangerText} ${s.pauseText} ${s.plain}`}>
+              <b>Download my data</b>
+              <span>
+                One Excel file with your CV, contact details, settings, reviews and messages.{' '}
+                <a className={s.dataLink} href="/privacy-policy#your-rights" target="_blank" rel="noreferrer">What’s in it and what isn’t</a>
+              </span>
+            </div>
+            <button type="button" className={styles.btnSm} disabled={downloading} onClick={handleDownload}>
+              {downloading ? 'Preparing…' : 'Download'}
+            </button>
+          </div>
+        </Group>
 
         <Group label="Danger zone" grid={false}>
           <div className={s.zone}>

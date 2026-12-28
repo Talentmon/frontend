@@ -601,6 +601,9 @@
     .sub { margin-top: 3px; }
     &.s { gap: 10px; padding: 8px 13px; border-radius: 12px; > b { font-size: 18.4px; line-height: 24px; } }
   }
+  // The last thing in an account's card, away from the everyday buttons.
+  .delete-account { align-self: flex-start; margin-top: 14px; }
+  .account-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
   .stars {
     display: block;
     width: 90px;

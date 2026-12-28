@@ -584,6 +584,7 @@ const CandidateHelp = () => {
                       { icon: 'KeyRound', title: 'Password and devices', text: 'Change your password, see where you’re signed in, sign out of other devices and check your last sign-ins.' },
                     ],
                     [
+                      { icon: 'Download', title: 'Download my data', text: 'One Excel file with your CV, contact details, settings, reviews, suggestions, messages to support and sign-ins.' },
                       { icon: 'CirclePause', title: 'Pause account', text: 'The same as Not interested: you leave search until you pick another status.' },
                       { icon: 'Trash2', title: 'Delete account', text: 'Deletes your CV and your account. Companies that unlocked you keep the CV they got; your reviews stay, anonymous.' },
                     ],

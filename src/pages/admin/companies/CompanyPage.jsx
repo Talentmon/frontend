@@ -27,6 +27,7 @@ import CopyId from '../payments/CopyId';
 import { ADJUSTMENT, adjustmentState, creditsBack, paddleAnswer } from '../payments/words';
 import useCanEdit from '../useCanEdit';
 import CorrectBalanceDialog from './CorrectBalanceDialog';
+import DeleteCompanyDialog from './DeleteCompanyDialog';
 import { fieldValue, PROFILE_FIELDS } from './profileFields';
 import SuspendCompanyDialog from './SuspendCompanyDialog';
 import './companyPage.scss';
@@ -262,10 +263,11 @@ const profileGroups = (company) => {
 const ADMIN_ACTION = {
   SUSPENDED: { icon: 'Ban', what: 'Suspended the company' },
   RESTORED: { icon: 'CircleCheck', what: 'Let it back in' },
+  DELETED: { icon: 'Trash2', what: 'Deleted the account' },
 };
 const adminRows = (actions) => actions.map(({ id, action, note, by, createdAt }) => ({ key: id, by, at: createdAt, why: note, ...ADMIN_ACTION[action] }));
 
-const Profile = ({ company }) => (
+const Profile = ({ company, onDelete }) => (
   <section className="card" id="profile">
     <CardHead icon="Building2" title="Company profile">
       {!company.deletedAt && !company.suspendedAt && (
@@ -287,6 +289,11 @@ const Profile = ({ company }) => (
           </dl>
         </div>
       ))}
+      {onDelete && (
+        <div className="account-buttons">
+          {onDelete && <button type="button" className="btn compact danger" onClick={onDelete}><Icon name="Trash2" size={15} />Delete the account</button>}
+        </div>
+      )}
     </div>
   </section>
 );
@@ -371,6 +378,7 @@ const OneCompany = ({ companyId }) => {
   const [failed, setFailed] = useState(null); // 'missing' | 'error'
   const [correcting, setCorrecting] = useState(false);
   const [suspending, setSuspending] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [busy, setBusy] = useState(false);
   const [dialog, confirm] = useAdminConfirm();
   const canEdit = useCanEdit();
@@ -398,6 +406,12 @@ const OneCompany = ({ companyId }) => {
   const suspended = () => {
     setSuspending(false);
     toast(`${data.company.name} is suspended, and it has been told.`);
+    load();
+  };
+
+  const deleted = () => {
+    setDeleting(false);
+    toast(`${data.company.name}’s account is deleted.`);
     load();
   };
 
@@ -473,10 +487,11 @@ const OneCompany = ({ companyId }) => {
         <div className="stack">
           <Team team={data.team} />
           <SupportRequestsCard id="support" support={support} from="COMPANY" empty="It hasn’t written to support." />
-          <Profile company={company} />
+          <Profile company={company} onDelete={mayEdit && (() => setDeleting(true))} />
           <AdminRecord rows={adminRows(data.adminActions)} empty="No admin has changed anything on the account." />
         </div>
       </div>
+      {deleting && <DeleteCompanyDialog data={data} onClose={() => setDeleting(false)} onDone={deleted} />}
       {suspending && <SuspendCompanyDialog data={data} onClose={() => setSuspending(false)} onDone={suspended} />}
       {correcting && (
         <CorrectBalanceDialog company={company} balance={credits.balance} onClose={() => setCorrecting(false)} onStale={load} onDone={corrected} />

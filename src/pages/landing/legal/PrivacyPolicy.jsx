@@ -121,8 +121,17 @@ const PrivacyPolicy = () => (
     </ul>
     <p>
       When a company account is deleted, its team members' names and emails, the copies of candidate profiles
-      it unlocked, its notes about candidates, and its messages to support with our replies are deleted. When a
-      candidate account is deleted, its messages to support and our replies are deleted too.
+      it unlocked, its notes about candidates, and its messages to support with our replies are deleted.
+    </p>
+    <p>
+      When a candidate account is deleted, the CV, the contact details, the settings, the sign-in history, the
+      notifications, and the messages to support with our replies are deleted. Two things stay: a company that
+      unlocked the profile earlier keeps the CV it got, as it was at the unlock, together with its own notes and
+      hiring records; and the reviews the candidate wrote stay, without their name.
+    </p>
+    <p>
+      Talentmon can also delete an account when its owner asks us to, or when it breaks the{' '}
+      <a href="/terms-of-service">Terms</a>. The same data is then deleted and the same records are kept.
     </p>
 
     <h2>8. Cookies</h2>
@@ -140,6 +149,25 @@ const PrivacyPolicy = () => (
       You can access, correct, or delete your data at any time through your account, or by contacting us
       directly.
     </p>
+    <p>
+      Candidates can download their data as one Excel file: Settings → Account settings → Download my data. The
+      file contains:
+    </p>
+    <ul>
+      <li>Contact details and settings, including the companies you blocked</li>
+      <li>The whole CV, including the parts you hid from it</li>
+      <li>The companies that unlocked your profile, and when</li>
+      <li>Your reviews of companies, with the replies to them</li>
+      <li>Your suggestions and votes, your messages to support with our replies, and what else we wrote to you</li>
+      <li>Your sign-in history</li>
+    </ul>
+    <p>The file doesn't contain:</p>
+    <ul>
+      <li>What companies write down for themselves: their notes about you, the hiring status they gave you and their hiring feedback</li>
+      <li>The names of companies that only opened or saved your CV without unlocking it; you see how many there were on My CV</li>
+      <li>The other notifications from your bell, which repeat what is already in the file</li>
+      <li>Your password, which Clerk keeps and we never see</li>
+    </ul>
   </LegalLayout>
 );
 

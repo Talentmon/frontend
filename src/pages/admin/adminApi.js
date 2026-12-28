@@ -156,6 +156,10 @@ export function checkPayment(id) {
 export function getPaymentsToSee(status) {
   return apiClient.get('/admin/payments', { params: { status } }).then((r) => r.data);
 }
+/** Deletes the account for good, as its owner would. kind: 'company' or 'candidate'. */
+export function deleteAccountOf(kind, id, reason) {
+  return apiClient.post(`/admin/${kind}-directory/${id}/delete`, { confirm: 'DELETE', reason }).then((r) => r.data);
+}
 /** kind: 'payments' or 'disputes'. */
 export function markSeen(kind, id) {
   return apiClient.post(`/admin/${kind}/${id}/seen`).then((r) => r.data);
@@ -209,6 +213,7 @@ const CANDIDATE_DELETION_LABEL = {
   PRIVACY: 'Worried about privacy',
   NEW_ACCOUNT: 'Wants to start a new account',
   OTHER: 'Other',
+  TALENTMON: 'Deleted by Talentmon',
 };
 /** Every reason they could give, and null: none given. */
 export const CANDIDATE_DELETION_REASONS = [...Object.keys(CANDIDATE_DELETION_LABEL), null];
@@ -233,6 +238,7 @@ export const DELETION_REASON_LABEL = {
   OTHER_PLATFORM: 'Uses another platform',
   NEW_PROFILE: 'Wants to start a new profile',
   OTHER: 'Other',
+  TALENTMON: 'By Talentmon',
 };
 
 // Mirrors company-match.ts on the backend. Strong signals alone create a suggestion.

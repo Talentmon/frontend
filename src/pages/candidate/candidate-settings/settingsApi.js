@@ -40,6 +40,11 @@ export function listMyUnlocks() {
   return apiClient.get('/candidates/me/unlocks').then((r) => r.data);
 }
 
+/** Everything the candidate put into Talentmon, in one Excel file (a Blob). */
+export function getMyData() {
+  return apiClient.get('/candidates/me/data', { responseType: 'blob' }).then((r) => r.data);
+}
+
 // ---- Account status / deletion ----
 /** Same `status` field as the candidate-profile "availability" selector — pausing just sets it to OFF. */
 export function pauseAccount() {

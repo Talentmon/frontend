@@ -31,6 +31,7 @@ import SupportRequestsCard from '../components/SupportRequestsCard';
 import { useWayBack } from '../listAddress';
 import useCanEdit from '../useCanEdit';
 import CandidateCv from './CandidateCv';
+import DeleteCandidateDialog from './DeleteCandidateDialog';
 import HideProfileDialog from './HideProfileDialog';
 import './candidates.scss';
 
@@ -54,6 +55,7 @@ const STEPS = [1, 2, 3, 4];
 /** Why companies can't find the candidate, or why the account was deleted; nothing while they can. */
 const StateNote = ({ data: { candidate, state, missing } }) => {
   if (candidate.deletedAt) {
+    if (candidate.deletionReason === 'TALENTMON') return <Note tone="plain">Talentmon deleted the account: “{candidate.deletionComment}”</Note>;
     return <Note tone="plain">Why they left: {candidateDeletionLabel(candidate.deletionReason)}{candidate.deletionComment && `, “${candidate.deletionComment}”`}</Note>;
   }
   if (state === 'hiddenByUs') {
@@ -136,7 +138,7 @@ const Unlocks = ({ unlocks }) => (
   </section>
 );
 
-const Account = ({ candidate }) => (
+const Account = ({ candidate, onDelete }) => (
   <section className="card">
     <CardHead icon="UserRound" title="Account" />
     <div className="card-body">
@@ -147,6 +149,7 @@ const Account = ({ candidate }) => (
         <div><dt>Last sign-in</dt><dd>{candidate.lastSignInAt ? shortDate(candidate.lastSignInAt) : 'not recorded'}</dd></div>
         <div><dt>Code</dt><dd title="What a company sees instead of the name until it unlocks the CV">{candidate.anonCode}</dd></div>
       </dl>
+      {onDelete && <button type="button" className="btn compact danger delete-account" onClick={onDelete}><Icon name="Trash2" size={15} />Delete the account</button>}
     </div>
   </section>
 );
@@ -172,6 +175,7 @@ const NeverFoundBy = ({ exclusions: { currentEmployer, blocked, employers, every
 const ADMIN_ACTION = {
   HIDDEN: { icon: 'EyeOff', what: 'Hid the profile' },
   SHOWN: { icon: 'Eye', what: 'Showed the profile again' },
+  DELETED: { icon: 'Trash2', what: 'Deleted the account' },
 };
 const adminRows = ({ openings, changes }) => [
   ...openings.map((o, i) => ({ key: `o${i}`, icon: 'Eye', by: o.by, at: o.lastAt, what: `Opened the CV ${o.count === 1 ? 'once' : `${o.count} times`}` })),
@@ -182,6 +186,7 @@ const OneCandidate = ({ candidateId }) => {
   const [data, setData] = useState(null);
   const [failed, setFailed] = useState(null); // 'missing' | 'error'
   const [hiding, setHiding] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [busy, setBusy] = useState(false);
   const [dialog, confirm] = useAdminConfirm();
   const canEdit = useCanEdit();
@@ -199,6 +204,12 @@ const OneCandidate = ({ candidateId }) => {
   const hidden = ({ bookmarksRemoved }) => {
     setHiding(false);
     toast(`Hidden from companies, and the candidate has been told.${bookmarksRemoved ? ` It came off ${count(bookmarksRemoved, 'company’s', 'companies’')} Bookmarked.` : ''}`);
+    load();
+  };
+
+  const accountDeleted = () => {
+    setDeleting(false);
+    toast('The account is deleted.');
     load();
   };
 
@@ -242,7 +253,12 @@ const OneCandidate = ({ candidateId }) => {
         )}
       </Head>
       <StateNote data={data} />
-      {deleted ? <Unlocks unlocks={unlocks} /> : (
+      {deleted ? (
+        <>
+          <Unlocks unlocks={unlocks} />
+          {data.admins.changes.length > 0 && <AdminRecord rows={adminRows(data.admins)} />}
+        </>
+      ) : (
         <div className="cols cv">
           <div className="stack">
             <Unlocks unlocks={unlocks} />
@@ -250,13 +266,14 @@ const OneCandidate = ({ candidateId }) => {
             <CandidateCv candidateId={candidateId} onOpened={load} />
           </div>
           <div className="stack">
-            <Account candidate={candidate} />
+            <Account candidate={candidate} onDelete={canEdit && (() => setDeleting(true))} />
             <NeverFoundBy exclusions={data.neverFoundBy} />
             <SupportRequestsCard support={data.support} from="CANDIDATE" empty="They haven’t written to support." />
             <AdminRecord rows={adminRows(data.admins)} empty="Nobody has opened the CV or hidden the profile." />
           </div>
         </div>
       )}
+      {deleting && <DeleteCandidateDialog data={data} onClose={() => setDeleting(false)} onDone={accountDeleted} />}
       {hiding && <HideProfileDialog candidate={candidate} onClose={() => setHiding(false)} onDone={hidden} />}
     </>
   );

@@ -1,0 +1,51 @@
+// ContentSwap.jsx: the old content's picture lies over the new content while one melts into the other.
+.box {
+  position: relative;
+  min-width: 0;
+}
+
+// Keeps its first and last margins in, so the page doesn't move by them while the height is set; `className` may lay it
+// out otherwise.
+:where(.content) { display: flow-root; }
+
+.content {
+  min-width: 0;
+  transition: opacity .2s;
+}
+
+// The next content is on its way; this one stays meanwhile.
+.waiting { opacity: .45; }
+
+// The new content is still loading.
+.holding > .content:first-child {
+  opacity: 0;
+  transition: none;
+}
+
+.swapping {
+  isolation: isolate;
+  overflow-y: clip;
+
+  // The cards' shadows reach a little past the box.
+  @supports (overflow-clip-margin: 1px) {
+    overflow: clip;
+    overflow-clip-margin: 14px;
+  }
+}
+
+// plus-lighter adds the two up, so what is the same in both doesn't dim on the way.
+.picture {
+  position: absolute;
+  mix-blend-mode: plus-lighter;
+  pointer-events: none;
+
+  &,
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .content { transition: none; }
+}

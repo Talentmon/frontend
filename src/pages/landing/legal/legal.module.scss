@@ -20,6 +20,7 @@ $text: #2c3542;
 $text-light: #E9F0F7;
 $text-dim: #9BAEC0;
 $ease: cubic-bezier(.2, .7, .2, 1);
+$slide: cubic-bezier(.4, 0, .2, 1); // as components/ui/slide.js
 
 $sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 $display: 'Bricolage Grotesque', sans-serif;
@@ -382,17 +383,34 @@ $two-col-from: 981px;
   }
 
   .tocList {
-    margin: 0 14px 12px;
+    margin: 0 14px;
 
     // Tall enough to tap.
     button { min-height: 44px; align-items: center; padding-top: 8px; padding-bottom: 8px; }
+    li:last-child { padding-bottom: 12px; }
   }
 
   summary { min-height: 48px; }
 
   &[open] .tocCaret { transform: rotate(180deg); }
 
+  // It slides open and shut; a browser that can't do it yet just shows it.
+  &::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows .4s $slide, opacity .4s $slide, content-visibility .4s allow-discrete;
+  }
+
+  &[open]::details-content {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  .tocList { min-height: 0; overflow: hidden; }
+
   @media (max-width: #{$two-col-from - 1px}) { display: block; }
+  @media (prefers-reduced-motion: reduce) { &::details-content { transition: none; } }
 }
 
 .tocCaret {
@@ -404,6 +422,7 @@ $two-col-from: 981px;
 // ===== Key points =====
 .keyPoints {
   position: relative;
+  scroll-margin-top: $nav-h + 16px;
   margin-bottom: 40px;
   padding: 24px 26px 20px;
   border-radius: 16px;
@@ -432,11 +451,31 @@ $two-col-from: 981px;
   @media (max-width: 767px) { padding: 18px 16px 16px; }
 }
 
-// Phones: the first points only, until "Show all" (LegalLayout).
+// The points after the first ones: one list with those, except on phones, where they fold until "Show all" (LegalLayout).
+.keyRest { margin-top: 10px; }
+
 .keyMore { display: none; }
 
 @media screen and (max-width: 767px) {
-  .keyPoints li.keyExtra { display: none; }
+  .keyRest {
+    display: grid;
+    grid-template-rows: 0fr;
+    margin-top: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition: grid-template-rows .4s $slide, margin-top .4s $slide, opacity .4s $slide, visibility .4s;
+
+    ul { min-height: 0; overflow: hidden; }
+
+    @media (prefers-reduced-motion: reduce) { transition: none; }
+  }
+
+  .keyRestOpen {
+    grid-template-rows: 1fr;
+    margin-top: 10px;
+    opacity: 1;
+    visibility: visible;
+  }
 
   .keyMore {
     display: inline-flex;

@@ -17,7 +17,7 @@ const splitHeading = (text) => {
 
 const scrollToId = (id) => scrollToSection(document.getElementById(id));
 
-// Phones show this many key points until "Show all" (the rest hide in CSS).
+// Phones show this many key points until "Show all" (the rest fold in CSS).
 const KEY_POINTS_ON_PHONE = 4;
 
 const Toc = ({ sections, activeId }) => (
@@ -32,6 +32,17 @@ const Toc = ({ sections, activeId }) => (
           {section.num && <span className={styles.tocNum}>{section.num}</span>}
           <span>{section.label}</span>
         </button>
+      </li>
+    ))}
+  </ul>
+);
+
+const KeyPoints = ({ points }) => (
+  <ul>
+    {points.map((point, index) => (
+      <li key={index}>
+        <Icon name="Check" size={16} />
+        <span>{point}</span>
       </li>
     ))}
   </ul>
@@ -79,6 +90,13 @@ const LegalLayout = ({ title, subtitle, updated, keyPoints = [], children }) => 
     });
     return () => observer.disconnect();
   }, [sections]);
+
+  // Folded from its end, further down than its start is: back to the start.
+  const togglePoints = (e) => {
+    const card = e.currentTarget.parentElement;
+    if (allPoints && card.getBoundingClientRect().top < 0) scrollToSection(card);
+    setAllPoints(!allPoints);
+  };
 
   // Deep links like /privacy-policy#cookies scroll once the anchors exist (PublicScroll).
 
@@ -153,16 +171,14 @@ const LegalLayout = ({ title, subtitle, updated, keyPoints = [], children }) => 
                   <span className={styles.keyIcon}><Icon name="Sparkles" size={16} /></span>
                   <h2 id="key-points-title" className={styles.keyTitle}>Key points</h2>
                 </div>
-                <ul>
-                  {keyPoints.map((point, index) => (
-                    <li key={index} className={!allPoints && index >= KEY_POINTS_ON_PHONE ? styles.keyExtra : undefined}>
-                      <Icon name="Check" size={16} />
-                      <span>{point}</span>
-                    </li>
-                  ))}
-                </ul>
+                <KeyPoints points={keyPoints.slice(0, KEY_POINTS_ON_PHONE)} />
                 {morePoints > 0 && (
-                  <button type="button" className={styles.keyMore} onClick={() => setAllPoints((v) => !v)} aria-expanded={allPoints}>
+                  <div className={`${styles.keyRest} ${allPoints ? styles.keyRestOpen : ''}`}>
+                    <KeyPoints points={keyPoints.slice(KEY_POINTS_ON_PHONE)} />
+                  </div>
+                )}
+                {morePoints > 0 && (
+                  <button type="button" className={styles.keyMore} onClick={togglePoints} aria-expanded={allPoints}>
                     {allPoints ? 'Show fewer' : `Show all ${keyPoints.length} key points`}
                     <Icon name={allPoints ? 'ChevronUp' : 'ChevronDown'} size={16} />
                   </button>

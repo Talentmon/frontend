@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Icon from 'components/AppIcon';
+import ContentSwap from 'components/ui/ContentSwap';
 import { noteTime } from 'utils/formatDate';
 import useNotesFold from 'hooks/useNotesFold';
 
@@ -189,37 +190,39 @@ const DemoNotes = ({ notes, setNotes, isOpen, onClose }) => {
             const isViewing = !isEditing && !isConfirming;
             return (
               <li key={note.id} className={`tc-n-note${isEditing ? ' editing' : ''}${isConfirming ? ' confirming' : ''}`}>
-                {isViewing && <span className="tc-n-text">{note.text}</span>}
-                <div className={`tc-n-foot${isViewing ? ' ruled' : ''}`}>
-                  <span className="tc-n-meta">
-                    <strong>You</strong> · {noteTime(note.editedAt || note.createdAt)}{note.editedAt && ' · edited'}
-                  </span>
-                  {isViewing && (
-                    <span className="tc-n-actions">
-                      <button type="button" className="tc-n-action" onClick={() => startEdit(note)} aria-label="Edit note">
-                        <Icon name="Pencil" size={14} />
-                      </button>
-                      <button type="button" className="tc-n-action del" onClick={() => { setEditingId(null); setConfirmingId(note.id); }} aria-label="Delete note">
-                        <Icon name="Trash2" size={14} />
-                      </button>
+                <ContentSwap id={isEditing ? 'edit' : isConfirming ? 'delete' : 'view'} className="tc-n-body">
+                  {isViewing && <span className="tc-n-text">{note.text}</span>}
+                  <div className={`tc-n-foot${isViewing ? ' ruled' : ''}`}>
+                    <span className="tc-n-meta">
+                      <strong>You</strong> · {noteTime(note.editedAt || note.createdAt)}{note.editedAt && ' · edited'}
                     </span>
-                  )}
-                </div>
-                {isEditing && (
-                  <NoteEditor draft={editDraft} setDraft={setEditDraft} onSave={() => saveEdit(note)} onCancel={closeNote} />
-                )}
-                {isConfirming && (
-                  <div className="tc-n-confirm">
-                    <span className="tc-n-confirm-text">
-                      <span className="tc-n-confirm-title">Delete this note?</span>
-                      <span className="tc-n-confirm-preview">{note.text}</span>
-                    </span>
-                    <span className="tc-n-confirm-btns">
-                      <button type="button" className="tc-n-ghost" onClick={closeNote}>Cancel</button>
-                      <button type="button" className="tc-n-delete" onClick={() => deleteNote(note)}>Delete</button>
-                    </span>
+                    {isViewing && (
+                      <span className="tc-n-actions">
+                        <button type="button" className="tc-n-action" onClick={() => startEdit(note)} aria-label="Edit note">
+                          <Icon name="Pencil" size={14} />
+                        </button>
+                        <button type="button" className="tc-n-action del" onClick={() => { setEditingId(null); setConfirmingId(note.id); }} aria-label="Delete note">
+                          <Icon name="Trash2" size={14} />
+                        </button>
+                      </span>
+                    )}
                   </div>
-                )}
+                  {isEditing && (
+                    <NoteEditor draft={editDraft} setDraft={setEditDraft} onSave={() => saveEdit(note)} onCancel={closeNote} />
+                  )}
+                  {isConfirming && (
+                    <div className="tc-n-confirm">
+                      <span className="tc-n-confirm-text">
+                        <span className="tc-n-confirm-title">Delete this note?</span>
+                        <span className="tc-n-confirm-preview">{note.text}</span>
+                      </span>
+                      <span className="tc-n-confirm-btns">
+                        <button type="button" className="tc-n-ghost" onClick={closeNote}>Cancel</button>
+                        <button type="button" className="tc-n-delete" onClick={() => deleteNote(note)}>Delete</button>
+                      </span>
+                    </div>
+                  )}
+                </ContentSwap>
               </li>
             );
           })}

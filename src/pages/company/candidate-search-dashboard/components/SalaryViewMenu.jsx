@@ -1,11 +1,12 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import Icon from 'components/AppIcon';
+import useSlidingThumb from 'hooks/useSlidingThumb';
 import { SALARY_BASIS_OPTIONS, SALARY_PERIOD_OPTIONS, useSalaryView } from 'lib/salaryView';
 import styles from '../styles/dashboard.module.scss';
 
 /** Two options as a segmented switch (radios). */
 const Segmented = ({ label, options, value, onChange }) => (
-  <div className={styles.barSeg} role="radiogroup" aria-label={label}>
+  <div className={styles.barSeg} role="radiogroup" aria-label={label} ref={useSlidingThumb(value)}>
     {options.map((option) => (
       <button
         key={option.value}

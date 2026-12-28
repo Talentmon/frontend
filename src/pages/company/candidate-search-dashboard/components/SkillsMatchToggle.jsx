@@ -1,3 +1,5 @@
+import ContentSwap from 'components/ui/ContentSwap';
+import useSlidingThumb from 'hooks/useSlidingThumb';
 import styles from '../styles/dashboard.module.scss';
 
 // The wording for languages and certificates (Search, Bookmarked, Purchased); skills use the defaults below.
@@ -25,6 +27,7 @@ const SkillsMatchToggle = ({
   allHint = 'Candidates must have every selected skill.'
 }) => {
   const matchAll = value === 'all';
+  const toggleRef = useSlidingThumb(matchAll);
   const option = (optionValue, text) => {
     const on = (optionValue === 'all') === matchAll;
     return (
@@ -42,11 +45,13 @@ const SkillsMatchToggle = ({
 
   return (
     <div className={styles.skillsMatch}>
-      <div className={styles.matchToggle} role="radiogroup" aria-label={label}>
+      <div className={styles.matchToggle} role="radiogroup" aria-label={label} ref={toggleRef}>
         {option('any', 'Match any')}
         {option('all', 'Match all')}
       </div>
-      <p className={styles.fieldHint}>{matchAll ? allHint : anyHint}</p>
+      <ContentSwap id={matchAll}>
+        <p className={styles.fieldHint}>{matchAll ? allHint : anyHint}</p>
+      </ContentSwap>
     </div>
   );
 };

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import Icon from 'components/AppIcon';
+import ContentSwap from 'components/ui/ContentSwap';
 import PurchasedProfileCard from './components/PurchasedProfileCard';
 import PurchasedProfilesTable from './components/PurchasedProfilesTable';
 import PurchasedHeader from './components/PurchasedHeader';
@@ -322,41 +323,43 @@ const PurchasedProfiles = () => {
       )}
 
       {/* Content */}
-      {viewMode === 'cards' ? (
-        <div className={`${styles.cgrid} ${isCardsPreviewOpen ? styles.previewOpen : ''}`}>
-          {visibleProfiles.map((profile) => (
-            <PurchasedProfileCard
-              key={profile?.id}
-              ref={(el) => { cardRefs.current[profile?.id] = el; }}
-              profile={profile}
-              isActive={previewId === profile?.id}
-              onStatusChange={handleStatusChange}
-              onCvDownload={handleCvDownload}
-              onViewDetails={handleViewDetails}
-              onAddNote={handleAddNote}
-              onEditNote={handleEditNote}
-              onDeleteNote={handleDeleteNote}
-              onSaveHiringFor={handleSaveHiringFor}
-              positionSuggestions={positionSuggestions}
-            />
-          ))}
-        </div>
-      ) : (
-        <PurchasedProfilesTable
-          profiles={visibleProfiles}
-          sortBy={sortBy}
-          onSortChange={setSortBy}
-          positionSuggestions={positionSuggestions}
-          onSaveHiringFor={handleSaveHiringFor}
-          onStatusChange={handleStatusChange}
-          onCvDownload={handleCvDownload}
-          onViewDetails={handleViewDetails}
-          onAddNote={handleAddNote}
-          onEditNote={handleEditNote}
-          onDeleteNote={handleDeleteNote}
-          activePreviewId={previewId}
-        />
-      )}
+      <ContentSwap id={`${viewMode}|${salaryView.basis}|${salaryView.period}`}>
+        {viewMode === 'cards' ? (
+          <div className={`${styles.cgrid} ${isCardsPreviewOpen ? styles.previewOpen : ''}`}>
+            {visibleProfiles.map((profile) => (
+              <PurchasedProfileCard
+                key={profile?.id}
+                ref={(el) => { cardRefs.current[profile?.id] = el; }}
+                profile={profile}
+                isActive={previewId === profile?.id}
+                onStatusChange={handleStatusChange}
+                onCvDownload={handleCvDownload}
+                onViewDetails={handleViewDetails}
+                onAddNote={handleAddNote}
+                onEditNote={handleEditNote}
+                onDeleteNote={handleDeleteNote}
+                onSaveHiringFor={handleSaveHiringFor}
+                positionSuggestions={positionSuggestions}
+              />
+            ))}
+          </div>
+        ) : (
+          <PurchasedProfilesTable
+            profiles={visibleProfiles}
+            sortBy={sortBy}
+            onSortChange={setSortBy}
+            positionSuggestions={positionSuggestions}
+            onSaveHiringFor={handleSaveHiringFor}
+            onStatusChange={handleStatusChange}
+            onCvDownload={handleCvDownload}
+            onViewDetails={handleViewDetails}
+            onAddNote={handleAddNote}
+            onEditNote={handleEditNote}
+            onDeleteNote={handleDeleteNote}
+            activePreviewId={previewId}
+          />
+        )}
+      </ContentSwap>
 
       {loading && (
         <div className={styles.emptyState} role="status">

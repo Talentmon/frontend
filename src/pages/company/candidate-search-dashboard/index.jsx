@@ -11,6 +11,7 @@ import styles from './styles/dashboard.module.scss';
 import { formatCredits } from 'utils/formatCredits';
 import { hasCredits, setCreditBalance, useCreditBalance } from 'lib/creditBalance';
 import { useSalaryView } from 'lib/salaryView';
+import ContentSwap from 'components/ui/ContentSwap';
 import { getAppScroller } from 'components/ui/appScroll';
 import { useMinWidth } from '../candidate-filters/cvLayout';
 import {
@@ -487,24 +488,26 @@ const CandidateSearchDashboard = () => {
 
             {/* Results */}
             <div className={styles.results}>
-              <CandidateGrid
-                candidates={candidates}
-                viewMode={viewMode}
-                bookmarkedCandidates={bookmarkedCandidates}
-                onBookmarkCandidate={handleBookmarkCandidate}
-                onUnlockCandidate={handleRequestUnlock}
-                onPreviewCandidate={handlePreviewCandidate}
-                onPrefetchCandidate={loadCv}
-                activePreviewId={previewId}
-                isPreviewOpen={previewId !== null}
-                loading={loading}
-                error={searchError}
-                onRetry={() => runSearch()}
-                isFilterCollapsed={filtersCollapsed}
-                hasMore={hasMore}
-                loadingMore={loadingMore}
-                onLoadMore={handleLoadMore}
-              />
+              <ContentSwap id={`${viewMode}|${salaryView.basis}|${salaryView.period}`}>
+                <CandidateGrid
+                  candidates={candidates}
+                  viewMode={viewMode}
+                  bookmarkedCandidates={bookmarkedCandidates}
+                  onBookmarkCandidate={handleBookmarkCandidate}
+                  onUnlockCandidate={handleRequestUnlock}
+                  onPreviewCandidate={handlePreviewCandidate}
+                  onPrefetchCandidate={loadCv}
+                  activePreviewId={previewId}
+                  isPreviewOpen={previewId !== null}
+                  loading={loading}
+                  error={searchError}
+                  onRetry={() => runSearch()}
+                  isFilterCollapsed={filtersCollapsed}
+                  hasMore={hasMore}
+                  loadingMore={loadingMore}
+                  onLoadMore={handleLoadMore}
+                />
+              </ContentSwap>
             </div>
           </div>
         </div>

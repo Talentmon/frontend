@@ -1,4 +1,5 @@
 import Icon from 'components/AppIcon';
+import useSlidingThumb from 'hooks/useSlidingThumb';
 import styles from '../styles/dashboard.module.scss';
 
 /**
@@ -6,7 +7,7 @@ import styles from '../styles/dashboard.module.scss';
  * picked one ink with a gold icon. `options`: { value, label, icon, className? }.
  */
 const ViewToggle = ({ value, onChange, options }) => (
-  <div className={styles.viewToggle} role="group" aria-label="View">
+  <div className={styles.viewToggle} role="group" aria-label="View" ref={useSlidingThumb(value)}>
     {options.map((option) => (
       <button
         key={option.value}

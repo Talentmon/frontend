@@ -14,6 +14,7 @@ import UnlockConfirmModal from '../candidate-search-dashboard/components/UnlockC
 import BuyCreditsModal from '../candidate-search-dashboard/components/BuyCreditsModal';
 import CandidatePreviewDrawer from '../candidate-search-dashboard/components/CandidatePreviewDrawer';
 import Icon from 'components/AppIcon';
+import ContentSwap from 'components/ui/ContentSwap';
 import { ListSearch } from '../candidate-filters/CandidateFilterBar';
 import { COMMON_EMPTY, applyCommonFilters, commonOptions } from '../candidate-filters/commonFilters';
 import { commonFields } from '../candidate-filters/commonFields';
@@ -591,27 +592,29 @@ const BookmarkedCandidatesPage = () => {
 
       {/* Candidates Grid */}
       {filteredCandidates?.length > 0 ? (
-        <BookmarkedCandidatesGrid
-          candidates={filteredCandidates}
-          selectedCandidates={selectedCandidates}
-          onCandidateSelect={handleCandidateSelect}
-          onRemoveBookmark={handleRemoveBookmark}
-          onUnlockProfile={handleRequestUnlock}
-          onAddNote={handleAddNote}
-          onEditNote={handleEditNote}
-          onDeleteNote={handleDeleteNote}
-          onPreviewCandidate={handlePreviewCandidate}
-          activePreviewId={previewId}
-          selectionMode={selectionMode}
-          reorderMode={reorderMode}
-          onMoveCandidate={handleMoveCandidate}
-          onDragStart={() => {
-            draggingRef.current = true;
-          }}
-          onDropped={() => {
-            draggingRef.current = false;
-          }}
-        />
+        <ContentSwap id={`${salaryView.basis}|${salaryView.period}`}>
+          <BookmarkedCandidatesGrid
+            candidates={filteredCandidates}
+            selectedCandidates={selectedCandidates}
+            onCandidateSelect={handleCandidateSelect}
+            onRemoveBookmark={handleRemoveBookmark}
+            onUnlockProfile={handleRequestUnlock}
+            onAddNote={handleAddNote}
+            onEditNote={handleEditNote}
+            onDeleteNote={handleDeleteNote}
+            onPreviewCandidate={handlePreviewCandidate}
+            activePreviewId={previewId}
+            selectionMode={selectionMode}
+            reorderMode={reorderMode}
+            onMoveCandidate={handleMoveCandidate}
+            onDragStart={() => {
+              draggingRef.current = true;
+            }}
+            onDropped={() => {
+              draggingRef.current = false;
+            }}
+          />
+        </ContentSwap>
       ) : (
         <div className={styles.noResults}>
           <Icon name="Search" size={48} />

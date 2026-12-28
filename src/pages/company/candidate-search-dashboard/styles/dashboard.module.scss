@@ -384,22 +384,28 @@ $vt-move: 0.3s; // FILTERS_MOVE_MS in index.jsx
   min-width: 0;
 }
 
+// The dimmed page beside filters that slid in over it: it comes and goes with them.
+@mixin filters-scrim {
+  display: block;
+  position: fixed;
+  inset: 64px 0 0;
+  z-index: 85;
+  background: rgba(11, 26, 44, 0.4);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s, visibility 0.3s;
+
+  &.show {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
 .scrim {
   display: none;
 
   @media (max-width: $overlay-max) {
-    position: fixed;
-    top: 64px;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(11, 26, 44, 0.4);
-    z-index: 85;
-    display: none;
-
-    &.show {
-      display: block;
-    }
+    @include filters-scrim;
   }
 }
 
@@ -462,9 +468,6 @@ $hint: #5b6573;
 
     // Off screen, its 80px shadow would still lie along the left edge.
     &.collapsed {
-      width: 300px;
-      align-items: stretch;
-      padding: 20px;
       transform: translateX(-100%);
       box-shadow: none;
     }
@@ -1987,18 +1990,7 @@ $pop-shadow: 0 18px 40px -16px rgba(11, 26, 44, 0.3);
   }
 
   .listMode .scrim {
-    position: fixed;
-    top: 64px;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(11, 26, 44, 0.4);
-    z-index: 85;
-    display: none;
-
-    &.show {
-      display: block;
-    }
+    @include filters-scrim;
   }
 
   .listMode .filters {
@@ -2020,9 +2012,6 @@ $pop-shadow: 0 18px 40px -16px rgba(11, 26, 44, 0.3);
 
     &.collapsed {
       display: flex;
-      width: 300px;
-      align-items: stretch;
-      padding: 20px;
       transform: translateX(-100%);
       box-shadow: none;
     }

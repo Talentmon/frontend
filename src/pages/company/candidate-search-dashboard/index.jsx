@@ -448,12 +448,7 @@ const CandidateSearchDashboard = () => {
       <meta name="description" content="Find the ideal candidates for your positions using advanced search filters" />
       <div className={`${styles.page} ${viewMode === 'list' ? styles.listMode : ''} ${previewId !== null ? styles.previewOpen : ''}`}>
 
-        {!filtersCollapsed && (
-          <div
-            className={`${styles.scrim} ${styles.show}`}
-            onClick={() => setIsFilterCollapsed(true)}
-          />
-        )}
+        <div className={`${styles.scrim} ${filtersCollapsed ? '' : styles.show}`} onClick={() => setIsFilterCollapsed(true)} />
 
         <div className={`${styles.body} ${previewId !== null ? styles.previewOpen : ''} ${filtersCollapsed ? styles.filtersCollapsed : ''}`}>
           {/* Filter Sidebar */}

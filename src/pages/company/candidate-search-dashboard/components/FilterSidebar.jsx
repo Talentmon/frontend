@@ -839,17 +839,12 @@ const FilterSidebar = ({
     }
   };
 
-  // Hidden: nothing to show on a computer (the toolbar's Filters button brings
-  // them back); where they slide in over the page, this empty card is what
-  // slides out of view.
-  if (isCollapsed) {
-    return <div className={`${styles.filters} ${styles.collapsed}`} aria-hidden="true" />;
-  }
-
   const visibleSavedFilters = showAllSaved ? savedFilters : savedFilters?.slice(0, SAVED_FILTERS_PREVIEW);
 
   return (
-    <div className={styles.filters}>
+    // Hidden, it stays: off the page on a computer (the toolbar's Filters button brings it back), off the screen where it
+    // slides in over the page.
+    <div className={`${styles.filters} ${isCollapsed ? styles.collapsed : ''}`} inert={isCollapsed}>
       {/* Header */}
       <div className={styles.filtersHead}>
         <div className={styles.filtersHeadRow}>

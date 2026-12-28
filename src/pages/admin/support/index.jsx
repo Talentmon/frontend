@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import Icon from 'components/AppIcon';
+import ContentSwap from 'components/ui/ContentSwap';
 import TextareaField from 'components/ui/TextareaField';
 import { dateTime, deleteSupportRequest, errorText, getSupportRequests, shortDate, updateSupportRequest } from '../adminApi';
 import { useAdminConfirm } from '../components/AdminDialog';
@@ -191,27 +192,29 @@ const AdminSupport = () => {
         />
       </HeadCard>
 
-      {failed ? <LoadFailed onRetry={load}>The requests couldn’t be loaded.</LoadFailed> : !items ? <PageLoading /> : (
-        <>
-          {!visible.length && (
-            <section className="card">
-              <Empty good icon="LifeBuoy">{tab === 'OPEN' ? 'Nothing waiting — every request is answered or closed.' : 'No requests here.'}</Empty>
-            </section>
-          )}
-          <div className="posts">
-            {visible.map((r) => (
-              <RequestCard
-                key={r.id}
-                request={r}
-                canEdit={canEdit}
-                confirm={confirm}
-                onChanged={(updated) => setItems((list) => list.map((x) => (x.id === updated.id ? updated : x)))}
-                onDeleted={(id) => setItems((list) => list.filter((x) => x.id !== id))}
-              />
-            ))}
-          </div>
-        </>
-      )}
+      <ContentSwap id={failed ? 'failed' : `${from}|${tab}`} className="lists" fallback={<PageLoading />}>
+        {failed ? <LoadFailed onRetry={load}>The requests couldn’t be loaded.</LoadFailed> : items && (
+          <>
+            {!visible.length && (
+              <section className="card">
+                <Empty good icon="LifeBuoy">{tab === 'OPEN' ? 'Nothing waiting — every request is answered or closed.' : 'No requests here.'}</Empty>
+              </section>
+            )}
+            <div className="posts">
+              {visible.map((r) => (
+                <RequestCard
+                  key={r.id}
+                  request={r}
+                  canEdit={canEdit}
+                  confirm={confirm}
+                  onChanged={(updated) => setItems((list) => list.map((x) => (x.id === updated.id ? updated : x)))}
+                  onDeleted={(id) => setItems((list) => list.filter((x) => x.id !== id))}
+                />
+              ))}
+            </div>
+          </>
+        )}
+      </ContentSwap>
     </AdminPage>
   );
 };

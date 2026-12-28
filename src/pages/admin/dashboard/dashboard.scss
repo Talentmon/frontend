@@ -1,15 +1,27 @@
 // What only the Owner panel has (Admin mockup, 2026-12-28); the cards, rows of numbers and tables are in ../styles.scss.
 .admin-panel {
   // ---- The period in the head (HeadCard) ----
-  .owner-period { display: flex; flex-direction: column; align-items: flex-end; gap: 7px; }
+  .owner-period {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 7px;
+    transition: opacity .2s, visibility .2s, max-height .26s cubic-bezier(.3, .7, .3, 1);
+
+    &.away { opacity: 0; visibility: hidden; }
+  }
   .owner-period-select { display: none; }
   .owner-dates { display: inline-flex; align-items: center; gap: 6px; min-height: 18px; padding-right: 4px; font-size: 13px; line-height: 18px; color: var(--adp-muted); }
 
   @container head-card (max-width: 1052px) {
-    .owner-period { align-items: flex-start; width: 100%; }
+    // On a line of its own: the line goes with it, and the gap above it.
+    .owner-period { align-items: flex-start; width: 100%; max-height: 90px; &.away { max-height: 0; overflow: hidden; } }
+    .head-side:has(> .owner-period) { transition: margin-top .26s cubic-bezier(.3, .7, .3, 1); }
+    .head-side:has(> .away) { margin-top: -16px; }
   }
   @media (max-width: 767px) {
     .owner-period { align-items: stretch; .seg { display: none; } }
+    .head-side:has(> .away) { margin-top: -13px; }
     .owner-period-select { display: block; }
     .head-actions { justify-content: stretch; width: 100%; > * { flex: 1 1 auto; } }
   }

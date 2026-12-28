@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
+import ContentSwap from 'components/ui/ContentSwap';
 import {
   CANDIDATE_DELETION_REASONS,
   CANDIDATE_STATE,
@@ -159,37 +160,37 @@ const AdminCandidates = () => {
         onChange={switchTab}
       />
 
-      {failed ? (
-        <LoadFailed onRetry={() => setAttempt((n) => n + 1)}>The candidates couldn’t be loaded.</LoadFailed>
-      ) : list?.tab !== tab.id ? (
-        <PageLoading />
-      ) : (
-        <>
-          {deleted && deletionReasons.length > 0 && <WhyTheyLeft reasons={deletionReasons} />}
-          <section className="card filter-bar">
-            <SearchField label={deleted ? 'Search code…' : 'Name, email, phone or code…'} value={typed} onChange={(e) => setTyped(e.target.value)} />
-          </section>
-          <div className="showing">
-            <span>Showing {items.length} of {count(counts[tab.id], 'candidate')}</span>
-            <span className="small">{tab.tip}</span>
-          </div>
-          <div className={`fading${list.key !== key ? ' refetching' : ''}`}>
-            <AdminTable
-              label={tab.label}
-              size="wide"
-              columns={deleted ? DELETED_COLUMNS : COLUMNS}
-              rows={items}
-              sort={sort}
-              onSort={(next) => show({ sort: sortText(next) })}
-              presorted
-              opens={(c) => `/admin/candidates/${c.id}`}
-              empty={shown.q ? 'Nobody matches the search.' : 'Nobody here.'}
-              emptyIcon="Users"
-            />
-          </div>
-          {items.length < total && <MoreFoot shown={items.length} total={total} loading={loadingMore} onMore={more} />}
-        </>
-      )}
+      <ContentSwap id={failed ? 'failed' : tab.id} className="lists" fallback={<PageLoading />}>
+        {failed ? (
+          <LoadFailed onRetry={() => setAttempt((n) => n + 1)}>The candidates couldn’t be loaded.</LoadFailed>
+        ) : list?.tab === tab.id && (
+          <>
+            {deleted && deletionReasons.length > 0 && <WhyTheyLeft reasons={deletionReasons} />}
+            <section className="card filter-bar">
+              <SearchField label={deleted ? 'Search code…' : 'Name, email, phone or code…'} value={typed} onChange={(e) => setTyped(e.target.value)} />
+            </section>
+            <div className="showing">
+              <span>Showing {items.length} of {count(counts[tab.id], 'candidate')}</span>
+              <span className="small">{tab.tip}</span>
+            </div>
+            <div className={`fading${list.key !== key ? ' refetching' : ''}`}>
+              <AdminTable
+                label={tab.label}
+                size="wide"
+                columns={deleted ? DELETED_COLUMNS : COLUMNS}
+                rows={items}
+                sort={sort}
+                onSort={(next) => show({ sort: sortText(next) })}
+                presorted
+                opens={(c) => `/admin/candidates/${c.id}`}
+                empty={shown.q ? 'Nobody matches the search.' : 'Nobody here.'}
+                emptyIcon="Users"
+              />
+            </div>
+            {items.length < total && <MoreFoot shown={items.length} total={total} loading={loadingMore} onMore={more} />}
+          </>
+        )}
+      </ContentSwap>
     </AdminPage>
   );
 };

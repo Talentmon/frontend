@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import Icon from 'components/AppIcon';
+import ContentSwap from 'components/ui/ContentSwap';
 import { count, errorText, getAllReviews, getReviewReports, resolveReviewReport, shortDate } from '../adminApi';
 import { useAdminConfirm } from '../components/AdminDialog';
 import { useAdminBar } from '../components/AdminLayout';
@@ -137,14 +138,11 @@ const ReportCard = ({ report, canEdit, busy, onDecide }) => {
   );
 };
 
-/** Every review on the companies' profiles, or on one company's (`company` in the address). */
-const AllReviews = ({ shown, show, canEdit }) => {
-  const { q, company: companyId } = shown;
+/** Every review on the companies' profiles, or on one company's (`company` in the address): asked for while their tab is `open`. */
+const useAllReviews = (open, { q, company: companyId }) => {
   const [list, setList] = useState(null); // the answer, with what was asked for
   const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [removing, setRemoving] = useState(null); // { company, review, reply }
-  const [typed, setTyped] = useTypedSearch(q, (next) => show({ q: next }));
   const toast = useAdminToast();
   const asked = `${companyId}|${q}`;
   const latest = useRef(asked); // an answer to an earlier search is left aside
@@ -157,7 +155,10 @@ const AllReviews = ({ shown, show, canEdit }) => {
       .then((data) => current() && setList({ asked, ...data }))
       .catch(() => current() && setFailed(true));
   }, [companyId, q, asked]);
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    if (open) load();
+    else setList(null);
+  }, [open, load]);
 
   const more = () => {
     setLoading(true);
@@ -167,14 +168,22 @@ const AllReviews = ({ shown, show, canEdit }) => {
       .finally(() => setLoading(false));
   };
 
+  return { list, stale: list?.asked !== asked, failed, load, loading, more };
+};
+
+/** `reviews` from useAllReviews. */
+const AllReviews = ({ reviews: { list, stale, load, loading, more }, shown, show, canEdit }) => {
+  const { q, company: companyId } = shown;
+  const [removing, setRemoving] = useState(null); // { company, review, reply }
+  const [typed, setTyped] = useTypedSearch(q, (next) => show({ q: next }));
+  const toast = useAdminToast();
+
   const removed = (what) => {
     setRemoving(null);
     toast(`The ${TEXT[what].name} is removed, and ${TEXT[what].writer} has been told.`);
     load();
   };
 
-  if (failed) return <LoadFailed onRetry={load}>The reviews couldn’t be loaded.</LoadFailed>;
-  if (!list) return <PageLoading />;
   return (
     <>
       <FilterBar>
@@ -185,7 +194,7 @@ const AllReviews = ({ shown, show, canEdit }) => {
       </FilterBar>
       <div className="showing"><span>{count(list.total, 'review')} on companies’ profiles</span></div>
       {!list.items.length && <section className="card"><Empty icon="Star">{q || companyId ? 'No such reviews.' : 'Nobody has reviewed a company yet.'}</Empty></section>}
-      <div className="posts" aria-busy={list.asked !== asked}>
+      <div className="posts" aria-busy={stale}>
         {list.items.map(({ company, review }) => (
           <section key={review.id} className="card post">
             <div className="post-head">
@@ -208,6 +217,7 @@ const AllReviews = ({ shown, show, canEdit }) => {
 const AdminReviews = () => {
   const [shown, show] = useAddress({ show: 'OPEN', q: '', company: '' });
   const tab = ['RESOLVED', 'ALL'].includes(shown.show) ? shown.show : 'OPEN';
+  const all = useAllReviews(tab === 'ALL', shown);
   const [reports, setReports] = useState(null); // { OPEN, RESOLVED }
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -273,14 +283,18 @@ const AdminReviews = () => {
         onChange={(id) => show({ show: id, q: '', company: '' })}
       />
 
-      {tab === 'ALL' ? <AllReviews shown={shown} show={show} canEdit={canEdit} /> : failed ? <LoadFailed onRetry={load}>The reports couldn’t be loaded.</LoadFailed> : !items ? <PageLoading /> : (
-        <>
-          {!items.length && <section className="card"><Empty good icon="CircleCheck">{tab === 'OPEN' ? 'Nothing to decide — no open reports.' : 'No decided reports yet.'}</Empty></section>}
-          <div className="posts">
-            {items.map((r) => <ReportCard key={r.id} report={r} canEdit={canEdit} busy={busy} onDecide={decide} />)}
-          </div>
-        </>
-      )}
+      <ContentSwap id={(tab === 'ALL' ? all.failed : failed) ? 'failed' : tab} className="lists" fallback={<PageLoading />}>
+        {tab === 'ALL' ? (
+          all.failed ? <LoadFailed onRetry={all.load}>The reviews couldn’t be loaded.</LoadFailed> : all.list && <AllReviews reviews={all} shown={shown} show={show} canEdit={canEdit} />
+        ) : failed ? <LoadFailed onRetry={load}>The reports couldn’t be loaded.</LoadFailed> : items && (
+          <>
+            {!items.length && <section className="card"><Empty good icon="CircleCheck">{tab === 'OPEN' ? 'Nothing to decide — no open reports.' : 'No decided reports yet.'}</Empty></section>}
+            <div className="posts">
+              {items.map((r) => <ReportCard key={r.id} report={r} canEdit={canEdit} busy={busy} onDecide={decide} />)}
+            </div>
+          </>
+        )}
+      </ContentSwap>
     </AdminPage>
   );
 };

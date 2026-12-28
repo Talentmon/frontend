@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import ContentSwap from 'components/ui/ContentSwap';
 import Select from 'components/ui/Select';
 import {
   COMPANY_SIZE_LABEL,
@@ -133,17 +134,19 @@ const DirectoryList = ({ directory, list, shown, show }) => {
         </span>
         {whole && <Segmented label="Columns" options={VIEWS} value={shown.view} onChange={(view) => show({ view, sort: '' })} />}
       </div>
-      <AdminTable
-        label={label}
-        size="wide"
-        columns={inMoney ? MONEY_COLUMNS : columns}
-        rows={inMoney ? rows.map(asCustomer) : rows}
-        sort={parseSort(shown.sort)}
-        onSort={(sort) => show({ sort: sortText(sort) })}
-        opens={(c) => `/admin/companies/${c.id}`}
-        empty={shown.q ? 'No companies found.' : empty}
-        emptyIcon="Building2"
-      />
+      <ContentSwap id={inMoney ? 'money' : 'basics'}>
+        <AdminTable
+          label={label}
+          size="wide"
+          columns={inMoney ? MONEY_COLUMNS : columns}
+          rows={inMoney ? rows.map(asCustomer) : rows}
+          sort={parseSort(shown.sort)}
+          onSort={(sort) => show({ sort: sortText(sort) })}
+          opens={(c) => `/admin/companies/${c.id}`}
+          empty={shown.q ? 'No companies found.' : empty}
+          emptyIcon="Building2"
+        />
+      </ContentSwap>
     </>
   );
 };
@@ -235,17 +238,19 @@ const AdminCompanies = () => {
         onChange={(next) => show({ show: next, q: '', status: 'all', sort: '' })}
       />
 
-      {failed ? (
-        <LoadFailed onRetry={() => setAttempt((n) => n + 1)}>{tab === 'matches' ? 'The possible matches couldn’t be loaded.' : 'The companies couldn’t be loaded.'}</LoadFailed>
-      ) : !loaded ? (
-        <PageLoading />
-      ) : tab !== 'matches' ? (
-        <DirectoryList key={tab} directory={directory} list={tab} shown={shown} show={show} />
-      ) : !matches.length ? (
-        <section className="card"><Empty good icon="CircleCheck">No possible matches waiting.</Empty></section>
-      ) : (
-        matches.map((match) => <MatchCard key={match.id} match={match} canEdit={canEdit} busy={busyId === match.id} onDecide={decide} />)
-      )}
+      <ContentSwap id={failed ? 'failed' : tab} className="lists" fallback={<PageLoading />}>
+        {failed ? (
+          <LoadFailed onRetry={() => setAttempt((n) => n + 1)}>{tab === 'matches' ? 'The possible matches couldn’t be loaded.' : 'The companies couldn’t be loaded.'}</LoadFailed>
+        ) : !loaded ? (
+          null
+        ) : tab !== 'matches' ? (
+          <DirectoryList key={tab} directory={directory} list={tab} shown={shown} show={show} />
+        ) : !matches.length ? (
+          <section className="card"><Empty good icon="CircleCheck">No possible matches waiting.</Empty></section>
+        ) : (
+          matches.map((match) => <MatchCard key={match.id} match={match} canEdit={canEdit} busy={busyId === match.id} onDecide={decide} />)
+        )}
+      </ContentSwap>
     </AdminPage>
   );
 };

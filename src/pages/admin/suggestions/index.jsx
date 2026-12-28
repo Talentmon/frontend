@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import Icon from 'components/AppIcon';
+import ContentSwap from 'components/ui/ContentSwap';
 import TextareaField from 'components/ui/TextareaField';
 import { deleteSuggestionAdmin, errorText, getSuggestions, shortDate, updateSuggestionAdmin } from '../adminApi';
 import { useAdminConfirm } from '../components/AdminDialog';
@@ -239,29 +240,31 @@ const AdminSuggestions = () => {
         <Segmented label="Order" options={ORDERS} value={shown.order === 'newest' ? 'newest' : 'top'} onChange={(order) => show({ order })} />
       </HeadCard>
 
-      {failed ? <LoadFailed onRetry={load}>The suggestions couldn’t be loaded.</LoadFailed> : !items ? <PageLoading /> : (
-        <>
-          {tab === 'new' && (
-            <Note tone="plain">
-              Setting a status other than New, or writing a reply, notifies the {board.who} that posted it and locks the suggestion against further edits.
-            </Note>
-          )}
-          {!visible.length && <section className="card"><Empty icon="Lightbulb" good={tab === 'new'}>{EMPTY[tab]}</Empty></section>}
-          <div className="posts">
-            {visible.map((s) => (
-              <SuggestionCard
-                key={s.id}
-                suggestion={s}
-                board={board}
-                canEdit={canEdit}
-                confirm={confirm}
-                onChanged={(updated) => setItems((list) => list.map((x) => (x.id === updated.id ? updated : x)))}
-                onDeleted={(id) => setItems((list) => list.filter((x) => x.id !== id))}
-              />
-            ))}
-          </div>
-        </>
-      )}
+      <ContentSwap id={failed ? 'failed' : `${boardId}|${tab}|${shown.order}`} className="lists" fallback={<PageLoading />}>
+        {failed ? <LoadFailed onRetry={load}>The suggestions couldn’t be loaded.</LoadFailed> : items && (
+          <>
+            {tab === 'new' && (
+              <Note tone="plain">
+                Setting a status other than New, or writing a reply, notifies the {board.who} that posted it and locks the suggestion against further edits.
+              </Note>
+            )}
+            {!visible.length && <section className="card"><Empty icon="Lightbulb" good={tab === 'new'}>{EMPTY[tab]}</Empty></section>}
+            <div className="posts">
+              {visible.map((s) => (
+                <SuggestionCard
+                  key={s.id}
+                  suggestion={s}
+                  board={board}
+                  canEdit={canEdit}
+                  confirm={confirm}
+                  onChanged={(updated) => setItems((list) => list.map((x) => (x.id === updated.id ? updated : x)))}
+                  onDeleted={(id) => setItems((list) => list.filter((x) => x.id !== id))}
+                />
+              ))}
+            </div>
+          </>
+        )}
+      </ContentSwap>
     </AdminPage>
   );
 };

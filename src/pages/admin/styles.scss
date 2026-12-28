@@ -314,6 +314,8 @@
   .tag { padding: 2px 10px; border-radius: 999px; background: var(--adp-page); font-size: 12px; font-weight: 600; color: var(--adp-muted); }
 
   .stack { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+  // What a page's tabs show, spaced as the page itself (.wrap).
+  .lists { display: flex; flex-direction: column; gap: 22px; }
   .stack-s { display: grid; gap: 10px; }
   .cols {
     display: grid;
@@ -764,6 +766,7 @@
   }
   @media (max-width: 767px) {
     .wrap { gap: 16px; padding: 22px 10px 90px; }
+    .lists { gap: 16px; }
     h1 { font-size: 24px; }
     .head-top { align-items: flex-start; gap: 13px; min-height: 0; padding: 18px 16px 14px; }
     .head-top .itile { width: 44px; height: 44px; border-radius: 13px; }

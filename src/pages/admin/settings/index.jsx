@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import Icon from 'components/AppIcon';
+import ContentSwap from 'components/ui/ContentSwap';
 import Select from 'components/ui/Select';
 import { scrollPageToTop } from 'components/ui/appScroll';
 import { useSettingsToast } from 'pages/company/company-profile-settings/components/SettingsToast';
@@ -163,7 +164,7 @@ const AdminSettings = () => {
       <div className={styles.page}>
         <main className={shell.narrow} style={{ paddingBottom: '70px' }}>
           {loading ? (
-            <p className={s.loading}>Loading your settings…</p>
+            <p data-loading="" className={s.loading}>Loading your settings…</p>
           ) : (
             <div className={styles.loadError} role="alert">
               <Icon name="CloudOff" size={22} />
@@ -192,14 +193,12 @@ const AdminSettings = () => {
           </div>
 
           {/* Desktop only: on phones/tablets the header scrolls away, so Account settings has its Save at the bottom.
-              The other tabs save each change on its own. */}
-          {activeTab === 'account' && (
-            <div className={`${styles.headR} ${s.headSave}`}>
-              <button type="button" className={`${styles.btnPrimary} ${styles.saveTop}`} onClick={handleSave} disabled={isSaving}>
-                <Icon name="Save" size={16} />{isSaving ? 'Saving…' : 'Save'}
-              </button>
-            </div>
-          )}
+              The other tabs save each change on its own, so it fades out there. */}
+          <div className={`${styles.headR} ${s.headSave} ${activeTab === 'account' ? '' : s.away}`} inert={activeTab !== 'account'}>
+            <button type="button" className={`${styles.btnPrimary} ${styles.saveTop}`} onClick={handleSave} disabled={isSaving}>
+              <Icon name="Save" size={16} />{isSaving ? 'Saving…' : 'Save'}
+            </button>
+          </div>
         </div>
 
         {toast}
@@ -252,7 +251,7 @@ const AdminSettings = () => {
 
           {/* Main Content */}
           <div className={styles.panel}>
-            {renderTab()}
+            <ContentSwap id={activeTab}>{renderTab()}</ContentSwap>
           </div>
         </div>
       </main>

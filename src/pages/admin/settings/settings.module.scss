@@ -1,6 +1,8 @@
 // Admin Settings: the page, cards, fields, switches and rows come from the company
 // settings stylesheet (company-profile-settings/styles/company.module.scss), as on the
 // candidate side. This file only has what the admin tabs need on top.
+@use '../../../styles/slidingThumb' as *;
+
 $ink: #0B1A2C;
 $slate: #566776;
 
@@ -11,8 +13,11 @@ $slate: #566776;
 
 // Save hides below the two-column layout; its empty row would push the tabs down on this one tab.
 .headSave {
+  transition: opacity .2s, visibility .2s;
+
   @media (max-width: 920px) { display: none; }
 }
+.away { opacity: 0; visibility: hidden; }
 
 // ===== Credit packages =====
 // One package: icon, name and credits, on sale or not, its price, Save.
@@ -123,6 +128,11 @@ $gold-deep: #C98A1F;
   border-radius: 14px;
   background: #fff;
 
+  @include sliding-thumb(5px) {
+    border-radius: 10px;
+    background: $ink;
+  }
+
   button {
     flex: 1;
     display: flex;
@@ -136,17 +146,18 @@ $gold-deep: #C98A1F;
     font-size: 14px;
     font-weight: 600;
     color: $slate;
-    transition: background-color .15s, color .15s;
+    transition: background-color .15s, color .25s;
 
     &:hover:not(.on) { background: #F1F3F6; color: $ink; }
   }
 
-  .on { background: $ink; color: #E9F0F7; }
+  .on { color: #E9F0F7; }
 
   @media (max-width: 430px) {
     gap: 2px;
     padding: 4px;
 
+    &::before { top: 4px; bottom: 4px; }
     button { flex: 1 1 auto; gap: 5px; padding: 0 6px; font-size: 13px; }
   }
 }

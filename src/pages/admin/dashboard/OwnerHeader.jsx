@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
 import Icon from 'components/AppIcon';
 import Select from 'components/ui/Select';
+import { cn } from 'utils/cn';
 import { getMe } from '../adminApi';
 import HeadCard from '../components/HeadCard';
 import { Segmented } from '../components/PageParts';
 import { DEFAULT_TIME_ZONE, periodDates, PERIODS } from '../periods';
 
-/** The period the numbers are for, and the days it covers so far (once `timeZone` is known). */
-const PeriodPicker = ({ period, onChange, timeZone }) => (
-  <div className="owner-period">
+/** The period the numbers are for, and the days it covers so far (once `timeZone` is known). `away` fades it out. */
+const PeriodPicker = ({ period, onChange, timeZone, away }) => (
+  <div className={cn('owner-period', away && 'away')} inert={away}>
     <Segmented label="Period" options={PERIODS} value={period} onChange={onChange} />
     <Select id="admin-period" className="owner-period-select" aria-label="Period" value={period} onChange={onChange} options={PERIODS.map((p) => ({ value: p.id, label: p.label }))} />
     <span className="owner-dates">{timeZone && <><Icon name="Calendar" size={15} aria-hidden="true" />{periodDates(period, timeZone)}</>}</span>
@@ -35,7 +36,7 @@ const OwnerHeader = ({ tabs, tab, onTab, period, onPeriod, loading }) => {
       loading={loading}
     >
       {/* The Companies tab is every company over all time, whatever the period. */}
-      {tab !== 'companies' && <PeriodPicker period={period} onChange={onPeriod} timeZone={timeZone} />}
+      <PeriodPicker period={period} onChange={onPeriod} timeZone={timeZone} away={tab === 'companies'} />
     </HeadCard>
   );
 };

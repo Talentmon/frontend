@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import ContentSwap from 'components/ui/ContentSwap';
 import { count, eur, getBurn, getOverview, getProfit, getPurchases, getSupplyDemand, getWaiting } from './adminApi';
 import AdminLoadError from './components/AdminLoadError';
 import { AdminPage } from './components/PageParts';
@@ -66,17 +67,19 @@ const AdminPanel = () => {
 
       {failed && <AdminLoadError text="Some numbers couldn’t be loaded. They show as “—”, not as zero." onRetry={reload} />}
 
-      {tab === 'companies' ? (
-        <div className="stack"><CompaniesTab shown={shown} show={show} /></div>
-      ) : (
-        <div className={`stack fading${loading ? ' refetching' : ''}`} aria-busy={loading}>
-          {tab === 'overview' && <OverviewTab overview={reports.overview} waiting={reports.waiting} before={before} {...common} />}
-          {tab === 'profit' && <ProfitTab profit={reports.profit} period={period} onChanged={reload} {...common} />}
-          {tab === 'purchases' && <PurchasesTab purchases={reports.purchases} {...common} />}
-          {tab === 'burn' && <BurnTab burn={reports.burn} {...common} />}
-          {tab === 'supply' && <SupplyTab supply={reports.supply} period={period} companiesTotal={reports.overview?.companiesTotal} {...common} />}
-        </div>
-      )}
+      <ContentSwap id={tab}>
+        {tab === 'companies' ? (
+          <div className="stack"><CompaniesTab shown={shown} show={show} /></div>
+        ) : (
+          <div className={`stack fading${loading ? ' refetching' : ''}`} aria-busy={loading}>
+            {tab === 'overview' && <OverviewTab overview={reports.overview} waiting={reports.waiting} before={before} {...common} />}
+            {tab === 'profit' && <ProfitTab profit={reports.profit} period={period} onChanged={reload} {...common} />}
+            {tab === 'purchases' && <PurchasesTab purchases={reports.purchases} {...common} />}
+            {tab === 'burn' && <BurnTab burn={reports.burn} {...common} />}
+            {tab === 'supply' && <SupplyTab supply={reports.supply} period={period} companiesTotal={reports.overview?.companiesTotal} {...common} />}
+          </div>
+        )}
+      </ContentSwap>
     </AdminPage>
   );
 };

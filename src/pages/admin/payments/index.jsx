@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import Icon from 'components/AppIcon';
+import ContentSwap from 'components/ui/ContentSwap';
 import { checkPayment, count, dateTime, errorText, eur, getPaymentsToSee, markSeen, shortDate } from '../adminApi';
 import { useAdminToast } from '../components/AdminToast';
 import HeadCard from '../components/HeadCard';
@@ -94,60 +95,60 @@ const PaymentsToSee = () => {
         onChange={(id) => show({ show: id })}
       />
 
-      {failed ? (
-        <LoadFailed onRetry={load}>The payments couldn’t be loaded.</LoadFailed>
-      ) : !list ? (
-        <PageLoading />
-      ) : (
-        <div className="money-lists">
-          <section className="card">
-            <CardHead icon="Wallet" title="Payments without credits" sub="Check them with Paddle once more. A company that paid and still has no credits gets them on its page, with a correction." />
-            {!list.payments.length && <Empty icon="CircleCheck" good={tab === 'OPEN'}>{tab === 'OPEN' ? 'Every payment is settled.' : 'None marked as seen.'}</Empty>}
-            {list.payments.length > 0 && (
-              <div className="card-body items">
-                {list.payments.map((payment) => {
-                  const state = STUCK[payment.paddleStatus] || STUCK.unreachable;
-                  return (
-                    <Row
-                      key={payment.id}
-                      company={payment.company}
-                      payment={payment}
-                      badge={state}
-                      seen={payment}
-                      actions={canEdit && (
-                        <>
-                          <button type="button" className="btn compact" disabled={busyId === payment.id} onClick={() => check(payment)}>Check with Paddle</button>
-                          {seenButton('payments', payment.id)}
-                        </>
-                      )}
-                    >
-                      <p><b>{eur(payment.amountCents)}</b> · {state.text}</p>
-                    </Row>
-                  );
-                })}
-              </div>
-            )}
-          </section>
+      <ContentSwap id={failed ? 'failed' : tab} className="lists" fallback={<PageLoading />}>
+        {failed ? (
+          <LoadFailed onRetry={load}>The payments couldn’t be loaded.</LoadFailed>
+        ) : list && (
+          <div className="money-lists">
+            <section className="card">
+              <CardHead icon="Wallet" title="Payments without credits" sub="Check them with Paddle once more. A company that paid and still has no credits gets them on its page, with a correction." />
+              {!list.payments.length && <Empty icon="CircleCheck" good={tab === 'OPEN'}>{tab === 'OPEN' ? 'Every payment is settled.' : 'None marked as seen.'}</Empty>}
+              {list.payments.length > 0 && (
+                <div className="card-body items">
+                  {list.payments.map((payment) => {
+                    const state = STUCK[payment.paddleStatus] || STUCK.unreachable;
+                    return (
+                      <Row
+                        key={payment.id}
+                        company={payment.company}
+                        payment={payment}
+                        badge={state}
+                        seen={payment}
+                        actions={canEdit && (
+                          <>
+                            <button type="button" className="btn compact" disabled={busyId === payment.id} onClick={() => check(payment)}>Check with Paddle</button>
+                            {seenButton('payments', payment.id)}
+                          </>
+                        )}
+                      >
+                        <p><b>{eur(payment.amountCents)}</b> · {state.text}</p>
+                      </Row>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
 
-          <section className="card">
-            <CardHead icon="Scale" title="Disputes" sub="A company’s bank asked for the money back. The credits come off the balance by themselves; answer the dispute in Paddle." />
-            {!list.disputes.length && <Empty icon="CircleCheck" good={tab === 'OPEN'}>{tab === 'OPEN' ? 'No dispute to look at.' : 'None marked as seen.'}</Empty>}
-            {list.disputes.length > 0 && (
-              <div className="card-body items">
-                {list.disputes.map((dispute) => {
-                  const { payment } = dispute;
-                  return (
-                    <Row key={dispute.id} company={payment.company} payment={payment} badge={adjustmentState(dispute)} seen={dispute} actions={canEdit && seenButton('disputes', dispute.id)}>
-                      <p><b>{ADJUSTMENT[dispute.action]?.what || dispute.action} of {eur(dispute.amountCents)}</b> on {shortDate(dispute.happenedAt)}{dispute.reason && ` · ${dispute.reason}`}</p>
-                      {dispute.action === 'chargeback' && payment.creditsTakenBack !== null && payment.credits !== null && <p>{creditsBack(payment)}</p>}
-                    </Row>
-                  );
-                })}
-              </div>
-            )}
-          </section>
-        </div>
-      )}
+            <section className="card">
+              <CardHead icon="Scale" title="Disputes" sub="A company’s bank asked for the money back. The credits come off the balance by themselves; answer the dispute in Paddle." />
+              {!list.disputes.length && <Empty icon="CircleCheck" good={tab === 'OPEN'}>{tab === 'OPEN' ? 'No dispute to look at.' : 'None marked as seen.'}</Empty>}
+              {list.disputes.length > 0 && (
+                <div className="card-body items">
+                  {list.disputes.map((dispute) => {
+                    const { payment } = dispute;
+                    return (
+                      <Row key={dispute.id} company={payment.company} payment={payment} badge={adjustmentState(dispute)} seen={dispute} actions={canEdit && seenButton('disputes', dispute.id)}>
+                        <p><b>{ADJUSTMENT[dispute.action]?.what || dispute.action} of {eur(dispute.amountCents)}</b> on {shortDate(dispute.happenedAt)}{dispute.reason && ` · ${dispute.reason}`}</p>
+                        {dispute.action === 'chargeback' && payment.creditsTakenBack !== null && payment.credits !== null && <p>{creditsBack(payment)}</p>}
+                      </Row>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+          </div>
+        )}
+      </ContentSwap>
     </AdminPage>
   );
 };

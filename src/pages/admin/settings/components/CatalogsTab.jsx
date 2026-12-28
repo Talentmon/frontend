@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import Icon from 'components/AppIcon';
-import Select from 'components/ui/Select';
 import { useConfirmDialog } from 'components/ui/ConfirmDialog';
+import ContentSwap from 'components/ui/ContentSwap';
+import Select from 'components/ui/Select';
+import useSlidingThumb from 'hooks/useSlidingThumb';
 import SectionHead from 'pages/company/company-profile-settings/components/SectionHead';
 import styles from 'pages/company/company-profile-settings/styles/company.module.scss';
 import { addCatalogAlias, errorText, getAdminCatalog, leaveAsTyped, removeCatalogEntry, saveCatalogEntry, shortDate, undoSorted } from '../../adminApi';
@@ -263,6 +265,7 @@ const CatalogsTab = ({ canEdit, onTyped, fireToast }) => {
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [list, setList] = useState('skills');
+  const listsRef = useSlidingThumb(catalog && list); // the switch is there once the catalogs are
   // The open form: { type: 'entry' | 'name' | 'same', … }
   const [form, setForm] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -326,7 +329,7 @@ const CatalogsTab = ({ canEdit, onTyped, fireToast }) => {
         </div>
         <button type="button" className={styles.btnPrimary} onClick={() => setAttempt((n) => n + 1)}>Try again</button>
       </div>
-    ) : <p className={s.loading}>Loading the catalogs…</p>;
+    ) : <p data-loading="" className={s.loading}>Loading the catalogs…</p>;
   }
 
   const open = OPEN_LISTS[list];
@@ -351,7 +354,7 @@ const CatalogsTab = ({ canEdit, onTyped, fireToast }) => {
 
   return (
     <div className={styles.stack}>
-      <div className={s.lists} role="group" aria-label="Catalog">
+      <div className={s.lists} role="group" aria-label="Catalog" ref={listsRef}>
         {LISTS.map((l) => {
           const waiting = waitingIn(catalog.typed[l.id]);
           return (
@@ -370,56 +373,58 @@ const CatalogsTab = ({ canEdit, onTyped, fireToast }) => {
         </div>
       )}
 
-      {open ? (
-        <>
-          {typed.length > 0 && (
-            <TypedCard
-              key={`typed-${list}`}
+      <ContentSwap id={list} className={styles.stack}>
+        {open ? (
+          <>
+            {typed.length > 0 && (
+              <TypedCard
+                key={`typed-${list}`}
+                list={list}
+                typed={typed}
+                canEdit={canEdit}
+                busy={busy}
+                onAdd={(row) => setForm({ type: 'entry', entry: { name: row.name, issuer: row.issuer } })}
+                onSame={(row) => setForm({ type: 'same', typed: row.name })}
+                onLeave={(row) => run(() => leaveAsTyped(open.kind, row.name), `“${row.name}” stays as typed`)}
+              />
+            )}
+            {sorted.length > 0 && (
+              <SortedCard
+                key={`sorted-${list}`}
+                list={list}
+                sorted={sorted}
+                catalog={catalog}
+                canEdit={canEdit}
+                busy={busy}
+                onUndo={(row) => run(() => undoSorted(open.kind, row.name), row.added ? `${row.name} is off the list` : `“${row.name}” no longer counts as ${row.entry.name}`)}
+              />
+            )}
+            <EntriesCard key={list} list={list} catalog={catalog} canEdit={canEdit} busy={busy} onEdit={(entry) => setForm({ type: 'entry', entry })} onRemove={removeEntry} />
+            <GroupsCard
               list={list}
-              typed={typed}
-              canEdit={canEdit}
-              busy={busy}
-              onAdd={(row) => setForm({ type: 'entry', entry: { name: row.name, issuer: row.issuer } })}
-              onSame={(row) => setForm({ type: 'same', typed: row.name })}
-              onLeave={(row) => run(() => leaveAsTyped(open.kind, row.name), `“${row.name}” stays as typed`)}
-            />
-          )}
-          {sorted.length > 0 && (
-            <SortedCard
-              key={`sorted-${list}`}
-              list={list}
-              sorted={sorted}
               catalog={catalog}
               canEdit={canEdit}
               busy={busy}
-              onUndo={(row) => run(() => undoSorted(open.kind, row.name), row.added ? `${row.name} is off the list` : `“${row.name}” no longer counts as ${row.entry.name}`)}
+              onEdit={(entry) => setForm({ type: 'name', list: open.groupList, noun: open.groupNoun, entry })}
+              onRemove={removeGroup}
             />
-          )}
-          <EntriesCard key={list} list={list} catalog={catalog} canEdit={canEdit} busy={busy} onEdit={(entry) => setForm({ type: 'entry', entry })} onRemove={removeEntry} />
-          <GroupsCard
-            list={list}
-            catalog={catalog}
+          </>
+        ) : (
+          <IndustriesCard
+            industries={catalog.industries}
             canEdit={canEdit}
             busy={busy}
-            onEdit={(entry) => setForm({ type: 'name', list: open.groupList, noun: open.groupNoun, entry })}
-            onRemove={removeGroup}
+            onEdit={(where, entry) => setForm({
+              type: 'name',
+              list: where,
+              noun: where === 'industries' ? 'industry' : 'subindustry',
+              sub: entry.id && 'A new name also goes on the CVs, company profiles and saved filters that have this one.',
+              entry,
+            })}
+            onRemove={removeIndustry}
           />
-        </>
-      ) : (
-        <IndustriesCard
-          industries={catalog.industries}
-          canEdit={canEdit}
-          busy={busy}
-          onEdit={(where, entry) => setForm({
-            type: 'name',
-            list: where,
-            noun: where === 'industries' ? 'industry' : 'subindustry',
-            sub: entry.id && 'A new name also goes on the CVs, company profiles and saved filters that have this one.',
-            entry,
-          })}
-          onRemove={removeIndustry}
-        />
-      )}
+        )}
+      </ContentSwap>
 
       {form?.type === 'entry' && <EntryDialog list={list} entry={form.entry} catalog={catalog} onSave={save} onClose={() => setForm(null)} />}
       {form?.type === 'name' && <NameDialog {...form} catalog={catalog} onSave={save} onClose={() => setForm(null)} />}

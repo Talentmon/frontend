@@ -11,6 +11,8 @@ const TYPE_LOOK = {
   // Talentmon hid a profile that didn't look genuine, or showed it again (Admin → Candidates)
   'profile-hidden': { icon: 'EyeOff', bg: '#FDECEC', fg: '#B42318' },
   'profile-shown': { icon: 'Eye', bg: '#E8F6EE', fg: '#1F7A50' },
+  // Written by the Talentmon team (Admin → Notifications)
+  announcement: { icon: 'Megaphone', bg: '#FDF3E1', fg: '#9A6410' },
   // Your suggestions and Contact support (the same tints as the company bell's suggestions)
   'suggestion-status': { icon: 'Lightbulb', bg: '#EFEBFE', fg: '#5B3FD1' },
   'support-reply': { icon: 'LifeBuoy', bg: '#E8F1FD', fg: '#1F5FAD' },

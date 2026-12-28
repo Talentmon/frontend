@@ -1,0 +1,89 @@
+// Admin → Notifications. Builds on ../styles.scss. All of it is inside .notifications: names like .account are used on other pages too.
+.admin-panel .notifications {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 20px;
+
+  &.reading { grid-template-columns: minmax(0, 1fr); }
+
+  .write { display: grid; gap: 18px; > .btn { justify-self: start; max-width: 100%; height: auto; min-height: 42px; padding-block: 8px; white-space: normal; } }
+  .write-label { display: block; margin-bottom: 7px; font-weight: 700; }
+
+  .to {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    legend { margin-bottom: 7px; padding: 0; font-weight: 700; }
+  }
+  .to-one {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--adp-line);
+    border-radius: 14px;
+    cursor: pointer;
+    transition: border-color .15s, background-color .15s;
+
+    > svg { flex: none; margin-top: 2px; color: var(--adp-icon); }
+    > span { min-width: 0; }
+    b { display: block; }
+    // The whole box is the choice; the circle itself is only for the keyboard and screen readers.
+    input { position: absolute; opacity: 0; pointer-events: none; }
+    &:hover { border-color: var(--adp-gold); }
+    &.on { border-color: var(--adp-gold-deep); background: #FFF9EC; > svg { color: var(--adp-gold-icon); } }
+    &:has(:focus-visible) { outline: 2px solid var(--adp-gold-deep); outline-offset: 2px; }
+  }
+
+  // .search grows sideways in a filter bar; here it is a row of its own.
+  .account-search { display: grid; gap: 8px; }
+  .accounts { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .account {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--adp-line);
+    border-radius: 13px;
+    background: var(--adp-white);
+    text-align: left;
+
+    &.picked { border-color: var(--adp-gold-deep); background: #FFF9EC; }
+    .badge { flex: none; }
+  }
+  button.account:hover { border-color: var(--adp-gold); background: #FFFBF3; }
+  .account-text { flex: 1; min-width: 0; b, .sub { display: block; overflow-wrap: anywhere; } }
+
+  .bell-preview {
+    max-width: 352px;
+    padding: 13px 15px;
+    border: 1px solid var(--adp-line);
+    border-radius: 14px;
+    background: #FFFBF3;
+    font-size: 12.5px;
+
+    > div { display: flex; align-items: center; gap: 11px; font-size: 13.5px; }
+    b { overflow-wrap: anywhere; }
+    p { margin-top: 7px; line-height: 17px; color: var(--adp-muted); white-space: pre-line; overflow-wrap: anywhere; }
+  }
+  .bell-icon { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: #FDF3E1; color: #9A6410; }
+
+  .item.sent { align-items: flex-start; }
+  .sent .item-text { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; .btn { margin-top: 6px; } }
+  .sent .typed { white-space: pre-line; overflow-wrap: anywhere; }
+
+  @media (max-width: 1099px) { grid-template-columns: minmax(0, 1fr); }
+  @media (max-width: 520px) {
+    .to { grid-template-columns: minmax(0, 1fr); }
+    .write > .btn { justify-self: stretch; }
+    .account .avatar { display: none; }
+  }
+}

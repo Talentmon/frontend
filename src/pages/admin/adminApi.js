@@ -31,6 +31,23 @@ export function getCompanies({ search, status, sort, limit }) {
   return apiClient.get('/admin/companies', { params: { search: search || undefined, status: status || undefined, sort: sort?.id, sortDir: sort?.dir, limit } }).then((r) => r.data);
 }
 
+// ---- Notifications the admin writes ----
+/** { receivers: { companies, candidates }, sent: the last 50, the newest first, each with `recipients`, `read` and `withdrawnAt` }. */
+export function getAnnouncements() {
+  return apiClient.get('/admin/announcements').then((r) => r.data);
+}
+/** Companies and candidates to write to: [{ kind: 'COMPANY' | 'CANDIDATE', id, name, email }]. */
+export function findAccounts(search) {
+  return apiClient.get('/admin/announcements/accounts', { params: { search } }).then((r) => r.data);
+}
+/** dto: { audience, accountId (for one account), title, text }. Returns { id, recipients }. */
+export function sendAnnouncement(dto) {
+  return apiClient.post('/admin/announcements', dto).then((r) => r.data);
+}
+export function withdrawAnnouncement(id) {
+  return apiClient.post(`/admin/announcements/${id}/withdraw`).then((r) => r.data);
+}
+
 // ---- Settings ----
 export function getMe() {
   return apiClient.get('/admin/me').then((r) => r.data);

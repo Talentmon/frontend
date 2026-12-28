@@ -437,6 +437,7 @@ const OneCompany = ({ companyId }) => {
             {company.suspendedAt
               ? <button type="button" className="btn" disabled={busy} onClick={letBackIn}><Icon name="CircleCheck" size={18} />{busy ? 'Saving…' : 'Let it back in'}</button>
               : <button type="button" className="btn" onClick={() => setSuspending(true)}><Icon name="Ban" size={18} />Suspend</button>}
+            <Link className="btn" to="/admin/notifications" state={{ account: { kind: 'COMPANY', id: company.id, name: company.name, email: company.email } }}><Icon name="Megaphone" size={18} />Notify</Link>
           </div>
         )}
       </Head>

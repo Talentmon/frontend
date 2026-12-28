@@ -17,6 +17,8 @@ const TYPE_LOOK = {
   // Talentmon closed the company's account, and opened it again (Admin → Companies)
   'company-suspended': { icon: 'Ban', bg: '#FDECEC', fg: '#B42318' },
   'company-restored': { icon: 'CircleCheck', bg: '#E7F4EC', fg: '#1C6B45' },
+  // Written by the Talentmon team (Admin → Notifications)
+  announcement: { icon: 'Megaphone', bg: '#FDF3E1', fg: '#9A6410' },
   // Help → Contact support (the same looks as the candidate bell)
   'support-reply': { icon: 'LifeBuoy', bg: '#E8F1FD', fg: '#1F5FAD' },
   'support-closed': { icon: 'LifeBuoy', bg: '#F1F3F6', fg: '#5B6472' },

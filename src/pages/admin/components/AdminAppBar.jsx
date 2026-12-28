@@ -5,10 +5,12 @@ import UserProfileDropdown from 'components/ui/UserProfileDropdown';
 import { getMe, getNewSuggestionCount, getOpenReportCount, getOpenSupportCount, getPendingMatchCount } from '../adminApi';
 
 const PROFILE_MENU = [
+  { name: 'Notifications', path: '/admin/notifications', icon: 'Megaphone', description: 'Write to everyone, or to one account' },
   { name: 'Settings', path: '/admin/settings', icon: 'Settings', description: 'Profile, security & credit packages' },
 ];
 
 const MENU_LINKS = [
+  { name: 'Notifications', path: '/admin/notifications', icon: 'Megaphone' },
   { name: 'Settings', path: '/admin/settings', icon: 'Settings' },
 ];
 

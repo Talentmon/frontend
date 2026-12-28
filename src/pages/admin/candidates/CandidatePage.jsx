@@ -232,9 +232,14 @@ const OneCandidate = ({ candidateId }) => {
     <>
       {dialog}
       <Head data={data}>
-        {canEdit && !deleted && (candidate.hidden
-          ? <button type="button" className="btn primary" disabled={busy} onClick={showAgain}><Icon name="Eye" size={18} />{busy ? 'Saving…' : 'Show it to companies again'}</button>
-          : <button type="button" className="btn" onClick={() => setHiding(true)}><Icon name="EyeOff" size={18} />Hide the profile</button>)}
+        {canEdit && !deleted && (
+          <div className="actions">
+            {candidate.hidden
+              ? <button type="button" className="btn primary" disabled={busy} onClick={showAgain}><Icon name="Eye" size={18} />{busy ? 'Saving…' : 'Show it to companies again'}</button>
+              : <button type="button" className="btn" onClick={() => setHiding(true)}><Icon name="EyeOff" size={18} />Hide the profile</button>}
+            <Link className="btn" to="/admin/notifications" state={{ account: { kind: 'CANDIDATE', id: candidate.id, name: candidate.name || candidate.anonCode, email: candidate.email } }}><Icon name="Megaphone" size={18} />Notify</Link>
+          </div>
+        )}
       </Head>
       <StateNote data={data} />
       {deleted ? <Unlocks unlocks={unlocks} /> : (

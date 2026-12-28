@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import Icon from 'components/AppIcon';
+import { closing } from 'components/ui/closing';
 import { cn } from 'utils/cn';
 import styles from './adminToast.module.scss';
 
@@ -27,7 +28,7 @@ export const AdminToastProvider = ({ children }) => {
     <ToastContext.Provider value={toast}>
       {children}
       {message && (
-        <div className={cn(styles.toast, message.failed && styles.failed)} role={message.failed ? 'alert' : 'status'}>
+        <div ref={closing} className={cn(styles.toast, message.failed && styles.failed)} role={message.failed ? 'alert' : 'status'}>
           <Icon name={message.failed ? 'TriangleAlert' : 'CircleCheck'} size={19} aria-hidden="true" />
           <span>{message.text}</span>
         </div>

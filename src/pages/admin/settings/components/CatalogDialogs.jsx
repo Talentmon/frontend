@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { closing } from 'components/ui/closing';
 import Icon from 'components/AppIcon';
 import Combobox from 'components/ui/Combobox';
 import Select from 'components/ui/Select';
@@ -41,7 +42,7 @@ const FormDialog = ({ title, sub, values, ready, saveLabel = 'Save', initialFocu
 
   // No close on a click outside: these forms hold typed text.
   return createPortal(
-    <div className={dialog.overlay}>
+    <div ref={closing} className={dialog.overlay}>
       <form ref={ref} className={dialog.dialog} role="dialog" aria-modal="true" aria-labelledby="catalogDialogTitle" onSubmit={submit} noValidate>
         <h3 id="catalogDialogTitle" className={dialog.title}>{title}</h3>
         {sub && <p className={dialog.sub}>{sub}</p>}

@@ -1,4 +1,6 @@
 // The admin's small forms (Correct the balance, Hide the profile): the frame of the app's ConfirmDialog, with a form in it.
+@use '../../../styles/opening' as *;
+
 $ink: #0b1a2c;
 $white: #ffffff;
 $gold: #e6a93c;
@@ -10,6 +12,7 @@ $red: #cf4b4b;
 $ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
 .overlay {
+  @include fade-in;
   position: fixed;
   inset: 0;
   z-index: 1400;

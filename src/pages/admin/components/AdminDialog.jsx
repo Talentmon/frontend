@@ -1,5 +1,6 @@
 import { useCallback, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { closing } from 'components/ui/closing';
 import Icon from 'components/AppIcon';
 import useDialogFocus from 'hooks/useDialogFocus';
 import { cn } from 'utils/cn';
@@ -22,7 +23,7 @@ const AdminDialog = ({ icon, title, text = [], danger, confirmLabel, confirmDisa
 
   return createPortal(
     // On mouse down: a drag that started in a field and ended outside isn't a click beside the dialog.
-    <div className={cn('admin-dialog', styles.overlay)} onMouseDown={(e) => e.target === e.currentTarget && !busy && onClose()}>
+    <div ref={closing} className={cn('admin-dialog', styles.overlay)} onMouseDown={(e) => e.target === e.currentTarget && !busy && onClose()}>
       <form ref={ref} className={styles.dialog} role={children ? 'dialog' : 'alertdialog'} aria-modal="true" aria-labelledby={titleId} aria-describedby={textId} onSubmit={submit}>
         <div className={styles.head}>
           <span className={cn(styles.icon, danger && styles.red)} aria-hidden="true"><Icon name={icon} size={21} /></span>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Icon from 'components/AppIcon';
+import { closing } from 'components/ui/closing';
 import styles from 'pages/company/company-profile-settings/styles/company.module.scss';
 import { DELETION_REASONS } from '../settingsApi';
 
@@ -48,6 +49,7 @@ const DeleteAccountModal = ({ isVisible, onClose, onConfirm, busy, error, onEdit
 
   return (
     <div
+      ref={closing}
       className={styles.overlay}
       onClick={(e) => { if (e?.target === e?.currentTarget && !isDeleting) onClose?.(); }}
     >

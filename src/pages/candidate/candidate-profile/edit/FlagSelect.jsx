@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useClosing } from 'components/ui/closing';
 import { I } from './icons';
 
 // Combines value+iso so options that share a value (e.g. dial code "+44" for
@@ -25,6 +26,7 @@ const FlagSelect = ({ value, onChange, groups, ariaLabel, className = '', fitOpt
   const wrapRef = useRef(null);
   const triggerRef = useRef(null);
   const listRef = useRef(null);
+  const list = useClosing(listRef);
   const nodeRefs = useRef(new Map());
 
   const flatOptions = useMemo(() => groups.flatMap((g) => g.options), [groups]);
@@ -121,7 +123,7 @@ const FlagSelect = ({ value, onChange, groups, ariaLabel, className = '', fitOpt
           <div
             className="flagselect-list"
             role="listbox"
-            ref={listRef}
+            ref={list}
             style={{
               position: 'fixed',
               top: rect.bottom + 4,

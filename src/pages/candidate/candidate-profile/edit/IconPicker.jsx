@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useClosing } from 'components/ui/closing';
 import Icon from 'components/AppIcon';
 import { I } from './icons';
 
@@ -11,6 +12,7 @@ const IconPicker = ({ value, onChange, options = [], ariaLabel = 'Choose icon' }
   const [rect, setRect] = useState(null);
   const wrapRef = useRef(null);
   const listRef = useRef(null);
+  const list = useClosing(listRef);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -64,7 +66,7 @@ const IconPicker = ({ value, onChange, options = [], ariaLabel = 'Choose icon' }
           <div
             className="icon-picker-grid"
             role="listbox"
-            ref={listRef}
+            ref={list}
             style={{ position: 'fixed', top: rect.bottom + 4, left: rect.left, minWidth: rect.width }}
           >
             {groups.map((g) => (

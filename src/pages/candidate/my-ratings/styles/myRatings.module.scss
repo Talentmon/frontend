@@ -2,6 +2,8 @@
 // CandRateStart, CandRateForm), in the app's fonts. The modal's star input and
 // its small Overall stars (StarInput, Stars) keep their own look.
 
+@use '../../../../styles/opening' as *;
+
 $ink: #0b1a2c;
 $text: #3d4652;
 $slate: #5b6573;
@@ -2238,6 +2240,7 @@ $phone: 680px;
 }
 
 .toast {
+  @include toast-in;
   pointer-events: auto;
   display: flex;
   align-items: center;
@@ -2248,16 +2251,6 @@ $phone: 680px;
   padding: 12px 14px 12px 18px;
   box-shadow: 0 20px 40px -16px rgba(11, 26, 44, 0.6);
   font-size: 0.9rem;
-  transform: translateY(12px);
-  opacity: 0;
-  transition:
-    transform 0.25s $ease,
-    opacity 0.25s $ease;
-}
-
-.toastIn {
-  transform: translateY(0);
-  opacity: 1;
 }
 
 .toastAction {

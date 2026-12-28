@@ -1,37 +1,20 @@
-import { useEffect, useState } from 'react';
+import { closing } from 'components/ui/closing';
 import styles from '../styles/myRatings.module.scss';
 
-const Toast = ({ msg, actionLabel, onAction, onDismiss }) => {
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    if (!msg) { setVisible(false); return; }
-    setVisible(true);
-    const t = setTimeout(() => {
-      setVisible(false);
-      setTimeout(() => onDismiss?.(), 300);
-    }, 4500);
-    return () => clearTimeout(t);
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- one timer per message; onDismiss is new every render
-  }, [msg]);
-
-  const handleAction = () => {
-    setVisible(false);
-    onAction?.();
-  };
-
-  return (
-    <div className={styles.toastHost} aria-live="polite" aria-atomic="true">
-      <div className={`${styles.toast} ${visible ? styles.toastIn : ''}`} role="status">
+/** What was just done, with an action beside it (Undo), for as long as there is a `msg`. */
+const Toast = ({ msg, actionLabel, onAction, onDismiss }) => (
+  <div className={styles.toastHost} aria-live="polite" aria-atomic="true">
+    {msg && (
+      <div ref={closing} className={styles.toast} role="status">
         <span>{msg}</span>
         {actionLabel && (
-          <button className={styles.toastAction} onClick={handleAction}>
+          <button type="button" className={styles.toastAction} onClick={() => { onDismiss(); onAction?.(); }}>
             {actionLabel}
           </button>
         )}
       </div>
-    </div>
-  );
-};
+    )}
+  </div>
+);
 
 export default Toast;

@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { closing } from 'components/ui/closing';
 import useDialogFocus from 'hooks/useDialogFocus';
 import { I, SecIcon } from './icons';
 
@@ -29,7 +30,7 @@ const UnsavedChangesDialog = ({ changes, saving, onKeep, onDiscard, onSave }) =>
   const more = changes.length - listed.length;
 
   return (
-    <div className="uc-overlay" onClick={(e) => e.target === e.currentTarget && !saving && onKeep()}>
+    <div ref={closing} className="uc-overlay" onClick={(e) => e.target === e.currentTarget && !saving && onKeep()}>
       <div
         ref={ref}
         className="uc-dialog"

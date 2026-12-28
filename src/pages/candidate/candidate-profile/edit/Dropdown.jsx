@@ -1,5 +1,6 @@
 import { forwardRef, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useClosing } from 'components/ui/closing';
 import { I } from './icons';
 
 // Custom listbox matching FlagSelect's look and portal behavior (rounded
@@ -29,6 +30,7 @@ const Dropdown = forwardRef(({
   const wrapRef = useRef(null);
   const triggerRef = useRef(null);
   const listRef = useRef(null);
+  const list = useClosing(listRef);
   const nodeRefs = useRef(new Map());
 
   const setTriggerRef = (el) => {
@@ -164,7 +166,7 @@ const Dropdown = forwardRef(({
           <div
             className="dropdown-list"
             role="listbox"
-            ref={listRef}
+            ref={list}
             style={{ position: 'fixed', top: rect.bottom + 4, left: rect.left, width: rect.width }}
             onMouseLeave={() => setActiveValue(value || null)}
           >

@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { closing } from 'components/ui/closing';
 import { CATALOG } from './data';
 
 // Add section, per the 2026-12-17 CandAddSection design: the sections in three groups, two to a
@@ -115,7 +116,7 @@ const AddContentModal = ({ open, onClose, onPick, taken = [] }) => {
   const added = STANDARD.filter((item) => taken.includes(item.type)).length;
 
   return (
-    <div className="as-overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
+    <div ref={closing} className="as-overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="as-modal" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
         <header className="as-head">
           <div className="as-head-text">

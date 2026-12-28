@@ -27,10 +27,11 @@ import styles from './styles/myRatings.module.scss';
 // three counts, the rules note, "To rate", "Coming up" and the candidate's own
 // reviews, each with its company's reply and the candidate's one answer.
 
-// Undo window for delete: matches the toast's own visible+fade duration
-// (Toast.jsx: 4500ms visible + 300ms fade) - the real DELETE call is
-// scheduled for after this window, not fired immediately, so "Undo" is a
-// genuine cancel rather than a decorative re-insert of already-deleted data.
+// How long a toast stays, and the undo window for delete, a little longer: the
+// real DELETE call is scheduled for after the toast is gone, not fired
+// immediately, so "Undo" is a genuine cancel rather than a decorative
+// re-insert of already-deleted data.
+const TOAST_MS = 4500;
 const DELETE_GRACE_MS = 4800;
 
 const SORT_OPTIONS = [
@@ -750,7 +751,7 @@ const MyRatingsPage = () => {
     clearTimeout(toastTimer.current);
     toastTimer.current = setTimeout(
       () => setToast({ msg: '', actionLabel: '', onAction: null }),
-      4800
+      TOAST_MS
     );
   }, []);
 

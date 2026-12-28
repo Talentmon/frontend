@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useClosing } from 'components/ui/closing';
 import { I } from './icons';
 
 /** A round swatch: the colour's soft fill and thin ring, as the icon's circle on the CV. */
@@ -20,6 +21,7 @@ const ColorPicker = ({ value, onChange, options = [], ariaLabel = 'Choose color'
   const [rect, setRect] = useState(null);
   const wrapRef = useRef(null);
   const listRef = useRef(null);
+  const list = useClosing(listRef);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -75,7 +77,7 @@ const ColorPicker = ({ value, onChange, options = [], ariaLabel = 'Choose color'
           <div
             className="icon-picker-grid color-picker-grid"
             role="listbox"
-            ref={listRef}
+            ref={list}
             style={{ position: 'fixed', top: rect.bottom + 4, left: rect.left, minWidth: rect.width }}
           >
             <div className="color-picker-swatches">

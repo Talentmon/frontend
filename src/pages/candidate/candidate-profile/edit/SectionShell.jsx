@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useId, useRef, useState } from 'react';
 import { useSortableItem } from 'components/ui/Sortable';
+import { closing } from 'components/ui/closing';
 import { SecIcon, I } from './icons';
 import Collapse from './Collapse';
 
@@ -44,7 +45,7 @@ const DeleteConfirm = ({ menu, onCancel, onDelete, onHide }) => {
   const more = items.length - listed.length;
 
   return (
-    <div className="sec-confirm" role="alertdialog" aria-labelledby={titleId} aria-describedby={textId}>
+    <div ref={closing} className="sec-confirm" role="alertdialog" aria-labelledby={titleId} aria-describedby={textId}>
       <div className="dc-head">
         <span className="dc-ic">
           <I name="trashAlt" strokeWidth={2} />
@@ -177,7 +178,7 @@ const SectionMenu = ({ menu, onRename }) => {
         />
       )}
       {open && !confirming && (
-        <div className="sec-menu" role="menu">
+        <div ref={closing} className="sec-menu" role="menu">
           {onRename && (
             <button
               type="button"

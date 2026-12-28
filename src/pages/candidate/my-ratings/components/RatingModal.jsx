@@ -1,5 +1,6 @@
-import { Fragment, useState, useEffect, useRef } from 'react';
+import { Fragment, useState, useEffect } from 'react';
 import Icon from 'components/AppIcon';
+import { closing } from 'components/ui/closing';
 import StarInput from './StarInput';
 import Stars from './Stars';
 import { CATS, calcStars, COMMENT_MAX, fmtDate } from '../utils';
@@ -56,7 +57,6 @@ const RatingModal = ({ company, mode, initialData, rulesNote, onSave, onNotConta
 
   const stars = calcStars(cats, minPay);
   const isComplete = CATS.every((c) => c.optional || cats[c.key] > 0) && minPay !== null;
-  const overlayRef = useRef(null);
 
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape') onClose(); };
@@ -65,7 +65,7 @@ const RatingModal = ({ company, mode, initialData, rulesNote, onSave, onNotConta
   }, [onClose]);
 
   const handleOverlayClick = (e) => {
-    if (e.target === overlayRef.current) onClose();
+    if (e.target === e.currentTarget) onClose();
   };
 
   const setCat = (key, val) => setCats((prev) => ({ ...prev, [key]: val }));
@@ -85,7 +85,7 @@ const RatingModal = ({ company, mode, initialData, rulesNote, onSave, onNotConta
   const canSave = contacted === false || (showForm && isComplete);
 
   return (
-    <div className={styles.modalOverlay} ref={overlayRef} onClick={handleOverlayClick}>
+    <div ref={closing} className={styles.modalOverlay} onClick={handleOverlayClick}>
       <section className={styles.modal} role="dialog" aria-modal="true" aria-labelledby="rm-title">
         <header className={styles.modalHead}>
           <span className={`${styles.logo} ${styles.logoModal}`} style={{ background: company.color }} aria-hidden="true">

@@ -1,3 +1,4 @@
+@use "../../../../styles/opening" as *;
 @use "../../../../styles/slidingThumb" as *;
 @import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap");
 // Inter for the CV editor's cards, with the 800 weight of the 2026-12-17 design.
@@ -3473,6 +3474,7 @@
    long option wraps to a second line; FlagSelect's `fitOptions` (the phone
    country code) lets it grow to fit the longest option instead. */
 .flagselect-list {
+  @include menu-in;
   z-index: 1000;
   max-height: 260px;
   overflow-y: auto;
@@ -3534,6 +3536,7 @@
    portaled into document.body for the same reason as .flagselect-list
    above - it isn't clipped by the sliding card body (.slide-clip). */
 .combo-list {
+  @include menu-in;
   position: fixed;
   z-index: 1000;
   max-height: 220px;
@@ -3565,6 +3568,7 @@
    reason as .flagselect-list / .combo-list above - it isn't clipped by the
    sliding card body (.slide-clip). */
 .dropdown-list {
+  @include menu-in;
   z-index: 1000;
   max-height: 260px;
   overflow-y: auto;
@@ -3628,6 +3632,7 @@
 
 /* IconPicker's icon grid is portaled for the same reason as .dropdown-list above. */
 .icon-picker-grid {
+  @include menu-in;
   z-index: 1000;
   display: flex;
   flex-direction: column;

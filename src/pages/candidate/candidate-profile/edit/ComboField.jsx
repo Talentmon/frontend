@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useClosing } from 'components/ui/closing';
 import { I } from './icons';
 
 // Free-text input with filtered suggestions from `options`, plus a dropdown
@@ -16,6 +17,7 @@ const ComboField = ({ value, options = [], placeholder = 'Type or choose from li
   const [rect, setRect] = useState(null);
   const wrapRef = useRef(null);
   const listRef = useRef(null);
+  const list = useClosing(listRef);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -86,7 +88,7 @@ const ComboField = ({ value, options = [], placeholder = 'Type or choose from li
         rect &&
         createPortal(
           <div
-            ref={listRef}
+            ref={list}
             className="combo-list"
             style={{ position: 'fixed', top: rect.bottom + 4, left: rect.left, width: rect.width }}
           >

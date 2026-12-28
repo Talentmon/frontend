@@ -1,3 +1,4 @@
+import { closing } from 'components/ui/closing';
 import { nounPlural } from './data';
 
 /**
@@ -62,7 +63,7 @@ const DismissButton = ({ onClick }) => (
 );
 
 const ErrorToast = ({ toast, onAction, onDismiss, onPause, onResume }) => (
-  <div className="toast is-error" role="alert" onMouseEnter={onPause} onMouseLeave={onResume}>
+  <div ref={closing} className="toast is-error" role="alert" onMouseEnter={onPause} onMouseLeave={onResume}>
     <span className="t-tile is-err">
       <AlertIcon />
     </span>
@@ -81,7 +82,7 @@ const UndoToast = ({ undo, onPause, onResume }) => {
   const newest = items[items.length - 1];
   const several = items.length > 1;
   return (
-    <div className={`toast is-undo${several ? ' is-several' : ''}`} role="status" onMouseEnter={onPause} onMouseLeave={onResume}>
+    <div ref={closing} className={`toast is-undo${several ? ' is-several' : ''}`} role="status" onMouseEnter={onPause} onMouseLeave={onResume}>
       <span className="t-ring">
         <svg aria-hidden="true" width="40" height="40" viewBox="0 0 40 40">
           <circle className="t-ring-bg" cx="20" cy="20" r="17" />
@@ -124,7 +125,7 @@ const UndoToast = ({ undo, onPause, onResume }) => {
 };
 
 const RestoredToast = ({ restored, onPause, onResume }) => (
-  <div className="toast is-restored" role="status" onMouseEnter={onPause} onMouseLeave={onResume}>
+  <div ref={closing} className="toast is-restored" role="status" onMouseEnter={onPause} onMouseLeave={onResume}>
     <span className="t-tile is-ok">
       <CheckIcon />
     </span>

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Link } from 'react-router';
 import { format } from 'date-fns';
 import Icon from 'components/AppIcon';
+import { closing } from 'components/ui/closing';
 import styles from 'pages/company/company-profile-settings/styles/company.module.scss';
 import s from '../styles/settings.module.scss';
 
@@ -20,7 +21,7 @@ const UnlockLogModal = ({ rows, onClose }) => {
   }, [onClose]);
 
   return (
-    <div className={styles.overlay} onClick={(e) => e.target === e.currentTarget && onClose()}>
+    <div ref={closing} className={styles.overlay} onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div ref={dialogRef} tabIndex={-1} className={styles.dmodal} role="dialog" aria-modal="true" aria-labelledby="unlockLogTitle">
         <div className={styles.mHead}>
           <div className={styles.mHeadTop}>

@@ -12,6 +12,9 @@ export const getAppScroller = () => {
   return el && getComputedStyle(el).overflowY !== 'visible' ? el : null;
 };
 
+/** What scrolls the page: that area, or the document. */
+export const getPageScroller = () => getAppScroller() || document.scrollingElement;
+
 /** Scrolls the page back to its top, in whichever of the two scrolls it. */
 export const scrollPageToTop = (behavior = 'auto') => {
   (getAppScroller() || window).scrollTo({ top: 0, behavior });

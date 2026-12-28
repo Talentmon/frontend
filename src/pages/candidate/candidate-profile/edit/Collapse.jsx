@@ -1,11 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { slideTime } from 'components/ui/slide';
 import './Collapse.scss';
-
-/**
- * How long a slide takes for content this tall: short ones and long ones move at about the
- * same pace (user, 2026-12-17: "baš dobar smooth, izjednačen"), 240–480 ms.
- */
-const durationFor = (height) => Math.round(Math.min(480, Math.max(240, 190 + Math.sqrt(height) * 8.5)));
 
 /**
  * Slides its content open and shut: the CV editor's section bodies, an entry's form, the
@@ -37,7 +32,7 @@ const Collapse = ({ open, keepMounted = false, appear = false, onOpened, onClose
 
   useEffect(() => {
     const height = clipRef.current?.scrollHeight || 0;
-    const duration = durationFor(height);
+    const duration = slideTime(height);
     setMs(duration);
     if (open) {
       if (isOut.current) return undefined;

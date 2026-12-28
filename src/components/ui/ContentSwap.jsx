@@ -1,6 +1,6 @@
 import { Component, createRef } from 'react';
 import { cn } from 'utils/cn';
-import { scrollBehavior } from './appScroll';
+import { getPageScroller, scrollBehavior } from './appScroll';
 import styles from './contentSwap.module.scss';
 
 // As long as the switches' thumb slides (styles/_slidingThumb.scss), so the two end together.
@@ -51,6 +51,8 @@ const pictureOf = (content) => {
  * Nothing as `children` means the content for this `id` isn't there yet: the old one stays meanwhile, faded, and before
  * the first one there is `fallback`. `className` lays the content out.
  *
+ * `wide`: the new content may be narrower than the old one, whose sides still show as it fades.
+ *
  * New content that is nothing but a "Loading…" at first (a tab of Settings) has `data-loading` on it: the old one stays,
  * faded, until that is gone. A smaller part that comes later (a list in one of the cards) has its own ContentSwap.
  */
@@ -69,7 +71,8 @@ class ContentSwap extends Component {
     const box = this.box.current;
     // Inside content that nobody sees yet (held below) nothing melts.
     if (id === this.state.id || scrollBehavior() !== 'smooth' || box.parentElement.closest(`.${styles.holding}`)) return null;
-    return { height: box.offsetHeight, place: this.release ? null : pictureOf(this.content.current) };
+    const page = getPageScroller();
+    return { height: box.offsetHeight, place: this.release ? null : pictureOf(this.content.current), page, scrolled: page.scrollTop };
   }
 
   componentDidUpdate(_, __, old) {
@@ -82,8 +85,19 @@ class ContentSwap extends Component {
     const picture = old.place ? old.place(box) : this.release();
     box.classList.add(styles.swapping);
 
-    if (content.querySelector(LOADING)) this.hold(old.height, picture);
-    else this.melt(old.height, picture);
+    const { height, page, scrolled } = old;
+    const moved = page.scrollTop - scrolled;
+    const shorter = height - content.offsetHeight;
+    const atEnd = page.scrollTop + page.clientHeight >= page.scrollHeight - 1;
+    if (content.querySelector(LOADING)) this.hold(height, picture);
+    else if (moved < 0 && -moved <= shorter && !atEnd) {
+      // Shortened from its end, with its start above the screen: the browser has moved the scroll by the difference, so
+      // what's below stands still. Then the box does too.
+      this.melt(height + moved, picture);
+      return;
+    } else this.melt(height, picture);
+    // The page may have been a moment too short for its scroll.
+    if (page.scrollTop !== scrolled) page.scrollTop = scrolled;
   }
 
   componentWillUnmount() {
@@ -152,7 +166,7 @@ class ContentSwap extends Component {
   render() {
     const { children, waiting } = this.state;
     return (
-      <div ref={this.box} className={styles.box}>
+      <div ref={this.box} className={cn(styles.box, this.props.wide && styles.wide)}>
         <div
           ref={this.content}
           className={cn(styles.content, waiting && styles.waiting, this.props.className)}

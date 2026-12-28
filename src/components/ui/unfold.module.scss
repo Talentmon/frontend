@@ -1,0 +1,10 @@
+// Unfold.jsx: its first and last margins stay in, so its height is all it takes up; `className` may lay it out otherwise.
+:where(.box) {
+  display: flow-root;
+  min-width: 0;
+  // Shut from far down, it scrolls to its start: the title above it shows too.
+  scroll-margin-top: 90px;
+}
+
+// Nothing in it: no gap for it among the others either.
+.box:empty { display: none; }

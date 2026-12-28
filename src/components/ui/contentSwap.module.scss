@@ -33,6 +33,8 @@
   }
 }
 
+.wide.swapping { overflow: visible clip; }
+
 // plus-lighter adds the two up, so what is the same in both doesn't dim on the way.
 .picture {
   position: absolute;

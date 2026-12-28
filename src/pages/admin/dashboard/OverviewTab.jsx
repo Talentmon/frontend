@@ -21,6 +21,11 @@ const PaidBox = ({ overview, before }) => {
   // Paddle's amounts aren't known for any purchase of the period: then neither is what was left.
   const netUnknown = !!payout?.unknownCount && payout.unknownCount === overview.purchaseCount;
   const deducted = payout ? payout.vatCents + payout.feeCents : 0;
+  // What "Left to you" is made of, on hover: on the page it is in Revenue & profit.
+  const leftTitle = [
+    payout && !netUnknown && `After ${eur(payout.vatCents)} VAT and ${eur(payout.feeCents)} Paddle fee.`,
+    payout?.unknownCount > 0 && `Without ${count(payout.unknownCount, 'purchase')} (${eur(payout.unknownCents)}): Paddle’s fee isn’t recorded.`,
+  ].filter(Boolean).join(' ');
 
   return (
     <div className="paid">
@@ -42,13 +47,7 @@ const PaidBox = ({ overview, before }) => {
         </div>
         <div>
           <span className="num-label">Left to you</span>
-          <span className="num-value">{netUnknown ? '—' : eur(payout?.netCents)}</span>
-          {!netUnknown && <span className="num-hint">{payout ? `after ${eur(payout.vatCents)} VAT, ${eur(payout.feeCents)} Paddle fee` : '—'}</span>}
-          {payout?.unknownCount > 0 && (
-            <span className="num-hint strong" title="Paddle’s fee isn’t recorded for these purchases, so what was left of them isn’t in this number.">
-              {`${netUnknown ? '' : 'without '}${count(payout.unknownCount, 'purchase')} (${eur(payout.unknownCents)}), fee not known`}
-            </span>
-          )}
+          <span className="num-value" title={leftTitle || undefined}>{netUnknown ? '—' : eur(payout?.netCents)}</span>
         </div>
       </div>
       {paid > 0 && !netUnknown && (

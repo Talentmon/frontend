@@ -42,8 +42,8 @@ const WaitingCard = ({ waiting }) => {
             <div>
               <b>{title}</b>
               <span className="sub">{n === undefined ? '—' : n ? sub : 'Nothing waiting'}</span>
-              {n > 0 && <span className="waiting-go">Review<Icon name="ChevronRight" size={14} /></span>}
             </div>
+            {n > 0 && <span className="waiting-go">Review<Icon name="ChevronRight" size={15} /></span>}
           </Link>
         ))}
       </div>

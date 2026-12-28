@@ -31,7 +31,8 @@
     &:last-child { border-radius: 0 0 19px; }
     &:hover { background: #FFFBF3; }
     &:focus-visible { outline-offset: -3px; }
-    > div { min-width: 0; }
+    > div { flex: 1 1 auto; min-width: 0; }
+    &:hover .waiting-go { background: #FAE8C6; }
   }
   .waiting-icon {
     position: relative;
@@ -39,7 +40,22 @@
 
     .adp-count { position: absolute; top: -8px; right: -8px; box-shadow: 0 0 0 2px var(--adp-white); }
   }
-  .waiting-go { display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; font-size: 13.8px; font-weight: 700; color: var(--adp-gold-text); }
+  // Beside the title, at the line. The whole item is the link, so this only looks like a button.
+  .waiting-go {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    height: 38px;
+    margin-top: 3px; // level with the icon tile
+    padding: 0 11px 0 15px;
+    border-radius: 11px;
+    background: var(--adp-gold-bg);
+    font-size: 13.8px;
+    font-weight: 700;
+    color: var(--adp-amber-text);
+    transition: background-color .15s;
+  }
 
   // ---- What companies paid, and what came of it ----
   .money { display: grid; grid-template-columns: minmax(0, 1.75fr) repeat(3, minmax(0, 1fr)); gap: 14px; padding: 18px; .itile { margin-bottom: 12px; } }
@@ -178,6 +194,9 @@
     .waiting-item:nth-child(n + 3) { border-top: 1px solid var(--adp-line-soft); }
   }
   @media (max-width: 767px) {
+    .waiting { grid-template-columns: minmax(0, 1fr); }
+    .waiting-item:nth-child(n) { gap: 12px; padding: 16px; border-left: 0; }
+    .waiting-item:nth-child(n + 2) { border-top: 1px solid var(--adp-line-soft); }
     .money { grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px; .tile:last-child { grid-column: 1 / -1; } }
     .paid { padding: 15px 16px; }
     .paid-sums { gap: 4px 14px; .num-value { font-size: 25px; line-height: 34px; } }
@@ -191,10 +210,5 @@
     .month-tip { bottom: 100%; }
     .month:nth-child(-n + 5) .month-tip { left: 0; transform: none; }
     .month:nth-last-child(-n + 5) .month-tip { right: 0; left: auto; transform: none; }
-  }
-  @media (max-width: 520px) {
-    .waiting { grid-template-columns: minmax(0, 1fr); }
-    .waiting-item:nth-child(n) { border-left: 0; }
-    .waiting-item:nth-child(n + 2) { border-top: 1px solid var(--adp-line-soft); }
   }
 }

@@ -121,14 +121,7 @@
   .name-link { font-weight: 700; overflow-wrap: anywhere; }
   .name-link:hover, tr.opens:hover .name-link { text-decoration: underline; text-decoration-color: var(--adp-gold); text-underline-offset: 3px; }
 
-  // ---- Page header ----
-  .phead { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 20px 28px; }
-  .phead-text {
-    flex: 1 1 440px;
-    min-width: 0;
-
-    p { margin-top: 7px; max-width: 88ch; font-size: 15.2px; color: var(--adp-text-2); }
-  }
+  // ---- The way back to a list ----
   .back {
     align-self: flex-start;
     display: inline-flex;
@@ -146,7 +139,7 @@
     &:hover { border-color: #C5CCD6; }
   }
 
-  // ---- Tabs: a white bar of them, on phones one dropdown ----
+  // ---- A white bar of links to the page's own sections (a company's page) ----
   .tabs {
     display: flex;
     gap: 3px;
@@ -172,23 +165,8 @@
     white-space: nowrap;
 
     &:hover { color: var(--adp-ink); }
-    &::after {
-      content: '';
-      position: absolute;
-      right: 10px;
-      bottom: 0;
-      left: 10px;
-      height: 3px;
-      border-radius: 3px 3px 0 0;
-      background: var(--adp-gold);
-      transform: scaleX(0);
-      transition: transform .22s ease;
-    }
-    &.on { font-weight: 700; color: var(--adp-ink); svg { color: #B9791A; } }
-    &.on::after { transform: scaleX(1); }
     &:focus-visible { outline-offset: -3px; border-radius: 14px; }
   }
-  .tab-picker { display: none; }
 
   // ---- A page's head: what it is, its switches and its tabs in one card (HeadCard.jsx; OwnerHeader mockup, 2026-12-28) ----
   .head-card { container: head-card / inline-size; overflow: hidden; }
@@ -250,7 +228,7 @@
     &.hot::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--adp-gold); }
   }
 
-  .head-card .tab-picker { padding: 0 24px 20px; }
+  .tab-picker { display: none; padding: 0 24px 20px; }
 
   // Short of room, first the icons go, then the tabs become the phones' dropdown: the more tabs, the sooner.
   .head-card.crowded {
@@ -787,8 +765,6 @@
   @media (max-width: 767px) {
     .wrap { gap: 16px; padding: 22px 10px 90px; }
     h1 { font-size: 24px; }
-    .phead { flex-direction: column; align-items: stretch; gap: 14px; }
-    .phead-text { flex: none; }
     .head-top { align-items: flex-start; gap: 13px; min-height: 0; padding: 18px 16px 14px; }
     .head-top .itile { width: 44px; height: 44px; border-radius: 13px; }
     .head-title { flex-basis: 200px; }
@@ -799,9 +775,8 @@
       button { gap: 4px; padding: 0 2px; font-size: 13px; }
       .adp-count { min-width: 18px; height: 18px; padding: 0 5px; font-size: 11px; }
     }
-    .tabs:not(.jump), .head-card .head-tabs { display: none; }
-    .head-card .tab-picker { padding: 0 16px 16px; }
-    .tab-picker { display: block; .ui-select__trigger { height: 46px; } }
+    .head-tabs { display: none; }
+    .tab-picker { display: block; padding: 0 16px 16px; .ui-select__trigger { height: 46px; } }
     .cols, .stack, .posts { gap: 14px; }
     .card-head { padding: 15px 16px; }
     .card-body { padding: 16px; }
@@ -843,7 +818,7 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .bone { animation: none; }
-    .tab::after, .head-tabs::before, .head-tabs::after, .head-tab .itile, .track i, .fading { transition: none; }
+    .head-tabs::before, .head-tabs::after, .head-tab .itile, .track i, .fading { transition: none; }
   }
 }
 

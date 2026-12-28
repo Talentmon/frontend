@@ -3,7 +3,8 @@ import { Link } from 'react-router';
 import Icon from 'components/AppIcon';
 import { checkPayment, count, dateTime, errorText, eur, getPaymentsToSee, markSeen, shortDate } from '../adminApi';
 import { useAdminToast } from '../components/AdminToast';
-import { AdminPage, Avatar, BackLink, Badge, CardHead, Empty, LoadFailed, PageHead, PageLoading, Tabs } from '../components/PageParts';
+import HeadCard from '../components/HeadCard';
+import { AdminPage, Avatar, BackLink, Badge, CardHead, Empty, LoadFailed, PageLoading } from '../components/PageParts';
 import { useAddress } from '../listAddress';
 import useCanEdit from '../useCanEdit';
 import CopyId from './CopyId';
@@ -79,13 +80,16 @@ const PaymentsToSee = () => {
   return (
     <AdminPage>
       <BackLink to="/admin">Dashboard</BackLink>
-      <PageHead title="Payments and disputes" sub="Talentmon asks Paddle by itself about every checkout left unpaid. Only what that couldn’t settle is here, and payments a bank disputed." />
-      <Tabs
+      <HeadCard
+        icon="Wallet"
+        title="Payments and disputes"
+        sub="Talentmon asks Paddle by itself about every checkout left unpaid. Only what that couldn’t settle is here, and payments a bank disputed."
         label="Payment lists"
         tabs={[
           { id: 'OPEN', label: 'To look at', icon: 'Clock', count: total(lists?.OPEN), hot: true },
           { id: 'SEEN', label: 'Seen (last 50)', icon: 'CircleCheck', count: total(lists?.SEEN) },
         ]}
+        of={['payment']}
         value={tab}
         onChange={(id) => show({ show: id })}
       />

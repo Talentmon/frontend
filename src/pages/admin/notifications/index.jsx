@@ -6,7 +6,8 @@ import { cn } from 'utils/cn';
 import { count, dateTime, errorText, getAnnouncements, sendAnnouncement, shortDate, withdrawAnnouncement } from '../adminApi';
 import { useAdminConfirm } from '../components/AdminDialog';
 import { useAdminToast } from '../components/AdminToast';
-import { AdminPage, Badge, CardHead, Empty, IconTile, LoadFailed, PageHead, PageLoading } from '../components/PageParts';
+import HeadCard from '../components/HeadCard';
+import { AdminPage, Badge, CardHead, Empty, IconTile, LoadFailed, PageLoading } from '../components/PageParts';
 import useCanEdit from '../useCanEdit';
 import AccountPicker from './AccountPicker';
 import './notifications.scss';
@@ -165,7 +166,7 @@ const AdminNotifications = () => {
 
   return (
     <AdminPage>
-      <PageHead title="Notifications" sub="Write to everyone at once, about maintenance or news, or to one account." />
+      <HeadCard icon="Megaphone" title="Notifications" sub="Write to everyone at once, about maintenance or news, or to one account." />
       {dialog}
       {failed ? (
         <LoadFailed onRetry={load}>The notifications couldn’t be loaded.</LoadFailed>

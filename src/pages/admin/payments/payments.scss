@@ -1,0 +1,14 @@
+// Admin → Payments and disputes. Builds on ../styles.scss.
+.admin-panel {
+  .money-lists { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 20px; }
+  .item.money-row { align-items: flex-start; }
+  .money-row .item-text { display: flex; flex-direction: column; gap: 5px; > p { font-size: 14.4px; line-height: 1.5; } .badge { margin-top: 0; } }
+  .money-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; margin-top: 6px; }
+
+  @media (max-width: 1099px) {
+    .money-lists { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 520px) {
+    .money-row .avatar { display: none; }
+  }
+}

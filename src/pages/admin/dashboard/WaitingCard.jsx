@@ -5,7 +5,7 @@ import { CardHead, IconTile } from '../components/PageParts';
 
 /** Everything that needs a decision, and the way to it. `waiting` is null while it loads, or when it couldn't be. */
 const WaitingCard = ({ waiting }) => {
-  const { matches, suggestions, reports, support } = waiting || {};
+  const { matches, suggestions, reports, support, payments, disputes } = waiting || {};
   const more = matches ? matches.count - matches.names.length : 0;
   const items = [
     {
@@ -25,6 +25,8 @@ const WaitingCard = ({ waiting }) => {
     },
     { title: 'Reports to decide', icon: 'Flag', tone: 'red', n: reports?.count, sub: `Waiting since ${shortDate(reports?.oldestAt)}`, to: '/admin/reviews' },
     { title: 'Requests waiting for an answer', icon: 'LifeBuoy', tone: 'blue', n: support?.count, sub: `Waiting since ${shortDate(support?.oldestAt)}`, to: '/admin/support' },
+    { title: 'Payments without credits', icon: 'Wallet', n: payments?.count, sub: `Waiting since ${shortDate(payments?.oldestAt)}`, to: '/admin/payments' },
+    { title: 'Disputes to look at', icon: 'Scale', tone: 'red', n: disputes?.count, sub: `Newest ${shortDate(disputes?.newestAt)}`, to: '/admin/payments' },
   ];
 
   return (

@@ -2,7 +2,7 @@ import apiClient from 'lib/apiClient';
 import { companyVisual } from '../candidate/companiesApi';
 
 // ---- Dashboard ----
-/** What an admin has to act on: { matches: { count, names }, suggestions: { company, candidate, newestAt }, reports and support: { count, oldestAt } }. */
+/** What an admin has to act on: { matches: { count, names }, suggestions: { company, candidate, newestAt }, reports, support and payments: { count, oldestAt }, disputes: { count, newestAt } }. */
 export function getWaiting() {
   return apiClient.get('/admin/waiting').then((r) => r.data);
 }
@@ -134,6 +134,14 @@ export function restoreCompany(id) {
 /** Asks Paddle about a payment that got no credits, and adds them if it was paid. Returns { paddleStatus, status }. */
 export function checkPayment(id) {
   return apiClient.post(`/admin/payments/${id}/check`).then((r) => r.data);
+}
+/** Payments the automatic checks couldn't finish, and disputes. status: OPEN, or SEEN (the last 50 of each). Returns { payments, disputes }. */
+export function getPaymentsToSee(status) {
+  return apiClient.get('/admin/payments', { params: { status } }).then((r) => r.data);
+}
+/** kind: 'payments' or 'disputes'. */
+export function markSeen(kind, id) {
+  return apiClient.post(`/admin/${kind}/${id}/seen`).then((r) => r.data);
 }
 
 // ---- Candidates (who companies can find, and one candidate's page) ----

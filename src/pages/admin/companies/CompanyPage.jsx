@@ -23,6 +23,8 @@ import { AdminPage, Avatar, BackLink, Badge, CardHead, Empty, IconTile, LoadFail
 import SearchesCard from '../components/SearchesCard';
 import SupportRequestsCard from '../components/SupportRequestsCard';
 import { useWayBack } from '../listAddress';
+import CopyId from '../payments/CopyId';
+import { ADJUSTMENT, adjustmentState, creditsBack, paddleAnswer } from '../payments/words';
 import useCanEdit from '../useCanEdit';
 import CorrectBalanceDialog from './CorrectBalanceDialog';
 import { fieldValue, PROFILE_FIELDS } from './profileFields';
@@ -58,26 +60,6 @@ const paymentState = (payment) => {
 };
 const isUnpaid = (payment) => payment.status === 'PENDING' || payment.status === 'FAILED';
 
-// Paddle's words for money going back, in ours: what happened, and its state once Paddle approved it.
-const ADJUSTMENT = {
-  refund: { what: 'Refund', label: 'Refunded' },
-  credit: { what: 'Refund', label: 'Refunded' },
-  chargeback: { what: 'Dispute', label: 'Disputed', tone: 'red' },
-  chargeback_warning: { what: 'Warning of a dispute', label: 'Warning', tone: 'amber' },
-  chargeback_reverse: { what: 'Dispute won', label: 'Won back', tone: 'green' },
-  chargeback_warning_reverse: { what: 'Warning withdrawn', label: 'Withdrawn', tone: 'green' },
-  credit_reverse: { what: 'Refund undone', label: 'Undone' },
-};
-const NOT_APPROVED = {
-  pending_approval: { label: 'Waiting for Paddle', tone: 'amber' },
-  rejected: { label: 'Refused by Paddle' },
-  reversed: { label: 'Undone' },
-};
-const adjustmentState = ({ action, status }) => NOT_APPROVED[status] || ADJUSTMENT[action] || { label: status };
-
-const creditsBack = ({ creditsTakenBack: back, credits }) =>
-  back === credits ? `Its ${count(credits, 'credit')} came off the balance.` : `${back} of its ${count(credits, 'credit')} came off the balance: the rest was already spent.`;
-
 /** Each payment, and under it a row for whatever was given back of it. */
 const paymentRows = (payments) => payments.flatMap((payment) => {
   const { adjustments, creditsTakenBack, credits } = payment;
@@ -91,27 +73,6 @@ const paymentRows = (payments) => payments.flatMap((payment) => {
     })),
   ];
 });
-
-const CopyId = ({ id }) => {
-  const [copied, setCopied] = useState(false);
-  useEffect(() => {
-    if (!copied) return undefined;
-    const timer = setTimeout(() => setCopied(false), 1600);
-    return () => clearTimeout(timer);
-  }, [copied]);
-  return (
-    <button
-      type="button"
-      className="btn compact"
-      title={`Copy ${id}, then search for it in Paddle → Transactions`}
-      aria-label={`Copy Paddle ID ${id}`}
-      onClick={() => navigator.clipboard?.writeText(id).then(() => setCopied(true), () => {})}
-    >
-      {copied ? 'Copied' : `${id.slice(0, 9)}…${id.slice(-4)}`}
-      <Icon name={copied ? 'Check' : 'Copy'} size={15} />
-    </button>
-  );
-};
 
 const back = (cents) => (cents === null ? '—' : <b className="red">{eur(-cents)}</b>);
 const paymentColumns = ({ canEdit, checkingId, answers, onCheck }) => [
@@ -168,10 +129,9 @@ const Payments = ({ payments, canEdit, onPaid }) => {
   const check = async (payment) => {
     setCheckingId(payment.id);
     try {
-      const { status } = await checkPayment(payment.id);
-      const paid = status === 'SUCCEEDED';
-      const answer = paid ? 'Paddle has it paid, so its credits are on the balance now.' : 'Paddle says this checkout was never paid, so there is nothing to add.';
-      if (paid) await onPaid();
+      const said = await checkPayment(payment.id);
+      const answer = paddleAnswer(said);
+      if (said.status === 'SUCCEEDED') await onPaid();
       setAnswers((prev) => ({ ...prev, [payment.id]: answer }));
       toast(answer);
     } catch (err) {

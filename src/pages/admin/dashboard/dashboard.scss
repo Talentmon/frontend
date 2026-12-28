@@ -81,7 +81,7 @@
   }
 
   // ---- Waiting for you ----
-  .waiting { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .waiting { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .waiting-item {
     display: flex;
     align-items: flex-start;
@@ -91,7 +91,9 @@
     border-left: 1px solid var(--adp-line-soft);
     transition: background-color .15s;
 
-    &:first-child { border-left: 0; border-radius: 0 0 0 19px; }
+    &:nth-child(3n + 1) { border-left: 0; }
+    &:nth-child(n + 4) { border-top: 1px solid var(--adp-line-soft); }
+    &:nth-child(4) { border-radius: 0 0 0 19px; }
     &:last-child { border-radius: 0 0 19px; }
     &:hover { background: #FFFBF3; }
     &:focus-visible { outline-offset: -3px; }
@@ -230,7 +232,8 @@
   @media (max-width: 1199px) {
     .waiting { grid-template-columns: 1fr 1fr; }
     .waiting-item:nth-child(n) { border-radius: 0; }
-    .waiting-item:nth-child(3) { border-left: 0; }
+    .waiting-item:nth-child(even) { border-left: 1px solid var(--adp-line-soft); }
+    .waiting-item:nth-child(odd) { border-left: 0; }
     .waiting-item:nth-child(n + 3) { border-top: 1px solid var(--adp-line-soft); }
   }
   @media (max-width: 767px) {
@@ -250,7 +253,7 @@
   }
   @media (max-width: 520px) {
     .waiting { grid-template-columns: minmax(0, 1fr); }
-    .waiting-item { border-left: 0; }
+    .waiting-item:nth-child(n) { border-left: 0; }
     .waiting-item:nth-child(n + 2) { border-top: 1px solid var(--adp-line-soft); }
   }
 }

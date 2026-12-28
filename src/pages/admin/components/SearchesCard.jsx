@@ -1,6 +1,7 @@
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useState } from 'react';
 import { dateTime, getCompanySearches, shortDate } from '../adminApi';
 import { searchInWords } from '../searchWords';
+import usePagedList from '../usePagedList';
 import AdminLoadError from './AdminLoadError';
 import AdminTable from './AdminTable';
 import CompanyLink from './CompanyLink';
@@ -32,35 +33,10 @@ const COLUMNS = [
 const SearchesCard = ({ id, icon, title, sub, period, companyId, empty }) => {
   const [foundNobody, setFoundNobody] = useState(false);
   const [sort, setSort] = useState(null);
-  const [list, setList] = useState(null);
-  const [failed, setFailed] = useState(false);
-  const [attempt, setAttempt] = useState(0);
-  const [loadingMore, setLoadingMore] = useState(false);
-
-  const load = (page) => getCompanySearches({ period, companyId, foundNobody: foundNobody || undefined, sort, page });
-  const key = [period, companyId, foundNobody, sort?.id, sort?.dir].join('|');
-
-  useEffect(() => {
-    let current = true;
-    load(1)
-      .then((data) => { if (current) { setList({ key, ...data }); setFailed(false); } })
-      .catch(() => current && setFailed(true));
-    return () => { current = false; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- `load` reads what `key` holds
-  }, [key, attempt]);
-
-  const more = async () => {
-    setLoadingMore(true);
-    try {
-      const next = await load(list.page + 1);
-      // Another period, filter or order meanwhile: this page belongs to a list that isn't on screen.
-      setList((prev) => (prev.key === key ? { ...prev, ...next, items: [...prev.items, ...next.items.filter((s) => !prev.items.some((p) => p.id === s.id))] } : prev));
-    } catch {
-      setFailed(true);
-    } finally {
-      setLoadingMore(false);
-    }
-  };
+  const { list, stale, failed, loadingMore, more, retry } = usePagedList(
+    (page) => getCompanySearches({ period, companyId, foundNobody: foundNobody || undefined, sort, page }),
+    [period, companyId, foundNobody, sort?.id, sort?.dir].join('|'),
+  );
 
   // The one that has none at all is told so; the filter would have nothing to choose from.
   const none = list && !list.items.length && !foundNobody;
@@ -69,9 +45,9 @@ const SearchesCard = ({ id, icon, title, sub, period, companyId, empty }) => {
       <CardHead icon={icon} title={title} sub={!none && sub}>
         {list && !none && <Check checked={foundNobody} onChange={setFoundNobody}>Only those that found nobody</Check>}
       </CardHead>
-      {failed && <div className="card-body"><AdminLoadError text="The searches couldn’t be loaded." onRetry={() => setAttempt((n) => n + 1)} /></div>}
+      {failed && <div className="card-body"><AdminLoadError text="The searches couldn’t be loaded." onRetry={retry} /></div>}
       {list && (
-        <div className={`fading${list.key !== key ? ' refetching' : ''}`}>
+        <div className={`fading${stale ? ' refetching' : ''}`}>
           <AdminTable
             label={title}
             columns={companyId ? COLUMNS : [COMPANY, ...COLUMNS]}

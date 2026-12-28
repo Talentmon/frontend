@@ -31,6 +31,27 @@ export function getCompanies({ search, status, sort, limit }) {
   return apiClient.get('/admin/companies', { params: { search: search || undefined, status: status || undefined, sort: sort?.id, sortDir: sort?.dir, limit } }).then((r) => r.data);
 }
 
+// Revenue & profit
+/** What companies paid, what is left of it, Talentmon's own expenses and the profit; with `months` (12, newest first), `byCategory` and every expense. */
+export function getProfit(period) {
+  return apiClient.get('/admin/profit', { params: { period } }).then((r) => r.data);
+}
+/** Every credit purchase of the period. sort: { id, dir }, the newest first without it. Returns { items, total, page, limit }. */
+export function getRevenue({ period, sort, page }) {
+  return apiClient.get('/admin/revenue', { params: { period, sort: sort?.id, sortDir: sort?.dir, page, limit: 10 } }).then((r) => r.data);
+}
+/** The period's purchases, expenses and profit in one Excel file (a Blob). */
+export function getProfitFile(period) {
+  return apiClient.get('/admin/profit/file', { params: { period }, responseType: 'blob' }).then((r) => r.data);
+}
+/** Adds an expense, or changes the one with this `id`. dto: ExpenseDialog's values. Returns { id }. */
+export function saveExpense(id, dto) {
+  return (id ? apiClient.patch(`/admin/expenses/${id}`, dto) : apiClient.post('/admin/expenses', dto)).then((r) => r.data);
+}
+export function deleteExpense(id) {
+  return apiClient.delete(`/admin/expenses/${id}`).then((r) => r.data);
+}
+
 // ---- Notifications the admin writes ----
 /** { receivers: { companies, candidates }, sent: the last 50, the newest first, each with `recipients`, `read` and `withdrawnAt` }. */
 export function getAnnouncements() {

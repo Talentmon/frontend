@@ -1,20 +1,22 @@
 import { useEffect, useState } from 'react';
-import { count, eur, getBurn, getOverview, getPurchases, getSupplyDemand, getWaiting } from './adminApi';
+import { count, eur, getBurn, getOverview, getProfit, getPurchases, getSupplyDemand, getWaiting } from './adminApi';
 import AdminLoadError from './components/AdminLoadError';
 import { AdminPage } from './components/PageParts';
 import BurnTab from './dashboard/BurnTab';
 import CompaniesTab from './dashboard/CompaniesTab';
 import OverviewTab from './dashboard/OverviewTab';
 import OwnerHeader from './dashboard/OwnerHeader';
+import ProfitTab from './dashboard/ProfitTab';
 import PurchasesTab from './dashboard/PurchasesTab';
 import SupplyTab from './dashboard/SupplyTab';
 import { useAddress } from './listAddress';
 import { periodOf } from './periods';
 import './dashboard/dashboard.scss';
 
-// `main` is the number under a tab's name, out of the Overview report: the same one its tab shows.
+// `main` is the number under a tab's name, out of the Overview report or the one named in `from`: the same one its tab shows.
 const TABS = [
   { id: 'overview', label: 'Overview', icon: 'LayoutDashboard', main: (o) => `${eur(o.revenueCents)} paid` },
+  { id: 'profit', label: 'Revenue & profit', icon: 'TrendingUp', from: 'profit', main: (p) => `${eur(Math.abs(p.profitCents))} ${p.profitCents < 0 ? 'loss' : 'profit'}` },
   { id: 'purchases', label: 'Purchases', icon: 'ShoppingCart', main: (o) => count(o.purchaseCount, 'purchase') },
   { id: 'burn', label: 'Credit burn', icon: 'Flame', main: (o) => `${count(o.creditsSpent, 'credit')} spent` },
   { id: 'supply', label: 'Supply & demand', icon: 'Scale', main: (o) => count(o.candidatesInSearch, 'shows in Search', 'show in Search') },
@@ -22,7 +24,7 @@ const TABS = [
 ];
 
 // The dashboard's reports; one that fails leaves the others standing.
-const REPORTS = { overview: getOverview, purchases: getPurchases, burn: getBurn, supply: getSupplyDemand, waiting: getWaiting };
+const REPORTS = { overview: getOverview, profit: getProfit, purchases: getPurchases, burn: getBurn, supply: getSupplyDemand, waiting: getWaiting };
 
 const AdminPanel = () => {
   const [shown, show] = useAddress({ tab: 'overview', period: 'all', q: '', status: 'all', sort: '' });
@@ -31,8 +33,9 @@ const AdminPanel = () => {
 
   const [reports, setReports] = useState({}); // the answers, with the period they are for
   const [failed, setFailed] = useState(false);
-  // Counts the "Try again" clicks: each one loads what's on the page again.
+  // Counts up to load what's on the page again: after "Try again", and when an expense changed the profit.
   const [attempt, setAttempt] = useState(0);
+  const reload = () => setAttempt((n) => n + 1);
 
   useEffect(() => {
     let current = true;
@@ -53,7 +56,7 @@ const AdminPanel = () => {
   return (
     <AdminPage>
       <OwnerHeader
-        tabs={TABS.map((t) => ({ ...t, sub: reports.overview ? t.main(reports.overview) : '—' }))}
+        tabs={TABS.map((t) => ({ ...t, sub: reports[t.from ?? 'overview'] ? t.main(reports[t.from ?? 'overview']) : '—' }))}
         tab={tab}
         onTab={(next) => show({ tab: next })}
         period={period}
@@ -61,13 +64,14 @@ const AdminPanel = () => {
         loading={loading}
       />
 
-      {failed && <AdminLoadError text="Some numbers couldn’t be loaded. They show as “—”, not as zero." onRetry={() => setAttempt((n) => n + 1)} />}
+      {failed && <AdminLoadError text="Some numbers couldn’t be loaded. They show as “—”, not as zero." onRetry={reload} />}
 
       {tab === 'companies' ? (
         <div className="stack"><CompaniesTab shown={shown} show={show} /></div>
       ) : (
         <div className={`stack fading${loading ? ' refetching' : ''}`} aria-busy={loading}>
           {tab === 'overview' && <OverviewTab overview={reports.overview} waiting={reports.waiting} before={before} {...common} />}
+          {tab === 'profit' && <ProfitTab profit={reports.profit} period={period} onChanged={reload} {...common} />}
           {tab === 'purchases' && <PurchasesTab purchases={reports.purchases} {...common} />}
           {tab === 'burn' && <BurnTab burn={reports.burn} {...common} />}
           {tab === 'supply' && <SupplyTab supply={reports.supply} period={period} companiesTotal={reports.overview?.companiesTotal} {...common} />}

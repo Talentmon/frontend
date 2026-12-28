@@ -237,7 +237,7 @@ const TeamManagementTab = ({ fireToast, onOwnershipTransferred, onOpenAccount })
 
         <ul className={styles.memberList} aria-label="Team members">
           {loading ? (
-            <li className={styles.emptyTeam}>Loading…</li>
+            <li data-loading="" className={styles.emptyTeam}>Loading…</li>
           ) : team.length === 0 ? (
             <li className={styles.emptyTeam}>No team members yet.</li>
           ) : (

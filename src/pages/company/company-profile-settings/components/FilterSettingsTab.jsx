@@ -1,5 +1,7 @@
 import Icon from 'components/AppIcon';
+import ContentSwap from 'components/ui/ContentSwap';
 import Select from 'components/ui/Select';
+import useSlidingThumb from 'hooks/useSlidingThumb';
 import { SALARY_BASIS_OPTIONS, SALARY_PERIOD_OPTIONS, basisWord, periodWord } from 'lib/salaryView';
 import { CURRENCY_MAP, currencySelectOptions, currencySymbol, formatMoney } from 'utils/currencyService';
 import SectionHead from './SectionHead';
@@ -69,7 +71,7 @@ const RANGE_ROWS = [
 
 /** A row of buttons, one of which is on (Net / Gross, Per month / Per year). */
 const Segmented = ({ labelledBy, options, value, onChange, invalid = false }) => (
-  <div className={`${styles.seg}${invalid ? ` ${styles.segInvalid}` : ''}`} role="radiogroup" aria-labelledby={labelledBy}>
+  <div ref={useSlidingThumb(value)} className={`${styles.seg}${invalid ? ` ${styles.segInvalid}` : ''}`} role="radiogroup" aria-labelledby={labelledBy}>
     {options.map((option) => {
       const on = value === option.value;
       return (
@@ -138,7 +140,7 @@ const FilterSettingsTab = ({ companyData, onDataChange, onSave, isSaving, errors
                   onChange={(value) => handleChange(field, value)}
                   invalid={!!errors[field]}
                 />
-                {errors[field] ? <FieldError>{errors[field]}</FieldError> : help && <p className={styles.fsHelp}>{help}</p>}
+                {errors[field] ? <FieldError>{errors[field]}</FieldError> : help && <ContentSwap id={help}><p className={styles.fsHelp}>{help}</p></ContentSwap>}
               </div>
             ))}
 
@@ -164,14 +166,16 @@ const FilterSettingsTab = ({ companyData, onDataChange, onSave, isSaving, errors
           <div className={styles.fsPanel} role="note" aria-labelledby="fs-shown">
             <div className={styles.fsPanelHead}>
               <p id="fs-shown" className={styles.fsPanelTitle}><Icon name="Info" size={16} />How salaries are shown</p>
-              <p className={styles.fsOnCards}>
-                <span className={styles.fsMono}>On cards</span>
-                {CARD_EXAMPLES.map((example) => (
-                  <span key={example.currency} className={styles.fsAmount}>
-                    {exampleAmount(example)}<span>{exampleUnit}</span>
-                  </span>
-                ))}
-              </p>
+              <ContentSwap id={`${basis}|${period}`}>
+                <p className={styles.fsOnCards}>
+                  <span className={styles.fsMono}>On cards</span>
+                  {CARD_EXAMPLES.map((example) => (
+                    <span key={example.currency} className={styles.fsAmount}>
+                      {exampleAmount(example)}<span>{exampleUnit}</span>
+                    </span>
+                  ))}
+                </p>
+              </ContentSwap>
             </div>
             <ul className={styles.fsTiles}>
               <li>

@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { useClerk } from '@clerk/react';
 import Icon from 'components/AppIcon';
+import ContentSwap from 'components/ui/ContentSwap';
 import { scrollPageToTop } from 'components/ui/appScroll';
 import { useConfirmDialog } from 'components/ui/ConfirmDialog';
 import Select from 'components/ui/Select';
@@ -267,6 +268,8 @@ const CompanyProfileSettings = () => {
     setDeleteError('');
   }, []);
 
+  const canSave = isCompanyOwner || activeTab === 'preferences';
+
   const renderTabContent = () => {
     switch (activeTab) {
       case 'company':
@@ -384,15 +387,14 @@ const CompanyProfileSettings = () => {
             </button>
             {/* Recruiters can only save their own settings — the company profile is owner-only.
                 Desktop only: on phones/tablets the header scrolls away, so each tab has its Save at the bottom. */}
-            {(isCompanyOwner || activeTab === 'preferences') && (
-              <button
-                className={`${styles.btnPrimary} ${styles.saveTop}`}
-                onClick={activeTab === 'preferences' ? handleSavePreferences : handleSaveCompany}
-                disabled={isSaving || isSavingPrefs}
-              >
-                <Icon name="Save" size={16} />{(isSaving || isSavingPrefs) ? 'Saving...' : 'Save'}
-              </button>
-            )}
+            <button
+              className={`${styles.btnPrimary} ${styles.saveTop} ${canSave ? '' : styles.saveAway}`}
+              onClick={activeTab === 'preferences' ? handleSavePreferences : handleSaveCompany}
+              disabled={isSaving || isSavingPrefs}
+              inert={!canSave}
+            >
+              <Icon name="Save" size={16} />{(isSaving || isSavingPrefs) ? 'Saving...' : 'Save'}
+            </button>
           </div>
         </div>
 
@@ -479,7 +481,7 @@ const CompanyProfileSettings = () => {
 
           {/* Main Content */}
           <div className={styles.panel}>
-            {renderTabContent()}
+            <ContentSwap id={activeTab}>{renderTabContent()}</ContentSwap>
           </div>
         </div>
       </main>

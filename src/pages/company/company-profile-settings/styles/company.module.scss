@@ -1,5 +1,7 @@
 // Gold/ink theme for the company profile settings page.
 // Scoped via CSS Modules so it can't leak into the rest of the Tailwind-based app.
+@use '../../../../styles/slidingThumb' as *;
+
 $ink: #0B1A2C;
 $ink-2: #10243A;
 $paper: #EEF0F2;
@@ -226,6 +228,9 @@ $sticky-from: 921px;  // the two-column layout; below it everything scrolls
     font-size: 14px;
   }
 }
+
+// A team member saves only on Account settings: on the other tabs the button fades out, its place stays.
+.saveAway { opacity: 0; visibility: hidden; }
 
 .btnPrimary {
   display: inline-flex;
@@ -2151,7 +2156,7 @@ $sticky-from: 921px;  // the two-column layout; below it everything scrolls
   word-break: break-word;
 }
 
-.devNote { font-size: .86rem; color: $slate; margin: 8px 0 0; }
+.devNote { font-size: .86rem; color: $slate; margin: 0; }
 
 // Under the list: "Show all (N)" (when the list is cut) and "Sign out of all other devices".
 .devFoot {
@@ -2853,6 +2858,12 @@ $red-deep: #b53e3e;
   padding: 4px;
   background: #F1F3F6;
   border-radius: 12px;
+
+  @include sliding-thumb(4px) {
+    border-radius: 9px;
+    background: $white;
+    box-shadow: 0 1px 2px rgba(11, 26, 44, .10), 0 0 0 1px rgba(11, 26, 44, .04);
+  }
 }
 
 .segBtn {
@@ -2877,10 +2888,8 @@ $red-deep: #b53e3e;
 }
 
 .segOn {
-  background: $white;
   color: $ink;
   font-weight: 700;
-  box-shadow: 0 1px 2px rgba(11, 26, 44, .10), 0 0 0 1px rgba(11, 26, 44, .04);
 }
 
 // The seg itself can't take a red border, so a missing pick outlines the track.

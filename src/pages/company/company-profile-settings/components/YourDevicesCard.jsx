@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useClerk } from '@clerk/react';
 import { formatDistanceToNow } from 'date-fns';
 import Icon from 'components/AppIcon';
+import ContentSwap from 'components/ui/ContentSwap';
 import SectionHead from './SectionHead';
 import styles from '../styles/company.module.scss';
 
@@ -87,57 +88,62 @@ const YourDevicesCard = ({ fireToast, refreshKey, limit }) => {
         subtitle="Where you're signed in with this login — only you see this list. Sign out anything you don't recognize."
       />
 
-      {error && <p className={styles.devNote}>{error}</p>}
-      {!error && sessions === null && <p className={styles.devNote}>Loading…</p>}
+      <ContentSwap id={error ? 'failed' : 'list'} fallback={<p className={styles.devNote}>Loading…</p>}>
+        {(error || sessions) && (
+          <>
+            {error && <p className={styles.devNote}>{error}</p>}
 
-      {sessions && (
-        <ul className={styles.devList}>
-          {shown.map((s) => {
-            const current = s.id === currentId;
-            const activity = s.latestActivity;
-            return (
-              <li key={s.id} className={styles.devRow}>
-                <span className={styles.devIcon}>
-                  <Icon name={activity?.isMobile ? 'Smartphone' : 'Monitor'} size={18} />
-                </span>
-                <div className={styles.devMain}>
-                  <div className={styles.devTitle}>
-                    {deviceTitle(activity)}
-                    {current && <span className={styles.devBadge}>This device</span>}
-                  </div>
-                  <div className={styles.devMeta}>
-                    {deviceMeta(activity) || 'Location unknown'}
-                    {' · '}
-                    {current ? 'Active now' : `Active ${formatDistanceToNow(new Date(s.lastActiveAt), { addSuffix: true })}`}
-                  </div>
-                </div>
-                {!current && (
-                  <button type="button" className={styles.btnSm} disabled={!!busyId} onClick={() => signOut(s)}>
-                    {busyId === s.id ? 'Signing out…' : 'Sign out'}
+            {sessions && (
+              <ul className={styles.devList}>
+                {shown.map((s) => {
+                  const current = s.id === currentId;
+                  const activity = s.latestActivity;
+                  return (
+                    <li key={s.id} className={styles.devRow}>
+                      <span className={styles.devIcon}>
+                        <Icon name={activity?.isMobile ? 'Smartphone' : 'Monitor'} size={18} />
+                      </span>
+                      <div className={styles.devMain}>
+                        <div className={styles.devTitle}>
+                          {deviceTitle(activity)}
+                          {current && <span className={styles.devBadge}>This device</span>}
+                        </div>
+                        <div className={styles.devMeta}>
+                          {deviceMeta(activity) || 'Location unknown'}
+                          {' · '}
+                          {current ? 'Active now' : `Active ${formatDistanceToNow(new Date(s.lastActiveAt), { addSuffix: true })}`}
+                        </div>
+                      </div>
+                      {!current && (
+                        <button type="button" className={styles.btnSm} disabled={!!busyId} onClick={() => signOut(s)}>
+                          {busyId === s.id ? 'Signing out…' : 'Sign out'}
+                        </button>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+
+            {(folded || others.length > 1) && (
+              <div className={styles.devFoot}>
+                {folded && (
+                  <button type="button" className={`${styles.btnSm} ${styles.devAll}`} onClick={() => setShowAll((v) => !v)}>
+                    <Icon name={showAll ? 'ChevronUp' : 'ChevronDown'} size={14} />
+                    {showAll ? 'Show fewer' : `Show all (${sessions.length})`}
                   </button>
                 )}
-              </li>
-            );
-          })}
-        </ul>
-      )}
-
-      {(folded || others.length > 1) && (
-        <div className={styles.devFoot}>
-          {folded && (
-            <button type="button" className={`${styles.btnSm} ${styles.devAll}`} onClick={() => setShowAll((v) => !v)}>
-              <Icon name={showAll ? 'ChevronUp' : 'ChevronDown'} size={14} />
-              {showAll ? 'Show fewer' : `Show all (${sessions.length})`}
-            </button>
-          )}
-          {others.length > 1 && (
-            <button type="button" className={`${styles.btnSm} ${styles.devAll}`} disabled={!!busyId} onClick={signOutOthers}>
-              <Icon name="LogOut" size={14} />
-              {busyId === 'all' ? 'Signing out…' : 'Sign out of all other devices'}
-            </button>
-          )}
-        </div>
-      )}
+                {others.length > 1 && (
+                  <button type="button" className={`${styles.btnSm} ${styles.devAll}`} disabled={!!busyId} onClick={signOutOthers}>
+                    <Icon name="LogOut" size={14} />
+                    {busyId === 'all' ? 'Signing out…' : 'Sign out of all other devices'}
+                  </button>
+                )}
+              </div>
+            )}
+          </>
+        )}
+      </ContentSwap>
     </div>
   );
 };

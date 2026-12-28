@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Unfold from 'components/ui/Unfold';
 import { cn } from 'utils/cn';
 import SectionHead from './SectionHead';
 import ReviewCard from './ReviewCard';
@@ -160,11 +161,11 @@ const ReputationManagementTab = ({ reputationData, companyName, onChange }) => {
             <span className={styles.repEmptyText}>Ratings come from candidates you have unlocked.</span>
           </div>
         ) : (
-          <div className={styles.repList}>
+          <Unfold when={showAll} className={styles.repList}>
             {shown.map((review) => (
               <ReviewCard key={review.id} review={review} companyName={companyName} onChange={onChange} />
             ))}
-          </div>
+          </Unfold>
         )}
       </section>
     </div>

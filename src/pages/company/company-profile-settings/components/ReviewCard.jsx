@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import Icon from 'components/AppIcon';
 import AutoTextarea from 'components/ui/AutoTextarea';
+import ContentSwap from 'components/ui/ContentSwap';
+import Unfold from 'components/ui/Unfold';
 import { cn } from 'utils/cn';
 import { REPLY_REPORT_REASONS, REPORT_REASONS } from 'utils/reviewRules';
 import { shownCats } from '../../../candidate/company-details/PublicReviewCard';
@@ -234,57 +236,60 @@ const ReviewCard = ({ review, companyName, onChange }) => {
           </div>
         )}
 
-        {(review.reply || review.rejoinder || replyRemoved) && (
-          <div className={styles.rcThread}>
-            {replyRemoved && (
-              <div className={cn(styles.rcReply, styles.rcReplyGone)}>
-                <div className={styles.rcReplyHead}>
-                  <span className={styles.rcReplyWho}><FlagIcon />Talentmon removed your reply</span>
-                  <span className={styles.rcReplyRule}>Rule broken: {replyRemoved.label.toLowerCase()}</span>
-                </div>
-                <p className={styles.rcReplyText}>{replyRemoved.text}</p>
-                <p className={styles.rcReplyNext}>
-                  {replyRemoved.final
-                    ? 'It was your second one, so you can’t reply to this rating again unless the candidate updates it.'
-                    : 'Only you can see it now. You can write one new reply.'}
-                </p>
+        {/* What the company just replied slides in. */}
+        <Unfold when={!!review.reply} className={styles.rcThread}>
+          {replyRemoved && (
+            <div className={cn(styles.rcReply, styles.rcReplyGone)}>
+              <div className={styles.rcReplyHead}>
+                <span className={styles.rcReplyWho}><FlagIcon />Talentmon removed your reply</span>
+                <span className={styles.rcReplyRule}>Rule broken: {replyRemoved.label.toLowerCase()}</span>
               </div>
-            )}
-            {review.reply && (
-              <div className={styles.rcReply}>
-                <div className={styles.rcReplyHead}>
-                  <span className={styles.rcReplyWho}><BuildingIcon size={14} width={2} />Reply from {companyName || 'your company'}</span>
-                  <span className={styles.rcReplyDate}>{review.reply.date}</span>
-                </div>
-                <p className={styles.rcReplyText}>{review.reply.text}</p>
+              <p className={styles.rcReplyText}>{replyRemoved.text}</p>
+              <p className={styles.rcReplyNext}>
+                {replyRemoved.final
+                  ? 'It was your second one, so you can’t reply to this rating again unless the candidate updates it.'
+                  : 'Only you can see it now. You can write one new reply.'}
+              </p>
+            </div>
+          )}
+          {review.reply && (
+            <div className={styles.rcReply}>
+              <div className={styles.rcReplyHead}>
+                <span className={styles.rcReplyWho}><BuildingIcon size={14} width={2} />Reply from {companyName || 'your company'}</span>
+                <span className={styles.rcReplyDate}>{review.reply.date}</span>
               </div>
-            )}
-            {review.rejoinder && (
-              <div className={cn(styles.rcReply, styles.rcAnswer)}>
-                <div className={styles.rcReplyHead}>
-                  <span className={styles.rcReplyWho}><PersonIcon size={14} width={2} />Candidate’s answer</span>
-                  <span className={styles.rcReplyDate}>{review.rejoinder.date}</span>
-                </div>
-                <p className={styles.rcReplyText}>{review.rejoinder.text}</p>
-                {onChange && (
-                  <div className={styles.rcAnswerFoot}>
-                    {answerReportStatus === 'OPEN' && <span className={styles.rcStatus}><ClockIcon />Reported · Talentmon is checking it</span>}
-                    {answerReportStatus === 'KEPT' && <span className={styles.rcStatus}><Icon name="ShieldCheck" size={13} />Checked by Talentmon · no rule broken</span>}
-                    {!answerReportStatus && (
-                      <button type="button" className={styles.rcReportBtn} aria-label="Report the candidate’s answer" onClick={() => setMode('reportAnswer')}>
-                        <FlagIcon />
-                        Report
-                      </button>
-                    )}
-                  </div>
-                )}
+              <p className={styles.rcReplyText}>{review.reply.text}</p>
+            </div>
+          )}
+          {review.rejoinder && (
+            <div className={cn(styles.rcReply, styles.rcAnswer)}>
+              <div className={styles.rcReplyHead}>
+                <span className={styles.rcReplyWho}><PersonIcon size={14} width={2} />Candidate’s answer</span>
+                <span className={styles.rcReplyDate}>{review.rejoinder.date}</span>
               </div>
-            )}
-          </div>
-        )}
+              <p className={styles.rcReplyText}>{review.rejoinder.text}</p>
+              {onChange && (
+                <div className={styles.rcAnswerFoot}>
+                  {answerReportStatus === 'OPEN' && <span className={styles.rcStatus}><ClockIcon />Reported · Talentmon is checking it</span>}
+                  {answerReportStatus === 'KEPT' && <span className={styles.rcStatus}><Icon name="ShieldCheck" size={13} />Checked by Talentmon · no rule broken</span>}
+                  {!answerReportStatus && (
+                    <button type="button" className={styles.rcReportBtn} aria-label="Report the candidate’s answer" onClick={() => setMode('reportAnswer')}>
+                      <FlagIcon />
+                      Report
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </Unfold>
       </div>
 
-      {onChange && <ReviewActions review={review} companyName={companyName} onChange={onChange} mode={mode} setMode={setMode} />}
+      {onChange && (
+        <ContentSwap id={mode}>
+          <ReviewActions review={review} companyName={companyName} onChange={onChange} mode={mode} setMode={setMode} />
+        </ContentSwap>
+      )}
     </article>
   );
 };

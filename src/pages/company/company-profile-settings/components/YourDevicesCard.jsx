@@ -3,6 +3,7 @@ import { useClerk } from '@clerk/react';
 import { formatDistanceToNow } from 'date-fns';
 import Icon from 'components/AppIcon';
 import ContentSwap from 'components/ui/ContentSwap';
+import Unfold from 'components/ui/Unfold';
 import SectionHead from './SectionHead';
 import styles from '../styles/company.module.scss';
 
@@ -94,7 +95,7 @@ const YourDevicesCard = ({ fireToast, refreshKey, limit }) => {
             {error && <p className={styles.devNote}>{error}</p>}
 
             {sessions && (
-              <ul className={styles.devList}>
+              <Unfold as="ul" when={showAll} className={styles.devList}>
                 {shown.map((s) => {
                   const current = s.id === currentId;
                   const activity = s.latestActivity;
@@ -122,7 +123,7 @@ const YourDevicesCard = ({ fireToast, refreshKey, limit }) => {
                     </li>
                   );
                 })}
-              </ul>
+              </Unfold>
             )}
 
             {(folded || others.length > 1) && (

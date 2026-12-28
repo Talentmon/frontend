@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Icon from 'components/AppIcon';
 import ContentSwap from 'components/ui/ContentSwap';
+import Unfold from 'components/ui/Unfold';
 import Select from 'components/ui/Select';
 import useSlidingThumb from 'hooks/useSlidingThumb';
 import { creditWord } from 'utils/formatCredits';
@@ -296,7 +297,7 @@ const TransactionHistory = ({ balance, balanceLoaded = true }) => {
               <p>No transactions to display</p>
             </div>
           ) : (
-            <>
+            <Unfold key={list} when={page}>
               <table className={styles.htTable}>
                 <thead>
                   <tr className={styles.htCols}>
@@ -331,7 +332,7 @@ const TransactionHistory = ({ balance, balanceLoaded = true }) => {
                   {exporting ? 'Exporting…' : 'Export CSV'}
                 </button>
               </div>
-            </>
+            </Unfold>
           )}
         </ContentSwap>
       </div>

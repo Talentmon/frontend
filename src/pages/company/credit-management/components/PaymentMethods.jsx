@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Icon from 'components/AppIcon';
 import { useConfirmDialog } from 'components/ui/ConfirmDialog';
+import Unfold from 'components/ui/Unfold';
 import { useCurrentUser } from 'lib/CurrentUserContext';
 import {
   listPaymentMethods,
@@ -198,24 +199,26 @@ const PaymentMethods = ({ onNotify = () => {}, onBuy }) => {
           </p>
         )}
 
-        {listToggle && listOpen && (
-          <ul className={styles.pmList} id="pm-saved-cards" aria-label="Saved cards">
-            {paymentMethods.map((method) => (
-              <li key={method.id}>
-                <span className={styles.pmListIcon}><Icon name="CreditCard" size={16} /></span>
-                <div className={styles.pmListBody}>
-                  <b>{cardLabel(method)}</b>
-                  {method.expiryFull && <span>Expires {method.expiryFull}</span>}
-                </div>
-                {isCompanyOwner && (
-                  <button type="button" className={styles.pmRemove} onClick={() => handleRemoveMethod(method)}>
-                    <Icon name="Trash2" size={14} />Remove
-                  </button>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
+        <Unfold when={listOpen}>
+          {listToggle && listOpen && (
+            <ul className={styles.pmList} id="pm-saved-cards" aria-label="Saved cards">
+              {paymentMethods.map((method) => (
+                <li key={method.id}>
+                  <span className={styles.pmListIcon}><Icon name="CreditCard" size={16} /></span>
+                  <div className={styles.pmListBody}>
+                    <b>{cardLabel(method)}</b>
+                    {method.expiryFull && <span>Expires {method.expiryFull}</span>}
+                  </div>
+                  {isCompanyOwner && (
+                    <button type="button" className={styles.pmRemove} onClick={() => handleRemoveMethod(method)}>
+                      <Icon name="Trash2" size={14} />Remove
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </Unfold>
       </>
     );
   }

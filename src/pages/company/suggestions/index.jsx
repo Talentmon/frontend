@@ -325,7 +325,7 @@ const SuggestionCard = ({ suggestion, areas, yoursTitle, highlighted, voting, on
 
   return (
     <article id={`s-${suggestion.id}`} className={`${styles.item} ${highlighted ? styles.itemFlash : ''}`}>
-      <div className={styles.itemBody}>
+      <ContentSwap id={editing} className={styles.itemBody}>
         <div className={styles.itemTop}>
           <span className={styles.itemIcon} aria-hidden="true">
             <AreaIcon area={suggestion.area} size={17} strokeWidth={1.9} />
@@ -386,63 +386,65 @@ const SuggestionCard = ({ suggestion, areas, yoursTitle, highlighted, voting, on
         )}
 
         {error && <div role="alert" className={styles.itemError}>{error}</div>}
-      </div>
+      </ContentSwap>
 
-      {confirmDelete ? (
-        <div role="alert" className={`${styles.itemFoot} ${styles.itemConfirm}`}>
-          <span className={styles.confirmText}>Delete this suggestion? Votes on it will be lost.</span>
-          <button type="button" className={styles.btnLine} onClick={() => { setConfirmDelete(false); setError(''); }} disabled={busy}>
-            Cancel
-          </button>
-          <button type="button" className={styles.btnRed} onClick={remove} disabled={busy}>
-            Delete
-          </button>
-        </div>
-      ) : (
-        <div className={styles.itemFoot}>
-          <VoteButtons suggestion={suggestion} busy={voting} onVote={onVote} />
-          <span className={styles.footSpace} />
-          {editing && (
-            <>
-              <button type="button" className={`${styles.btnLine} ${styles.btnWide}`} onClick={cancelEdit} disabled={busy}>
-                Cancel
-              </button>
-              <button
-                type="button"
-                className={styles.btnSave}
-                onClick={save}
-                disabled={!canSave}
-                title={tooShort ? `At least ${MIN_LENGTH} characters` : 'Ctrl + Enter'}
-              >
-                <Glyph name="check" strokeWidth={2.4} />
-                Save
-              </button>
-            </>
-          )}
-          {!editing && suggestion.canEdit && (
-            <>
-              <button type="button" className={styles.btnAct} onClick={startEdit}>
-                <Glyph name="edit" />
-                Edit
-              </button>
-              <button
-                type="button"
-                className={`${styles.btnAct} ${styles.btnActDelete}`}
-                onClick={() => { setConfirmDelete(true); setError(''); }}
-              >
-                <Glyph name="trash" />
-                Delete
-              </button>
-            </>
-          )}
-          {suggestion.mine && !suggestion.canEdit && (
-            <span className={styles.itemLocked}>
-              <Icon name="Lock" size={13} />
-              Picked up by our team, so it can no longer be changed
-            </span>
-          )}
-        </div>
-      )}
+      <ContentSwap id={confirmDelete ? 'delete' : editing ? 'edit' : 'view'}>
+        {confirmDelete ? (
+          <div role="alert" className={`${styles.itemFoot} ${styles.itemConfirm}`}>
+            <span className={styles.confirmText}>Delete this suggestion? Votes on it will be lost.</span>
+            <button type="button" className={styles.btnLine} onClick={() => { setConfirmDelete(false); setError(''); }} disabled={busy}>
+              Cancel
+            </button>
+            <button type="button" className={styles.btnRed} onClick={remove} disabled={busy}>
+              Delete
+            </button>
+          </div>
+        ) : (
+          <div className={styles.itemFoot}>
+            <VoteButtons suggestion={suggestion} busy={voting} onVote={onVote} />
+            <span className={styles.footSpace} />
+            {editing && (
+              <>
+                <button type="button" className={`${styles.btnLine} ${styles.btnWide}`} onClick={cancelEdit} disabled={busy}>
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className={styles.btnSave}
+                  onClick={save}
+                  disabled={!canSave}
+                  title={tooShort ? `At least ${MIN_LENGTH} characters` : 'Ctrl + Enter'}
+                >
+                  <Glyph name="check" strokeWidth={2.4} />
+                  Save
+                </button>
+              </>
+            )}
+            {!editing && suggestion.canEdit && (
+              <>
+                <button type="button" className={styles.btnAct} onClick={startEdit}>
+                  <Glyph name="edit" />
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  className={`${styles.btnAct} ${styles.btnActDelete}`}
+                  onClick={() => { setConfirmDelete(true); setError(''); }}
+                >
+                  <Glyph name="trash" />
+                  Delete
+                </button>
+              </>
+            )}
+            {suggestion.mine && !suggestion.canEdit && (
+              <span className={styles.itemLocked}>
+                <Icon name="Lock" size={13} />
+                Picked up by our team, so it can no longer be changed
+              </span>
+            )}
+          </div>
+        )}
+      </ContentSwap>
     </article>
   );
 };
@@ -784,7 +786,7 @@ const Suggestions = ({ board = 'COMPANY' }) => {
 
                   {visible.map((s) => (
                     <SuggestionCard
-                      key={`${s.id}-${s.editedAt || ''}`}
+                      key={s.id}
                       suggestion={s}
                       areas={areas}
                       yoursTitle={copy.yoursTitle}

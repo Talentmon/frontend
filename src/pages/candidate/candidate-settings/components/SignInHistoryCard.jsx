@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { format, isToday, isYesterday } from 'date-fns';
 import Icon from 'components/AppIcon';
+import ContentSwap from 'components/ui/ContentSwap';
 import SectionHead from 'pages/company/company-profile-settings/components/SectionHead';
 import styles from 'pages/company/company-profile-settings/styles/company.module.scss';
 import { getSignInHistory } from '../settingsApi';
@@ -47,36 +48,41 @@ const SignInHistoryCard = ({ refreshKey, load = getSignInHistory }) => {
         subtitle="Your last sign-ins, newest first — only you see this list. Don't recognize one? Change your password and sign out of the other devices."
       />
 
-      {error && <p className={styles.devNote}>{error}</p>}
-      {!error && rows === null && <p className={styles.devNote}>Loading…</p>}
-      {!error && rows?.length === 0 && <p className={styles.devNote}>No sign-ins recorded yet.</p>}
+      <ContentSwap id={error ? 'failed' : 'list'} fallback={<p className={styles.devNote}>Loading…</p>}>
+        {(error || rows) && (
+          <>
+            {error && <p className={styles.devNote}>{error}</p>}
+            {!error && rows?.length === 0 && <p className={styles.devNote}>No sign-ins recorded yet.</p>}
 
-      {shown.length > 0 && (
-        <ul className={styles.devList}>
-          {shown.map((row) => (
-            <li key={row.id} className={styles.devRow}>
-              <span className={styles.devIcon}>
-                <Icon name={isPhone(row.deviceInfo) ? 'Smartphone' : 'LogIn'} size={18} />
-              </span>
-              <div className={styles.devMain}>
-                <div className={styles.devTitle}>{row.deviceInfo || 'Unknown device'}</div>
-                <div className={styles.devMeta}>
-                  {[row.location, row.ipAddress].filter(Boolean).join(' · ') || 'Location unknown'}
-                  <span className={s.historyTimeInline}>{` · ${when(row.createdAt)}`}</span>
-                </div>
-              </div>
-              <time className={s.historyTime} dateTime={row.createdAt}>{when(row.createdAt)}</time>
-            </li>
-          ))}
-        </ul>
-      )}
+            {shown.length > 0 && (
+              <ul className={styles.devList}>
+                {shown.map((row) => (
+                  <li key={row.id} className={styles.devRow}>
+                    <span className={styles.devIcon}>
+                      <Icon name={isPhone(row.deviceInfo) ? 'Smartphone' : 'LogIn'} size={18} />
+                    </span>
+                    <div className={styles.devMain}>
+                      <div className={styles.devTitle}>{row.deviceInfo || 'Unknown device'}</div>
+                      <div className={styles.devMeta}>
+                        {[row.location, row.ipAddress].filter(Boolean).join(' · ') || 'Location unknown'}
+                        <span className={s.historyTimeInline}>{` · ${when(row.createdAt)}`}</span>
+                      </div>
+                    </div>
+                    <time className={s.historyTime} dateTime={row.createdAt}>{when(row.createdAt)}</time>
+                  </li>
+                ))}
+              </ul>
+            )}
 
-      {rows && rows.length > FIRST && (
-        <button type="button" className={`${styles.btnSm} ${s.historyMore}`} onClick={() => setAll((v) => !v)}>
-          <Icon name={all ? 'ChevronUp' : 'ChevronDown'} size={14} />
-          {all ? 'Show fewer' : `Show all (${rows.length})`}
-        </button>
-      )}
+            {rows && rows.length > FIRST && (
+              <button type="button" className={`${styles.btnSm} ${s.historyMore}`} onClick={() => setAll((v) => !v)}>
+                <Icon name={all ? 'ChevronUp' : 'ChevronDown'} size={14} />
+                {all ? 'Show fewer' : `Show all (${rows.length})`}
+              </button>
+            )}
+          </>
+        )}
+      </ContentSwap>
     </div>
   );
 };

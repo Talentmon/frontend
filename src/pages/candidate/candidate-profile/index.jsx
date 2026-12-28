@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { formatLocation } from 'utils/countries';
 import { useNavigate } from 'react-router';
+import ContentSwap from 'components/ui/ContentSwap';
 import Select from 'components/ui/Select';
 import { loadProfile } from './profileStore';
 import { createEmptyState, initials, DEFAULT_PHONE_CODE } from './edit/data';
@@ -190,32 +191,34 @@ const CandidateProfile = () => {
           {/* DASH */}
           <div className="dash">
             {/* ===== CV DOCUMENT ===== */}
-            <CvSheet card fit={788} id="cv">
-              {/* What the anonymous CV hides: CvHeader's name, photo and contacts, and CvSections'
-                  employers, websites and links. */}
-              {anonymous && (
-                <CvBanner>
-                  This is your anonymous CV. Your <strong>name, photo, contact, employers and links</strong> stay hidden until a company spends a credit to unlock you.
-                </CvBanner>
-              )}
-              <CvHeader
-                anonymous={anonymous}
-                photo={basics.photo}
-                initials={userInitials}
-                name={basics.name}
-                role={basics.role}
-                years={basics.years}
-                location={formatLocation(basics.location, basics.country)}
-                contacts={contactGroups({
-                  email: basics.email,
-                  phone: basics.phone ? [basics.phoneCode || DEFAULT_PHONE_CODE, basics.phone].join(' ') : '',
-                  linkedin: basics.linkedin,
-                  links: basics.links,
-                })}
-                lockText={unlockText(1)}
-              />
-              <CvSections sections={profile.sections} anonymous={anonymous} />
-            </CvSheet>
+            <ContentSwap id={anonymous ? 'anonymous' : 'unlocked'}>
+              <CvSheet card fit={788} id="cv">
+                {/* What the anonymous CV hides: CvHeader's name, photo and contacts, and CvSections'
+                    employers, websites and links. */}
+                {anonymous && (
+                  <CvBanner>
+                    This is your anonymous CV. Your <strong>name, photo, contact, employers and links</strong> stay hidden until a company spends a credit to unlock you.
+                  </CvBanner>
+                )}
+                <CvHeader
+                  anonymous={anonymous}
+                  photo={basics.photo}
+                  initials={userInitials}
+                  name={basics.name}
+                  role={basics.role}
+                  years={basics.years}
+                  location={formatLocation(basics.location, basics.country)}
+                  contacts={contactGroups({
+                    email: basics.email,
+                    phone: basics.phone ? [basics.phoneCode || DEFAULT_PHONE_CODE, basics.phone].join(' ') : '',
+                    linkedin: basics.linkedin,
+                    links: basics.links,
+                  })}
+                  lockText={unlockText(1)}
+                />
+                <CvSections sections={profile.sections} anonymous={anonymous} />
+              </CvSheet>
+            </ContentSwap>
 
             {/* ===== SIDEBAR (per the 2026-12-14 CandCVSidebar design) ===== */}
             <aside className="side" id="insights">

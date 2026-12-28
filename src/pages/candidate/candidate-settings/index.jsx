@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { useClerk } from '@clerk/react';
 import Icon from 'components/AppIcon';
+import ContentSwap from 'components/ui/ContentSwap';
 import Select from 'components/ui/Select';
 import { scrollPageToTop } from 'components/ui/appScroll';
 import apiClient from 'lib/apiClient';
@@ -252,7 +253,7 @@ const CandidateSettings = () => {
 
           {/* Main Content */}
           <div className={styles.panel}>
-            {renderTab()}
+            <ContentSwap id={activeTab}>{renderTab()}</ContentSwap>
           </div>
         </div>
       </main>

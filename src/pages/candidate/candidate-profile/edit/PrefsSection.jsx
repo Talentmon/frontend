@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import SectionShell from './SectionShell';
+import Segmented from './Segmented';
 import { TYPE_OPTS, SALARY_PERIODS, SALARIES_PER_YEAR, NOTICE_UNITS, fmtNum, salaryCheck, salaryOtherPeriod } from './data';
 import { MOST_USED_CURRENCIES, OTHER_CURRENCIES } from 'utils/currencies';
 import { validateSalaryAmount } from 'utils/salaryNormalizationService';
@@ -9,7 +10,7 @@ import { I } from './icons';
 
 const toOpt = (c) => ({ value: c.code, iso: c.iso, label: c.code, title: c.name });
 // Work mode as the design's three-way switch, in its order.
-const MODES = ['Remote', 'Hybrid', 'On-site'];
+const MODES = ['Remote', 'Hybrid', 'On-site'].map((mode) => ({ value: mode, label: mode }));
 
 const Toggle = ({ checked, label, onChange }) => (
   <button type="button" role="checkbox" aria-checked={checked} className={`pref-check${checked ? ' on' : ''}`} onClick={() => onChange(!checked)}>
@@ -54,13 +55,7 @@ const PrefsSection = ({ sec, open, onToggleOpen, onChangeData }) => {
     >
       <div className="field">
         <label id="pref-mode">Work mode</label>
-        <div className="ed-seg" role="radiogroup" aria-labelledby="pref-mode">
-          {MODES.map((mode) => (
-            <button key={mode} type="button" role="radio" aria-checked={d.mode === mode} className={d.mode === mode ? 'on' : ''} onClick={() => onChangeData('mode', mode)}>
-              {mode}
-            </button>
-          ))}
-        </div>
+        <Segmented aria-labelledby="pref-mode" options={MODES} value={d.mode} onChange={setValue('mode')} />
       </div>
       <div className="field">
         <label>Type</label>

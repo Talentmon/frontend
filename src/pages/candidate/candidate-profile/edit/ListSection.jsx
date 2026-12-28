@@ -1,10 +1,13 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Icon from 'components/AppIcon';
+import ContentSwap from 'components/ui/ContentSwap';
 import { SortableList, useSortableItem } from 'components/ui/Sortable';
 import { catalogSkillName, skillSuggestions } from 'utils/skillMatch';
 import { useCatalog } from 'utils/catalog';
 import { LEVEL_NOTES } from 'utils/languages';
+import useSlidingThumb from 'hooks/useSlidingThumb';
 import SectionShell, { Grip } from './SectionShell';
+import Segmented from './Segmented';
 import Collapse from './Collapse';
 import RichTextEditor from './RichTextEditor';
 import TagEditor from './TagEditor';
@@ -117,21 +120,25 @@ const SkillSuggestions = ({ suggested, dismissed, onAdd, onDismiss, onRestore })
 // once. Each tab still writes to its own entry key via `onChange`.
 const TabbedTextGroup = ({ tabs, entry, activeKey, onTabChange, onChange }) => {
   const active = tabs.find((t) => t.k === activeKey) || tabs[0];
+  const tabsRef = useSlidingThumb(active.k);
   return (
     <div className="tabbed-field">
-      <div className="tf-tabs">
+      <div className="tf-tabs" ref={tabsRef}>
         {tabs.map((t) => (
           <button
             type="button"
             key={t.k}
             className={`tf-tab${t.k === active.k ? ' on' : ''}${hasValue(entry[t.k]) ? ' has-content' : ''}`}
+            aria-pressed={t.k === active.k}
             onClick={() => onTabChange(t.k)}
           >
             {t.label}
           </button>
         ))}
       </div>
-      <RichTextEditor key={active.k} html={entry[active.k] || ''} placeholder={active.ph} onChange={(html) => onChange(active.k, html)} />
+      <ContentSwap id={active.k}>
+        <RichTextEditor key={active.k} html={entry[active.k] || ''} placeholder={active.ph} onChange={(html) => onChange(active.k, html)} />
+      </ContentSwap>
     </div>
   );
 };
@@ -524,6 +531,8 @@ const NOUNS = { skill: ['skill', 'skills'], lang: ['language', 'languages'], int
 // Entries as rows, as skill cards in two columns, or as interest chips.
 const ITEMS = { rows: EntryRow, grid: SkillCard, chips: InterestChip };
 const LIST_CLASS = { rows: '', grid: ' is-grid', chips: ' is-chips' };
+// How a custom section's entries are shown.
+const DISPLAY_AS = [{ value: 'list', label: 'Standard' }, { value: 'skill', label: 'Skills' }];
 
 const ListSection = ({
   sec,
@@ -599,37 +608,8 @@ const ListSection = ({
   };
   const editingInterest = layout === 'chips' ? listed.find((e) => e.id === editingId) : null;
 
-  return (
-    <SectionShell
-      sectionKey={sec.id}
-      icon={sec.icon}
-      title={sec.title}
-      meta={meta}
-      renamable
-      movable
-      hidden={!!sec.hidden}
-      menu={sectionMenu}
-      open={open}
-      renaming={renaming}
-      onToggleOpen={onToggleOpen}
-      onStartRename={onStartRename}
-      onRename={onRenameCommit}
-      overlay={overlay}
-    >
-      {sec.type === 'custom' && (
-        <div className="display-as">
-          <span className="da-label">Display as</span>
-          <div className="ed-seg" role="radiogroup" aria-label="Display as">
-            <button type="button" role="radio" aria-checked={sec.kind !== 'skill'} className={sec.kind !== 'skill' ? 'on' : ''} onClick={() => onSetKind('list')}>
-              Standard
-            </button>
-            <button type="button" role="radio" aria-checked={sec.kind === 'skill'} className={sec.kind === 'skill' ? 'on' : ''} onClick={() => onSetKind('skill')}>
-              Skills
-            </button>
-          </div>
-        </div>
-      )}
-
+  const entries = (
+    <>
       {listed.length > 0 && (
         <SortableList
           ids={listed.map((e) => e.id)}
@@ -685,6 +665,34 @@ const ListSection = ({
           Add {one}
         </button>
       </Collapse>
+    </>
+  );
+
+  return (
+    <SectionShell
+      sectionKey={sec.id}
+      icon={sec.icon}
+      title={sec.title}
+      meta={meta}
+      renamable
+      movable
+      hidden={!!sec.hidden}
+      menu={sectionMenu}
+      open={open}
+      renaming={renaming}
+      onToggleOpen={onToggleOpen}
+      onStartRename={onStartRename}
+      onRename={onRenameCommit}
+      overlay={overlay}
+    >
+      {sec.type === 'custom' && (
+        <div className="display-as">
+          <span className="da-label">Display as</span>
+          <Segmented aria-label="Display as" options={DISPLAY_AS} value={sec.kind === 'skill' ? 'skill' : 'list'} onChange={onSetKind} />
+        </div>
+      )}
+
+      {sec.type === 'custom' ? <ContentSwap id={sec.kind} className="sec-swap">{entries}</ContentSwap> : entries}
     </SectionShell>
   );
 };

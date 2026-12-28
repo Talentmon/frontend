@@ -1,6 +1,7 @@
 // The company page (candidate side) and its "See all reviews" page, per the
 // 2026-12-13 "CandCompanyAbout3" and "CandCompanyReviews" designs, in the app's fonts (Inter + JetBrains
 // Mono for the small labels).
+@use '../../../../styles/slidingThumb' as *;
 
 $ink: #0b1a2c;
 $text: #3d4652;
@@ -365,6 +366,13 @@ $phone: 680px;
   gap: 28px;
   padding: 0 32px;
   border-bottom: 1px solid $line;
+
+  // The line under the open one, over the tabs' own.
+  @include sliding-thumb(-1px) {
+    top: auto;
+    height: 2px;
+    background: $gold;
+  }
 }
 
 .tab {
@@ -415,7 +423,6 @@ $phone: 680px;
 // The open tab: never a hover.
 .tabOn {
   color: $ink;
-  border-bottom-color: $gold;
   cursor: default;
 
   .tabCount {

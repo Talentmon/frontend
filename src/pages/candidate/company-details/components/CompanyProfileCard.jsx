@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { cn } from 'utils/cn';
+import ContentSwap from 'components/ui/ContentSwap';
+import useSlidingThumb from 'hooks/useSlidingThumb';
 import RatingStars from '../../my-ratings/components/RatingStars';
 import PublicReviewCard from '../PublicReviewCard';
 import CompanyHeader from './CompanyHeader';
@@ -262,6 +264,7 @@ const ReputationTab = ({ company, reviews, seeAll }) => {
  */
 const CompanyProfileCard = ({ company, reviews, seeAll, initialTab = 'about' }) => {
   const [tab, setTab] = useState(initialTab);
+  const tabsRef = useSlidingThumb(tab);
 
   const tabProps = (key) => ({
     type: 'button',
@@ -277,7 +280,7 @@ const CompanyProfileCard = ({ company, reviews, seeAll, initialTab = 'about' }) 
     <section className={styles.card}>
       <CompanyHeader company={company} />
       <Numbers company={company} />
-      <div className={styles.tabs} role="tablist" aria-label="Company">
+      <div className={styles.tabs} role="tablist" aria-label="Company" ref={tabsRef}>
         <button {...tabProps('about')}>About the company</button>
         <button {...tabProps('reputation')}>
           Reputation<span className={styles.tabCount}>{company.totalReviews}</span>
@@ -285,7 +288,9 @@ const CompanyProfileCard = ({ company, reviews, seeAll, initialTab = 'about' }) 
       </div>
 
       <div className={styles.body} id="company-tabpanel" role="tabpanel" aria-labelledby={`company-tab-${tab}`}>
-        {tab === 'about' ? <AboutTab company={company} /> : <ReputationTab company={company} reviews={reviews} seeAll={seeAll} />}
+        <ContentSwap id={tab}>
+          {tab === 'about' ? <AboutTab company={company} /> : <ReputationTab company={company} reviews={reviews} seeAll={seeAll} />}
+        </ContentSwap>
       </div>
     </section>
   );

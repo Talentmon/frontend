@@ -1,3 +1,4 @@
+@use "../../../../styles/slidingThumb" as *;
 @import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap");
 // Inter for the CV editor's cards, with the 800 weight of the 2026-12-17 design.
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
@@ -229,6 +230,10 @@
     border-radius: 99px;
     padding: 4px;
     margin: 18px 0 0;
+    @include sliding-thumb(4px) {
+      border-radius: 99px;
+      background: var(--cpe-ink);
+    }
   }
   .seg button {
     flex: 1;
@@ -237,8 +242,8 @@
     padding: 0.55em;
     border-radius: 99px;
     color: var(--cpe-slate);
+    transition: color 0.25s ease;
     &.on {
-      background: var(--cpe-ink);
       color: var(--cpe-text-light);
     }
   }
@@ -919,7 +924,8 @@
   // The slide itself (rows 0fr → 1fr, the fade) is Collapse.scss.
   // In a card's body the 12px gap goes with a slide: it rides inside the clip, so nothing jumps
   // when a box or the Add button comes and goes.
-  .sec-body > .slide {
+  .sec-body > .slide,
+  .sec-swap > .slide {
     margin-top: -12px;
     > .slide-clip > * {
       margin-top: 12px;
@@ -932,6 +938,12 @@
     padding: 14px 16px 16px;
     border-top: 1px solid #eef0f3;
     transition: opacity 0.2s ease;
+  }
+  // What a custom section's Display as changes (ContentSwap), laid out as the body around it.
+  .sec-swap {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
   }
 
   /* fields */
@@ -1189,19 +1201,19 @@
       font-size: 13px;
       line-height: 16px;
       font-weight: 600;
-      transition:
-        background-color 0.15s ease,
-        color 0.15s ease,
-        box-shadow 0.15s ease;
+      transition: color 0.15s ease;
       &:not(.on):hover {
         color: var(--cpe-ink);
       }
       &.on {
-        background: var(--cpe-white);
-        box-shadow: 0 1px 2px rgba(11, 26, 44, 0.12);
         color: var(--cpe-ink);
         font-weight: 700;
       }
+    }
+    @include sliding-thumb(3px) {
+      border-radius: 8px;
+      background: var(--cpe-white);
+      box-shadow: 0 1px 2px rgba(11, 26, 44, 0.12);
     }
   }
   .display-as {
@@ -2208,6 +2220,11 @@
       padding: 3px;
       border-radius: 11px;
       background: #f1f3f6;
+      @include sliding-thumb(3px) {
+        border-radius: 8px;
+        background: var(--cpe-white);
+        box-shadow: 0 1px 2px rgba(11, 26, 44, 0.12);
+      }
     }
     .tf-tab {
       position: relative;
@@ -2224,16 +2241,12 @@
       text-overflow: ellipsis;
       transition:
         flex-grow 0.2s,
-        background-color 0.15s ease,
-        color 0.15s ease,
-        box-shadow 0.15s ease;
+        color 0.15s ease;
       &:not(.on):hover {
         color: var(--cpe-ink);
       }
       &.on {
         flex-grow: 2.4;
-        background: var(--cpe-white);
-        box-shadow: 0 1px 2px rgba(11, 26, 44, 0.12);
         color: var(--cpe-ink);
         font-weight: 700;
       }
@@ -3410,10 +3423,10 @@
       max-height: none;
       padding-bottom: 90px;
     }
-    &.show-preview .editor-col {
+    .edit-grid.show-preview .editor-col {
       display: none;
     }
-    &:not(.show-preview) .preview-col {
+    .edit-grid:not(.show-preview) .preview-col {
       display: none;
     }
   }

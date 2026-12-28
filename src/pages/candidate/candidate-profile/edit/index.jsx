@@ -3,7 +3,9 @@ import { useNavigate } from 'react-router';
 import AppLayout from 'components/ui/AppLayout';
 import { scrollPageToTop } from 'components/ui/appScroll';
 import { useCatalog } from 'utils/catalog';
+import ContentSwap from 'components/ui/ContentSwap';
 import { SortableList } from 'components/ui/Sortable';
+import useSlidingThumb from 'hooks/useSlidingThumb';
 import { I } from './icons';
 import { createEmptyState, createId, nounPlural, schemaOf } from './data';
 import { loadProfile, saveProfile } from '../profileStore';
@@ -104,6 +106,7 @@ const CandidateProfileEdit = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [savedMode, setSavedMode] = useState(false);
   const [mobilePane, setMobilePane] = useState('edit');
+  const paneRef = useSlidingThumb(!savedMode && mobilePane);
   const [dirty, setDirty] = useState(false);
   const [toasts, setToasts] = useState([]);
   // What Undo can bring back, newest last: { id, name, noun, sub, restore } (the UNDO section below).
@@ -819,148 +822,152 @@ const CandidateProfileEdit = () => {
   );
 
   return (
-    <div className={`cpe-page${mobilePane === 'preview' ? ' show-preview' : ''}`}>
+    <div className="cpe-page">
       <title>Edit profile · Talentmon</title>
 
       <AppLayout header={topbar}>
         <main className="page">
           {!savedMode ? (
             <div className="wrap">
-              <div className="seg">
-                <button type="button" className={mobilePane === 'edit' ? 'on' : ''} onClick={() => setMobilePane('edit')}>
+              <div className="seg" ref={paneRef}>
+                <button type="button" className={mobilePane === 'edit' ? 'on' : ''} aria-pressed={mobilePane === 'edit'} onClick={() => setMobilePane('edit')}>
                   Edit
                 </button>
-                <button type="button" className={mobilePane === 'preview' ? 'on' : ''} onClick={() => setMobilePane('preview')}>
+                <button type="button" className={mobilePane === 'preview' ? 'on' : ''} aria-pressed={mobilePane === 'preview'} onClick={() => setMobilePane('preview')}>
                   Preview
                 </button>
               </div>
 
-              <div className="edit-grid">
-                <div className="editor-col">
-                  <div className="col-head">
-                    <div>
-                      <h1>Edit profile</h1>
-                      {/* The 2026-12-21 CandEditHeaderPick design (04, inline icon keys): the
-                          cards' own six dots and section menu (⋯, where Hide section is), the
-                          gold arrow for the CV on the right. Under it, that companies get the
-                          changes only on Save (user 2026-12-21: not "live", which reads as
-                          published). */}
-                      <p className="sub sub-keys">
-                        <span>Drag</span>
-                        <span className="key">
-                          <Grip />
-                          <span className="sr">the six dots</span>
-                        </span>
-                        <span>to reorder, hide in</span>
-                        <span className="key key--more">
-                          <I name="more" strokeWidth={2.4} />
-                          <span className="sr">the section menu</span>
-                        </span>
-                        <span>· preview on the right</span>
-                        <span className="key key--gold" aria-hidden="true">
-                          <I name="arrowRight" strokeWidth={2.2} />
-                        </span>
-                      </p>
-                      <p className="sub-note">
-                        Companies see your changes after <b>Save and view</b>.
-                      </p>
+              <ContentSwap id={mobilePane}>
+                <div className={`edit-grid${mobilePane === 'preview' ? ' show-preview' : ''}`}>
+                  <div className="editor-col">
+                    <div className="col-head">
+                      <div>
+                        <h1>Edit profile</h1>
+                        {/* The 2026-12-21 CandEditHeaderPick design (04, inline icon keys): the
+                            cards' own six dots and section menu (⋯, where Hide section is), the
+                            gold arrow for the CV on the right. Under it, that companies get the
+                            changes only on Save (user 2026-12-21: not "live", which reads as
+                            published). */}
+                        <p className="sub sub-keys">
+                          <span>Drag</span>
+                          <span className="key">
+                            <Grip />
+                            <span className="sr">the six dots</span>
+                          </span>
+                          <span>to reorder, hide in</span>
+                          <span className="key key--more">
+                            <I name="more" strokeWidth={2.4} />
+                            <span className="sr">the section menu</span>
+                          </span>
+                          <span>· preview on the right</span>
+                          <span className="key key--gold" aria-hidden="true">
+                            <I name="arrowRight" strokeWidth={2.2} />
+                          </span>
+                        </p>
+                        <p className="sub-note">
+                          Companies see your changes after <b>Save and view</b>.
+                        </p>
+                      </div>
                     </div>
+                    {/* Sections are dragged by their six dots; while one is, they all fold to their
+                        headers and afterwards open again as they were (user, 2026-12-20). */}
+                    <SectionsFoldedContext.Provider value={sectionsFolded}>
+                      <SortableList
+                        ids={movableIds}
+                        onMove={reorderSections}
+                        renderOverlay={(id) => {
+                          const sec = state.sections.find((s) => s.id === id);
+                          return sec ? renderSection(sec, true) : null;
+                        }}
+                        keepInPlace
+                        onDragStart={() => setSectionsFolded(true)}
+                        onDropped={() => setSectionsFolded(false)}
+                        labelOf={(id) => state.sections.find((s) => s.id === id)?.title}
+                      >
+                        <div className="sections">
+                          <BasicsSection
+                            basics={state.basics}
+                            open={!!openIds.basics}
+                            onToggleOpen={() => toggleSectionOpen('basics')}
+                            onChangeField={setBasicsField}
+                            onPhotoUpload={setBasicsPhoto}
+                            onPhotoRemove={removeBasicsPhoto}
+                            photoBusy={photoBusy}
+                            onChangeLink={changeLink}
+                            onAddLink={addLink}
+                            onRemoveLink={removeLink}
+                            photoHidden={!!state.basics.photoHidden}
+                            onTogglePhotoHidden={() => updateState((draft) => { draft.basics.photoHidden = !draft.basics.photoHidden; })}
+                          />
+                          {state.sections.map((sec) => renderSection(sec))}
+                          <button type="button" className="add-content" onClick={() => setModalOpen(true)}>
+                            <I name="plus" strokeWidth={2.6} />
+                            Add section
+                          </button>
+                        </div>
+                      </SortableList>
+                    </SectionsFoldedContext.Provider>
                   </div>
-                  {/* Sections are dragged by their six dots; while one is, they all fold to their
-                      headers and afterwards open again as they were (user, 2026-12-20). */}
-                  <SectionsFoldedContext.Provider value={sectionsFolded}>
-                    <SortableList
-                      ids={movableIds}
-                      onMove={reorderSections}
-                      renderOverlay={(id) => {
-                        const sec = state.sections.find((s) => s.id === id);
-                        return sec ? renderSection(sec, true) : null;
-                      }}
-                      keepInPlace
-                      onDragStart={() => setSectionsFolded(true)}
-                      onDropped={() => setSectionsFolded(false)}
-                      labelOf={(id) => state.sections.find((s) => s.id === id)?.title}
-                    >
-                      <div className="sections">
-                        <BasicsSection
-                          basics={state.basics}
-                          open={!!openIds.basics}
-                          onToggleOpen={() => toggleSectionOpen('basics')}
-                          onChangeField={setBasicsField}
-                          onPhotoUpload={setBasicsPhoto}
-                          onPhotoRemove={removeBasicsPhoto}
-                          photoBusy={photoBusy}
-                          onChangeLink={changeLink}
-                          onAddLink={addLink}
-                          onRemoveLink={removeLink}
-                          photoHidden={!!state.basics.photoHidden}
-                          onTogglePhotoHidden={() => updateState((draft) => { draft.basics.photoHidden = !draft.basics.photoHidden; })}
-                        />
-                        {state.sections.map((sec) => renderSection(sec))}
-                        <button type="button" className="add-content" onClick={() => setModalOpen(true)}>
-                          <I name="plus" strokeWidth={2.6} />
-                          Add section
+
+                  {/* What the view shows and the Anonymous / Unlocked toggle sit in a white card of their
+                      own above the CV (2026-12-21 CandCVStripVariants design, no. 01); the card and the
+                      CV stay on screen together while the editor scrolls (user, 2026-12-21). The toggle
+                      goes in the order a company sees the CV, as on My CV (user, 2026-12-22). */}
+                  <div className="preview-col">
+                    <div className="pv-strip">
+                      <ContentSwap id={previewMode} className="pv-what">
+                        <span className="pv-what-ic">
+                          <I name={previewMode === 'self' ? 'lockOpenAlt' : 'lockAlt'} />
+                        </span>
+                        {/* Anonymous CV hides more than name and contact (photo, employers, links), so
+                            it says who you are; each line stays one line, so the CV doesn't move when
+                            the toggle switches (user, 2026-12-22). */}
+                        <span className="pv-what-text">
+                          <b>{previewMode === 'self' ? 'Nothing hidden' : 'Who you are stays hidden'}</b>
+                          <span>
+                            {previewMode === 'self'
+                              ? 'What a company sees once it unlocks you'
+                              : 'What a company sees before it unlocks you'}
+                          </span>
+                        </span>
+                      </ContentSwap>
+                      {/* My CV's sliding toggle (2026-12-22 CandProfileHeaderPick design, 02; user: the
+                          same here, animation included): a white pill slides under the one that's on. */}
+                      <div className={`pv-toggle${previewMode === 'self' ? ' is-unlocked' : ''}`} role="radiogroup" aria-label="Preview as">
+                        <span className="pv-toggle-pill" aria-hidden="true" />
+                        <button
+                          type="button"
+                          role="radio"
+                          className={previewMode === 'company' ? 'on' : ''}
+                          aria-checked={previewMode === 'company'}
+                          onClick={() => setPreviewMode('company')}
+                        >
+                          <I name="lockAlt" />
+                          Anonymous CV
+                        </button>
+                        <button
+                          type="button"
+                          role="radio"
+                          className={previewMode === 'self' ? 'on' : ''}
+                          aria-checked={previewMode === 'self'}
+                          onClick={() => setPreviewMode('self')}
+                        >
+                          <I name="lockOpenAlt" />
+                          Unlocked CV
                         </button>
                       </div>
-                    </SortableList>
-                  </SectionsFoldedContext.Provider>
-                </div>
-
-                {/* What the view shows and the Anonymous / Unlocked toggle sit in a white card of their
-                    own above the CV (2026-12-21 CandCVStripVariants design, no. 01); the card and the
-                    CV stay on screen together while the editor scrolls (user, 2026-12-21). The toggle
-                    goes in the order a company sees the CV, as on My CV (user, 2026-12-22). */}
-                <div className="preview-col">
-                  <div className="pv-strip">
-                    <div className="pv-what">
-                      <span className="pv-what-ic">
-                        <I name={previewMode === 'self' ? 'lockOpenAlt' : 'lockAlt'} />
-                      </span>
-                      {/* Anonymous CV hides more than name and contact (photo, employers, links), so
-                          it says who you are; each line stays one line, so the CV doesn't move when
-                          the toggle switches (user, 2026-12-22). */}
-                      <span className="pv-what-text">
-                        <b>{previewMode === 'self' ? 'Nothing hidden' : 'Who you are stays hidden'}</b>
-                        <span>
-                          {previewMode === 'self'
-                            ? 'What a company sees once it unlocks you'
-                            : 'What a company sees before it unlocks you'}
-                        </span>
-                      </span>
                     </div>
-                    {/* My CV's sliding toggle (2026-12-22 CandProfileHeaderPick design, 02; user: the
-                        same here, animation included): a white pill slides under the one that's on. */}
-                    <div className={`pv-toggle${previewMode === 'self' ? ' is-unlocked' : ''}`} role="radiogroup" aria-label="Preview as">
-                      <span className="pv-toggle-pill" aria-hidden="true" />
-                      <button
-                        type="button"
-                        role="radio"
-                        className={previewMode === 'company' ? 'on' : ''}
-                        aria-checked={previewMode === 'company'}
-                        onClick={() => setPreviewMode('company')}
-                      >
-                        <I name="lockAlt" />
-                        Anonymous CV
-                      </button>
-                      <button
-                        type="button"
-                        role="radio"
-                        className={previewMode === 'self' ? 'on' : ''}
-                        aria-checked={previewMode === 'self'}
-                        onClick={() => setPreviewMode('self')}
-                      >
-                        <I name="lockOpenAlt" />
-                        Unlocked CV
-                      </button>
-                    </div>
-                  </div>
-                  <div className="pv-frame">
-                    <div className="pv-scroll">
-                      <CvPreview state={state} mode={previewMode} pad fit={712} valueSize={14} />
+                    <div className="pv-frame">
+                      <div className="pv-scroll">
+                        <ContentSwap id={previewMode}>
+                          <CvPreview state={state} mode={previewMode} pad fit={712} valueSize={14} />
+                        </ContentSwap>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
+              </ContentSwap>
             </div>
           ) : (
             <div className="saved-wrap">

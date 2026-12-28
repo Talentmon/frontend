@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
 import Icon from 'components/AppIcon';
+import ContentSwap from 'components/ui/ContentSwap';
 import TextareaField from 'components/ui/TextareaField';
 import { relativeTime } from 'utils/formatDate';
 import {
@@ -489,7 +490,7 @@ const Suggestions = ({ board = 'COMPANY' }) => {
     setHighlightId(id);
     const scroll = setTimeout(() => {
       document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }, 80);
+    }, 300); // once the list is as tall as without the filters (ContentSwap)
     const unflash = setTimeout(() => setHighlightId(null), 2600);
     return () => { clearTimeout(scroll); clearTimeout(unflash); };
   }, [location.hash, items]);
@@ -766,34 +767,36 @@ const Suggestions = ({ board = 'COMPANY' }) => {
                 </div>
               </header>
 
-              <div className={styles.items}>
-                {listError && <div role="alert" className={styles.itemError}>{listError}</div>}
-                {loadError && <div role="alert" className={styles.itemError}>{loadError}</div>}
+              <ContentSwap id={`${view}|${areaFilter}|${onlyMine}|${sort}`}>
+                <div className={styles.items}>
+                  {listError && <div role="alert" className={styles.itemError}>{listError}</div>}
+                  {loadError && <div role="alert" className={styles.itemError}>{loadError}</div>}
 
-                {items && visible.length === 0 && (
-                  <p className={styles.empty}>
-                    {counts.total === 0
-                      ? 'No suggestions yet. Be the first to tell us what you need.'
-                      : onlyMine && counts.mine === 0
-                        ? 'You haven’t posted any suggestions yet.'
-                        : 'No suggestions match these filters.'}
-                  </p>
-                )}
+                  {items && visible.length === 0 && (
+                    <p className={styles.empty}>
+                      {counts.total === 0
+                        ? 'No suggestions yet. Be the first to tell us what you need.'
+                        : onlyMine && counts.mine === 0
+                          ? 'You haven’t posted any suggestions yet.'
+                          : 'No suggestions match these filters.'}
+                    </p>
+                  )}
 
-                {visible.map((s) => (
-                  <SuggestionCard
-                    key={`${s.id}-${s.editedAt || ''}`}
-                    suggestion={s}
-                    areas={areas}
-                    yoursTitle={copy.yoursTitle}
-                    highlighted={highlightId === s.id}
-                    voting={votingId === s.id}
-                    onVote={vote}
-                    onSaved={replaceItem}
-                    onDeleted={removeItem}
-                  />
-                ))}
-              </div>
+                  {visible.map((s) => (
+                    <SuggestionCard
+                      key={`${s.id}-${s.editedAt || ''}`}
+                      suggestion={s}
+                      areas={areas}
+                      yoursTitle={copy.yoursTitle}
+                      highlighted={highlightId === s.id}
+                      voting={votingId === s.id}
+                      onVote={vote}
+                      onSaved={replaceItem}
+                      onDeleted={removeItem}
+                    />
+                  ))}
+                </div>
+              </ContentSwap>
             </section>
           </div>
         </div>

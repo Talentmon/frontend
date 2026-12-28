@@ -2,6 +2,8 @@ import React, { useState, useRef, useEffect, useLayoutEffect, useCallback } from
 import { useLocation, useNavigate } from 'react-router';
 import Icon from '../AppIcon';
 import apiClient from '../../lib/apiClient';
+import useSlidingThumb from '../../hooks/useSlidingThumb';
+import ContentSwap from './ContentSwap';
 import { HEADER_FOCUS, headerTray } from './headerStyles';
 
 const FALLBACK_LOOK = { icon: 'Bell', bg: '#EEF1F5', fg: '#3E4C5E' };
@@ -74,6 +76,7 @@ const NotificationsBell = ({ looks = {}, actions = {}, emphasis = {}, linkOf = o
   const [wide, setWide] = useState(false);
   const ref = useRef(null);
   const bellRef = useRef(null);
+  const tabsRef = useSlidingThumb(open && place && tab);
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -244,7 +247,7 @@ const NotificationsBell = ({ looks = {}, actions = {}, emphasis = {}, linkOf = o
               </button>
             </div>
 
-            <div role="tablist" aria-label="Show" className="ui-notif__tabs">
+            <div role="tablist" aria-label="Show" className="ui-notif__tabs" ref={tabsRef}>
               <button type="button" role="tab" aria-selected={tab === 'all'} onClick={() => setTab('all')} className={tabClass(tab === 'all')}>
                 All<span className="ui-notif__tab-count">{notifs.length}</span>
               </button>
@@ -255,93 +258,95 @@ const NotificationsBell = ({ looks = {}, actions = {}, emphasis = {}, linkOf = o
           </div>
 
           <div className="ui-notif__list">
-            {status !== 'ok' && notifs.length === 0 ? (
-              <div className="ui-notif__empty" role="status">
-                {status === 'loading' ? (
-                  <p className="ui-notif__empty-text">Loading notifications…</p>
-                ) : (
-                  <>
-                    <p className="ui-notif__empty-title">Couldn’t load notifications</p>
-                    <p className="ui-notif__empty-text">
-                      Check your connection and{' '}
-                      <button type="button" className="ui-notif__retry" onClick={retry}>try again</button>.
+            <ContentSwap id={tab}>
+              {status !== 'ok' && notifs.length === 0 ? (
+                <div className="ui-notif__empty" role="status">
+                  {status === 'loading' ? (
+                    <p className="ui-notif__empty-text">Loading notifications…</p>
+                  ) : (
+                    <>
+                      <p className="ui-notif__empty-title">Couldn’t load notifications</p>
+                      <p className="ui-notif__empty-text">
+                        Check your connection and{' '}
+                        <button type="button" className="ui-notif__retry" onClick={retry}>try again</button>.
+                      </p>
+                    </>
+                  )}
+                </div>
+              ) : shown.length === 0 ? (
+                <div className="ui-notif__empty">
+                  <span aria-hidden="true" className="ui-notif__empty-icon">
+                    <Icon name="Check" size={20} strokeWidth={2.6} />
+                  </span>
+                  <p className="ui-notif__empty-title">You’re all caught up</p>
+                  <p className="ui-notif__empty-text">New notifications will show up here.</p>
+                </div>
+              ) : (
+                groupByMonth(shown).map((g) => (
+                  <section key={g.label} aria-label={g.label}>
+                    <p className="ui-notif__month">
+                      {g.label}
                     </p>
-                  </>
-                )}
-              </div>
-            ) : shown.length === 0 ? (
-              <div className="ui-notif__empty">
-                <span aria-hidden="true" className="ui-notif__empty-icon">
-                  <Icon name="Check" size={20} strokeWidth={2.6} />
-                </span>
-                <p className="ui-notif__empty-title">You’re all caught up</p>
-                <p className="ui-notif__empty-text">New notifications will show up here.</p>
-              </div>
-            ) : (
-              groupByMonth(shown).map((g) => (
-                <section key={g.label} aria-label={g.label}>
-                  <p className="ui-notif__month">
-                    {g.label}
-                  </p>
-                  <ul className="ui-notif__items">
-                    {g.items.map((n) => {
-                      const look = looks[n?.type] || FALLBACK_LOOK;
-                      const { lead, strong, tail } = splitTitle(n);
-                      const time = relativeTime(n?.createdAt);
-                      const action = linkOf(n) ? actions[n?.type] || 'Open' : null;
-                      return (
-                        <li key={n?.id} className={n?.read ? undefined : 'ui-notif__item--unread'}>
-                          <button
-                            type="button"
-                            onClick={() => openNotification(n)}
-                            aria-label={`${n?.read ? '' : 'Unread. '}${n?.title}. ${n?.description}, ${time}.${action ? ` ${action}` : ''}`}
-                            className={`ui-notif__row ${n?.read ? 'ui-notif__row--read' : 'ui-notif__row--unread'}`}
-                          >
-                            {/* Icon and title side by side; the text below runs under both. */}
-                            <span className="ui-notif__top">
-                              <span
-                                aria-hidden="true"
-                                style={{ background: look.bg, color: look.fg }}
-                                className="ui-notif__icon"
-                              >
-                                {typeof look.icon === 'string'
-                                  ? <Icon name={look.icon} size={18} strokeWidth={2} />
-                                  : React.createElement(look.icon, { size: 18, strokeWidth: 2 })}
-                              </span>
-                              <span className={`ui-notif__line ${n?.read ? 'ui-notif__line--read' : 'ui-notif__line--unread'}`}>
-                                {lead}
-                                {strong && <strong className="ui-notif__strong">{strong}</strong>}
-                                {tail}
-                              </span>
-                              {/* Only an unread title keeps room on the right for its dot; a read one runs on. */}
-                              {!n?.read && (
+                    <ul className="ui-notif__items">
+                      {g.items.map((n) => {
+                        const look = looks[n?.type] || FALLBACK_LOOK;
+                        const { lead, strong, tail } = splitTitle(n);
+                        const time = relativeTime(n?.createdAt);
+                        const action = linkOf(n) ? actions[n?.type] || 'Open' : null;
+                        return (
+                          <li key={n?.id} className={n?.read ? undefined : 'ui-notif__item--unread'}>
+                            <button
+                              type="button"
+                              onClick={() => openNotification(n)}
+                              aria-label={`${n?.read ? '' : 'Unread. '}${n?.title}. ${n?.description}, ${time}.${action ? ` ${action}` : ''}`}
+                              className={`ui-notif__row ${n?.read ? 'ui-notif__row--read' : 'ui-notif__row--unread'}`}
+                            >
+                              {/* Icon and title side by side; the text below runs under both. */}
+                              <span className="ui-notif__top">
                                 <span
                                   aria-hidden="true"
-                                  className="ui-notif__unread-dot"
-                                />
-                              )}
-                            </span>
-                            <span className="ui-notif__body">
-                              <span className="ui-notif__desc">
-                                {n?.description}
-                                <span aria-hidden="true" className="ui-notif__dot-sep">·</span>
-                                <span className="ui-notif__time">{time}</span>
-                              </span>
-                              {action && (
-                                <span className="ui-notif__action">
-                                  {action}
-                                  <Icon name="ArrowRight" size={12} strokeWidth={2.4} />
+                                  style={{ background: look.bg, color: look.fg }}
+                                  className="ui-notif__icon"
+                                >
+                                  {typeof look.icon === 'string'
+                                    ? <Icon name={look.icon} size={18} strokeWidth={2} />
+                                    : React.createElement(look.icon, { size: 18, strokeWidth: 2 })}
                                 </span>
-                              )}
-                            </span>
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </section>
-              ))
-            )}
+                                <span className={`ui-notif__line ${n?.read ? 'ui-notif__line--read' : 'ui-notif__line--unread'}`}>
+                                  {lead}
+                                  {strong && <strong className="ui-notif__strong">{strong}</strong>}
+                                  {tail}
+                                </span>
+                                {/* Only an unread title keeps room on the right for its dot; a read one runs on. */}
+                                {!n?.read && (
+                                  <span
+                                    aria-hidden="true"
+                                    className="ui-notif__unread-dot"
+                                  />
+                                )}
+                              </span>
+                              <span className="ui-notif__body">
+                                <span className="ui-notif__desc">
+                                  {n?.description}
+                                  <span aria-hidden="true" className="ui-notif__dot-sep">·</span>
+                                  <span className="ui-notif__time">{time}</span>
+                                </span>
+                                {action && (
+                                  <span className="ui-notif__action">
+                                    {action}
+                                    <Icon name="ArrowRight" size={12} strokeWidth={2.4} />
+                                  </span>
+                                )}
+                              </span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </section>
+                ))
+              )}
+            </ContentSwap>
           </div>
         </div>
       )}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useSignIn, useSignUp } from '@clerk/react/legacy';
 import apiClient from '../../../lib/apiClient';
 import { homePathFor, useCurrentUser } from '../../../lib/CurrentUserContext';
@@ -505,12 +505,12 @@ const Login = () => {
         {/* ===== ASIDE ===== */}
         <aside className="auth-aside">
           <div className="aside-brand">
-            <a href="/landing-page" className="brand">
+            <Link to="/landing-page" className="brand">
               <span className="mark">
                 <img src="/assets/images/talentmon.png" alt="Talentmon" />
               </span>
               <span>Talent<b>mon</b></span>
-            </a>
+            </Link>
           </div>
 
           <div className="aside-body">
@@ -541,23 +541,23 @@ const Login = () => {
         {/* ===== MAIN ===== */}
         <main className="auth-main">
           <div className="auth-topbar">
-            <a href="/landing-page" className="brand">
+            <Link to="/landing-page" className="brand">
               <span className="mark">
                 <img src="/assets/images/talentmon.png" alt="Talentmon" />
               </span>
               <span>Talent<b>mon</b></span>
-            </a>
-            <a href="/landing-page" className="back-link">
+            </Link>
+            <Link to="/landing-page" className="back-link">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
               Site
-            </a>
+            </Link>
           </div>
 
           <div className="auth-top">
-            <a href="/landing-page" className="back-link">
+            <Link to="/landing-page" className="back-link">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
               Back to site
-            </a>
+            </Link>
           </div>
 
           <div className="auth-card">

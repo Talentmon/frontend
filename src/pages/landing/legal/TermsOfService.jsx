@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import LegalLayout from './LegalLayout';
 
 const KEY_POINTS = [
@@ -55,7 +56,7 @@ const TermsOfService = () => (
       Companies unlock candidate profiles by spending credits, purchased in packages for a one-time price.
       Credits do not expire and there is no subscription or recurring billing — you only pay when you choose
       to buy more credits. Credit purchases are final and non-refundable, as described in our{' '}
-      <a href="/refund-policy">Refund Policy</a>.
+      <Link to="/refund-policy">Refund Policy</Link>.
     </p>
     <p>
       Prices are set in euros (EUR) and include VAT. Each company picks a payment currency in its profile. If it
@@ -101,7 +102,7 @@ const TermsOfService = () => (
       and settings, the whole CV, the companies that unlocked them, their reviews with the replies, their
       suggestions, their messages to support, what we wrote to them and their sign-ins. The copy doesn't contain the notes and hiring
       records companies keep for themselves, or the names of companies that only opened or saved the CV. The full
-      list is in our <a href="/privacy-policy#your-rights">Privacy Policy</a>.
+      list is in our <Link to="/privacy-policy#your-rights">Privacy Policy</Link>.
     </p>
 
     <h2>7. Accuracy of information</h2>
@@ -197,8 +198,8 @@ const TermsOfService = () => (
     <p>
       When a company account is deleted, its profile is removed from the Service and every team member loses
       access. Any unused credits are forfeited and are not refunded (see our{' '}
-      <a href="/refund-policy">Refund Policy</a>). Some records are kept after deletion, as described in our{' '}
-      <a href="/privacy-policy">Privacy Policy</a>.
+      <Link to="/refund-policy">Refund Policy</Link>). Some records are kept after deletion, as described in our{' '}
+      <Link to="/privacy-policy">Privacy Policy</Link>.
     </p>
 
     <h2>12. Cookies</h2>
@@ -206,7 +207,7 @@ const TermsOfService = () => (
       Talentmon uses only the cookies needed to sign you in and to keep the Service working. We don't use
       advertising or tracking cookies. We count visits with Vercel Web Analytics, which works without cookies and
       doesn't identify you. If we ever add a cookie the Service doesn't need, we'll ask for your consent first.
-      See our <a href="/privacy-policy#cookies">Privacy Policy</a>.
+      See our <Link to="/privacy-policy#cookies">Privacy Policy</Link>.
     </p>
 
     <h2>13. Disclaimer and limitation of liability</h2>

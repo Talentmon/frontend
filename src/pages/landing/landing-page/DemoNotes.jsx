@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Icon from 'components/AppIcon';
 import ContentSwap from 'components/ui/ContentSwap';
+import LiveList from 'components/ui/LiveList';
 import { noteTime } from 'utils/formatDate';
 import useNotesFold from 'hooks/useNotesFold';
 
@@ -182,8 +183,9 @@ const DemoNotes = ({ notes, setNotes, isOpen, onClose }) => {
         )}
       </div>
 
+      <ContentSwap id={notes.length > 0 ? 'notes' : 'none'}>
       {notes.length > 0 ? (
-        <ul ref={listRef} className="tc-n-list" aria-label="Notes">
+        <LiveList as="ul" boxRef={listRef} set={showAll} className="tc-n-list" aria-label="Notes">
           {shown.map((note) => {
             const isEditing = editingId === note.id;
             const isConfirming = !isEditing && confirmingId === note.id;
@@ -226,13 +228,14 @@ const DemoNotes = ({ notes, setNotes, isOpen, onClose }) => {
               </li>
             );
           })}
-        </ul>
+        </LiveList>
       ) : (
         <p className="tc-n-empty">
           <EmptySheetIcon />
           No notes yet. Write the first one below.
         </p>
       )}
+      </ContentSwap>
 
       <div className={`tc-n-composer${full ? ' full' : ''}`}>
         <label htmlFor="lpNote" className="tc-n-sr">Add a note</label>

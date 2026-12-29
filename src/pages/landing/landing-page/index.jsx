@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router';
 import PublicScroll, { PUBLIC_SHELL } from 'components/ui/PublicScroll';
 import PublicNavMenu from 'components/ui/PublicNavMenu';
 import { scrollToSection } from 'components/ui/appScroll';
@@ -263,10 +264,10 @@ const LandingPage = () => {
                 <a href="#pricing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="8" cy="8" r="5" /><path d="M16 8a5 5 0 1 1 0 8 5 5 0 0 1-3-1" /></svg>Pricing</a>
               </div>
             </div>
-            <a href="/landing-page-candidates" className="mode">For candidates</a>
+            <Link to="/landing-page-candidates" className="mode">For candidates</Link>
           </div>
           <div className="nav-cta">
-            <a href="/login" className="btn btn-gold">Log in</a>
+            <Link to="/login" className="btn btn-gold">Log in</Link>
           </div>
           <PublicNavMenu groups={MENU_GROUPS} />
         </div>
@@ -841,11 +842,11 @@ const LandingPage = () => {
             <h2>Stop posting jobs. Start unlocking talent.</h2>
             <p className="cta-desc">Create a free account, browse the full pool, and spend a credit only when you find someone worth a conversation.</p>
             <div className="cta-actions">
-              <a href="/login?tab=hr" className="btn btn-gold btn-lg">
+              <Link to="/login?tab=hr" className="btn btn-gold btn-lg">
                 Browse the talent pool
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-              </a>
-              <a href="/landing-page-candidates" className="btn btn-ghost btn-lg">Join as a candidate</a>
+              </Link>
+              <Link to="/landing-page-candidates" className="btn btn-ghost btn-lg">Join as a candidate</Link>
             </div>
             <p className="cta-fine"><span>Free to browse</span><span>No card to sign up</span><span>Credits never expire</span></p>
           </div>
@@ -873,15 +874,15 @@ const LandingPage = () => {
               </div>
               <div className="foot-col">
                 <h4>Company</h4>
-                <a href="/landing-page-candidates">For candidates</a>
-                <a href="/about">About</a>
+                <Link to="/landing-page-candidates">For candidates</Link>
+                <Link to="/about">About</Link>
                 <a href={`mailto:${SUPPORT_EMAIL}`}>Contact</a>
               </div>
               <div className="foot-col">
                 <h4>Legal</h4>
-                <a href="/privacy-policy">Privacy policy</a>
-                <a href="/terms-of-service">Terms of service</a>
-                <a href="/refund-policy">Refund policy</a>
+                <Link to="/privacy-policy">Privacy policy</Link>
+                <Link to="/terms-of-service">Terms of service</Link>
+                <Link to="/refund-policy">Refund policy</Link>
               </div>
             </div>
             <div className="foot-bottom">

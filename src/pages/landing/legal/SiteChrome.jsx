@@ -70,7 +70,7 @@ export const SiteFooter = () => (
           <h4>Product</h4>
           <Link to="/">For companies</Link>
           <Link to="/landing-page-candidates">For candidates</Link>
-          <a href="/#pricing">Pricing</a>
+          <Link to="/#pricing">Pricing</Link>
           <Link to="/about">About</Link>
         </div>
         <div className={styles.footCol}>

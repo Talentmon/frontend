@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import LegalLayout from './LegalLayout';
 
 const KEY_POINTS = [
@@ -33,7 +34,7 @@ const RefundPolicy = () => (
       An unlock can't be undone, and the credit spent on it isn't returned. That includes the case where the
       candidate's email address, phone number or LinkedIn profile turns out to be wrong or out of date, or the
       candidate doesn't reply: candidates enter their own details, and Talentmon doesn't verify them (see
-      section 7 of our <a href="/terms-of-service">Terms of Service</a>). If you believe a profile is false,
+      section 7 of our <Link to="/terms-of-service">Terms of Service</Link>). If you believe a profile is false,
       let us know and we'll look into it.
     </p>
 

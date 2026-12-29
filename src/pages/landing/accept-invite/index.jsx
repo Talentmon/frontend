@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useClerk } from '@clerk/react';
 import { useSignUp } from '@clerk/react/legacy';
 import ContentSwap from '../../../components/ui/ContentSwap';
@@ -281,12 +281,12 @@ const AcceptInvite = () => {
       <div className="auth">
         <aside className="auth-aside">
           <div className="aside-brand">
-            <a href="/landing-page" className="brand">
+            <Link to="/landing-page" className="brand">
               <span className="mark">
                 <img src="/assets/images/talentmon.png" alt="Talentmon" />
               </span>
               <span>Talent<b>mon</b></span>
-            </a>
+            </Link>
           </div>
           <div className="aside-body">
             <div className="role-block on">
@@ -304,12 +304,12 @@ const AcceptInvite = () => {
 
         <main className="auth-main">
           <div className="auth-topbar">
-            <a href="/landing-page" className="brand">
+            <Link to="/landing-page" className="brand">
               <span className="mark">
                 <img src="/assets/images/talentmon.png" alt="Talentmon" />
               </span>
               <span>Talent<b>mon</b></span>
-            </a>
+            </Link>
           </div>
           <div className="auth-card">
             <ContentSwap

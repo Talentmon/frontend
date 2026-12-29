@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router';
 import PublicScroll, { PUBLIC_SHELL } from 'components/ui/PublicScroll';
 import PublicNavMenu from 'components/ui/PublicNavMenu';
 import PageMeta from 'components/PageMeta';
@@ -91,14 +92,14 @@ const ForCandidates = () => {
       {/* ===================== NAV ===================== */}
       <nav className="nav">
         <div className="wrap nav-in">
-          <a href="/landing-page" className="brand">
+          <Link to="/landing-page" className="brand">
             <span className="mark">
               <img src="/assets/images/talentmon.png" alt="Talentmon" />
             </span>
             <span>Talent<b>mon</b></span>
-          </a>
+          </Link>
           <div className="modes">
-            <a href="/landing-page" className="mode">For companies</a>
+            <Link to="/landing-page" className="mode">For companies</Link>
             <div className="mode-item">
               <span className="mode active">
                 For candidates
@@ -114,7 +115,7 @@ const ForCandidates = () => {
             </div>
           </div>
           <div className="nav-cta">
-            <a href="/login?tab=candidate" className="btn btn-gold">Log in</a>
+            <Link to="/login?tab=candidate" className="btn btn-gold">Log in</Link>
           </div>
           <PublicNavMenu groups={MENU_GROUPS} />
         </div>
@@ -129,10 +130,10 @@ const ForCandidates = () => {
               <h1>Let the right companies <span className="u">find you</span>.</h1>
               <p className="hero-sub">Build one profile, name the salary you want, and let pre-screened companies reach out. No job boards, no endless applying — the number you set becomes the floor any company must accept to contact you.</p>
               <div className="hero-actions">
-                <a href="/login?tab=candidate" className="btn btn-gold btn-lg">
+                <Link to="/login?tab=candidate" className="btn btn-gold btn-lg">
                   Create your free profile
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-                </a>
+                </Link>
                 <a href="#how" className="btn btn-ghost btn-lg">See how it works</a>
               </div>
               <ul className="hero-points">
@@ -765,10 +766,10 @@ const ForCandidates = () => {
           <div className="wrap cta-in">
             <h2>Ready to be discovered?</h2>
             <p className="cta-desc">Create your free profile in minutes, name your salary, set your visibility, and let the right companies come to you.</p>
-            <a href="/login?tab=candidate&mode=signup" className="btn btn-gold btn-lg">
+            <Link to="/login?tab=candidate&mode=signup" className="btn btn-gold btn-lg">
               Create your free profile
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-            </a>
+            </Link>
             <p className="cta-fine"><span>Free forever</span><span>No credit card</span><span>Your salary sets the floor</span></p>
           </div>
         </section>
@@ -778,12 +779,12 @@ const ForCandidates = () => {
           <div className="wrap">
             <div className="foot-grid">
               <div>
-                <a href="/landing-page" className="brand">
+                <Link to="/landing-page" className="brand">
                   <span className="mark">
                     <img src="/assets/images/talentmon.png" alt="Talentmon" />
                   </span>
                   <span>Talent<b>mon</b></span>
-                </a>
+                </Link>
                 <p className="foot-tag">Build one profile and let pre-screened companies reach you — on your terms, with your privacy intact.</p>
               </div>
               <div className="foot-col">
@@ -793,13 +794,13 @@ const ForCandidates = () => {
                 <a href="#cv">Your CV</a>
                 <a href="#companies">Companies</a>
                 <a href="#get">What you get</a>
-                <a href="/login?tab=candidate">Create profile</a>
+                <Link to="/login?tab=candidate">Create profile</Link>
               </div>
               <div className="foot-col">
                 <h4>Company</h4>
-                <a href="/landing-page">For companies</a>
-                <a href="/about">About</a>
-                <a href="/privacy-policy">Privacy</a>
+                <Link to="/landing-page">For companies</Link>
+                <Link to="/about">About</Link>
+                <Link to="/privacy-policy">Privacy</Link>
                 <a href={`mailto:${SUPPORT_EMAIL}`}>Contact</a>
               </div>
             </div>

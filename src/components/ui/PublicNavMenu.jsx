@@ -5,7 +5,7 @@ import Icon from 'components/AppIcon';
 import { closing } from './closing';
 import '../../styles/publicNavMenu.scss';
 
-const isPageLink = (href) => href.startsWith('/') && !href.includes('#');
+const isPageLink = (href) => href.startsWith('/');
 
 /**
  * The public pages' menu for phones and tablets: a hamburger that turns into an X,

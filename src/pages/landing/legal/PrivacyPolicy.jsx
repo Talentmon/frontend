@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import LegalLayout from './LegalLayout';
 
 const KEY_POINTS = [
@@ -131,7 +132,7 @@ const PrivacyPolicy = () => (
     </p>
     <p>
       Talentmon can also delete an account when its owner asks us to, or when it breaks the{' '}
-      <a href="/terms-of-service">Terms</a>. The same data is then deleted and the same records are kept.
+      <Link to="/terms-of-service">Terms</Link>. The same data is then deleted and the same records are kept.
     </p>
 
     <h2>8. Cookies</h2>

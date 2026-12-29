@@ -517,7 +517,7 @@ const Login = () => {
             <div className={`role-block${uiRole === 'hr' ? ' on' : ''}`}>
               <span className="aside-eyebrow">For HR &amp; companies</span>
               <h1>Find <span className="u">top talent</span>.</h1>
-              <p>Jump back into your search — browse pre-screened candidates, check your credits, and unlock the matches that fit.</p>
+              <p>Jump back into your search — browse candidates, check your credits, and unlock the matches that fit.</p>
               <ul className="aside-list">
                 <li><span className="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M20 6 9 17l-5-5" /></svg></span>Search without posting a job</li>
                 <li><span className="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M20 6 9 17l-5-5" /></svg></span>Pay only when you unlock a match</li>

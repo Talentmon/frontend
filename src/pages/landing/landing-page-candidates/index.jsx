@@ -86,7 +86,7 @@ const ForCandidates = () => {
       <PageMeta
         path="/landing-page-candidates"
         title="For candidates | Talentmon"
-        description="Build one profile, name the salary you want, and let pre-screened companies reach out. No job boards, no endless applying."
+        description="Build one profile, name the salary you want, and let companies reach out. No job boards, no endless applying."
       />
 
       {/* ===================== NAV ===================== */}
@@ -128,7 +128,7 @@ const ForCandidates = () => {
             <div className="hero-copy fx">
               <span className="eyebrow">For candidates · Free forever</span>
               <h1>Let the right companies <span className="u">find you</span>.</h1>
-              <p className="hero-sub">Build one profile, name the salary you want, and let pre-screened companies reach out. No job boards, no endless applying — the number you set becomes the floor any company must accept to contact you.</p>
+              <p className="hero-sub">Build one profile, name the salary you want, and let companies reach out. No job boards, no endless applying — the number you set becomes the floor any company must accept to contact you.</p>
               <div className="hero-actions">
                 <Link to="/login?tab=candidate" className="btn btn-gold btn-lg">
                   Create your free profile
@@ -230,7 +230,7 @@ const ForCandidates = () => {
                 <div className="cmp-label">With Talentmon</div>
                 <h3>Get found instead</h3>
                 <div className="cmp-li"><span className="cmp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg></span>One profile, one standardized CV — built once</div>
-                <div className="cmp-li"><span className="cmp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg></span>Pre-screened companies pay to reach you</div>
+                <div className="cmp-li"><span className="cmp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg></span>Companies pay to reach you</div>
                 <div className="cmp-li"><span className="cmp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg></span>Get notified the instant someone unlocks you</div>
                 <div className="cmp-li"><span className="cmp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg></span>Judged on skills and experience, not design</div>
                 <div className="cmp-li"><span className="cmp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg></span>Invisible to your current employer, always</div>
@@ -785,7 +785,7 @@ const ForCandidates = () => {
                   </span>
                   <span>Talent<b>mon</b></span>
                 </Link>
-                <p className="foot-tag">Build one profile and let pre-screened companies reach you — on your terms, with your privacy intact.</p>
+                <p className="foot-tag">Build one profile and let companies reach you — on your terms, with your privacy intact.</p>
               </div>
               <div className="foot-col">
                 <h4>Candidates</h4>

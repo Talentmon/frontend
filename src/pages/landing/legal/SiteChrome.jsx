@@ -63,7 +63,7 @@ export const SiteFooter = () => (
         <div>
           <Brand />
           <p className={styles.footTag}>
-            A pre-screened talent pool you browse anonymously and pay for only when you find a real match.
+            A talent pool you browse anonymously and pay for only when you find a real match.
           </p>
         </div>
         <div className={styles.footCol}>

@@ -240,7 +240,7 @@ const LandingPage = () => {
       <PageMeta
         path="/"
         title="Talentmon | Find top talent without posting a job"
-        description="Browse a pool of vetted candidates anonymously. Spend a credit only when unlocking the contact details of someone genuinely worth reaching out to."
+        description="Browse a pool of candidates anonymously. Spend a credit only when unlocking the contact details of someone genuinely worth reaching out to."
       />
 
       {/* ===================== NAV ===================== */}
@@ -278,11 +278,11 @@ const LandingPage = () => {
         <header ref={heroRef} className="hero dark">
           <div ref={heroGridRef} className="wrap hero-grid">
             <div ref={heroCopyRef} className="hero-copy fx">
-              <span className="eyebrow">Pre-screened talent · Pay per unlock</span>
+              <span className="eyebrow">Free to preview · Pay per unlock</span>
               {/* "a job." stays together, so "job." never sits alone on the last line. */}
               <h1>Find top talent <span className="u">without</span> posting a&nbsp;job.</h1>
               <p className="hero-tagline">See enough to choose. Pay to connect.</p>
-              <p className="hero-sub">Browse a pool of vetted candidates anonymously. Spend a credit only when unlocking the contact details of someone genuinely worth reaching out to.</p>
+              <p className="hero-sub">Browse a pool of candidates anonymously. Spend a credit only when unlocking the contact details of someone genuinely worth reaching out to.</p>
               <div className="hero-actions">
                 <a href="#pricing" className="btn btn-gold btn-lg">
                   Start hiring
@@ -863,7 +863,7 @@ const LandingPage = () => {
                   </span>
                   <span>Talent<b>mon</b></span>
                 </a>
-                <p className="foot-tag">A pre-screened talent pool you browse anonymously and pay for only when you find a real match.</p>
+                <p className="foot-tag">A talent pool you browse anonymously and pay for only when you find a real match.</p>
               </div>
               <div className="foot-col">
                 <h4>Product</h4>

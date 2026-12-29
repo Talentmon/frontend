@@ -328,6 +328,8 @@ const Combobox = React.forwardRef(({
                                         role="option"
                                         aria-selected={i === highlight}
                                         className={cn("ui-combo__option", i === highlight && "ui-combo__option--lit")}
+                                        // One value: the field keeps the focus, so whoever saves on leaving it gets the pick, not half a word.
+                                        onMouseDown={multiple ? undefined : (e) => e.preventDefault()}
                                         onClick={() => pick(opt)}
                                     >
                                         <span className="ui-combo__option-text">{opt}</span>

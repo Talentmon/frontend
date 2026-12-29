@@ -502,48 +502,40 @@
       height: 13px;
       color: #2e9e63;
     }
+    // No company of that name on Talentmon.
+    &.no {
+      color: #8a5a12;
+      svg {
+        color: #c98a1f;
+      }
+    }
   }
-  .sb-field {
-    height: 42px;
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    padding: 0 12px;
-    border: 1px solid var(--cp-line);
-    border-radius: 11px;
-    background: var(--cp-white);
-    cursor: text;
-    transition:
-      border-color 0.15s ease,
-      box-shadow 0.15s ease;
-    &:hover {
-      border-color: #cdd3d8;
-    }
-    &:focus-within {
-      border-color: var(--cp-gold);
-      box-shadow: 0 0 0 3px rgba(230, 169, 60, 0.18);
-    }
-    svg {
-      flex: none;
+  // The shared Combobox with an icon in front.
+  .sb-emp-field {
+    position: relative;
+    > svg {
+      position: absolute;
+      z-index: 1;
+      left: 12px;
+      top: 13px;
       width: 16px;
       height: 16px;
       color: var(--cp-slate-2);
+      pointer-events: none;
     }
-    input {
-      flex: 1;
-      min-width: 0;
-      height: 100%;
-      border: 0;
-      outline: none;
-      background: transparent;
-      font-family: inherit;
+    .ui-combo__box {
+      min-height: 42px;
+      padding: 0 8px 0 33px;
+      border-radius: 11px;
+    }
+    .ui-combo__input {
+      height: 40px;
       font-size: 14px;
       line-height: 18px;
       font-weight: 600;
       color: var(--cp-ink);
-      &:focus-visible {
-        outline: none;
-        border-radius: 0;
+      &::placeholder {
+        font-weight: 500;
       }
     }
   }
@@ -551,6 +543,9 @@
     font-size: 12px;
     line-height: 17px;
     color: #5b6573;
+    &.failed {
+      color: #b42318;
+    }
     strong {
       font-size: 12px;
       line-height: 17px;

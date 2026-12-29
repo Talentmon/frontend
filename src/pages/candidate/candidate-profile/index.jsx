@@ -19,6 +19,7 @@ import {
 } from './candidateApi';
 import { useCurrentUser } from '../../../lib/CurrentUserContext';
 import { useMyCandidateProfile } from '../../../hooks/useMyCandidateProfile';
+import CurrentEmployer from './CurrentEmployer';
 import SearchGateNotice from './SearchGateNotice';
 import HiddenProfileNotice from './HiddenProfileNotice';
 import Collapse from './edit/Collapse';
@@ -81,7 +82,6 @@ const CandidateProfile = () => {
   // Anonymous CV (what a company sees before it unlocks you) or Unlocked CV (everything, after).
   const [anonymous, setAnonymous] = useState(false);
   const [status, setStatus] = useState(profile.basics.status || 'open');
-  const [currentEmployer, setCurrentEmployer] = useState(profile.basics.currentEmployer || '');
   // "Your reach": every period's numbers come at once, so switching period asks nothing more.
   const [reach, setReach] = useState(null);
   const [reachFailed, setReachFailed] = useState(false);
@@ -106,7 +106,6 @@ const CandidateProfile = () => {
       sections: sectionsFromBackend(candidate, prev.sections),
     }));
     setStatus(realBasics.status);
-    setCurrentEmployer(realBasics.currentEmployer);
     setReady(true);
   }, [candidate, user?.email]);
 
@@ -115,12 +114,6 @@ const CandidateProfile = () => {
     const previous = status;
     setStatus(key);
     updateMyCandidate({ status: statusToBackend(key) }).catch(() => setStatus(previous));
-  };
-
-  const handleCurrentEmployerBlur = (e) => {
-    const value = e.target.value;
-    if (value === (profile.basics.currentEmployer || '')) return;
-    updateMyCandidate({ currentEmployerName: value }).catch(() => {});
   };
 
   const { basics } = profile;
@@ -271,32 +264,13 @@ const CandidateProfile = () => {
                     );
                   })}
                 </div>
-                <div className="sb-employer">
-                  <div className="sb-emp-head">
-                    <span className="sb-label" id="curco-label">Current employer</span>
-                    {currentEmployer.trim() && (
-                      <span className="sb-hidden">
-                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l7.5 3v5.6c0 4.4-3.1 8.1-7.5 9.4-4.4-1.3-7.5-5-7.5-9.4V6z" /><path d="M9 12.2l2.1 2.1L15.2 10" /></svg>
-                        Hidden
-                      </span>
-                    )}
-                  </div>
-                  <label className="sb-field">
-                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16" /><path d="M16 9h2a2 2 0 0 1 2 2v10" /><path d="M8 7h4M8 11h4M8 15h4" /><path d="M2 21h20" /></svg>
-                    <input
-                      id="curco"
-                      type="text"
-                      aria-labelledby="curco-label"
-                      disabled={!ready}
-                      value={currentEmployer}
-                      onChange={(e) => setCurrentEmployer(e.target.value)}
-                      onBlur={handleCurrentEmployerBlur}
-                    />
-                  </label>
-                  <p className="sb-emp-note">
-                    Recruiters at {currentEmployer.trim() ? <strong>{currentEmployer.trim()}</strong> : 'your employer'} will never see your profile while you&rsquo;re looking.
-                  </p>
-                </div>
+                {/* Anew once the saved one is known: until then it is this browser's copy. */}
+                <CurrentEmployer
+                  key={candidate ? 'saved' : 'local'}
+                  name={candidate ? candidate.currentEmployerName || '' : basics.currentEmployer || ''}
+                  company={candidate?.currentEmployerCompany}
+                  disabled={!ready}
+                />
               </section>
 
               {/* REACH */}

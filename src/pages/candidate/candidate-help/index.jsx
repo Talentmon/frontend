@@ -385,7 +385,7 @@ const CandidateHelp = () => {
                         icon: 'Building2',
                         title: 'Your current employer',
                         aside: <Path>My CV → Your status</Path>,
-                        text: <>Under the status, type your <b>current employer</b>. Recruiters at that company never see your profile, whatever your status. Settings → Privacy & visibility lists it too, with any other employers you hide from.</>,
+                        text: <>Under the status, pick your <b>current employer</b> from the companies on Talentmon. Recruiters there never see your profile, whatever your status. If it isn’t on the list, type its name and check again later. Settings → Privacy & visibility lists it too, with any other employers you hide from.</>,
                       },
                     ]]}
                   />

@@ -15,6 +15,21 @@ const WAITING = 0.45; // as .waiting
 
 const isThere = (children) => children !== null && children !== undefined && children !== false;
 
+/** Of a very long table the picture keeps the rows down to a little below the screen: all of them would take longer than the melt. */
+const trim = (content, picture) => {
+  const tables = picture.querySelectorAll('table');
+  content.querySelectorAll('table').forEach((table, i) => {
+    if (table.rows.length < 100) return;
+    const { rows } = tables[i];
+    const end = [...table.rows].findIndex((row) => row.getBoundingClientRect().top > window.innerHeight * 1.5);
+    if (end < 1) return;
+    // The columns stay as wide as all the rows made them.
+    [...table.rows[0].cells].forEach((cell, n) => { rows[0].cells[n].style.width = `${cell.getBoundingClientRect().width}px`; });
+    Object.assign(tables[i].style, { tableLayout: 'fixed', width: `${table.offsetWidth}px` });
+    while (rows.length > end) rows[rows.length - 1].remove();
+  });
+};
+
 /** A picture of `content` as it is on the screen: a function that puts it in the box and returns it. */
 const pictureOf = (content) => {
   const picture = content.cloneNode(true);
@@ -33,16 +48,18 @@ const pictureOf = (content) => {
     if (moving.has(el)) copies[i].style.opacity = getComputedStyle(el).opacity;
     if (el.scrollLeft || el.scrollTop) scrolled.push([copies[i], el.scrollLeft, el.scrollTop]);
   });
+  trim(content, picture);
   const was = content.getBoundingClientRect();
   return (box) => {
     box.append(picture);
-    scrolled.forEach(([copy, left, top]) => { copy.scrollLeft = left; copy.scrollTop = top; });
     // Over the spot the old content had on the screen, also when the page then goes to its top for the new one.
     const place = () => {
       const now = box.getBoundingClientRect();
       Object.assign(picture.style, { top: `${was.top - now.top}px`, left: `${was.left - now.left}px`, width: `${was.width}px` });
     };
     place();
+    // Once it has its width: a wider one has nothing to scroll.
+    scrolled.forEach(([copy, left, top]) => { copy.scrollLeft = left; copy.scrollTop = top; });
     requestAnimationFrame(place);
     return picture;
   };

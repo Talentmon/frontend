@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import Icon from 'components/AppIcon';
 import {
   CardAvatar,
@@ -11,12 +11,10 @@ import CandidateNotes, { NotesButton } from '../../candidate-search-dashboard/co
 import dashboardStyles from '../../candidate-search-dashboard/styles/dashboard.module.scss';
 import { shortDate } from 'utils/formatDate';
 import { richTextToPlain } from 'utils/richText';
+import ContactDetails from './ContactDetails';
 import HiringForField from './HiringForField';
 import HireTracking from './HireTracking';
 import styles from '../styles/purchased.module.scss';
-
-// How long a copy button shows its check mark.
-const COPIED_MS = 1600;
 
 // Same card as Bookmarked (shared CandidateCardParts and notes), with the
 // notes button where the match ring would be, "Hiring for", the contact details and Hire tracking.
@@ -33,15 +31,10 @@ const PurchasedProfileCard = React.forwardRef(({
   isActive = false
 }, ref) => {
   const [isNotesOpen, setIsNotesOpen] = useState(false);
-  const [copied, setCopied] = useState(null);
-  const copiedTimer = useRef(null);
   const notesBtnRef = useRef(null);
-
-  useEffect(() => () => clearTimeout(copiedTimer.current), []);
 
   const notes = profile?.notes || [];
   const skills = profile?.skills || [];
-  const contactId = `contact-${profile?.id}`;
   const notesId = `notes-${profile?.id}`;
 
   // Escape in the notes field closes them and hands focus back to the button.
@@ -49,26 +42,6 @@ const PurchasedProfileCard = React.forwardRef(({
     setIsNotesOpen(false);
     notesBtnRef.current?.focus();
   };
-
-  const handleCopy = (key, text) => {
-    navigator.clipboard?.writeText(text)?.catch(() => {});
-    setCopied(key);
-    clearTimeout(copiedTimer.current);
-    copiedTimer.current = setTimeout(() => setCopied(null), COPIED_MS);
-  };
-
-  const copyButton = (key, text, label) => (
-    <button
-      type="button"
-      className={`${styles.contactAction} ${copied === key ? styles.copied : ''}`}
-      onClick={() => handleCopy(key, text)}
-      aria-label={copied === key ? `${label} copied` : `Copy ${label.toLowerCase()}`}
-    >
-      <Icon name={copied === key ? 'Check' : 'Copy'} size={18} />
-    </button>
-  );
-
-  const notProvided = <span className={`${styles.contactValue} ${styles.contactMissing}`}>Not provided</span>;
 
   return (
     <article
@@ -133,55 +106,7 @@ const PurchasedProfileCard = React.forwardRef(({
       {skills.length > 0 && <SkillsRow skills={skills} />}
       <p className={`${dashboardStyles.scDesc} ${styles.pcDesc}`}>{richTextToPlain(profile?.description)}</p>
 
-      <section className={styles.contact} aria-labelledby={contactId}>
-        <h3 id={contactId} className={styles.contactTitle}>Contact</h3>
-        <ul className={styles.contactList}>
-          <li className={styles.contactRow}>
-            <span className={styles.contactIcon} aria-hidden="true"><Icon name="Mail" size={18} /></span>
-            <div className={styles.contactText}>
-              <span className={styles.contactLabel}>Email</span>
-              {profile?.email ? (
-                <a href={`mailto:${profile.email}`} className={styles.contactValue}>{profile.email}</a>
-              ) : notProvided}
-            </div>
-            {profile?.email && copyButton('email', profile.email, 'Email')}
-          </li>
-
-          <li className={styles.contactRow}>
-            <span className={styles.contactIcon} aria-hidden="true"><Icon name="Phone" size={18} /></span>
-            <div className={styles.contactText}>
-              <span className={styles.contactLabel}>Phone</span>
-              {profile?.phone ? (
-                <a href={`tel:${profile.phone.replace(/[^\d+]/g, '')}`} className={styles.contactValue}>{profile.phone}</a>
-              ) : notProvided}
-            </div>
-            {profile?.phone && copyButton('phone', profile.phone, 'Phone number')}
-          </li>
-
-          <li className={styles.contactRow}>
-            <span className={styles.contactIcon} aria-hidden="true"><Icon name="Linkedin" size={18} /></span>
-            <div className={styles.contactText}>
-              <span className={styles.contactLabel}>LinkedIn</span>
-              {profile?.linkedin ? (
-                <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className={styles.contactValue}>
-                  {profile.linkedin.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}
-                </a>
-              ) : notProvided}
-            </div>
-            {profile?.linkedin && (
-              <a
-                href={profile.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.contactAction}
-                aria-label="Open LinkedIn profile in a new tab"
-              >
-                <Icon name="ExternalLink" size={18} />
-              </a>
-            )}
-          </li>
-        </ul>
-      </section>
+      <ContactDetails id={`contact-${profile?.id}`} email={profile?.email} phone={profile?.phone} linkedin={profile?.linkedin} />
 
       <div className={dashboardStyles.scActions}>
         <button className={dashboardStyles.scPrimary} onClick={() => onViewDetails(profile?.id)}>

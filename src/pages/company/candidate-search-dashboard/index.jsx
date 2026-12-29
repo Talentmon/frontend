@@ -1,11 +1,13 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { flushSync } from 'react-dom';
-import FilterSidebar from './components/FilterSidebar';
+import FilterSidebar, { DEFAULT_FILTERS, hasActiveFilters } from './components/FilterSidebar';
 import SearchToolbar from './components/SearchToolbar';
 import CandidateGrid from './components/CandidateGrid';
-import CandidateCardsSkeleton from './components/CandidateCardsSkeleton';
 import CandidatePreviewDrawer from './components/CandidatePreviewDrawer';
 import PrelaunchSearch from './components/PrelaunchSearch';
+import StartSearch from './components/StartSearch';
+import useExampleCandidate from './components/useExampleCandidate';
+import { SearchDraftContext } from './components/searchDraft';
 import UnlockConfirmModal from './components/UnlockConfirmModal';
 import BuyCreditsModal from './components/BuyCreditsModal';
 import Toast from 'components/ui/Toast';
@@ -14,9 +16,7 @@ import { formatCredits } from 'utils/formatCredits';
 import { hasCredits, lacksCredits, setCreditBalance } from 'lib/creditBalance';
 import { useCurrentUser } from 'lib/CurrentUserContext';
 import { useSalaryView } from 'lib/salaryView';
-import { cn } from 'utils/cn';
 import ContentSwap from 'components/ui/ContentSwap';
-import Skeleton from 'components/ui/Skeleton';
 import { getAppScroller } from 'components/ui/appScroll';
 import { useMinWidth } from '../candidate-filters/cvLayout';
 import { CV_PUSH_MIN, FILTERS_BESIDE_MIN } from './layout';
@@ -97,14 +97,14 @@ const LiveSearch = () => {
   // Counted once per search (Apply); "Load more" doesn't count again.
   const [total, setTotal] = useState(0);
   const [hasMore, setHasMore] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   // Which search the cards are from (0 before the first): while the next one runs they stay, faded.
   const [answer, setAnswer] = useState(0);
   const [loadingMore, setLoadingMore] = useState(false);
   // The last search failed (server or network): an error with Try again, not "No candidates match these filters".
   const [searchError, setSearchError] = useState(false);
 
-  // Best match first; with nothing Match counts that's newest first.
+  // Best match first; the same Match, or nothing Match counts, in a random order.
   const [sortBy, setSortBy] = useState('match');
   const [viewMode, setViewMode] = useState('grid');
   // Net or gross, per month or per year: what the cards show and sorting by
@@ -114,6 +114,8 @@ const LiveSearch = () => {
   // their salary range was typed in (the sidebar's fields are a draft until Apply).
   const [applied, setApplied] = useState({ filters: {}, view: null });
   const appliedView = applied.view || salaryView;
+  // Nobody shows, nor how many there are, until there is a filter (StartSearch).
+  const started = hasActiveFilters(applied.filters);
   const [isFilterCollapsed, setIsFilterCollapsed] = useState(
     () => typeof window !== 'undefined' && window.innerWidth < FILTERS_BESIDE_MIN
   );
@@ -140,6 +142,8 @@ const LiveSearch = () => {
   const toastTimer = useRef(null);
   // Bumped by every new search; see runSearch.
   const searchGeneration = useRef(0);
+  // The day of the last new search; "Load more" goes by its order.
+  const searchDay = useRef(null);
   const [previewId, setPreviewId] = useState(null);
 
   // The cards carry only what they show; a CV's jobs, education and languages
@@ -197,6 +201,7 @@ const LiveSearch = () => {
   const runSearch = ({ append = false } = {}) => {
     if (!append) {
       searchGeneration.current += 1;
+      searchDay.current = new Date().toISOString().slice(0, 10);
       setLoadingMore(false);
     }
     const generation = searchGeneration.current;
@@ -210,6 +215,7 @@ const LiveSearch = () => {
     return searchCandidates({
       filters: applied.filters,
       sort: sortBy,
+      day: searchDay.current,
       offset: append ? candidates.length : 0,
       limit: PAGE_SIZE,
       filterView: appliedView,
@@ -244,7 +250,7 @@ const LiveSearch = () => {
   // Sorting by salary orders by the salary view the cards are in, so another view re-sorts.
   const salarySort = sortBy === 'salary' || sortBy === 'salary_asc';
   useEffect(() => {
-    runSearch();
+    if (started) runSearch();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [applied, sortBy, salarySort ? salaryView.basis : '', salarySort ? salaryView.period : '']);
 
@@ -264,7 +270,15 @@ const LiveSearch = () => {
 
   // From the sidebar: Apply filters, or a saved filter (with the view its range was typed in).
   const handleApplyFilters = (filters, view) => {
+    // An old saved filter may hold nothing but a list's helper.
+    if (!hasActiveFilters(filters)) {
+      handleClearFilters();
+      return;
+    }
     setApplied({ filters, view: view || salaryView });
+    // From here, not from when it's sent: until then the empty list would say that nobody matches.
+    setLoading(true);
+    hideExample();
   };
 
   // List view doesn't make sense below 1000px — fall back to grid.
@@ -289,6 +303,14 @@ const LiveSearch = () => {
     setToastMsg(message);
     clearTimeout(toastTimer?.current);
     toastTimer.current = setTimeout(() => setToastMsg(''), 2600);
+  };
+
+  // The start panel's example, behind a link; it starts over each time.
+  const example = useExampleCandidate(showToast);
+  const [exampleShown, setExampleShown] = useState(false);
+  const hideExample = () => {
+    setExampleShown(false);
+    example.reset();
   };
 
   const handleBookmarkCandidate = async (candidateId) => {
@@ -371,9 +393,17 @@ const LiveSearch = () => {
   };
 
 
-  // Clear all in the sidebar searches right away, with no filters.
+  // Clear all: back to the start, with nobody. An answer still on its way lands nowhere.
   const handleClearFilters = () => {
+    searchGeneration.current += 1;
     setApplied({ filters: {}, view: salaryView });
+    setCandidates([]);
+    setTotal(0);
+    setHasMore(false);
+    setLoading(false);
+    setLoadingMore(false);
+    setSearchError(false);
+    setPreviewId(null);
   };
 
   // Hiding or showing the filters beside the results (a computer) is a view
@@ -465,14 +495,16 @@ const LiveSearch = () => {
     setPreviewId(null);
   };
 
+  const cvOpen = previewId !== null || example.previewed;
+
   return (
     <>
       <meta name="description" content="Find the ideal candidates for your positions using advanced search filters" />
-      <div className={`${styles.page} ${viewMode === 'list' ? styles.listMode : ''} ${previewId !== null ? styles.previewOpen : ''}`}>
+      <div className={`${styles.page} ${viewMode === 'list' ? styles.listMode : ''} ${cvOpen ? styles.previewOpen : ''}`}>
 
         <div className={`${styles.scrim} ${filtersCollapsed ? '' : styles.show}`} onClick={() => setIsFilterCollapsed(true)} />
 
-        <div className={`${styles.body} ${previewId !== null ? styles.previewOpen : ''} ${filtersCollapsed ? styles.filtersCollapsed : ''}`}>
+        <div className={`${styles.body} ${cvOpen ? styles.previewOpen : ''} ${filtersCollapsed ? styles.filtersCollapsed : ''}`}>
           {/* Filter Sidebar */}
           <FilterSidebar
             appliedFilters={applied.filters}
@@ -487,9 +519,10 @@ const LiveSearch = () => {
           />
 
           {/* Main Content */}
-          <div className={`${styles.main} ${previewId !== null ? styles.previewOpen : ''}`}>
+          <div className={`${styles.main} ${cvOpen ? styles.previewOpen : ''}`}>
             {/* Search Toolbar */}
             <SearchToolbar
+              idle={!started}
               sortBy={sortBy}
               onSortChange={setSortBy}
               viewMode={viewMode}
@@ -505,15 +538,16 @@ const LiveSearch = () => {
 
             {/* Results */}
             <div className={styles.results}>
-              <ContentSwap
-                id={`${answer}|${viewMode}|${salaryView.basis}|${salaryView.period}|${candidates.length > 0}`}
-                fallback={(
-                  <Skeleton label="Loading candidates…" className={styles.gridWrap}>
-                    <CandidateCardsSkeleton kind="search" count={9} className={cn(styles.grid, filtersCollapsed && styles.filtersCollapsed)} />
-                  </Skeleton>
-                )}
-              >
-                {!loading && (
+              <ContentSwap id={started ? `${answer}|${viewMode}|${salaryView.basis}|${salaryView.period}|${candidates.length > 0}` : 'start'}>
+                {!started ? (
+                  <StartSearch
+                    onSearch={handleApplyFilters}
+                    example={example.card}
+                    exampleShown={exampleShown}
+                    onShowExample={() => setExampleShown(true)}
+                    onHideExample={hideExample}
+                  />
+                ) : !loading && (
                   <CandidateGrid
                     key={answer}
                     candidates={candidates}
@@ -540,14 +574,16 @@ const LiveSearch = () => {
 
         {/* Anonymous CV preview drawer */}
         <CandidatePreviewDrawer
-          candidates={previewCandidates}
-          activeId={previewId}
-          cvStatus={cvStatus}
-          onRetry={() => loadCv(previewId)}
-          onClose={handleClosePreview}
-          bookmarkedCandidates={bookmarkedCandidates}
-          onBookmark={handleBookmarkCandidate}
-          onUnlock={handleRequestUnlock}
+          {...(started ? {
+            candidates: previewCandidates,
+            activeId: previewId,
+            cvStatus,
+            onRetry: () => loadCv(previewId),
+            onClose: handleClosePreview,
+            bookmarkedCandidates,
+            onBookmark: handleBookmarkCandidate,
+            onUnlock: handleRequestUnlock
+          } : example.drawer)}
           unlockCost={UNLOCK_COST}
           forceOverlay={viewMode === 'list'}
           pushBreakpoint={CV_PUSH_MIN}
@@ -580,7 +616,16 @@ const LiveSearch = () => {
   );
 };
 
+// Typing in the filters renders only what uses the draft, not the cards.
+const SearchDraft = ({ children }) => {
+  const draft = useState(DEFAULT_FILTERS);
+  return <SearchDraftContext value={draft}>{children}</SearchDraftContext>;
+};
+
 /** Search, or until it opens for the company what it will look like. */
-const CandidateSearchDashboard = () => (useCurrentUser().searchOpen ? <LiveSearch /> : <PrelaunchSearch />);
+const CandidateSearchDashboard = () => {
+  const { searchOpen } = useCurrentUser();
+  return <SearchDraft>{searchOpen ? <LiveSearch /> : <PrelaunchSearch />}</SearchDraft>;
+};
 
 export default CandidateSearchDashboard;

@@ -840,7 +840,7 @@ const LandingPage = () => {
           <div className="wrap cta-in">
             <span className="eyebrow">Ready when you are</span>
             <h2>Stop posting jobs. Start unlocking talent.</h2>
-            <p className="cta-desc">Create a free account, browse the full pool, and spend a credit only when you find someone worth a conversation.</p>
+            <p className="cta-desc">Create a free account, search the full pool, and spend a credit only when you find someone worth a conversation.</p>
             <div className="cta-actions">
               <Link to="/login?tab=hr" className="btn btn-gold btn-lg">
                 Browse the talent pool

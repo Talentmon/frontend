@@ -30,6 +30,7 @@ import {
   savedFilterView,
 } from '../candidateSearchApi';
 import { EMPTY_EXPERIENCE, experienceActive, experienceLabel } from 'utils/experienceRange';
+import { useSearchDraft } from './searchDraft';
 import ExperienceRangeFilter from './ExperienceRangeFilter';
 import LanguageLevelFilter from './LanguageLevelFilter';
 import PickedChips from './PickedChips';
@@ -300,7 +301,7 @@ const emptyValueForType = (type) => {
 
 // skillsMatch, languagesMatch and certMatch aren't filters of their own (they
 // never count as active): each says whether 2+ picks are "any of" or "all of".
-const DEFAULT_FILTERS = {
+export const DEFAULT_FILTERS = {
   ...ALL_FIELDS?.reduce((acc, field) => {
     acc[field.key] = emptyValueForType(field?.type);
     return acc;
@@ -322,8 +323,8 @@ const isFieldActive = (field, localFilters) => {
     case 'comboMulti':
     case 'languageLevel':
       return value?.length > 0;
-    case 'checkbox':
-      return !!value;
+    case 'text':
+      return !!value?.trim();
     default:
       return !!value;
   }
@@ -332,7 +333,8 @@ const isFieldActive = (field, localFilters) => {
 const countActiveInGroup = (group, localFilters) =>
   group?.fields?.filter((field) => isFieldActive(field, localFilters))?.length;
 
-const hasActiveFilters = (f) => ALL_FIELDS.some((field) => isFieldActive(field, f));
+/** Whether these filters look for anybody: without one there is no search. */
+export const hasActiveFilters = (f) => ALL_FIELDS.some((field) => isFieldActive(field, f));
 
 // Saved filters come back from the API with empty values left out, so both
 // sides are filled in with the defaults before comparing. Helpers aren't
@@ -427,9 +429,9 @@ const fieldId = (key) => `filter-${key}`;
 const INPUT_CLASS = styles.fieldInput;
 
 /**
- * The fields are a draft: nothing is searched until Apply filters (or Enter in
- * a text field). Clear all, taking off the last filter and picking a saved
- * filter search right away.
+ * The fields are a draft (searchDraft.js): nothing is searched until Apply filters (or
+ * Enter in a text field). A saved filter is searched right away; Clear all and taking off
+ * the last filter take the results away.
  * `appliedFilters` / `appliedView`: what the results show now (the view the
  * applied salary range was typed in). `onApply(filters, view?)`: search with these.
  * `locked`: Search isn't open yet (prelaunch). The fields can be filled in, cleared and saved, never applied.
@@ -447,10 +449,7 @@ const FilterSidebar = ({
   onActiveCountChange = () => {},
   onNotify = () => {}
 }) => {
-  const [localFilters, setLocalFilters] = useState({
-    ...DEFAULT_FILTERS,
-    ...appliedFilters
-  });
+  const [localFilters, setLocalFilters] = useSearchDraft();
 
   const [savedFilters, setSavedFilters] = useState([]);
   const [activeSavedFilterId, setActiveSavedFilterId] = useState(null);
@@ -486,7 +485,7 @@ const FilterSidebar = ({
   const optionContext = { cities: cityPlaces };
 
   // Every field edits the draft only - except taking off the last filter while
-  // the results still show some: that's Clear all, so it searches right away
+  // the results still show some: that's Clear all, so it works right away
   // instead of waiting for Apply.
   // (The helpers stay as they are: they only narrow a list.)
   const updateDraft = (updatedFilters) => {
@@ -567,7 +566,7 @@ const FilterSidebar = ({
     handleFilterChange(key, !localFilters?.[key]);
   };
 
-  // Searches with no filters right away. `keep`: fields to leave as they are (the helpers).
+  // Takes the results away with the filters. `keep`: fields to leave as they are (the helpers).
   const clearFilters = (keep = {}) => {
     setLocalFilters({ ...DEFAULT_FILTERS, ...keep });
     setActiveSavedFilterId(null);

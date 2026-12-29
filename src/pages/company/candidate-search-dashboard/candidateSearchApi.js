@@ -122,12 +122,14 @@ export function savedFilterView(filters = {}) {
  * One batch of cards: `offset` 0 is a new search (it comes with `total`), Load
  * more sends how many cards are already shown (`total` is null then).
  * `filterView`: the salary view the applied salary range was typed in;
- * `sortView`: the one the cards are shown in, what sorting by salary uses.
+ * `sortView`: the one the cards are shown in, what sorting by salary uses. `day`:
+ * when the search was made; candidates with the same Match keep that day's order.
  */
-export function searchCandidates({ filters, sort, offset = 0, limit = 12, filterView = DEFAULT_SALARY_VIEW, sortView = filterView } = {}) {
+export function searchCandidates({ filters, sort, day, offset = 0, limit = 12, filterView = DEFAULT_SALARY_VIEW, sortView = filterView } = {}) {
   const backendFilters = filtersToBackend(filters, filterView);
   const params = { offset, limit, salaryBasis: sortView.basis, salaryPeriod: sortView.period };
   if (sort) params.sort = sort;
+  if (day) params.day = day;
   if (Object.keys(backendFilters).length) params.filters = JSON.stringify(backendFilters);
   return apiClient.get('/candidates/search', { params }).then((r) => r.data);
 }

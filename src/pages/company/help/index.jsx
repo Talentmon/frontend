@@ -346,9 +346,11 @@ const CompanyHelp = () => {
                 subtitle="Describe who you need and see only the people who fit."
               />
               <p className={c.p}>
-                Search is where you’ll spend most of your time. Set the filters on the left, such as position, city,
-                skills or salary, and click <b>Apply filters</b> (or press Enter in a field you typed in). The number of
-                matching candidates is shown above the results; <b>Load more candidates</b> at the bottom adds the next 12.
+                Search is where you’ll spend most of your time. It opens with one question, <b>Who are you looking
+                for?</b> Type a position or pick a country and click <b>Search</b>, or set any of the filters on the left, such
+                as city, skills or salary, and click <b>Apply filters</b>. Candidates, and how many match, show once
+                there is a filter.{' '}
+                <b>Load more candidates</b> at the bottom adds the next 12.
               </p>
               <Figure
                 src="/help/search-overview.webp"
@@ -364,8 +366,8 @@ const CompanyHelp = () => {
               <div className={x.demoStack}>
                 <DemoCard icon="Send" title="Apply to search" center demo={<ApplyDemo />}>
                   Nothing is searched until you click <b>Apply filters</b> at the bottom of the filters (or press Enter in
-                  Position, City or a salary field), so you can set several at once. <b>Clear all</b>, a saved filter and
-                  taking off the last filter search straight away.
+                  Position, City or a salary field), so you can set several at once. A saved filter searches
+                  straight away; <b>Clear all</b> brings you back to the start.
                 </DemoCard>
                 <div className={x.cols3}>
                   <DemoCard icon="Filter" title="Every filter counts" demo={<EveryFilterDemo />}>
@@ -405,7 +407,8 @@ const CompanyHelp = () => {
                 <p className={c.p}>
                   Filters decide <b>who</b> you see, Match decides the <b>order</b>. Results come <b>best match
                   first</b>, and the ring on each card shows the candidate’s Match: how much of what you searched for
-                  they have. 100% means everything you asked for. With the same Match, the newest come first.
+                  they have. 100% means everything you asked for. Candidates with the same Match
+                  come in random order, a new one every day, so it doesn’t matter who joined first.
                 </p>
               </CreamPanel>
               <Figure
@@ -459,12 +462,12 @@ const CompanyHelp = () => {
                   Each part your search uses counts the same, and Match is their average: all your skills (100%) and 1
                   of 2 languages (50%) make 75%. Industry, location, education, status and preferences don’t count
                   toward Match, they only decide who is shown. When a search uses nothing that counts, there is no
-                  ring and the newest come first.
+                  ring and the order is random.
                 </p>
               </CreamPanel>
               <Cards
                 items={[
-                  { icon: 'ArrowUpDown', title: 'Sort and view', text: <>Use <b>Sort</b> to order the results by newest, experience or salary instead, and switch between grid and list view with the buttons next to it.</> },
+                  { icon: 'ArrowUpDown', title: 'Sort and view', text: <>Use <b>Sort</b> to order the results by experience or salary instead, and switch between grid and list view with the buttons next to it.</> },
                   { icon: 'Bookmark', title: 'Match in Bookmarked', text: <><b>Bookmarked</b> shows the Match a candidate had when you saved them; Purchased doesn’t show Match.</> },
                 ]}
               />

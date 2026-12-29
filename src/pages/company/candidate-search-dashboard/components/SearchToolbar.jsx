@@ -5,12 +5,11 @@ import SalaryViewMenu from './SalaryViewMenu';
 import ViewToggle from './ViewToggle';
 import styles from '../styles/dashboard.module.scss';
 
-// Best match first by default (Filter settings → Match); with nothing Match
-// counts it's newest first. (No "Relevance": it only meant a more complete profile first.)
+// Best match first by default (Filter settings → Match). The same Match, and everyone when a search has nothing
+// Match counts, comes in a random order: none of these goes by when a candidate joined.
 // `group` puts a line between kinds; `short` is what the closed button shows.
 export const SORT_OPTIONS = [
   { value: 'match', label: 'Best match first', short: 'Best match', icon: 'Target', group: 0 },
-  { value: 'newest', label: 'Newest first', short: 'Newest', icon: 'Clock', group: 0 },
   { value: 'experience', label: 'Most experience first', short: 'Most experience', icon: 'Briefcase', group: 1 },
   { value: 'experience_asc', label: 'Least experience first', short: 'Least experience', icon: 'Briefcase', group: 1 },
   { value: 'salary', label: 'Highest salary first', short: 'Highest salary', icon: 'Coins', group: 2 },
@@ -35,7 +34,7 @@ const useCloseOutside = (open, rootRef, close) => {
   }, [open, rootRef, close]);
 };
 
-/** "Sort by Newest ▾": a listbox; arrows, Home / End and Enter work from the button. */
+/** "Sort by Best match ▾": a listbox; arrows, Home / End and Enter work from the button. */
 const SortMenu = ({ value, onChange, disabled }) => {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
@@ -132,11 +131,11 @@ const SortMenu = ({ value, onChange, disabled }) => {
  * search) and how salaries are shown, then sort, and cards / list. Everything
  * else is in the filters. The Filters button is the filters' title made small:
  * it shows while they're hidden on a computer, and opens them where they slide
- * in over the page (phones). `locked`: Search isn't open yet (prelaunch), so there
- * is nothing to count or sort.
+ * in over the page (phones). `idle`: nothing was searched yet, or can be (prelaunch),
+ * so there is nothing to count or sort.
  */
 const SearchToolbar = ({
-  locked = false,
+  idle = false,
   sortBy = 'match',
   onSortChange = () => {},
   viewMode = 'grid',
@@ -174,7 +173,7 @@ const SearchToolbar = ({
 
         <div className={styles.resultsInfo}>
           <p role="status" className={styles.resultsCount}>
-            {locked ? (
+            {idle ? (
               <span className={styles.resultsCountPending}>No search yet</span>
             ) : countKnown ? (
               <>
@@ -191,9 +190,9 @@ const SearchToolbar = ({
       </div>
 
       <div className={styles.toolbarControls}>
-        <SortMenu value={sortBy} onChange={onSortChange} disabled={locked} />
+        <SortMenu value={sortBy} onChange={onSortChange} disabled={idle} />
 
-        <ViewToggle value={viewMode} onChange={onViewModeChange} options={VIEW_OPTIONS} disabled={locked} />
+        <ViewToggle value={viewMode} onChange={onViewModeChange} options={VIEW_OPTIONS} disabled={idle} />
       </div>
     </div>
   </div>

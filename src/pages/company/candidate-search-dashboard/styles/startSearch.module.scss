@@ -1,0 +1,107 @@
+// Search before the first filter (StartSearch): who are you looking for, and the example for who is new.
+$ink: #0b1a2c;
+$gold-soft: #fdf3e1;
+$gold-text: #9a6410;
+$gold: #e6a93c;
+$slate: #566776;
+$line: #e4e7ea;
+$white: #ffffff;
+
+.start {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-top: 20px;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px;
+  border: 1px solid $line;
+  border-radius: 18px;
+  background: $white;
+
+  @media (max-width: 480px) {
+    padding: 18px 16px;
+  }
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+
+  h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 26px;
+    color: $ink;
+  }
+
+  p {
+    margin-top: 4px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: $slate;
+  }
+}
+
+.icon {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: $gold-soft;
+  color: $gold-text;
+}
+
+// In one row while each field has room, with the button under them where it hasn't.
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+.field {
+  flex: 1 1 220px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.submit {
+  flex: 0 1 160px;
+
+  @media (max-width: 600px) {
+    flex-basis: 100%;
+  }
+}
+
+.new {
+  font-size: 0.9rem;
+  line-height: 24px;
+  color: $slate;
+
+  button {
+    border-radius: 4px;
+    color: $gold-text;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+
+    &:hover {
+      color: $ink;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $gold;
+      outline-offset: 2px;
+    }
+  }
+}

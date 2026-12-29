@@ -6,12 +6,12 @@ import { useCurrentUser } from 'lib/CurrentUserContext';
 import { cn } from 'utils/cn';
 import { daysUntil } from 'utils/formatDate';
 import { useMinWidth } from '../../candidate-filters/cvLayout';
-import { EXAMPLE_CANDIDATE, EXAMPLE_UNLOCKED } from '../exampleCandidate';
 import { CV_PUSH_MIN, FILTERS_BESIDE_MIN } from '../layout';
 import CandidatePreviewDrawer from './CandidatePreviewDrawer';
 import ExampleCandidate from './ExampleCandidate';
 import FilterSidebar from './FilterSidebar';
 import SearchToolbar from './SearchToolbar';
+import useExampleCandidate from './useExampleCandidate';
 import styles from '../styles/dashboard.module.scss';
 import s from '../styles/prelaunch.module.scss';
 
@@ -53,12 +53,6 @@ const PrelaunchSearch = () => {
   const filtersCollapsed = !filtersBeside && !filtersOpen;
   const [activeFiltersCount, setActiveFiltersCount] = useState(0);
 
-  const [exampleShown, setExampleShown] = useState(true);
-  const [saved, setSaved] = useState(false);
-  const [unlocked, setUnlocked] = useState(false);
-  const [previewed, setPreviewed] = useState(false);
-  const example = unlocked ? EXAMPLE_UNLOCKED : EXAMPLE_CANDIDATE;
-
   const [toastMsg, setToastMsg] = useState('');
   const toastTimer = useRef(null);
   useEffect(() => () => clearTimeout(toastTimer.current), []);
@@ -68,20 +62,15 @@ const PrelaunchSearch = () => {
     toastTimer.current = setTimeout(() => setToastMsg(''), 2600);
   };
 
-  const toggleSaved = () => {
-    setSaved(!saved);
-    showToast(saved ? 'Removed from bookmarks' : 'Saved. The real ones will be in Bookmarked.');
-  };
-
+  const [exampleShown, setExampleShown] = useState(true);
+  const example = useExampleCandidate(showToast);
   // Shown again, it starts over: locked and not saved.
   const hideExample = () => {
     setExampleShown(false);
-    setPreviewed(false);
-    setSaved(false);
-    setUnlocked(false);
+    example.reset();
   };
 
-  const pushed = previewed && styles.previewOpen;
+  const pushed = example.previewed && styles.previewOpen;
 
   return (
     <>
@@ -101,7 +90,7 @@ const PrelaunchSearch = () => {
 
           <div className={cn(styles.main, pushed)}>
             <SearchToolbar
-              locked
+              idle
               isFilterCollapsed={filtersCollapsed}
               activeFiltersCount={activeFiltersCount}
               onToggleFilters={() => setFiltersOpen(!filtersOpen)}
@@ -111,15 +100,7 @@ const PrelaunchSearch = () => {
               <OpensSoon goal={launch?.goal} opensFrom={launch?.opensFrom} />
               <ContentSwap id={exampleShown}>
                 {exampleShown ? (
-                  <ExampleCandidate
-                    saved={saved}
-                    unlocked={unlocked}
-                    previewed={previewed}
-                    onSave={toggleSaved}
-                    onUnlock={() => setUnlocked(true)}
-                    onPreview={() => setPreviewed(true)}
-                    onHide={hideExample}
-                  />
+                  <ExampleCandidate {...example.card} onHide={hideExample} />
                 ) : (
                   // It takes the place of the button that was just pressed, and the focus with it.
                   <button type="button" className={s.exampleToggle} onClick={() => setExampleShown(true)} autoFocus>
@@ -132,17 +113,7 @@ const PrelaunchSearch = () => {
           </div>
         </div>
 
-        <CandidatePreviewDrawer
-          candidates={[example]}
-          activeId={previewed ? example.id : null}
-          onClose={() => setPreviewed(false)}
-          bookmarkedCandidates={saved ? [example.id] : []}
-          purchasedCandidates={unlocked ? [example.id] : []}
-          onBookmark={toggleSaved}
-          onUnlock={() => setUnlocked(true)}
-          pushBreakpoint={CV_PUSH_MIN}
-          linkContacts={false}
-        />
+        <CandidatePreviewDrawer {...example.drawer} pushBreakpoint={CV_PUSH_MIN} />
 
         <Toast message={toastMsg} />
       </div>

@@ -45,17 +45,16 @@ const UnlockedCard = ({ candidate, isActive, onOpenCv }) => (
 
 /**
  * What Search shows, on one made-up candidate, with a word on each button. The buttons work, on this page only:
- * nothing is saved and no Credits are spent. The page holds what is on (`saved`, `unlocked`, `previewed`) and the
- * CV drawer beside it.
+ * nothing is saved and no Credits are spent. What is on comes from useExampleCandidate, as does the CV drawer's.
  */
-const ExampleCandidate = ({ saved, unlocked, previewed, onSave, onUnlock, onPreview, onHide }) => (
+const ExampleCandidate = ({ saved, unlocked, previewed, onSave, onUnlock, onPreview, onHide, autoFocus = false }) => (
   <section className={s.example} aria-labelledby="example-title">
     <div className={s.exampleHead}>
       <div>
-        <h2 id="example-title">This is how a candidate will look</h2>
+        <h2 id="example-title">This is how a candidate looks</h2>
         <p>This person is made up. Try the buttons: nothing is saved and no Credits are spent.</p>
       </div>
-      <button type="button" className={s.exampleToggle} onClick={onHide}>
+      <button type="button" className={s.exampleToggle} onClick={onHide} autoFocus={autoFocus}>
         <Icon name="EyeOff" size={16} />
         Hide example
       </button>

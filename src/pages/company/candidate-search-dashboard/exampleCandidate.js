@@ -1,6 +1,6 @@
 import { candidateToFrontend, revealedToFrontend } from './candidateSearchApi';
 
-// One made-up candidate, the same person as on the landing page, shown on Search before it opens (PrelaunchSearch).
+// One made-up candidate, the same person as on the landing page, shown on Search before there is anybody else (PrelaunchSearch, StartSearch).
 // In the shape the backend sends a CV in, so the card and the drawer treat it like a real one.
 
 const EXPERIENCES = [

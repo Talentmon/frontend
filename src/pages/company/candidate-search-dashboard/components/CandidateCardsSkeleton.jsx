@@ -4,7 +4,7 @@ import styles from '../styles/candidateCardsSkeleton.module.scss';
 
 const Card = ({ kind }) => (
   <BoneCard className={cn(styles.card, styles[kind])}>
-    {kind !== 'search' && <Bone w={170} className={styles.top} />}
+    <Bone w={170} className={styles.top} />
     <div className={styles.head}>
       <Bone w={56} h={56} r="50%" />
       <div className={styles.name}>
@@ -26,7 +26,7 @@ const Card = ({ kind }) => (
   </BoneCard>
 );
 
-/** Cards of candidates still loading, in the page's own grid (`className`). `kind`: search, bookmarked or purchased. */
+/** Cards of candidates still loading, in the page's own grid (`className`). `kind`: bookmarked or purchased. */
 const CandidateCardsSkeleton = ({ kind, count = 6, className }) => (
   <div className={className}>{Array.from({ length: count }, (_, i) => <Card key={i} kind={kind} />)}</div>
 );
@@ -49,5 +49,3 @@ export const CandidatesPageSkeleton = ({ kind, label, gridClassName }) => (
     <CandidateCardsSkeleton kind={kind} className={gridClassName} />
   </Skeleton>
 );
-
-export default CandidateCardsSkeleton;

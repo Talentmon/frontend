@@ -57,6 +57,9 @@ export async function hasCredits(cost) {
   return !state.loaded || state.balance >= cost;
 }
 
+/** Known to be fewer than `cost`; not known yet is false. For opening a window at once, whose button then waits for `hasCredits`. */
+export const lacksCredits = (cost) => state.loaded && state.balance < cost;
+
 /** After an unlock: the new balance, or a function of the current one. */
 export function setCreditBalance(next) {
   publish({ balance: typeof next === 'function' ? next(state.balance) : next, loaded: true, failed: false });

@@ -16,7 +16,7 @@ import styles from '../styles/unlockModal.module.scss';
  * same period in brackets. The backend keeps the same sentence with the unlock
  * (unlocks/salary-clause.ts).
  */
-const UnlockConfirmModal = ({ candidate, creditCost, balance, onConfirm, onClose }) => {
+const UnlockConfirmModal = ({ candidate, creditCost, onConfirm, onClose }) => {
   const navigate = useNavigate();
   const [unlocked, setUnlocked] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -93,7 +93,7 @@ const UnlockConfirmModal = ({ candidate, creditCost, balance, onConfirm, onClose
         </div>
         <div className={styles.row}>
           <dt>Balance after</dt>
-          <BalanceAfter balance={balance} cost={creditCost} />
+          <BalanceAfter cost={creditCost} />
         </div>
       </dl>
 

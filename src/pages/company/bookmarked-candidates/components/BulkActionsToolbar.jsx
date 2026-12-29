@@ -7,7 +7,7 @@ import Image from 'components/AppImage';
 import { hasPhoto, initialsOf } from 'utils/personInitials';
 import { creditWord, formatCredits } from 'utils/formatCredits';
 import { salaryClauseParts, useSalaryView } from 'lib/salaryView';
-import { hasCredits } from 'lib/creditBalance';
+import { lacksCredits } from 'lib/creditBalance';
 import useDialogFocus from 'hooks/useDialogFocus';
 import {
   BalanceAfter,
@@ -106,13 +106,13 @@ const BulkActionsToolbar = ({
     }
   };
 
-  const handleBulkAction = async (type) => {
+  const handleBulkAction = (type) => {
     // Deciding which candidates to unlock and which to skip when Credits run
     // short isn't ours to make - if the balance can't cover the whole
     // selection, point the company at buying more or unlocking one by one
     // instead of letting the backend pick winners.
-    // hasCredits waits for the balance when it hasn't loaded yet.
-    if (type === 'unlock' && !(await hasCredits(unlockCost))) {
+    // A balance that hasn't loaded yet is waited for on Confirm unlock.
+    if (type === 'unlock' && lacksCredits(unlockCost)) {
       setActionType('insufficientCredits');
       setShowConfirmModal(true);
       return;
@@ -260,7 +260,7 @@ const BulkActionsToolbar = ({
             </div>
             <div className={unlockStyles.row}>
               <dt>Balance after</dt>
-              <BalanceAfter balance={creditBalance} cost={unlockCost} />
+              <BalanceAfter cost={unlockCost} />
             </div>
           </dl>
 

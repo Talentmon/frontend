@@ -1,7 +1,9 @@
 import { useRef } from 'react';
 import Icon from 'components/AppIcon';
+import { BoneValue } from 'components/ui/Skeleton';
 import { closing } from 'components/ui/closing';
 import useDialogFocus from 'hooks/useDialogFocus';
+import { useCreditBalance } from 'lib/creditBalance';
 import { creditWord } from 'utils/formatCredits';
 import { basisWord, formatSalaryAmount, periodWord, salaryForView } from 'lib/salaryView';
 import styles from '../styles/unlockModal.module.scss';
@@ -137,9 +139,10 @@ export const UnlockReveals = ({ id, label = 'Unlocking reveals' }) => (
   </div>
 );
 
-/** "7 → 6 Credits" */
-export const BalanceAfter = ({ balance, cost }) => {
-  const now = balance ?? 0;
+/** "7 → 6 Credits"; grey until the balance has loaded, and "—" when it couldn't be read. */
+export const BalanceAfter = ({ cost }) => {
+  const { balance: now, loaded, failed } = useCreditBalance();
+  if (!loaded) return <BoneValue as="dd" className={styles.after} ready={failed} w={96} dark>—</BoneValue>;
   const after = Math.max(now - (cost ?? 0), 0);
   return (
     <dd className={styles.after}>

@@ -10,7 +10,7 @@ import BuyCreditsModal from './components/BuyCreditsModal';
 import Toast from 'components/ui/Toast';
 import styles from './styles/dashboard.module.scss';
 import { formatCredits } from 'utils/formatCredits';
-import { hasCredits, setCreditBalance, useCreditBalance } from 'lib/creditBalance';
+import { hasCredits, lacksCredits, setCreditBalance } from 'lib/creditBalance';
 import { useSalaryView } from 'lib/salaryView';
 import { cn } from 'utils/cn';
 import ContentSwap from 'components/ui/ContentSwap';
@@ -132,7 +132,6 @@ const CandidateSearchDashboard = () => {
   const filtersTransition = useRef(null);
 
   const [bookmarksById, setBookmarksById] = useState({});
-  const { balance: credits } = useCreditBalance();
 
   const [unlockTarget, setUnlockTarget] = useState(null);
   // The Top up modal: null = closed, otherwise the note it shows (empty when opened from a Buy button).
@@ -326,20 +325,28 @@ const CandidateSearchDashboard = () => {
   };
 
   // Step 1: clicking "Unlock" opens a confirmation modal instead of unlocking immediately
-  const handleRequestUnlock = async (candidateId) => {
-    if (!(await hasCredits(UNLOCK_COST))) {
-      // Said inside the Top up modal: a toast here sat over its pay button on phones.
-      setBuyNotice('Not enough Credits to unlock this profile. One unlock is 1 Credit.');
+  const handleRequestUnlock = (candidateId) => {
+    if (lacksCredits(UNLOCK_COST)) {
+      showTooFewCredits();
       return;
     }
     const candidate = candidates?.find((c) => c?.id === candidateId);
     setUnlockTarget(candidate || null);
   };
 
+  // Said inside the Top up modal: a toast here sat over its pay button on phones.
+  const showTooFewCredits = () => setBuyNotice('Not enough Credits to unlock this profile. One unlock is 1 Credit.');
+
   // Step 2: actual unlock call, only runs after the user confirms in the modal.
   // Returns a promise so UnlockConfirmModal can show its "unlocked" screen only on success.
   const handleConfirmUnlock = async () => {
     if (!unlockTarget) return;
+    // The window opened before the balance was known.
+    if (!(await hasCredits(UNLOCK_COST))) {
+      setUnlockTarget(null);
+      showTooFewCredits();
+      throw new Error('Not enough Credits');
+    }
     try {
       const unlock = await unlockCandidate(unlockTarget.id, unlockTarget.position, salaryView);
       const revealed = revealedToFrontend(unlock.cvSnapshot);
@@ -551,7 +558,6 @@ const CandidateSearchDashboard = () => {
           <UnlockConfirmModal
             candidate={unlockTarget}
             creditCost={UNLOCK_COST}
-            balance={credits}
             onConfirm={handleConfirmUnlock}
             onClose={() => setUnlockTarget(null)}
           />

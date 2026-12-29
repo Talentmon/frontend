@@ -23,7 +23,7 @@ import { makeTextMatcher } from 'utils/skillMatch';
 import { useCatalog } from 'utils/catalog';
 import { CV_PUSH_BREAKPOINT, useMinWidth } from '../candidate-filters/cvLayout';
 import cf from '../candidate-filters/candidateFilters.module.scss';
-import { hasCredits, setCreditBalance, useCreditBalance } from 'lib/creditBalance';
+import { hasCredits, lacksCredits, setCreditBalance, useCreditBalance } from 'lib/creditBalance';
 import { salaryBase, useSalaryView } from 'lib/salaryView';
 import { useExchangeRates } from 'utils/exchangeRateService';
 import {
@@ -224,21 +224,26 @@ const BookmarkedCandidatesPage = () => {
   };
 
   // Step 1: clicking "Unlock" opens a confirmation modal instead of unlocking immediately
-  const handleRequestUnlock = async (candidateId) => {
+  const handleRequestUnlock = (candidateId) => {
     const candidate = allBookmarkedCandidates?.find(c => c?.id === candidateId);
     if (!candidate) return;
-    if (!(await hasCredits(candidate?.unlockCost ?? UNLOCK_COST))) {
-      // As on Search: the Top up modal opens and says why.
-      setBuyNotice('Not enough Credits to unlock this profile. One unlock is 1 Credit.');
-      return;
-    }
-    setUnlockTarget(candidate);
+    if (lacksCredits(candidate.unlockCost ?? UNLOCK_COST)) showTooFewCredits();
+    else setUnlockTarget(candidate);
   };
+
+  // As on Search: the Top up modal opens and says why.
+  const showTooFewCredits = () => setBuyNotice('Not enough Credits to unlock this profile. One unlock is 1 Credit.');
 
   // Step 2: actual unlock call, only runs after the user confirms in the modal.
   // Returns a promise so UnlockConfirmModal only shows its "unlocked" screen on success.
   const handleConfirmUnlock = async () => {
     if (!unlockTarget) return;
+    // The window opened before the balance was known.
+    if (!(await hasCredits(unlockTarget.unlockCost ?? UNLOCK_COST))) {
+      setUnlockTarget(null);
+      showTooFewCredits();
+      throw new Error('Not enough Credits');
+    }
     try {
       const unlock = await unlockCandidate(unlockTarget.id, unlockTarget.position, salaryView);
       const revealed = revealedToFrontend(unlock.cvSnapshot);
@@ -735,7 +740,6 @@ const BookmarkedCandidatesPage = () => {
         <UnlockConfirmModal
           candidate={unlockTarget}
           creditCost={unlockTarget?.unlockCost}
-          balance={creditBalance}
           onConfirm={handleConfirmUnlock}
           onClose={() => setUnlockTarget(null)}
         />

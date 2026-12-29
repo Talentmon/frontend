@@ -1,0 +1,239 @@
+// Search before it opens (PrelaunchSearch): why there is nobody yet, and the example candidate. The page, the
+// filters and the card itself are dashboard.module.scss's.
+$ink: #0b1a2c;
+$gold-soft: #fdf3e1;
+$gold-text: #9a6410;
+$gold: #e6a93c;
+$slate: #566776;
+$line: #e4e7ea;
+$white: #ffffff;
+$green-text: #1c6b45;
+$card-w: 440px; // as Search's cards
+
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding-top: 20px;
+}
+
+// ===== Why there is nobody yet =====
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 24px;
+  border: 1px solid $line;
+  border-radius: 18px;
+  background: $white;
+
+  @media (max-width: 480px) {
+    padding: 18px 16px;
+  }
+}
+
+.noticeIcon {
+  flex: none;
+  align-self: flex-start;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: $gold-soft;
+  color: $gold-text;
+}
+
+.noticeText {
+  flex: 999 1 260px;
+  min-width: 0;
+
+  h2 {
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 24px;
+    color: $ink;
+  }
+
+  p {
+    margin-top: 4px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: $slate;
+  }
+
+  b {
+    font-weight: 700;
+    color: $ink;
+  }
+}
+
+// Beside the text only as wide as it is; under it, where there is no room, across the whole box.
+.noticeWhen {
+  flex: 1 0 auto;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: $gold-soft;
+  color: $gold-text;
+  text-align: center;
+
+  span {
+    font-size: 0.8125rem;
+    line-height: 18px;
+    font-weight: 600;
+  }
+
+  b {
+    font-size: 1.25rem;
+    line-height: 26px;
+    font-weight: 700;
+    color: $ink;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// ===== The example candidate =====
+.exampleHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 24px;
+
+  h2 {
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 24px;
+    color: $ink;
+  }
+
+  p {
+    margin-top: 2px;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: $slate;
+  }
+}
+
+.exampleToggle {
+  flex: none;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  border: 1px solid $line;
+  border-radius: 10px;
+  background: $white;
+  color: $ink;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: border-color 0.15s;
+
+  &:hover {
+    border-color: #c5cbd3;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $gold;
+    outline-offset: 2px;
+  }
+}
+
+// The card, and what its parts are beside it, or under it where there is no room.
+.exampleBody {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 24px;
+  margin-top: 26px; // the tag sticks out of the card
+}
+
+.exampleCard {
+  position: relative;
+  flex: 0 1 $card-w;
+  min-width: 0;
+  width: 100%;
+  max-width: $card-w;
+}
+
+// On the card's top edge, over it, also while the unlocked one takes its place.
+.exampleTag {
+  position: absolute;
+  z-index: 2;
+  top: -12px;
+  left: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: $ink;
+  color: $white;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}
+
+.unlockedNote {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 18px;
+  color: $green-text;
+}
+
+.exampleNotes {
+  flex: 1 1 280px;
+  min-width: 0;
+  max-width: $card-w;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  list-style: none;
+
+  li {
+    display: flex;
+    gap: 12px;
+  }
+}
+
+.noteIcon {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: $white;
+  border: 1px solid $line;
+  color: $gold-text;
+}
+
+.noteText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  b {
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 18px;
+    color: $ink;
+  }
+
+  span {
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: $slate;
+  }
+}

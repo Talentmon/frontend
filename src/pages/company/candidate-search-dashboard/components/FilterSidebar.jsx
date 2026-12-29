@@ -432,10 +432,12 @@ const INPUT_CLASS = styles.fieldInput;
  * filter search right away.
  * `appliedFilters` / `appliedView`: what the results show now (the view the
  * applied salary range was typed in). `onApply(filters, view?)`: search with these.
+ * `locked`: Search isn't open yet (prelaunch). The fields can be filled in, cleared and saved, never applied.
  */
 const FilterSidebar = ({
   appliedFilters = {},
   appliedView = null,
+  locked = false,
   onApply = () => {},
   onClearFilters = () => {},
   isCollapsed = false,
@@ -472,13 +474,14 @@ const FilterSidebar = ({
   }, []);
 
   // Where the candidates this company can find live: the City field's suggestions.
-  // Without them the field still takes typed cities.
+  // Without them the field still takes typed cities (locked, there are none: they would tell how few CVs there are).
   const [cityPlaces, setCityPlaces] = useState([]);
   useEffect(() => {
+    if (locked) return;
     listSearchCities()
       .then(setCityPlaces)
       .catch(() => {});
-  }, []);
+  }, [locked]);
   // What a field's getOptions may need besides the filters.
   const optionContext = { cities: cityPlaces };
 
@@ -514,6 +517,7 @@ const FilterSidebar = ({
   const fieldErrors = Object.fromEntries(orphans.filter((check) => flagged.includes(check.field)).map((check) => [check.field, check.message]));
 
   const handleApply = () => {
+    if (locked) return;
     // A helper with nothing picked under it: open its group and point at the list, search nothing.
     if (orphans.length) {
       setFlagged(orphans.map((check) => check.field));
@@ -649,7 +653,7 @@ const FilterSidebar = ({
         return exists ? prev.map((item) => (item?.id === entry?.id ? entry : item)) : [...prev, entry];
       });
       setActiveSavedFilterId(entry?.id);
-      onNotify('Filter saved');
+      onNotify(locked ? 'Filter saved. It’s ready for when Search opens.' : 'Filter saved');
     } catch {
       onNotify('Could not save filter — please try again.');
     }
@@ -1054,17 +1058,24 @@ const FilterSidebar = ({
                 <Icon name="Save" size={16} />
                 {activeSavedFilterId ? 'Update filter' : 'Save filter'}
               </button>
-              <button
-                type="button"
-                className={styles.applyFiltersBtn}
-                onClick={handleApply}
-                // On while a helper waits for picks too: a click shows what's missing.
-                disabled={!hasChanges && !orphans.length}
-                title={hasChanges || orphans.length ? undefined : 'The results already show these filters'}
-              >
-                <Icon name="Search" size={16} strokeWidth={2.4} />
-                Apply filters
-              </button>
+              {locked ? (
+                <button type="button" className={styles.applyFiltersBtn} disabled title="Search opens soon. We’re still collecting CVs.">
+                  <Icon name="Lock" size={16} strokeWidth={2.4} />
+                  Opens soon
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className={styles.applyFiltersBtn}
+                  onClick={handleApply}
+                  // On while a helper waits for picks too: a click shows what's missing.
+                  disabled={!hasChanges && !orphans.length}
+                  title={hasChanges || orphans.length ? undefined : 'The results already show these filters'}
+                >
+                  <Icon name="Search" size={16} strokeWidth={2.4} />
+                  Apply filters
+                </button>
+              )}
             </div>
           )}
         </ContentSwap>

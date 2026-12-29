@@ -21,10 +21,10 @@ const FREE_THINGS = ['Search', 'Filters', 'CV previews', 'Bookmarks', 'Notes'];
 const Coin = ({ big = false }) => <span className={`${styles.pkgCoin} ${big ? styles.pkgCoinBig : ''}`} aria-hidden="true" />;
 
 // What a Credit pays for on the left, what costs nothing on the right.
-const PackagesHead = () => (
+const PackagesHead = ({ viewOnly }) => (
   <div className={styles.pkgsHead}>
     <div className={styles.pkgsTitle}>
-      <h2>Choose a Credits package</h2>
+      <h2>{viewOnly ? 'Credits packages' : 'Choose a Credits package'}</h2>
       <p><Coin /><span><b>1 Credit unlocks one candidate</b>: full profile with contact details.</span></p>
     </div>
     <div className={styles.pkgsFree}>
@@ -55,7 +55,8 @@ const PackagesLoading = () => (
   </div>
 );
 
-const CreditPackages = ({ onPurchase }) => {
+/** `viewOnly`: Search isn't open yet (prelaunch), so the packages can be looked at, not bought. */
+const CreditPackages = ({ onPurchase, viewOnly = false }) => {
   const [packages, setPackages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -139,14 +140,18 @@ const CreditPackages = ({ onPurchase }) => {
                   </div>
                 ))}
 
-                <button
-                  type="button"
-                  className={`${styles.pkgBtn} ${pkg.popular ? styles.pop : ''}`}
-                  onClick={() => onPurchase(pkg)}
-                >
-                  {/* A card, not a cart: Buy now goes straight to payment (Paddle), there is no cart step. */}
-                  <Icon name="CreditCard" size={17} />Buy now
-                </button>
+                {viewOnly ? (
+                  <p className={styles.pkgSoon}>Available when Search opens</p>
+                ) : (
+                  <button
+                    type="button"
+                    className={`${styles.pkgBtn} ${pkg.popular ? styles.pop : ''}`}
+                    onClick={() => onPurchase(pkg)}
+                  >
+                    {/* A card, not a cart: Buy now goes straight to payment (Paddle), there is no cart step. */}
+                    <Icon name="CreditCard" size={17} />Buy now
+                  </button>
+                )}
               </article>
             );
           })}
@@ -159,7 +164,14 @@ const CreditPackages = ({ onPurchase }) => {
 
   return (
     <div>
-      <PackagesHead />
+      {viewOnly && (
+        <p className={styles.pkgsGift}>
+          <span className={`${styles.chip} ${styles.chipGreen}`} aria-hidden="true"><Icon name="Gift" size={18} /></span>
+          <span><b>1 free Credit for your company.</b> You get it when Search opens for you.</span>
+        </p>
+      )}
+
+      <PackagesHead viewOnly={viewOnly} />
 
       <ContentSwap id={loadError ? 'failed' : 'packages'} fallback={<PackagesLoading />}>
         {!loading && (loadError ? (

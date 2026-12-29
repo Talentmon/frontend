@@ -45,7 +45,7 @@ $card-step: $card-w + $card-gap; // 460px
 $filters-w: 320px;
 $filters-on: 22px + $filters-w + 22px + 22px - $card-gap; // + 460px per column
 $filters-off: 22px + 22px - $card-gap; // + 460px per column
-$overlay-max: 845px; // FILTERS_BESIDE_MIN - 1 in index.jsx
+$overlay-max: 845px; // FILTERS_BESIDE_MIN - 1 in layout.js
 $two-cols: 1306px; // 366 + 2 × 460 + 20
 $three-cols: 2800px; // filters shown; 3 would fit from 1766, kept to 2 for the overview
 
@@ -54,7 +54,7 @@ $three-cols: 2800px; // filters shown; 3 would fit from 1766, kept to 2 for the 
 // 0.55 * $push-bp >= 22+320+22+440+22, so anything narrower falls back to
 // overlay mode. The filters column gives up the few px a scrollbar takes
 // rather than push the card behind the drawer.
-// Same value as the drawer's pushBreakpoint in index.jsx.
+// Same value as CV_PUSH_MIN in layout.js.
 $push-bp: 1502px;
 
 // ===== Page shell =====
@@ -1817,7 +1817,7 @@ $pop-shadow: 0 18px 40px -16px rgba(11, 26, 44, 0.3);
     color: $slate-2;
   }
 
-  &[aria-expanded="false"]:hover {
+  &[aria-expanded="false"]:hover:not(:disabled) {
     border-color: $neutral-hover-border;
     background: $bar-bg;
   }
@@ -1825,6 +1825,12 @@ $pop-shadow: 0 18px 40px -16px rgba(11, 26, 44, 0.3);
   &[aria-expanded="true"] {
     border-color: $gold;
     box-shadow: $bar-glow;
+  }
+
+  // Prelaunch: nothing to sort yet.
+  &:disabled {
+    opacity: 0.55;
+    cursor: default;
   }
 
   // Where the filters slide in, the label goes and the box only fits its value.
@@ -1960,13 +1966,18 @@ $pop-shadow: 0 18px 40px -16px rgba(11, 26, 44, 0.3);
     background-color 0.15s,
     color 0.15s;
 
-  &[aria-pressed="false"]:hover {
+  &[aria-pressed="false"]:hover:not(:disabled) {
     background: $bar-bg;
     color: $ink;
   }
 
   &[aria-pressed="true"] {
     color: $gold;
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: default;
   }
 }
 

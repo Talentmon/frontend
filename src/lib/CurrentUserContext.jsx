@@ -32,7 +32,7 @@ export function homePathFor(role, company) {
 export function CurrentUserProvider({ children }) {
   const { isLoaded, isSignedIn, getToken } = useAuth();
   const clerk = useClerk();
-  const [state, setState] = useState({ loading: true, user: null, candidate: null, company: null, membership: null, adminProfile: null });
+  const [state, setState] = useState({ loading: true, user: null, candidate: null, company: null, membership: null, adminProfile: null, launch: null });
 
   useEffect(() => {
     // Register unconditionally, not gated on isSignedIn — that flag lags a
@@ -52,7 +52,7 @@ export function CurrentUserProvider({ children }) {
     if (!isSignedIn) {
       // Signed out: a salary view switched during the visit doesn't carry over to the next one.
       clearSalaryView();
-      setState({ loading: false, user: null, candidate: null, company: null, membership: null, adminProfile: null });
+      setState({ loading: false, user: null, candidate: null, company: null, membership: null, adminProfile: null, launch: null });
       return;
     }
     if (!silent) setState((prev) => ({ ...prev, loading: true, error: false }));
@@ -73,6 +73,7 @@ export function CurrentUserProvider({ children }) {
       company: data.company,
       membership: data.membership,
       adminProfile: data.adminProfile,
+      launch: data.launch,
     });
   }, [isSignedIn]);
 
@@ -90,18 +91,32 @@ export function CurrentUserProvider({ children }) {
     refetch().catch(() => {});
   }, [isLoaded, isSignedIn, refetch, clerk]);
 
-  // Suspended while a page was open: the backend refuses its next request, and /auth/me says why (RequireAuth shows it).
+  const role = state.user?.role ?? null;
   const companySuspended = !!state.company?.suspendedAt;
+  // Prelaunch: until Talentmon has collected enough CVs, companies see Search but can't search yet, and what comes with it is locked.
+  const searchOpen = role !== 'COMPANY' || state.launch?.open !== false;
+
+  // Suspended, or Search closed again, while a page was open: the backend refuses its next request, and /auth/me says
+  // why (RequireAuth shows it).
   useEffect(() => {
     if (!state.company || companySuspended) return undefined;
     const id = apiClient.interceptors.response.use(undefined, (err) => {
-      if (err?.response?.status === 403 && err.response.data?.error === 'CompanySuspendedException') refetch({ silent: true }).catch(() => {});
+      const reason = err?.response?.status === 403 ? err.response.data?.error : null;
+      if (reason === 'CompanySuspendedException' || (reason === 'SearchNotOpenException' && searchOpen)) refetch({ silent: true }).catch(() => {});
       return Promise.reject(err);
     });
     return () => apiClient.interceptors.response.eject(id);
-  }, [state.company, companySuspended, refetch]);
+  }, [state.company, companySuspended, searchOpen, refetch]);
 
-  const role = state.user?.role ?? null;
+  // The other way round nothing is refused: a page left open while Search was closed asks again when it's looked at.
+  useEffect(() => {
+    if (searchOpen) return undefined;
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') refetch({ silent: true }).catch(() => {});
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [searchOpen, refetch]);
 
   return (
     <CurrentUserContext.Provider
@@ -122,6 +137,10 @@ export function CurrentUserProvider({ children }) {
         // Always true for non-company roles, so callers can gate on it without checking role first.
         companyProfileComplete: role !== 'COMPANY' || !!state.company?.profileComplete,
         companySuspended,
+        // Whether this company can use Search, Bookmarked, Purchased and buy Credits; true for everyone else.
+        searchOpen,
+        // { open, goal, opensFrom }: the prelaunch's CV goal and the first day a country can open. null for non-company roles.
+        launch: state.launch,
         refetch,
       }}
     >

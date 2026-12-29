@@ -7,6 +7,13 @@ export const shortDate = (value) => {
   return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
 };
 
+/** How many days from today to `day` ("2027-03-29"); 0 or less once it has come, null without one. */
+export const daysUntil = (day) => {
+  if (!day) return null;
+  const now = new Date();
+  return Math.round((Date.parse(day) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+};
+
 /**
  * Notes on the cards: "just now", "53 min ago", "3 hours ago" (earlier today),
  * "yesterday", then the date ("28 Nov 2026").

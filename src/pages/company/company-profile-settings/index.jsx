@@ -43,7 +43,7 @@ import shell from 'styles/pageShell.module.scss';
 const CompanyProfileSettings = () => {
   const navigate = useNavigate();
   const clerk = useClerk();
-  const { refetch: refetchCurrentUser, isCompanyOwner, company: currentCompany } = useCurrentUser();
+  const { refetch: refetchCurrentUser, isCompanyOwner, company: currentCompany, searchOpen } = useCurrentUser();
   const [confirmDialog, askConfirm] = useConfirmDialog();
   // A bell link can open a tab directly (?tab=reputation for review notifications).
   const [searchParams, setSearchParams] = useSearchParams();
@@ -399,7 +399,9 @@ const CompanyProfileSettings = () => {
               <div className={styles.onboardTitle}>Complete your company profile</div>
               <p className={styles.onboardText}>
                 Fill in the required fields marked with <span className={styles.req}>*</span> and save.
-                Search, Bookmarked, Purchased and Credits unlock as soon as your profile is complete.
+                {searchOpen
+                  ? 'Search, Bookmarked, Purchased and Credits unlock as soon as your profile is complete.'
+                  : 'Your company then gets 1 free Credit when Search opens, and you can already see how Search will look.'}
               </p>
               <button type="button" className={styles.onboardGuide} onClick={() => navigate('/help')}>
                 Not sure where to start? Read the guide

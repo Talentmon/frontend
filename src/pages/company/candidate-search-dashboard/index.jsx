@@ -5,18 +5,21 @@ import SearchToolbar from './components/SearchToolbar';
 import CandidateGrid from './components/CandidateGrid';
 import CandidateCardsSkeleton from './components/CandidateCardsSkeleton';
 import CandidatePreviewDrawer from './components/CandidatePreviewDrawer';
+import PrelaunchSearch from './components/PrelaunchSearch';
 import UnlockConfirmModal from './components/UnlockConfirmModal';
 import BuyCreditsModal from './components/BuyCreditsModal';
 import Toast from 'components/ui/Toast';
 import styles from './styles/dashboard.module.scss';
 import { formatCredits } from 'utils/formatCredits';
 import { hasCredits, lacksCredits, setCreditBalance } from 'lib/creditBalance';
+import { useCurrentUser } from 'lib/CurrentUserContext';
 import { useSalaryView } from 'lib/salaryView';
 import { cn } from 'utils/cn';
 import ContentSwap from 'components/ui/ContentSwap';
 import Skeleton from 'components/ui/Skeleton';
 import { getAppScroller } from 'components/ui/appScroll';
 import { useMinWidth } from '../candidate-filters/cvLayout';
+import { CV_PUSH_MIN, FILTERS_BESIDE_MIN } from './layout';
 import {
   searchCandidates,
   getSearchCandidate,
@@ -38,18 +41,15 @@ const SAVING = 'saving';
 // Hiding / showing the filters (toggleFilters): they roll up to their title
 // (or down from it), and the title changes into the toolbar's Filters button
 // (or back). Same lengths as $vt-roll / $vt-move in dashboard.module.scss.
-// Card view (dashboard.module.scss .body): from 846px the filters sit beside
+// Card view (dashboard.module.scss .body): from 846px (layout.js) the filters sit beside
 // the cards (narrower, they slide in over the page); they can be hidden only
 // from 1424px, where three 440px cards fit without them, up to 2800px, where
 // three (the most there ever are) fit beside them. Outside that, hiding them
 // wouldn't add a column, so they stay. List view follows the same widths; its
 // filters slide in over the rows up to 1300px.
-const FILTERS_BESIDE_MIN = 846;
 const FILTERS_HIDE_MIN = 1424;
 const FILTERS_HIDE_MAX = 2800;
 const LIST_FILTERS_BESIDE_MIN = 1301;
-// The CV drawer pushes the page aside from here: 55% of it holds the filters and a 440px card.
-const CV_PUSH_MIN = 1502;
 
 const FILTERS_ROLL_MS = 200;
 const FILTERS_MOVE_MS = 300;
@@ -92,7 +92,7 @@ const boxFrame = (rect, height, look, extra = {}) => ({
   ...extra
 });
 
-const CandidateSearchDashboard = () => {
+const LiveSearch = () => {
   const [candidates, setCandidates] = useState([]);
   // Counted once per search (Apply); "Load more" doesn't count again.
   const [total, setTotal] = useState(0);
@@ -579,5 +579,8 @@ const CandidateSearchDashboard = () => {
     </>
   );
 };
+
+/** Search, or until it opens for the company what it will look like. */
+const CandidateSearchDashboard = () => (useCurrentUser().searchOpen ? <LiveSearch /> : <PrelaunchSearch />);
 
 export default CandidateSearchDashboard;

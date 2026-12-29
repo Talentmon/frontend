@@ -12,6 +12,11 @@ const NAV_ITEMS = [
   { name: 'Credits', path: '/credit-management', icon: CreditsIcon },
 ];
 
+// Prelaunch: Search shows what's coming and Credits what they'll cost; these two have nothing to show yet.
+const PRELAUNCH_NAV_ITEMS = NAV_ITEMS.map((item) => (
+  ['/bookmarked-candidates', '/purchased-profiles'].includes(item.path) ? { ...item, lockedTitle: 'Opens together with Search' } : item
+));
+
 const PROFILE_MENU = [
   { name: 'Company profile', path: '/company-profile-settings', icon: 'Building2', description: 'Manage company settings' },
   { name: 'Help & support', path: '/help', icon: 'HelpCircle', description: 'Get assistance' },
@@ -28,7 +33,7 @@ const Header = () => {
   // settings is locked (RequireAuth + backend gate) — the nav shows that
   // instead of linking somewhere that would just bounce back. The same while
   // Talentmon has the company suspended.
-  const { company, companyProfileComplete, companySuspended } = useCurrentUser();
+  const { company, companyProfileComplete, companySuspended, searchOpen } = useCurrentUser();
   const navLocked = !companyProfileComplete || companySuspended;
   const companyName = company?.name || '';
 
@@ -38,13 +43,13 @@ const Header = () => {
       <title>Talentmon</title>
       <AppHeader
         homePath={navLocked ? '/company-profile-settings' : '/candidate-search-dashboard'}
-        navItems={NAV_ITEMS}
+        navItems={searchOpen ? NAV_ITEMS : PRELAUNCH_NAV_ITEMS}
         locked={navLocked}
         lockedTitle={companySuspended ? 'Your company’s account is suspended' : 'Complete your company profile to unlock'}
         menuLinks={MENU_LINKS}
         controls={(
           <>
-            {!navLocked && <CreditCounter />}
+            {!navLocked && searchOpen && <CreditCounter />}
             <CompanyNotifications />
             <UserProfileDropdown
               initials={companyName.charAt(0).toUpperCase()}

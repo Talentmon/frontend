@@ -42,8 +42,9 @@ const CreditManagement = () => {
   // Shared with the top bar, so a purchase from either one shows on both.
   // hasCreditHistory is null until the balance loads, false for a company that has never had Credits.
   const { balance: currentBalance, lowBalanceThreshold: lowThreshold, hasCreditHistory, loaded: balanceLoaded, failed: balanceFailed } = useCreditBalance();
+  // Until Search opens (prelaunch) the page only shows what Credits will cost: the other tabs are locked.
+  const { company, searchOpen } = useCurrentUser();
   // Prices are EUR; a company paying in another currency is told how checkout charges it.
-  const { company } = useCurrentUser();
   const currencyNote = checkoutCurrencyNote(company?.paymentCurrency);
   const [quickStats, setQuickStats] = useState(null);
   const [quickStatsFailed, setQuickStatsFailed] = useState(false);
@@ -53,7 +54,8 @@ const CreditManagement = () => {
   const [searchParams] = useSearchParams();
   const { key: visit } = useLocation();
   const askedTab = ['overview', 'purchase', 'history', 'analytics', 'settings', 'payment'].find((id) => id === searchParams.get('tab'));
-  const [activeTab, setActiveTab] = useState(askedTab ?? 'overview');
+  const [pickedTab, setActiveTab] = useState(askedTab ?? 'overview');
+  const activeTab = searchOpen ? pickedTab : 'purchase';
   useEffect(() => {
     if (askedTab) setActiveTab(askedTab);
   }, [visit, askedTab]);
@@ -92,6 +94,7 @@ const CreditManagement = () => {
   });
 
   useEffect(() => {
+    if (!searchOpen) return;
     getUsageAnalytics(6)
       .then(({ thisMonth, allTime, pace }) => {
         setQuickStats({
@@ -103,7 +106,7 @@ const CreditManagement = () => {
         });
       })
       .catch(() => setQuickStatsFailed(true));
-  }, []);
+  }, [searchOpen]);
 
   const tabs = [
     { id: 'overview', name: 'Overview', icon: 'BarChart3' },
@@ -112,7 +115,7 @@ const CreditManagement = () => {
     { id: 'analytics', name: 'Analytics', icon: 'TrendingUp' },
     { id: 'settings', name: 'Settings', icon: 'Settings' },
     { id: 'payment', name: 'Payment', icon: 'CreditCard' }
-  ];
+  ].map((tab) => (searchOpen || tab.id === 'purchase' ? tab : { ...tab, icon: 'Lock', locked: true }));
 
   const handlePurchase = (packageData) => {
     setSelectedPackage(packageData);
@@ -247,7 +250,7 @@ const CreditManagement = () => {
           </div>
         );
       case 'purchase':
-        return <CreditPackages onPurchase={handlePurchase} />;
+        return <CreditPackages onPurchase={handlePurchase} viewOnly={!searchOpen} />;
       case 'history':
         return <TransactionHistory balance={currentBalance} balanceLoaded={balanceLoaded} balanceFailed={balanceFailed} />;
       case 'analytics':
@@ -276,27 +279,29 @@ const CreditManagement = () => {
         <div className={styles.head}>
           <div>
             <h1>Credits management</h1>
-            <p>Buy, track, and manage your Credits for unlocking profiles</p>
+            <p>{searchOpen ? 'Buy, track, and manage your Credits for unlocking profiles' : 'What it will cost to unlock profiles once Search opens'}</p>
           </div>
 
-          <div className={styles.headR}>
-            <div className={`${styles.balChip} ${isLowBalance ? styles.low : ''}`}>
-              <CreditCoin size={20} tone="light" />
-              <BoneValue ready={balanceLoaded || balanceFailed} w={28}>
-                {balanceLoaded ? currentBalance?.toLocaleString('sr-RS') : '–'}
-              </BoneValue>
-              <span className={styles.balChipUnit}>{creditWord(balanceLoaded ? currentBalance : 2)}</span>
-            </div>
+          {searchOpen && (
+            <div className={styles.headR}>
+              <div className={`${styles.balChip} ${isLowBalance ? styles.low : ''}`}>
+                <CreditCoin size={20} tone="light" />
+                <BoneValue ready={balanceLoaded || balanceFailed} w={28}>
+                  {balanceLoaded ? currentBalance?.toLocaleString('sr-RS') : '–'}
+                </BoneValue>
+                <span className={styles.balChipUnit}>{creditWord(balanceLoaded ? currentBalance : 2)}</span>
+              </div>
 
-            {/* It only leads to the Purchase tab, so it folds away while that tab is open. */}
-            <div className={`${styles.headBuy} ${activeTab === 'purchase' ? styles.headBuyAway : ''}`} inert={activeTab === 'purchase'}>
-              <div>
-                <button className={styles.btnPrimary} onClick={() => setActiveTab('purchase')}>
-                  <Icon name="Plus" size={16} />Buy Credits
-                </button>
+              {/* It only leads to the Purchase tab, so it folds away while that tab is open. */}
+              <div className={`${styles.headBuy} ${activeTab === 'purchase' ? styles.headBuyAway : ''}`} inert={activeTab === 'purchase'}>
+                <div>
+                  <button className={styles.btnPrimary} onClick={() => setActiveTab('purchase')}>
+                    <Icon name="Plus" size={16} />Buy Credits
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
+          )}
         </div>
 
         {/* Phones: the tabs as one dropdown showing the current one (as on Settings). */}
@@ -304,7 +309,7 @@ const CreditManagement = () => {
           <Select
             id="credits-section"
             aria-label="Credits section"
-            options={tabs.map((tab) => ({ value: tab.id, label: tab.name, icon: tab.icon }))}
+            options={tabs.map((tab) => ({ value: tab.id, label: tab.name, icon: tab.icon, disabled: tab.locked }))}
             value={activeTab}
             onChange={setActiveTab}
             renderLabel={(option) => (
@@ -323,6 +328,8 @@ const CreditManagement = () => {
               key={tab?.id}
               onClick={() => setActiveTab(tab?.id)}
               className={`${styles.tab} ${activeTab === tab?.id ? styles.on : ''}`}
+              disabled={tab.locked}
+              title={tab.locked ? 'Opens together with Search' : undefined}
               aria-current={activeTab === tab?.id ? 'page' : undefined}
             >
               <Icon name={tab?.icon} size={18} />

@@ -36,7 +36,7 @@ const useCloseOutside = (open, rootRef, close) => {
 };
 
 /** "Sort by Newest ▾": a listbox; arrows, Home / End and Enter work from the button. */
-const SortMenu = ({ value, onChange }) => {
+const SortMenu = ({ value, onChange, disabled }) => {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const rootRef = useRef(null);
@@ -81,6 +81,7 @@ const SortMenu = ({ value, onChange }) => {
         type="button"
         id="sort-btn"
         className={styles.sortTrigger}
+        disabled={disabled}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls="sort-list"
@@ -131,9 +132,11 @@ const SortMenu = ({ value, onChange }) => {
  * search) and how salaries are shown, then sort, and cards / list. Everything
  * else is in the filters. The Filters button is the filters' title made small:
  * it shows while they're hidden on a computer, and opens them where they slide
- * in over the page (phones).
+ * in over the page (phones). `locked`: Search isn't open yet (prelaunch), so there
+ * is nothing to count or sort.
  */
 const SearchToolbar = ({
+  locked = false,
   sortBy = 'match',
   onSortChange = () => {},
   viewMode = 'grid',
@@ -171,7 +174,9 @@ const SearchToolbar = ({
 
         <div className={styles.resultsInfo}>
           <p role="status" className={styles.resultsCount}>
-            {countKnown ? (
+            {locked ? (
+              <span className={styles.resultsCountPending}>No search yet</span>
+            ) : countKnown ? (
               <>
                 <strong>{resultsCount}</strong>
                 {resultsCount === 1 ? 'candidate found' : 'candidates found'}
@@ -186,9 +191,9 @@ const SearchToolbar = ({
       </div>
 
       <div className={styles.toolbarControls}>
-        <SortMenu value={sortBy} onChange={onSortChange} />
+        <SortMenu value={sortBy} onChange={onSortChange} disabled={locked} />
 
-        <ViewToggle value={viewMode} onChange={onViewModeChange} options={VIEW_OPTIONS} />
+        <ViewToggle value={viewMode} onChange={onViewModeChange} options={VIEW_OPTIONS} disabled={locked} />
       </div>
     </div>
   </div>

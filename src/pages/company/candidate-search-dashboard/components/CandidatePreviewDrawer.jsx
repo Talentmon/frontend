@@ -99,7 +99,9 @@ const CandidatePreviewDrawer = ({
   // ('loading'), or didn't come ('failed', with `onRetry`); see useRestPhase.
   // Other pages have the whole CV already.
   cvStatus = 'ready',
-  onRetry = () => {}
+  onRetry = () => {},
+  // The made-up candidate's email, phone and LinkedIn are only written out: they lead to nobody.
+  linkContacts = true
 }) => {
   const bodyRef = useRef(null);
   const [displayCandidate, setDisplayCandidate] = useState(null);
@@ -171,6 +173,7 @@ const CandidatePreviewDrawer = ({
     phone: candidate?.phone,
     linkedin: candidate?.linkedin
   };
+  const contacts = contactGroups(contact);
   const isRevealed = !!candidate && purchasedCandidates?.includes(candidate?.id);
   const isBookmarked = !!candidate && bookmarkedCandidates?.includes(candidate?.id);
 
@@ -247,7 +250,7 @@ const CandidatePreviewDrawer = ({
                 role={candidate?.position}
                 years={candidate?.experience}
                 location={candidate?.locationFull || candidate?.location}
-                contacts={contactGroups(contact)}
+                contacts={linkContacts ? contacts : contacts.map((group) => group.map(({ href: _href, ...item }) => item))}
                 lockText={unlockText(unlockCost)}
               />
 

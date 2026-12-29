@@ -205,12 +205,17 @@ $ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   white-space: nowrap;
   transition: 0.2s;
 
-  &:hover {
+  &:hover:not(:disabled) {
     color: $ink;
   }
 
   &.on {
     color: $gold-deep;
+  }
+
+  &:disabled {
+    color: $slate-2;
+    cursor: default;
   }
 }
 
@@ -696,6 +701,26 @@ $pkg-gap: 14px;
 }
 
 // Title and what a Credit buys on the left, the green "Always free" box on the right.
+// Prelaunch: what the company gets on the day Search opens for it.
+.pkgsGift {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+  padding: 14px 18px;
+  border: 1px solid $line;
+  border-radius: $r-lg;
+  background: $white;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: #5b6573;
+
+  b {
+    font-weight: 700;
+    color: $ink;
+  }
+}
+
 .pkgsHead {
   display: flex;
   flex-wrap: wrap;
@@ -1053,6 +1078,24 @@ $pkg-gap: 14px;
       color: $slate-2;
     }
   }
+}
+
+// Prelaunch: where Buy now will be.
+.pkgs .pkgSoon {
+  margin-top: auto;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  border: 1px solid $line;
+  border-radius: 12px;
+  background: #f4f6f8;
+  color: #5b6573;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 17px;
+  text-align: center;
 }
 
 .pkgBtn {

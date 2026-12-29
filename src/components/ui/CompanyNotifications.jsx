@@ -5,6 +5,8 @@ import CreditsIcon from './CreditsIcon';
 const TYPE_LOOK = {
   unlock: { icon: 'LockOpen', bg: '#FDF3E1', fg: '#9A6410' },
   'first-credits': { icon: CreditsIcon, bg: '#E7F4EC', fg: '#1C6B45' },
+  // The welcome of a company that signs up while Talentmon is still collecting CVs
+  prelaunch: { icon: 'Rocket', bg: '#FDF3E1', fg: '#9A6410' },
   'low-credits': { icon: 'AlertTriangle', bg: '#FDF0E4', fg: '#B5530F' },
   'out-of-credits': { icon: 'AlertTriangle', bg: '#FDECEC', fg: '#B42318' },
   // Money given back for a payment, and a balance Talentmon corrected by hand
@@ -39,6 +41,7 @@ const ACTION_LABEL = {
   'low-credits': 'Buy Credits',
   'out-of-credits': 'Buy Credits',
   'first-credits': 'Get Credits',
+  prelaunch: 'See an example',
   refund: 'View History',
   'credit-correction': 'View History',
   suggestion: 'View suggestion',

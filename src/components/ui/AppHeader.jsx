@@ -15,11 +15,12 @@ const samePath = (pathname, path) => pathname === path;
  * logo, the section's links, and its controls (bell, profile...) on the right.
  * Below 1024px the links move into a menu button, together with `menuLinks`.
  *
- * - `navItems`: [{ name, path, icon, count, countTitle }], icon = a lucide name or a component;
- *   a `count` above 0 shows as a small number after the name (`countTitle` = what it counts).
+ * - `navItems`: [{ name, path, icon, count, countTitle, lockedTitle }], icon = a lucide name or a component;
+ *   a `count` above 0 shows as a small number after the name (`countTitle` = what it counts); one with a
+ *   `lockedTitle` (why) shows locked.
  * - `badge`: a word after the logo that names the section (admin).
  * - `isActive(pathname, path)`: which link is the current page (default: the same path).
- * - `locked` / `lockedTitle`: the links show locked instead of linking anywhere.
+ * - `locked` / `lockedTitle`: all the links show locked instead of linking anywhere.
  */
 const AppHeader = ({
   homePath,
@@ -72,7 +73,7 @@ const AppHeader = ({
   const lockedItem = (item, base) => (
     <span
       key={item?.path}
-      title={lockedTitle}
+      title={locked ? lockedTitle : item.lockedTitle}
       aria-disabled="true"
       className={`${base} ui-header__item--locked`}
     >
@@ -80,6 +81,8 @@ const AppHeader = ({
       <span>{item?.name}</span>
     </span>
   );
+
+  const navItem = (item, base, onClick) => (locked || item.lockedTitle ? lockedItem(item, base) : linkItem(item, base, onClick));
 
   const linkItem = (item, base, onClick) => (
     <Link
@@ -124,7 +127,7 @@ const AppHeader = ({
 
         {/* Desktop Navigation */}
         <nav aria-label="Main" className={`ui-header__nav ${badge ? 'ui-header__nav--badged' : ''}`}>
-          {navItems?.map((item) => (locked ? lockedItem(item, navItemBase) : linkItem(item, navItemBase)))}
+          {navItems?.map((item) => navItem(item, navItemBase))}
         </nav>
 
         {/* Right Section */}
@@ -148,7 +151,7 @@ const AppHeader = ({
       {isMobileMenuOpen && (
         <div ref={menu} className="ui-header__menu">
           <nav aria-label="Main" className="ui-header__menu-nav">
-            {navItems?.map((item) => (locked ? lockedItem(item, mobileItemBase) : linkItem(item, mobileItemBase, closeMenu)))}
+            {navItems?.map((item) => navItem(item, mobileItemBase, closeMenu))}
             {/* Always open, also while the links are locked (the company profile is where they unlock). */}
             {menuLinks.map((item) => linkItem(item, mobileItemBase, closeMenu))}
           </nav>

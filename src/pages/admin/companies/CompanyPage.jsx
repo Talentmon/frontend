@@ -175,10 +175,11 @@ const CHANGE = {
   },
   REFUND: (t) => <b>{t.paidCents > 0 ? 'Refund undone' : 'Refund'}</b>,
   ADJUSTMENT: () => <b>Correction</b>,
+  GIFT: () => <b>Free Credit</b>,
 };
 const whoChanged = (t) => {
   if (t.by) return t.by;
-  if (t.type === 'ADJUSTMENT') return t.admin ? `${t.admin} (admin)` : 'Talentmon';
+  if (t.type === 'ADJUSTMENT' || t.type === 'GIFT') return t.admin ? `${t.admin} (admin)` : 'Talentmon';
   return t.type === 'REFUND' ? 'Paddle' : '—';
 };
 

@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react';
 import Unfold from 'components/ui/Unfold';
 import apiClient from 'lib/apiClient';
 import { daysUntil } from 'utils/formatDate';
+import { listed } from 'utils/listed';
 
 // Under the hero while Talentmon collects CVs: the goal and the earliest day Search can open for companies.
 // Asked for when the page opens, so it isn't in the prerendered page; once Search is open there is no strip.
 const CollectingStrip = () => {
-  const [launch, setLaunch] = useState(null); // { prelaunch, goal, opensFrom, cvs (null while there are too few to say) }
+  const [launch, setLaunch] = useState(null); // { prelaunch, goal, opensFrom, cvs (null while there are too few to say), openCountries }
 
   useEffect(() => {
     let current = true;
@@ -15,7 +16,7 @@ const CollectingStrip = () => {
   }, []);
 
   const days = daysUntil(launch?.opensFrom);
-  const { goal, cvs } = launch || {};
+  const { goal, cvs, openCountries } = launch || {};
   return (
     <Unfold when={!!launch?.prelaunch}>
       {launch?.prelaunch && (
@@ -30,7 +31,10 @@ const CollectingStrip = () => {
               {cvs.toLocaleString('en-US')} so far
             </p>
           )}
-          <p>Countries that fill up faster open sooner.</p>
+          <p>
+            Countries that fill up faster open sooner.
+            {openCountries.length > 0 && <> Companies already search in <b>{listed(openCountries)}</b>.</>}
+          </p>
         </section>
       )}
     </Unfold>

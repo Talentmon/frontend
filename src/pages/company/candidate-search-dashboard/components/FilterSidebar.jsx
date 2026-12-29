@@ -18,7 +18,9 @@ import {
   useCatalog
 } from 'utils/catalog';
 import { currencySymbol } from 'utils/currencyService';
+import { useCurrentUser } from 'lib/CurrentUserContext';
 import { COUNTRY_OPTIONS } from 'utils/countries';
+import { listed } from 'utils/listed';
 import { basisWord, periodWord, rangeView, useSalaryView } from 'lib/salaryView';
 import {
   listSavedFilters,
@@ -450,6 +452,9 @@ const FilterSidebar = ({
   onNotify = () => {}
 }) => {
   const [localFilters, setLocalFilters] = useSearchDraft();
+  // While other countries still wait for their CVs (prelaunch): whom Search shows from where.
+  const { launch } = useCurrentUser();
+  const countryHint = !locked && launch?.openCountries && `Everyone in ${listed(launch.openCountries)}. Elsewhere, only people who work remotely or would relocate.`;
 
   const [savedFilters, setSavedFilters] = useState([]);
   const [activeSavedFilterId, setActiveSavedFilterId] = useState(null);
@@ -722,6 +727,7 @@ const FilterSidebar = ({
       case 'multiSelect': {
         const options = field?.getOptions ? field.getOptions(localFilters, optionContext) : field?.options;
         const isDisabled = field?.disabled ? field.disabled(localFilters) : false;
+        const hint = field?.key === 'country' ? countryHint : field?.hint;
         return (
           <div className={styles.field} key={field?.key}>
             {renderLabel(field)}
@@ -739,10 +745,10 @@ const FilterSidebar = ({
               clearable={!!field?.helper}
               clearPosition="end"
               clearLabel={`Clear ${field?.label?.toLowerCase()}`}
-              aria-describedby={field?.hint ? `${fieldId(field?.key)}-hint` : undefined}
+              aria-describedby={hint ? `${fieldId(field?.key)}-hint` : undefined}
             />
-            {field?.hint && (
-              <p id={`${fieldId(field?.key)}-hint`} className={styles.fieldHint}>{field.hint}</p>
+            {hint && (
+              <p id={`${fieldId(field?.key)}-hint`} className={styles.fieldHint}>{hint}</p>
             )}
             {field?.chips && (
               <PickedChips

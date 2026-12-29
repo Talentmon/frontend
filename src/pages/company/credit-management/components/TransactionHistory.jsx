@@ -16,6 +16,7 @@ const TYPE_LOOK = {
   purchase: { badge: 'Purchase', icon: 'Plus' },
   unlock: { badge: 'Unlock', icon: 'Unlock' },
   adjustment: { badge: 'Adjustment', icon: 'SlidersHorizontal' },
+  gift: { badge: 'Free', icon: 'Gift' },
   refund: { badge: 'Refund', icon: 'Undo2' },
   // A dispute that didn't stand: the money and the Credits came back in.
   refundUndone: { badge: 'Refund undone', icon: 'Redo2' },

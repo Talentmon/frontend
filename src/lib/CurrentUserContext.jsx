@@ -139,7 +139,8 @@ export function CurrentUserProvider({ children }) {
         companySuspended,
         // Whether this company can use Search, Bookmarked, Purchased and buy Credits; true for everyone else.
         searchOpen,
-        // { open, goal, opensFrom }: the prelaunch's CV goal and the first day a country can open. null for non-company roles.
+        // { open, goal, opensFrom, openCountries }: the prelaunch's CV goal, the first day a country can open, and the ones
+        // that are open already (null: this company sees every country's candidates). null for non-company roles.
         launch: state.launch,
         refetch,
       }}

@@ -70,7 +70,7 @@ export function getTransactions(query) {
 
 // Adjustment: Credits Talentmon adds or takes off by hand, with the reason in `note`. Refund: money given back for a
 // payment (`cost` below zero), and the Credits it had bought once all of it is back; a dispute undone is one with a plus.
-const TX_TYPES = { PURCHASE: 'purchase', UNLOCK: 'unlock', ADJUSTMENT: 'adjustment', REFUND: 'refund' };
+const TX_TYPES = { PURCHASE: 'purchase', UNLOCK: 'unlock', ADJUSTMENT: 'adjustment', REFUND: 'refund', GIFT: 'gift' };
 
 const describeTransaction = (t) => {
   switch (t.type) {
@@ -81,6 +81,8 @@ const describeTransaction = (t) => {
       return t.candidateName || 'Profile unlock';
     case 'REFUND':
       return t.packageName ? `${t.packageName} package` : 'Refund';
+    case 'GIFT':
+      return 'Free Credit';
     default:
       return 'Credit adjustment';
   }
@@ -96,7 +98,7 @@ export function transactionToFrontend(t) {
     // A multi-Credit package (Starter and up) — tinted gold in the history, a single Credit green.
     bundle: isPurchase && t.amount > 1,
     cost: t.costCents ? t.costCents / 100 : null,
-    // Why Talentmon corrected the balance.
+    // Why Talentmon corrected the balance, or gave a Credit.
     note: t.note || null,
     currency: t.currency,
     date: new Date(t.createdAt),

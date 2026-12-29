@@ -7,6 +7,9 @@ const TYPE_LOOK = {
   'first-credits': { icon: CreditsIcon, bg: '#E7F4EC', fg: '#1C6B45' },
   // The welcome of a company that signs up while Talentmon is still collecting CVs
   prelaunch: { icon: 'Rocket', bg: '#FDF3E1', fg: '#9A6410' },
+  // Search opened for it, and the free Credit for its profile
+  'search-open': { icon: 'Rocket', bg: '#E7F4EC', fg: '#1C6B45' },
+  'free-credit': { icon: 'Gift', bg: '#FDF3E1', fg: '#9A6410' },
   'low-credits': { icon: 'AlertTriangle', bg: '#FDF0E4', fg: '#B5530F' },
   'out-of-credits': { icon: 'AlertTriangle', bg: '#FDECEC', fg: '#B42318' },
   // Money given back for a payment, and a balance Talentmon corrected by hand
@@ -42,6 +45,8 @@ const ACTION_LABEL = {
   'out-of-credits': 'Buy Credits',
   'first-credits': 'Get Credits',
   prelaunch: 'See an example',
+  'search-open': 'Open Search',
+  'free-credit': 'Open Search',
   refund: 'View History',
   'credit-correction': 'View History',
   suggestion: 'View suggestion',

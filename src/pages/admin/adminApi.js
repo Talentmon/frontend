@@ -381,6 +381,30 @@ export function updateLaunch(dto) {
   return apiClient.patch('/admin/launch', dto).then((r) => r.data);
 }
 
+// ---- Countries: how each fills up with CVs, and opening Search there ----
+/**
+ * { mode, opensFrom, mayOpen, goal, paceDays, cvs, newCvs, companies, waiting,
+ *   countries: [{ country, cvs, newCvs, goal, companies, waiting, openedAt, openedBy }] }; newCvs: of the last 30 days.
+ * What changes something answers with the same.
+ */
+export function getCountries() {
+  return apiClient.get('/admin/countries').then((r) => r.data);
+}
+/** Whom opening `country` (everything, without one) decides on: { key, companies: [{ …, doubts }] }, the doubtful ones first. */
+export function getWaitingCompanies(country) {
+  return apiClient.get('/admin/countries/waiting', { params: { country } }).then((r) => r.data);
+}
+/** dto: { country, leaveOut: ids without the free Credit, key: the list's }. With { given, leftOut } on top; a changed list → 409. */
+export function openSearch(dto) {
+  return apiClient.post('/admin/countries/open', dto).then((r) => r.data);
+}
+export function closeCountry(country) {
+  return apiClient.post('/admin/countries/close', { country }).then((r) => r.data);
+}
+export function setCountryGoal(country, goal) {
+  return apiClient.patch('/admin/countries/goal', { country, goal }).then((r) => r.data);
+}
+
 // ---- Reviews, and the reports of texts that break the rules ----
 /**
  * status: OPEN (to decide) or RESOLVED (the last 50 decided). Each has `target`: REVIEW, REPLY (the company's, reported

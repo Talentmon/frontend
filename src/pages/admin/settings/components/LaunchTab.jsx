@@ -31,7 +31,7 @@ const QUESTION = {
   },
   LIVE: {
     title: 'Go Live?',
-    message: 'Search opens for every company, in every country, right away.\n\nNobody gets a free Credit from this switch.',
+    message: 'Search opens for every company, in every country, right away.\n\nNobody gets a free Credit from this switch. To give it to the companies that waited, open Search from Countries instead.',
     confirmLabel: 'Go Live',
   },
 };

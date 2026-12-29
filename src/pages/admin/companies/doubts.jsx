@@ -15,14 +15,12 @@ const NAMED = 3;
 
 const andMore = (companies) => (companies.length > NAMED ? ` and ${companies.length - NAMED} more` : '');
 
+/** What it has, after "It has". */
+export const doubtsText = (doubts) =>
+  doubts.map(({ reason, companies }) => (SHARED[reason] ? `${SHARED[reason]} ${companies.slice(0, NAMED).map((c) => c.name).join(', ')}${andMore(companies)}` : NUMBER)).join('; ');
+
 export const PossiblyFake = ({ doubts }) => (
-  <Badge
-    dot
-    tone="red"
-    title={`It has ${doubts.map(({ reason, companies }) => (SHARED[reason] ? `${SHARED[reason]} ${companies.slice(0, NAMED).map((c) => c.name).join(', ')}${andMore(companies)}` : NUMBER)).join('; ')}`}
-  >
-    Possibly fake
-  </Badge>
+  <Badge dot tone="red" title={`It has ${doubtsText(doubts)}`}>Possibly fake</Badge>
 );
 
 /** The same in a sentence, with links to the other companies. */

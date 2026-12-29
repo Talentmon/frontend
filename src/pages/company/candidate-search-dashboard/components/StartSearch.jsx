@@ -3,7 +3,9 @@ import Icon from 'components/AppIcon';
 import Input from 'components/ui/Input';
 import Select from 'components/ui/Select';
 import Unfold from 'components/ui/Unfold';
+import { useCurrentUser } from 'lib/CurrentUserContext';
 import { COUNTRY_OPTIONS } from 'utils/countries';
+import { listed } from 'utils/listed';
 import { hasActiveFilters } from './FilterSidebar';
 import { useSearchDraft } from './searchDraft';
 import ExampleCandidate from './ExampleCandidate';
@@ -17,6 +19,8 @@ import s from '../styles/startSearch.module.scss';
 const StartSearch = ({ onSearch, example, exampleShown, onShowExample, onHideExample }) => {
   const [draft, setDraft] = useSearchDraft();
   const ready = hasActiveFilters(draft);
+  // While other countries still wait for their CVs (prelaunch); null once Search is open everywhere.
+  const openCountries = useCurrentUser().launch?.openCountries;
   // The link and the example's Hide take each other's place, and the focus with it; not when the page opens.
   const [seen, setSeen] = useState(false);
 
@@ -33,6 +37,7 @@ const StartSearch = ({ onSearch, example, exampleShown, onShowExample, onHideExa
           <div>
             <h2 id="start-title">Who are you looking for?</h2>
             <p>Start with a position or a country. Skills, salary, languages and the rest are in Filters.</p>
+            {openCountries && <p>Search is open in <b>{listed(openCountries)}</b> so far. From other countries you see people who work remotely or would relocate.</p>}
           </div>
         </div>
         <div className={s.fields}>

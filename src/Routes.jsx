@@ -26,6 +26,7 @@ import AdminCompanies from './pages/admin/companies';
 import AdminCompanyPage from './pages/admin/companies/CompanyPage';
 import AdminCandidates from './pages/admin/candidates';
 import AdminCandidatePage from './pages/admin/candidates/CandidatePage';
+import AdminCountries from './pages/admin/countries';
 import AdminSuggestions from './pages/admin/suggestions';
 import AdminReviews from './pages/admin/reviews';
 import AdminNotifications from './pages/admin/notifications';
@@ -82,6 +83,7 @@ const Routes = () => {
           <Route path="/admin/companies/:companyId" element={<AdminCompanyPage />} />
           <Route path="/admin/candidates" element={<AdminCandidates />} />
           <Route path="/admin/candidates/:candidateId" element={<AdminCandidatePage />} />
+          <Route path="/admin/countries" element={<AdminCountries />} />
           <Route path="/admin/suggestions" element={<AdminSuggestions />} />
           <Route path="/admin/reviews" element={<AdminReviews />} />
           <Route path="/admin/payments" element={<AdminPayments />} />

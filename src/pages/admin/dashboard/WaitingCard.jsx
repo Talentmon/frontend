@@ -5,7 +5,7 @@ import { CardHead, IconTile } from '../components/PageParts';
 
 /** Everything that needs a decision, and the way to it. `waiting` is null while it loads, or when it couldn't be. */
 const WaitingCard = ({ waiting }) => {
-  const { matches, suggestions, reports, support, payments, disputes } = waiting || {};
+  const { matches, suggestions, reports, support, payments, disputes, freeCredits } = waiting || {};
   const more = matches ? matches.count - matches.names.length : 0;
   const items = [
     {
@@ -27,6 +27,8 @@ const WaitingCard = ({ waiting }) => {
     { title: 'Requests waiting for an answer', icon: 'LifeBuoy', tone: 'blue', n: support?.count, sub: `Waiting since ${shortDate(support?.oldestAt)}`, to: '/admin/support' },
     { title: 'Payments without credits', icon: 'Wallet', n: payments?.count, sub: `Waiting since ${shortDate(payments?.oldestAt)}`, to: '/admin/payments' },
     { title: 'Disputes to look at', icon: 'Scale', tone: 'red', n: disputes?.count, sub: `Newest ${shortDate(disputes?.newestAt)}`, to: '/admin/payments' },
+    // In prelaunch only: a company that finished its profile where Search is open already.
+    ...(freeCredits?.count ? [{ title: 'Companies to check for a free Credit', icon: 'Gift', n: freeCredits.count, sub: `Hiring in ${freeCredits.countries.join(', ')}`, to: '/admin/countries?show=waiting' }] : []),
   ];
 
   return (

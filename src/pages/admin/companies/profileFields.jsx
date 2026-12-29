@@ -11,6 +11,7 @@ export const PROFILE_FIELDS = [
   { key: 'size', group: 'company', icon: 'Users', label: 'Company size', signals: ['SIZE'], format: (v) => (v ? `${COMPANY_SIZE_LABEL[v]} employees` : null) },
   { key: 'location', group: 'address', icon: 'MapPin', label: 'City', signals: ['CITY'] },
   { key: 'country', group: 'address', icon: 'Globe', label: 'Country', signals: ['COUNTRY'] },
+  { key: 'hiringCountries', group: 'address', icon: 'Users', label: 'Hires in', signals: [], format: (v) => v?.join(', ') },
   { key: 'address', group: 'address', icon: 'MapPin', label: 'Address', signals: ['ADDRESS'] },
   { key: 'registrationNumber', group: 'address', icon: 'Flag', label: 'Registration number', signals: ['REGISTRATION_NUMBER'] },
   { key: 'pib', group: 'address', icon: 'Percent', label: 'Tax ID', signals: ['TAX_ID'] },

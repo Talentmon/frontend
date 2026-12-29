@@ -77,6 +77,7 @@ export function companyToDetails(c) {
     name: c.name,
     industry: c.industry || '',
     location: c.location || '',
+    hiringCountries: c.hiringCountries || [],
     website: c.website || '',
     email: c.contactEmail || '',
     phone: c.phone || '',

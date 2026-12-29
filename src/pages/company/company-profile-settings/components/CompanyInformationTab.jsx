@@ -5,6 +5,7 @@ import ContentSwap from 'components/ui/ContentSwap';
 import LiveList from 'components/ui/LiveList';
 import Select from 'components/ui/Select';
 import TextareaField from 'components/ui/TextareaField';
+import Unfold from 'components/ui/Unfold';
 import { COMPANY_SIZE_OPTIONS, PAYMENT_CURRENCY_OPTIONS, WORK_MODE_OPTIONS, uploadCompanyLogo } from '../companyApi';
 import { industryNames } from 'utils/catalog';
 import { currencySymbol, getCurrency } from 'utils/currencyService';
@@ -14,6 +15,7 @@ import styles from '../styles/company.module.scss';
 import { ACCEPTED_IMAGE_TYPES } from 'utils/resizeImage';
 import { COUNTRY_NAMES, COUNTRY_OPTIONS } from 'utils/countries';
 import { registrationNumberHint } from 'utils/registrationNumber';
+import { useCurrentUser } from 'lib/CurrentUserContext';
 
 const BENEFITS_LIST = [
   'Private health insurance',
@@ -40,11 +42,33 @@ const DESCRIPTION_MAX = 1000;
 // A typed "nordlight.com" still opens; anything else gets https:// in front, so it can't run as a script link.
 const toHref = (url) => (/^https?:\/\//i.test(url) ? url : `https://${url}`);
 
+/** What was picked in a list, under it: removable, unless the page is only to look at. */
+const PickedChips = ({ items, onChange, readOnly }) => (
+  <LiveList className={styles.benChips}>
+    {items.map((item) => (
+      <span key={item} className={`${styles.benChip}${readOnly ? ` ${styles.benChipRO}` : ''}`}>
+        {item}
+        {!readOnly && (
+          <button
+            type="button"
+            className={styles.benChipX}
+            aria-label={`Remove ${item}`}
+            onClick={() => onChange(items.filter((other) => other !== item))}
+          >
+            <Icon name="X" size={12} strokeWidth={2.6} />
+          </button>
+        )}
+      </span>
+    ))}
+  </LiveList>
+);
+
 // `readOnly`: recruiters see the company profile but only the owner edits it (the backend enforces the same).
 // `onOpenAccount`: switches to the Account settings tab, where the login email is changed.
 const CompanyInformationTab = ({ companyData, onDataChange, onSave, isSaving, fireToast, errors = {}, readOnly = false, onOpenAccount }) => {
   const [logoPreview, setLogoPreview] = useState(companyData?.logo);
   const [isUploading, setIsUploading] = useState(false);
+  const { launch } = useCurrentUser();
 
   useEffect(() => {
     setLogoPreview(companyData?.logo);
@@ -112,6 +136,7 @@ const CompanyInformationTab = ({ companyData, onDataChange, onSave, isSaving, fi
   };
 
   const benefits = companyData?.benefits || [];
+  const hiringCountries = companyData?.hiringCountries || [];
   // Payments: the symbol inside the currency field and the three "How you're charged" steps.
   const payCurrency = companyData?.paymentCurrency || '';
   const paySymbol = payCurrency ? currencySymbol(payCurrency) : '¤';
@@ -321,6 +346,32 @@ const CompanyInformationTab = ({ companyData, onDataChange, onSave, isSaving, fi
               />
             ))}
             {fieldError('address')}
+          </div>
+
+          <div {...fieldProps('hiringCountries', styles.fieldFull)}>
+            <label className={styles.flabel} htmlFor="coHiring">Where do you hire? {requiredMark}</label>
+            <div className={errors.hiringCountries ? styles.selectInvalid : undefined}>
+              <Select
+                id="coHiring"
+                multiple
+                searchable
+                value={hiringCountries}
+                onChange={(next) => handleInputChange('hiringCountries', next)}
+                options={COUNTRY_OPTIONS}
+                placeholder="Select countries…"
+                multipleLabel={(count) => `${count} countries selected`}
+              />
+            </div>
+            {fieldError('hiringCountries')}
+            <Unfold when={hiringCountries.length > 0}>
+              {hiringCountries.length > 0 && (
+                <PickedChips items={hiringCountries} onChange={(next) => handleInputChange('hiringCountries', next)} readOnly={readOnly} />
+              )}
+            </Unfold>
+            <Hint>
+              Every country you look for people in.{' '}
+              {launch?.open === false ? 'Search opens for you as soon as one of them does.' : 'Candidates see it on your profile.'}
+            </Hint>
           </div>
         </Group>
 
@@ -532,23 +583,7 @@ const CompanyInformationTab = ({ companyData, onDataChange, onSave, isSaving, fi
           />
           <ContentSwap id={benefits.length > 0 ? 'picked' : 'none'}>
           {benefits.length > 0 ? (
-            <LiveList className={styles.benChips}>
-              {benefits.map((benefit) => (
-                <span key={benefit} className={`${styles.benChip}${readOnly ? ` ${styles.benChipRO}` : ''}`}>
-                  {benefit}
-                  {!readOnly && (
-                    <button
-                      type="button"
-                      className={styles.benChipX}
-                      aria-label={`Remove ${benefit}`}
-                      onClick={() => handleInputChange('benefits', benefits.filter((b) => b !== benefit))}
-                    >
-                      <Icon name="X" size={12} strokeWidth={2.6} />
-                    </button>
-                  )}
-                </span>
-              ))}
-            </LiveList>
+            <PickedChips items={benefits} onChange={(next) => handleInputChange('benefits', next)} readOnly={readOnly} />
           ) : (
             <Hint>Pick everything you offer. Candidates see these on your profile.</Hint>
           )}

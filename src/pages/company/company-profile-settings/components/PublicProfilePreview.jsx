@@ -21,6 +21,7 @@ const toDetails = (companyData, reputationData) => {
     name: c.name || '',
     industry: c.industry || '',
     location: c.location || '',
+    hiringCountries: c.hiringCountries || [],
     website: c.website || '',
     // The public contact email, never the login one (as on the candidates' page).
     email: c.contactEmail || '',

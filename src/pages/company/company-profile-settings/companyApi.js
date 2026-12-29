@@ -19,6 +19,7 @@ export const REQUIRED_COMPANY_FIELD_LABELS = {
   size: 'Company size',
   location: 'City',
   country: 'Country',
+  hiringCountries: 'Where do you hire?',
   address: 'Address',
   registrationNumber: 'Company registration number',
   description: 'Description',
@@ -62,6 +63,7 @@ const MIN_FOUNDED_YEAR = 1800;
 export function validateCompany(companyData) {
   const errors = {};
   for (const field of Object.keys(REQUIRED_COMPANY_FIELD_LABELS)) {
+    // A list with nothing in it is '' too.
     if (!String(companyData?.[field] ?? '').trim()) errors[field] = 'This field is required.';
   }
   const currentYear = new Date().getFullYear();
@@ -116,6 +118,7 @@ export function companyToFrontend(c) {
     foundedYear: c.foundedYear ? String(c.foundedYear) : '',
     pib: c.pib || '',
     country: c.country || '',
+    hiringCountries: c.hiringCountries || [],
     logo: c.logoUrl || null,
     description: c.description || '',
     contactEmail: c.contactEmail || '',
@@ -149,6 +152,7 @@ export function companyToPayload(companyData) {
     foundedYear: companyData.foundedYear ? Number(companyData.foundedYear) : undefined,
     pib: emptyToUndefined(companyData.pib),
     country: emptyToUndefined(companyData.country),
+    hiringCountries: companyData.hiringCountries || [],
     description: emptyToUndefined(companyData.description),
     contactEmail: emptyToUndefined(companyData.contactEmail),
     phone: emptyToUndefined(companyData.phone),

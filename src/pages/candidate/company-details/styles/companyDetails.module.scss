@@ -303,8 +303,8 @@ $phone: 680px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-width: 0; // one too long for a line of its own (the countries it hires in) takes two
   padding-left: 23px;
-  white-space: nowrap;
 
   &::before {
     content: "";

@@ -1,17 +1,24 @@
 import { cn } from 'utils/cn';
 import RatingBox from './RatingBox';
-import { BuildingIcon, PinIcon, HomeIcon, BriefcaseIcon, ClockIcon, LockIcon } from './icons';
+import { BuildingIcon, PinIcon, HomeIcon, BriefcaseIcon, ClockIcon, GlobeIcon, LockIcon } from './icons';
 import styles from '../styles/companyDetails.module.scss';
 
 // The top of the company card, per the 2026-12-13 "CandCompanyAbout3" design:
-// logo, name, "Hiring now" (or "Your employer"), industry · city · work mode ·
-// flexible hours, and the rating box. The size is in the numbers band under it.
+// logo, name, "Hiring now" (or "Your employer"), industry · city · where it hires ·
+// work mode · flexible hours, and the rating box. The size is in the numbers band under it.
+const HIRES_IN_SHOWN = 2;
+
+/** "Hires in Serbia, Germany +3" */
+const hiresIn = (countries) =>
+  `Hires in ${countries.slice(0, HIRES_IN_SHOWN).join(', ')}${countries.length > HIRES_IN_SHOWN ? ` +${countries.length - HIRES_IN_SHOWN}` : ''}`;
+
 const CompanyHeader = ({ company }) => {
   // Two groups that wrap as wholes: where the company is, and how it works.
   const meta = [
     [
       company.industry && { key: 'industry', icon: <BuildingIcon />, text: company.industry },
       company.location && { key: 'city', icon: <PinIcon />, text: company.location },
+      company.hiringCountries.length > 0 && { key: 'hires', icon: <GlobeIcon />, text: hiresIn(company.hiringCountries), title: company.hiringCountries.join(', ') },
     ],
     [
       company.workMode && {
@@ -47,7 +54,7 @@ const CompanyHeader = ({ company }) => {
               {meta.map((group) => (
                 <span key={group[0].key} className={styles.metaGroup}>
                   {group.map((m) => (
-                    <span key={m.key} className={styles.metaItem}>{m.icon}{m.text}</span>
+                    <span key={m.key} className={styles.metaItem} title={m.title}>{m.icon}{m.text}</span>
                   ))}
                 </span>
               ))}

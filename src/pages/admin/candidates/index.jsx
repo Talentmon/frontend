@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import ContentSwap from 'components/ui/ContentSwap';
-import Unfold from 'components/ui/Unfold';
 import {
   CANDIDATE_DELETION_REASONS,
   CANDIDATE_STATE,
@@ -119,7 +118,7 @@ const AdminCandidates = () => {
     load(1)
       .then((data) => {
         if (!current) return;
-        setList({ key, tab: tab.id, ...data });
+        setList({ key, tab: tab.id, q: shown.q, ...data });
         setCounts(data.counts);
       })
       .catch(() => current && setFailed(true));
@@ -176,20 +175,19 @@ const AdminCandidates = () => {
               <span className="small">{tab.tip}</span>
             </div>
             <div className={`fading${list.key !== key ? ' refetching' : ''}`}>
-              <Unfold key={tab.id} when={list.page}>
-                <AdminTable
-                  label={tab.label}
-                  size="wide"
-                  columns={deleted ? DELETED_COLUMNS : COLUMNS}
-                  rows={items}
-                  sort={sort}
-                  onSort={(next) => show({ sort: sortText(next) })}
-                  presorted
-                  opens={(c) => `/admin/candidates/${c.id}`}
-                  empty={shown.q ? 'Nobody matches the search.' : 'Nobody here.'}
-                  emptyIcon="Users"
-                />
-              </Unfold>
+              <AdminTable
+                key={tab.id}
+                label={tab.label}
+                size="wide"
+                columns={deleted ? DELETED_COLUMNS : COLUMNS}
+                rows={items}
+                sort={sort}
+                onSort={(next) => show({ sort: sortText(next) })}
+                presorted
+                opens={(c) => `/admin/candidates/${c.id}`}
+                empty={list.q ? 'Nobody matches the search.' : 'Nobody here.'}
+                emptyIcon="Users"
+              />
             </div>
             <MoreFoot key={tab.id} shown={items.length} total={total} loading={loadingMore} onMore={more} />
           </>

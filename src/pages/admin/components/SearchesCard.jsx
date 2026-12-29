@@ -1,5 +1,4 @@
 import { Fragment, useState } from 'react';
-import Unfold from 'components/ui/Unfold';
 import { dateTime, getCompanySearches, shortDate } from '../adminApi';
 import { searchInWords } from '../searchWords';
 import usePagedList from '../usePagedList';
@@ -35,12 +34,12 @@ const SearchesCard = ({ id, icon, title, sub, period, companyId, empty }) => {
   const [foundNobody, setFoundNobody] = useState(false);
   const [sort, setSort] = useState(null);
   const { list, stale, failed, loadingMore, more, retry } = usePagedList(
-    (page) => getCompanySearches({ period, companyId, foundNobody: foundNobody || undefined, sort, page }),
+    (page) => getCompanySearches({ period, companyId, foundNobody: foundNobody || undefined, sort, page }).then((data) => ({ ...data, foundNobody })),
     [period, companyId, foundNobody, sort?.id, sort?.dir].join('|'),
   );
 
   // The one that has none at all is told so; the filter would have nothing to choose from.
-  const none = list && !list.items.length && !foundNobody;
+  const none = list && !list.items.length && !list.foundNobody;
   return (
     <section className="card" id={id}>
       <CardHead icon={icon} title={title} sub={!none && sub}>
@@ -49,19 +48,17 @@ const SearchesCard = ({ id, icon, title, sub, period, companyId, empty }) => {
       {failed && <div className="card-body"><AdminLoadError text="The searches couldn’t be loaded." onRetry={retry} /></div>}
       {list && (
         <div className={`fading${stale ? ' refetching' : ''}`}>
-          <Unfold when={list.page}>
-            <AdminTable
-              label={title}
-              columns={companyId ? COLUMNS : [COMPANY, ...COLUMNS]}
-              rows={list.items}
-              sort={sort}
-              onSort={setSort}
-              presorted
-              size={companyId ? 'narrow' : undefined}
-              empty={foundNobody ? 'Every search found somebody.' : empty}
-              emptyIcon={foundNobody ? 'CircleCheck' : 'Search'}
-            />
-          </Unfold>
+          <AdminTable
+            label={title}
+            columns={companyId ? COLUMNS : [COMPANY, ...COLUMNS]}
+            rows={list.items}
+            sort={sort}
+            onSort={setSort}
+            presorted
+            size={companyId ? 'narrow' : undefined}
+            empty={list.foundNobody ? 'Every search found somebody.' : empty}
+            emptyIcon={list.foundNobody ? 'CircleCheck' : 'Search'}
+          />
         </div>
       )}
       <MoreFoot shown={list?.items.length} total={list?.total} loading={loadingMore} onMore={more} />

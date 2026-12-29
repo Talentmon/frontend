@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import Unfold from 'components/ui/Unfold';
 import { getSearchDemand, getTypedCount, num, shortDate } from '../adminApi';
 import AdminLoadError from '../components/AdminLoadError';
 import AdminTable from '../components/AdminTable';
@@ -100,18 +99,16 @@ const SearchDemand = ({ period, companiesTotal }) => {
         </CardHead>
         {demand && (
           <div className={fading}>
-            <Unfold key={kind.id} when={all}>
-              <AdminTable
-                label="What companies search for"
-                columns={columnsOf(kind)}
-                rows={items}
-                limit={all ? undefined : FIRST}
-                rowKey={(w) => `${w.type}|${w.name}`}
-                size="narrow"
-                empty={demand.period === 'all' ? `Nobody has searched by ${kind.label.toLowerCase()} yet.` : `Nobody searched by ${kind.label.toLowerCase()} in this period.`}
-              />
-              {(all || items.length <= FIRST) && demand.wanted.total > items.length && <div className="showing">The {items.length} most wanted of {demand.wanted.total}.</div>}
-            </Unfold>
+            <AdminTable
+              label="What companies search for"
+              columns={columnsOf(kind)}
+              rows={items}
+              limit={all ? undefined : FIRST}
+              rowKey={(w) => `${w.type}|${w.name}`}
+              size="narrow"
+              foot={(all || items.length <= FIRST) && demand.wanted.total > items.length && <div className="showing">The {items.length} most wanted of {demand.wanted.total}.</div>}
+              empty={demand.period === 'all' ? `Nobody has searched by ${kind.label.toLowerCase()} yet.` : `Nobody searched by ${kind.label.toLowerCase()} in this period.`}
+            />
           </div>
         )}
         <MoreFoot shown={all ? items.length : FIRST} total={items.length} onMore={() => setAllOf(kind.id)} />

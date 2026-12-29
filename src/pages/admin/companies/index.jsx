@@ -135,7 +135,7 @@ const DirectoryList = ({ directory, list, shown, show }) => {
         </span>
         {whole && <Segmented label="Columns" options={VIEWS} value={shown.view} onChange={(view) => show({ view, sort: '' })} />}
       </div>
-      <ContentSwap id={inMoney ? 'money' : 'basics'} className={`fading${q !== shown.q ? ' refetching' : ''}`}>
+      <div className={`fading${q !== shown.q ? ' refetching' : ''}`}>
         <AdminTable
           label={label}
           size="wide"
@@ -144,10 +144,10 @@ const DirectoryList = ({ directory, list, shown, show }) => {
           sort={parseSort(shown.sort)}
           onSort={(sort) => show({ sort: sortText(sort) })}
           opens={(c) => `/admin/companies/${c.id}`}
-          empty={shown.q ? 'No companies found.' : empty}
+          empty={q ? 'No companies found.' : empty}
           emptyIcon="Building2"
         />
-      </ContentSwap>
+      </div>
     </>
   );
 };

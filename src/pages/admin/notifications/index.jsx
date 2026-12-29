@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import Icon from 'components/AppIcon';
 import ContentSwap from 'components/ui/ContentSwap';
+import LiveList from 'components/ui/LiveList';
 import TextareaField from 'components/ui/TextareaField';
 import Unfold from 'components/ui/Unfold';
 import { cn } from 'utils/cn';
@@ -178,9 +179,11 @@ const AdminNotifications = () => {
           {canEdit && <Write receivers={data.receivers} startAccount={state?.account} onSent={load} />}
           <section className="card">
             <CardHead icon="Clock" title="Sent" sub="The last 50, the newest first" />
-            {data.sent.length
-              ? <div className="card-body items">{data.sent.map((n) => <Sent key={n.id} notification={n} busy={busyId === n.id} onWithdraw={canEdit && (() => withdraw(n))} />)}</div>
-              : <Empty icon="Megaphone">Nothing sent yet.</Empty>}
+            <ContentSwap id={!data.sent.length}>
+              {data.sent.length
+                ? <LiveList className="card-body items">{data.sent.map((n) => <Sent key={n.id} notification={n} busy={busyId === n.id} onWithdraw={canEdit && (() => withdraw(n))} />)}</LiveList>
+                : <Empty icon="Megaphone">Nothing sent yet.</Empty>}
+            </ContentSwap>
           </section>
         </div>
       )}

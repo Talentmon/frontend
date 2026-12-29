@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import Icon from 'components/AppIcon';
 import ContentSwap from 'components/ui/ContentSwap';
+import LiveList from 'components/ui/LiveList';
 import TextareaField from 'components/ui/TextareaField';
 import { deleteSuggestionAdmin, errorText, getSuggestions, shortDate, updateSuggestionAdmin } from '../adminApi';
 import { useAdminConfirm } from '../components/AdminDialog';
@@ -243,7 +244,7 @@ const AdminSuggestions = () => {
         <Segmented label="Order" options={ORDERS} value={shown.order === 'newest' ? 'newest' : 'top'} onChange={(order) => show({ order })} />
       </HeadCard>
 
-      <ContentSwap id={failed ? 'failed' : `${boardId}|${tab}|${shown.order}`} className="lists" fallback={<PageLoading kind="posts" />}>
+      <ContentSwap id={failed ? 'failed' : `${boardId}|${tab}|${shown.order}|${!visible?.length}`} className="lists" fallback={<PageLoading kind="posts" />}>
         {failed ? <LoadFailed onRetry={load}>The suggestions couldn’t be loaded.</LoadFailed> : items && (
           <>
             {tab === 'new' && (
@@ -252,7 +253,7 @@ const AdminSuggestions = () => {
               </Note>
             )}
             {!visible.length && <section className="card"><Empty icon="Lightbulb" good={tab === 'new'}>{EMPTY[tab]}</Empty></section>}
-            <div className="posts">
+            <LiveList className="posts">
               {visible.map((s) => (
                 <SuggestionCard
                   key={s.id}
@@ -264,7 +265,7 @@ const AdminSuggestions = () => {
                   onDeleted={(id) => setItems((list) => list.filter((x) => x.id !== id))}
                 />
               ))}
-            </div>
+            </LiveList>
           </>
         )}
       </ContentSwap>

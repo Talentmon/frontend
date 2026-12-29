@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import Icon from 'components/AppIcon';
 import { useConfirmDialog } from 'components/ui/ConfirmDialog';
 import ContentSwap from 'components/ui/ContentSwap';
+import LiveList from 'components/ui/LiveList';
 import Select from 'components/ui/Select';
 import Unfold from 'components/ui/Unfold';
 import useSlidingThumb from 'hooks/useSlidingThumb';
@@ -72,7 +73,7 @@ const TypedCard = ({ list, typed, canEdit, busy, onAdd, onSame, onLeave }) => {
         title="Typed by candidates"
         subtitle={`On their CVs, but not in the list below, so candidates and companies aren’t offered ${typed.length === 1 ? 'it' : 'them'}. A name three candidates type joins the list by itself.`}
       />
-      <Unfold as="ul" when={showAll} className={styles.memberList} aria-label="Typed by candidates">
+      <LiveList as="ul" className={styles.memberList} aria-label="Typed by candidates">
         {shown.map((row) => (
           <li className={s.entry} key={row.name}>
             <div className={s.entryMain}>
@@ -90,7 +91,7 @@ const TypedCard = ({ list, typed, canEdit, busy, onAdd, onSame, onLeave }) => {
             )}
           </li>
         ))}
-      </Unfold>
+      </LiveList>
       <ShowAll rows={typed} shown={shown} onClick={() => setShowAll(true)} />
     </div>
   );
@@ -108,7 +109,7 @@ const SortedCard = ({ list, sorted, catalog, canEdit, busy, onUndo }) => {
   return (
     <div className={styles.card}>
       <SectionHead icon="CheckCheck" title="Done automatically" subtitle="Names candidates typed that the app was sure about. Undo puts one back among those that wait for you." />
-      <Unfold as="ul" when={showAll} className={styles.memberList} aria-label="Done automatically">
+      <LiveList as="ul" className={styles.memberList} aria-label="Done automatically">
         {shown.map((row) => (
           <li className={s.entry} key={row.name}>
             <div className={s.entryMain}>
@@ -122,7 +123,7 @@ const SortedCard = ({ list, sorted, catalog, canEdit, busy, onUndo }) => {
             )}
           </li>
         ))}
-      </Unfold>
+      </LiveList>
       <ShowAll rows={sorted} shown={shown} onClick={() => setShowAll(true)} />
     </div>
   );
@@ -163,7 +164,7 @@ const EntriesCard = ({ list, catalog, canEdit, busy, onEdit, onRemove }) => {
         />
       </div>
       {found.length > 0 && (
-        <Unfold as="ul" when={allOf} className={styles.memberList} aria-label={title}>
+        <LiveList as="ul" set={search} className={styles.memberList} aria-label={title}>
           {shown.map((entry) => (
             <li className={s.entry} key={entry.id}>
               <div className={s.entryMain}>
@@ -176,7 +177,7 @@ const EntriesCard = ({ list, catalog, canEdit, busy, onEdit, onRemove }) => {
               {canEdit && <RowButtons id={entry.id} name={entry.name} busy={busy} onEdit={() => onEdit(entry)} onRemove={() => onRemove(entry)} />}
             </li>
           ))}
-        </Unfold>
+        </LiveList>
       )}
       {!found.length && <p className={s.none}>No {noun} like that{group ? ` in ${groupName.get(group)}` : ''}.</p>}
       <ShowAll rows={found} shown={shown} onClick={() => setAllOf(search)} />
@@ -195,7 +196,7 @@ const GroupsCard = ({ list, catalog, canEdit, busy, onEdit, onRemove }) => {
         subtitle={groupsSub}
         aside={canEdit && <button type="button" className={styles.btnSm} disabled={!!busy} onClick={() => onEdit({})}><Icon name="Plus" size={15} strokeWidth={2.4} />Add {groupNoun}</button>}
       />
-      <ul className={styles.memberList} aria-label={groupsTitle}>
+      <LiveList as="ul" className={styles.memberList} aria-label={groupsTitle}>
         {catalog[groups].map((g) => (
           <li className={s.entry} key={g.id}>
             <div className={s.entryMain}><b>{g.name}</b></div>
@@ -203,7 +204,7 @@ const GroupsCard = ({ list, catalog, canEdit, busy, onEdit, onRemove }) => {
             {canEdit && <RowButtons id={g.id} name={g.name} busy={busy} onEdit={() => onEdit(g)} onRemove={() => onRemove(g)} />}
           </li>
         ))}
-      </ul>
+      </LiveList>
     </div>
   );
 };
@@ -227,7 +228,7 @@ const IndustriesCard = ({ industries, canEdit, busy, onEdit, onRemove }) => {
       />
       <div className={s.filters}><SearchField label="Search industries and subindustries" value={query} onChange={setQuery} /></div>
       {found.length > 0 && (
-        <ul className={styles.memberList} aria-label="Industries">
+        <LiveList as="ul" set={q} className={styles.memberList} aria-label="Industries">
           {found.map((industry) => {
             const subs = q && !has(industry) ? industry.subIndustries.filter(has) : industry.subIndustries;
             const clicked = openIds.includes(industry.id);
@@ -249,7 +250,7 @@ const IndustriesCard = ({ industries, canEdit, busy, onEdit, onRemove }) => {
                 </div>
                 <Unfold when={clicked}>
                   {open && (
-                    <ul className={s.subs} aria-label={`${industry.name}: subindustries`}>
+                    <LiveList as="ul" set={q} className={s.subs} aria-label={`${industry.name}: subindustries`}>
                       {subs.map((sub) => (
                         <li className={s.entry} key={sub.id}>
                           <div className={s.entryMain}>{sub.name}</div>
@@ -262,13 +263,13 @@ const IndustriesCard = ({ industries, canEdit, busy, onEdit, onRemove }) => {
                       {canEdit && (
                         <li><button type="button" className={s.addSub} disabled={!!busy} onClick={() => onEdit('sub-industries', { industryId: industry.id })}><Icon name="Plus" size={15} strokeWidth={2.4} />Add subindustry</button></li>
                       )}
-                    </ul>
+                    </LiveList>
                   )}
                 </Unfold>
               </li>
             );
           })}
-        </ul>
+        </LiveList>
       )}
       {!found.length && <p className={s.none}>No industry like that.</p>}
     </div>
@@ -381,9 +382,9 @@ const CatalogsTab = ({ canEdit, onTyped, fireToast }) => {
           </div>
         )}
 
-        <ContentSwap id={list} className={styles.stack}>
+        <ContentSwap id={list}>
           {open ? (
-            <>
+            <LiveList className={styles.stack}>
               {typed.length > 0 && (
                 <TypedCard
                   key={`typed-${list}`}
@@ -416,7 +417,7 @@ const CatalogsTab = ({ canEdit, onTyped, fireToast }) => {
                 onEdit={(entry) => setForm({ type: 'name', list: open.groupList, noun: open.groupNoun, entry })}
                 onRemove={removeGroup}
               />
-            </>
+            </LiveList>
           ) : (
             <IndustriesCard
               industries={catalog.industries}

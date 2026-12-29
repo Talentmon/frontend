@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Icon from 'components/AppIcon';
+import LiveList from 'components/ui/LiveList';
 import Select from 'components/ui/Select';
 import { useConfirmDialog } from 'components/ui/ConfirmDialog';
 import SectionHead from 'pages/company/company-profile-settings/components/SectionHead';
@@ -113,7 +114,7 @@ const AdminsTab = ({ admins, onAdminsChange, me, fireToast }) => {
       <div className={styles.card}>
         <SectionHead icon="Users" title="Admins" subtitle="People who can open the admin pages." />
 
-        <ul className={styles.memberList} aria-label="Admins">
+        <LiveList as="ul" className={styles.memberList} aria-label="Admins">
           {admins.map((admin) => {
             const isYou = admin.userId === me.userId;
             const busy = busyId === admin.userId;
@@ -163,7 +164,7 @@ const AdminsTab = ({ admins, onAdminsChange, me, fireToast }) => {
               </li>
             );
           })}
-        </ul>
+        </LiveList>
       </div>
 
       {isOwner ? (

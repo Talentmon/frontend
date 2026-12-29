@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import Icon from 'components/AppIcon';
 import ContentSwap from 'components/ui/ContentSwap';
-import Unfold from 'components/ui/Unfold';
+import LiveList from 'components/ui/LiveList';
 import { count, errorText, getAllReviews, getReviewReports, resolveReviewReport, shortDate } from '../adminApi';
 import { useAdminConfirm } from '../components/AdminDialog';
 import { useAdminBar } from '../components/AdminLayout';
@@ -196,7 +196,7 @@ const AllReviews = ({ reviews: { list, stale, load, loading, more }, shown, show
       </FilterBar>
       <div className="showing"><span>{count(list.total, 'review')} on companies’ profiles</span></div>
       {!list.items.length && <section className="card"><Empty icon="Star">{q || companyId ? 'No such reviews.' : 'Nobody has reviewed a company yet.'}</Empty></section>}
-      <Unfold when={list.page} className={`posts fading${stale ? ' refetching' : ''}`} aria-busy={stale}>
+      <LiveList className={`posts fading${stale ? ' refetching' : ''}`} aria-busy={stale}>
         {list.items.map(({ company, review }) => (
           <section key={review.id} className="card post">
             <div className="post-head">
@@ -209,7 +209,7 @@ const AllReviews = ({ reviews: { list, stale, load, loading, more }, shown, show
             <div className="report"><Review review={review} onRemove={canEdit && ((reply) => setRemoving({ company, review, reply }))} /></div>
           </section>
         ))}
-      </Unfold>
+      </LiveList>
       <MoreFoot shown={list.items.length} total={list.total} loading={loading} onMore={more} />
       {removing && <RemoveTextDialog {...removing} onClose={() => setRemoving(null)} onDone={removed} />}
     </>
@@ -286,15 +286,15 @@ const AdminReviews = () => {
         onChange={(id) => show({ show: id, q: '', company: '' })}
       />
 
-      <ContentSwap id={(tab === 'ALL' ? all.failed : failed) ? 'failed' : tab} className="lists" fallback={<PageLoading kind="posts" />}>
+      <ContentSwap id={(tab === 'ALL' ? all.failed : failed) ? 'failed' : `${tab}|${!items?.length}`} className="lists" fallback={<PageLoading kind="posts" />}>
         {tab === 'ALL' ? (
           all.failed ? <LoadFailed onRetry={all.load}>The reviews couldn’t be loaded.</LoadFailed> : all.list && <AllReviews reviews={all} shown={shown} show={show} canEdit={canEdit} />
         ) : failed ? <LoadFailed onRetry={load}>The reports couldn’t be loaded.</LoadFailed> : items && (
           <>
             {!items.length && <section className="card"><Empty good icon="CircleCheck">{tab === 'OPEN' ? 'Nothing to decide — no open reports.' : 'No decided reports yet.'}</Empty></section>}
-            <div className="posts">
+            <LiveList className="posts">
               {items.map((r) => <ReportCard key={r.id} report={r} canEdit={canEdit} busy={!!busy} saving={busy?.id === r.id && busy.decision} onDecide={decide} />)}
-            </div>
+            </LiveList>
           </>
         )}
       </ContentSwap>

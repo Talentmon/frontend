@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import Icon from 'components/AppIcon';
 import ContentSwap from 'components/ui/ContentSwap';
+import LiveList from 'components/ui/LiveList';
 import TextareaField from 'components/ui/TextareaField';
 import { dateTime, deleteSupportRequest, errorText, getSupportRequests, shortDate, updateSupportRequest } from '../adminApi';
 import { useAdminConfirm } from '../components/AdminDialog';
@@ -195,7 +196,7 @@ const AdminSupport = () => {
         />
       </HeadCard>
 
-      <ContentSwap id={failed ? 'failed' : `${from}|${tab}`} className="lists" fallback={<PageLoading kind="posts" />}>
+      <ContentSwap id={failed ? 'failed' : `${from}|${tab}|${!visible?.length}`} className="lists" fallback={<PageLoading kind="posts" />}>
         {failed ? <LoadFailed onRetry={load}>The requests couldn’t be loaded.</LoadFailed> : items && (
           <>
             {!visible.length && (
@@ -203,7 +204,7 @@ const AdminSupport = () => {
                 <Empty good icon="LifeBuoy">{tab === 'OPEN' ? 'Nothing waiting — every request is answered or closed.' : 'No requests here.'}</Empty>
               </section>
             )}
-            <div className="posts">
+            <LiveList className="posts">
               {visible.map((r) => (
                 <RequestCard
                   key={r.id}
@@ -214,7 +215,7 @@ const AdminSupport = () => {
                   onDeleted={(id) => setItems((list) => list.filter((x) => x.id !== id))}
                 />
               ))}
-            </div>
+            </LiveList>
           </>
         )}
       </ContentSwap>

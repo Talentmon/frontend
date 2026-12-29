@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import ContentSwap from 'components/ui/ContentSwap';
+import LiveList from 'components/ui/LiveList';
 import Select from 'components/ui/Select';
 import {
   COMPANY_SIZE_LABEL,
@@ -239,7 +240,7 @@ const AdminCompanies = () => {
         onChange={(next) => show({ show: next, q: '', status: 'all', sort: '' })}
       />
 
-      <ContentSwap id={failed ? 'failed' : tab} className="lists" fallback={<PageLoading />}>
+      <ContentSwap id={failed ? 'failed' : tab === 'matches' ? `matches|${!matches?.length}` : tab} className="lists" fallback={<PageLoading />}>
         {failed ? (
           <LoadFailed onRetry={() => setAttempt((n) => n + 1)}>{tab === 'matches' ? 'The possible matches couldn’t be loaded.' : 'The companies couldn’t be loaded.'}</LoadFailed>
         ) : !loaded ? (
@@ -249,7 +250,9 @@ const AdminCompanies = () => {
         ) : !matches.length ? (
           <section className="card"><Empty good icon="CircleCheck">No possible matches waiting.</Empty></section>
         ) : (
-          matches.map((match) => <MatchCard key={match.id} match={match} canEdit={canEdit} saving={busy?.id === match.id && busy} onDecide={decide} />)
+          <LiveList className="lists">
+            {matches.map((match) => <MatchCard key={match.id} match={match} canEdit={canEdit} saving={busy?.id === match.id && busy} onDecide={decide} />)}
+          </LiveList>
         )}
       </ContentSwap>
     </AdminPage>

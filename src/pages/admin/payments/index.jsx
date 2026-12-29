@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import Icon from 'components/AppIcon';
 import ContentSwap from 'components/ui/ContentSwap';
+import LiveList from 'components/ui/LiveList';
 import { checkPayment, count, dateTime, errorText, eur, getPaymentsToSee, markSeen, shortDate } from '../adminApi';
 import { useAdminToast } from '../components/AdminToast';
 import HeadCard from '../components/HeadCard';
@@ -104,9 +105,10 @@ const PaymentsToSee = () => {
           <div className="money-lists">
             <section className="card">
               <CardHead icon="Wallet" title="Payments without credits" sub="Check them with Paddle once more. A company that paid and still has no credits gets them on its page, with a correction." />
+              <ContentSwap id={!list.payments.length}>
               {!list.payments.length && <Empty icon="CircleCheck" good={tab === 'OPEN'}>{tab === 'OPEN' ? 'Every payment is settled.' : 'None marked as seen.'}</Empty>}
               {list.payments.length > 0 && (
-                <div className="card-body items">
+                <LiveList className="card-body items">
                   {list.payments.map((payment) => {
                     const state = STUCK[payment.paddleStatus] || STUCK.unreachable;
                     return (
@@ -127,15 +129,17 @@ const PaymentsToSee = () => {
                       </Row>
                     );
                   })}
-                </div>
+                </LiveList>
               )}
+              </ContentSwap>
             </section>
 
             <section className="card">
               <CardHead icon="Scale" title="Disputes" sub="A company’s bank asked for the money back. The credits come off the balance by themselves; answer the dispute in Paddle." />
+              <ContentSwap id={!list.disputes.length}>
               {!list.disputes.length && <Empty icon="CircleCheck" good={tab === 'OPEN'}>{tab === 'OPEN' ? 'No dispute to look at.' : 'None marked as seen.'}</Empty>}
               {list.disputes.length > 0 && (
-                <div className="card-body items">
+                <LiveList className="card-body items">
                   {list.disputes.map((dispute) => {
                     const { payment } = dispute;
                     return (
@@ -145,8 +149,9 @@ const PaymentsToSee = () => {
                       </Row>
                     );
                   })}
-                </div>
+                </LiveList>
               )}
+              </ContentSwap>
             </section>
           </div>
         )}

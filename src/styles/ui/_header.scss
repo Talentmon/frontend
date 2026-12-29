@@ -59,6 +59,13 @@
   padding-left: 0.75rem;
   padding-right: 0.75rem;
 
+  // The narrowest phones: the Credits, the bell, the profile and the menu button have to fit beside the logo.
+  @media (max-width: 399.98px) {
+    gap: 0.5rem;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+
   @media (min-width: 640px) {
     padding-left: 1.75rem;
     padding-right: 1.5rem;
@@ -116,7 +123,7 @@
   }
 }
 
-// With a section word beside it (admin, six links), the name gives the links its room until 1280px.
+// With a section word beside it (admin, seven links), the name gives the links its room until 1280px.
 .ui-header__wordmark--badged {
   @media (min-width: 1024px) and (max-width: 1279.98px) {
     display: none;
@@ -172,10 +179,17 @@
   }
 }
 
-// The admin's six links with their counts fit beside the logo and the profile only without icons, until 1440px.
+// The admin's seven links with their counts fit beside the logo and the profile only without icons and closer
+// together (.ui-header__nav-item, below), until 1536px.
 .ui-header__nav--badged .ui-header__nav-item > svg {
-  @media (max-width: 1439.98px) {
+  @media (max-width: 1535.98px) {
     display: none;
+  }
+}
+
+.ui-header__nav--badged {
+  @media (max-width: 1535.98px) {
+    gap: 0.125rem;
   }
 }
 
@@ -191,6 +205,21 @@
   font-size: 0.875rem;
   font-weight: 600;
   line-height: 18px;
+
+  // The company's links, beside its Credits and the bell.
+  @media (max-width: 1151.98px) {
+    gap: 0.375rem;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+
+  .ui-header__nav--badged & {
+    @media (max-width: 1535.98px) {
+      gap: 0.375rem;
+      padding-left: 0.5rem;
+      padding-right: 0.5rem;
+    }
+  }
 }
 
 .ui-header__menu-item {

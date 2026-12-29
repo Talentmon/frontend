@@ -1,0 +1,8 @@
+// PageChange.jsx: the page you leave, over the new one, under the bar and its menus (1000).
+.leaving {
+  position: fixed;
+  z-index: 900;
+  overflow: hidden !important;
+}
+
+.whole { z-index: 1300; }

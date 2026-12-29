@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes as RouterRoutes, Route } from "react-router";
+import PageChange from "components/PageChange";
 import ScrollToTop from "components/ScrollToTop";
 import ErrorBoundary from "components/ErrorBoundary";
 import NotFound from "pages/NotFound";
@@ -56,6 +57,7 @@ const Routes = () => {
     <BrowserRouter>
       <ErrorBoundary>
       <ScrollToTop />
+      <PageChange />
       <RouterRoutes>
         {/* Landing / public */}
         <Route path="/" element={<LandingPage />} />

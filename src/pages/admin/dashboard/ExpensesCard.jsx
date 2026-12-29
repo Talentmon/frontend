@@ -57,12 +57,14 @@ const ExpensesCard = ({ profit, periodLabel, onChanged }) => {
   const [editing, setEditing] = useState(null); // { expense }, without one for a new expense
   const [everything, setEverything] = useState(false);
   const [savedId, setSavedId] = useState(null); // stays in view though it isn't paid in this period
+  const [deletingId, setDeletingId] = useState(null); // until its row is gone
   const canEdit = useCanEdit();
   const toast = useAdminToast();
 
   const expenses = profit?.expenses || [];
   const shown = everything ? expenses : expenses.filter((e) => e.times > 0 || e.id === savedId);
   const rest = expenses.filter((e) => !e.times).length;
+  const deleting = expenses.some((e) => e.id === deletingId);
 
   const saved = (id) => {
     toast(editing.expense ? 'The expense is changed.' : 'The expense is added.');
@@ -81,11 +83,13 @@ const ExpensesCard = ({ profit, periodLabel, onChanged }) => {
       confirmLabel: 'Delete',
     });
     if (!sure) return;
+    setDeletingId(expense.id);
     try {
       await deleteExpense(expense.id);
       toast(`${expense.name} is deleted.`);
       onChanged();
     } catch (err) {
+      setDeletingId(null);
       toast.failed(errorText(err, 'Could not delete the expense. Please try again.'));
     }
   };
@@ -96,8 +100,10 @@ const ExpensesCard = ({ profit, periodLabel, onChanged }) => {
     right: true,
     cell: (e) => (
       <span className="row-actions">
-        <button type="button" className="btn compact quiet" aria-label={`Edit ${e.name}`} title="Edit" onClick={() => setEditing({ expense: e })}><Icon name="Pencil" size={16} /></button>
-        <button type="button" className="btn compact quiet danger" aria-label={`Delete ${e.name}`} title="Delete" onClick={() => remove(e)}><Icon name="Trash2" size={16} /></button>
+        <button type="button" className="btn compact quiet" aria-label={`Edit ${e.name}`} title="Edit" disabled={e.id === deletingId} onClick={() => setEditing({ expense: e })}><Icon name="Pencil" size={16} /></button>
+        <button type="button" className="btn compact quiet danger" aria-label={`Delete ${e.name}`} title="Delete" disabled={deleting} onClick={() => remove(e)}>
+          {e.id === deletingId ? <Icon name="Loader2" size={16} className="spinning" /> : <Icon name="Trash2" size={16} />}
+        </button>
       </span>
     ),
   };

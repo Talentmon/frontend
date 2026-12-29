@@ -1,3 +1,5 @@
+@use '../../../styles/mixins' as *;
+
 // What only the Owner panel has (Admin mockup, 2026-12-28); the cards, rows of numbers and tables are in ../styles.scss.
 .admin-panel {
   // ---- The period in the head (HeadCard) ----
@@ -176,7 +178,7 @@
 
   // ---- Revenue & profit ----
   .head-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
-  .row-actions { display: inline-flex; gap: 2px; }
+  .row-actions { display: inline-flex; gap: 2px; .spinning { animation: spin 1s linear infinite; } }
   .expense-name { display: block; min-width: 170px; overflow-wrap: anywhere; }
   .bar-head svg { flex: none; color: var(--adp-icon); }
 
@@ -224,3 +226,5 @@
     .month:nth-last-child(-n + 5) .month-tip { right: 0; left: auto; transform: none; }
   }
 }
+
+@include spin-keyframes;

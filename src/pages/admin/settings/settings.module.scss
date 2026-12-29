@@ -402,3 +402,31 @@ $gold-deep: #C98A1F;
 
   input { width: 17px; height: 17px; margin: 0; accent-color: $gold-deep; cursor: pointer; }
 }
+
+// ===== Launch =====
+.mode { max-width: 320px; }
+
+.modeText {
+  margin-top: 14px;
+  font-size: 14px;
+  line-height: 21px;
+  color: $ink;
+}
+
+.switched {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 18px;
+  color: $slate;
+}
+
+.opening {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid #EEF0F3;
+}
+
+.day { max-width: 200px; }
+
+.addCompany { margin-top: 18px; }
+.nobody { padding-top: 12px; }

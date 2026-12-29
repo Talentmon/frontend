@@ -367,6 +367,16 @@ export function deleteSupportRequest(id) {
   return apiClient.delete(`/admin/support/${id}`).then((r) => r.data);
 }
 
+// ---- Prelaunch or live (Settings → Launch) ----
+/** { mode: 'PRELAUNCH' | 'LIVE', opensFrom ('2027-03-29' or null), switchedAt, switchedBy, goal, liveCompanies: [{ id, name, email }] }. */
+export function getLaunch() {
+  return apiClient.get('/admin/launch').then((r) => r.data);
+}
+/** Any of mode, opensFrom and liveCompanyIds (all of them, not only the new one); only the Owner. Returns what getLaunch does. */
+export function updateLaunch(dto) {
+  return apiClient.patch('/admin/launch', dto).then((r) => r.data);
+}
+
 // ---- Reviews, and the reports of texts that break the rules ----
 /**
  * status: OPEN (to decide) or RESOLVED (the last 50 decided). Each has `target`: REVIEW, REPLY (the company's, reported

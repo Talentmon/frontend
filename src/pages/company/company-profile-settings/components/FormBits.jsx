@@ -1,4 +1,5 @@
 import Icon from 'components/AppIcon';
+import useSlidingThumb from 'hooks/useSlidingThumb';
 import styles from '../styles/company.module.scss';
 
 /** Red line under a field, with an alert icon. Renders nothing without a message. */
@@ -26,6 +27,28 @@ export const ShowPassword = ({ on, onChange }) => (
       <span className={`${styles.bCheck} ${on ? styles.checked : ''}`}><Icon name="Check" size={12} strokeWidth={3.4} /></span>
       Show password
     </label>
+  </div>
+);
+
+/** A row of buttons, one of which is on (Net / Gross, Per month / Per year, the admin's Prelaunch / Live). */
+export const Segmented = ({ labelledBy, options, value, onChange, invalid = false, disabled = false }) => (
+  <div ref={useSlidingThumb(value)} className={`${styles.seg}${invalid ? ` ${styles.segInvalid}` : ''}`} role="radiogroup" aria-labelledby={labelledBy}>
+    {options.map((option) => {
+      const on = value === option.value;
+      return (
+        <button
+          key={option.value}
+          type="button"
+          role="radio"
+          aria-checked={on}
+          disabled={disabled}
+          className={`${styles.segBtn}${on ? ` ${styles.segOn}` : ''}`}
+          onClick={() => onChange(option.value)}
+        >
+          {option.label}
+        </button>
+      );
+    })}
   </div>
 );
 

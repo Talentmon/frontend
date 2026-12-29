@@ -14,11 +14,13 @@ import AccountTab from './components/AccountTab';
 import PackagesTab from './components/PackagesTab';
 import AdminsTab from './components/AdminsTab';
 import CatalogsTab from './components/CatalogsTab';
+import LaunchTab from './components/LaunchTab';
 import s from './settings.module.scss';
 
 // The company and candidate settings' look (header, side menu, cards), from the same stylesheet.
 const TABS = [
   { id: 'account', name: 'Account settings', icon: 'Settings', description: 'Login, security, time zone' },
+  { id: 'launch', name: 'Launch', icon: 'Rocket', description: 'Prelaunch or live' },
   { id: 'packages', name: 'Credit packages', icon: 'Coins', description: 'What companies pay' },
   { id: 'catalogs', name: 'Catalogs', icon: 'ListChecks', description: 'Skills, certificates, industries' },
   { id: 'admins', name: 'Admins & roles', icon: 'Users', description: 'Who can open the admin' },
@@ -149,6 +151,8 @@ const AdminSettings = () => {
             fireToast={fireToast}
           />
         );
+      case 'launch':
+        return <LaunchTab isOwner={me.role === 'OWNER'} fireToast={fireToast} />;
       case 'packages':
         return <PackagesTab packages={packages} onPackagesChange={setPackages} isOwner={me.role === 'OWNER'} fireToast={fireToast} />;
       case 'catalogs':
@@ -186,7 +190,7 @@ const AdminSettings = () => {
         <div className={styles.head} ref={headRef}>
           <div>
             <h1>Settings</h1>
-            <p>Your account, credit packages, what people choose from, and who can open the admin.</p>
+            <p>Your account, the launch, credit packages, what people choose from, and who can open the admin.</p>
           </div>
 
           {/* Desktop only: on phones/tablets the header scrolls away, so Account settings has its Save at the bottom.

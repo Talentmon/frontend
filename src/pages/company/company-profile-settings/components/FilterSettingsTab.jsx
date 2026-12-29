@@ -1,11 +1,10 @@
 import Icon from 'components/AppIcon';
 import ContentSwap from 'components/ui/ContentSwap';
 import Select from 'components/ui/Select';
-import useSlidingThumb from 'hooks/useSlidingThumb';
 import { SALARY_BASIS_OPTIONS, SALARY_PERIOD_OPTIONS, basisWord, periodWord } from 'lib/salaryView';
 import { CURRENCY_MAP, currencySelectOptions, currencySymbol, formatMoney } from 'utils/currencyService';
 import SectionHead from './SectionHead';
-import { FieldError } from './FormBits';
+import { FieldError, Segmented } from './FormBits';
 import styles from '../styles/company.module.scss';
 
 const CURRENCY_OPTIONS = currencySelectOptions();
@@ -68,27 +67,6 @@ const RANGE_ROWS = [
     ]
   }
 ];
-
-/** A row of buttons, one of which is on (Net / Gross, Per month / Per year). */
-const Segmented = ({ labelledBy, options, value, onChange, invalid = false }) => (
-  <div ref={useSlidingThumb(value)} className={`${styles.seg}${invalid ? ` ${styles.segInvalid}` : ''}`} role="radiogroup" aria-labelledby={labelledBy}>
-    {options.map((option) => {
-      const on = value === option.value;
-      return (
-        <button
-          key={option.value}
-          type="button"
-          role="radio"
-          aria-checked={on}
-          className={`${styles.segBtn}${on ? ` ${styles.segOn}` : ''}`}
-          onClick={() => onChange(option.value)}
-        >
-          {option.label}
-        </button>
-      );
-    })}
-  </div>
-);
 
 /**
  * Filter settings: how Search shows salaries (Salary view) and which end of a

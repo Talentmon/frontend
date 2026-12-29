@@ -1,5 +1,6 @@
 // Gold/ink theme for the company profile settings page.
 // Scoped via CSS Modules so it can't leak into the rest of the Tailwind-based app.
+@use '../../../../styles/mixins' as *;
 @use '../../../../styles/opening' as *;
 @use '../../../../styles/slidingThumb' as *;
 
@@ -498,6 +499,24 @@ $sticky-from: 921px;  // the two-column layout; below it everything scrolls
 .fieldFull {
   grid-column: 1 / -1;
 }
+
+// SettingsSkeleton.jsx
+.skelFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 18px;
+
+  @media (max-width: 560px) { grid-template-columns: minmax(0, 1fr); }
+}
+
+.skelLabel { margin: 3px 0 9px; }
+
+.skelRows { padding: 0 16px; } // the Team list's own padding
+
+// A row's button at work.
+.spin { animation: spin 1s linear infinite; }
+
+@include spin-keyframes;
 
 .flabel {
   display: block;

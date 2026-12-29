@@ -2805,10 +2805,40 @@ $pkg-gap: 14px;
   }
 }
 
-.lbaLoading {
-  font-size: 0.88rem;
-  color: $slate;
+// ===== While a tab loads (Skeleton): the real cards, with bones in them =====
+.pkgLoading {
+  gap: 20px;
+  min-height: 331px;
 }
+
+.histLoading {
+  padding: 0 24px;
+  border-top: 1px solid $line;
+}
+
+.anKpiLoading {
+  justify-content: space-between;
+  min-height: 122px;
+}
+
+.anCardLoading {
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 374px;
+
+  > span { flex: none; }
+}
+
+.pmLoading,
+.lbaLoading {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+
+  > span { flex: none; }
+}
+
+.lbaLoadingStatus { min-height: 247px; }
 
 // ===== Payment methods =====
 // One card: the saved card (drawn as a card) on the left, payment security on

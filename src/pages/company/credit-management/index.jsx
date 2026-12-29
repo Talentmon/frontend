@@ -10,6 +10,7 @@ import Icon from 'components/AppIcon';
 import { closing } from 'components/ui/closing';
 import Toast from 'components/ui/Toast';
 import ContentSwap from 'components/ui/ContentSwap';
+import { BoneValue } from 'components/ui/Skeleton';
 import CreditCoin from 'components/ui/CreditCoin';
 import Select from 'components/ui/Select';
 import { usePaddleCheckout } from 'lib/usePaddleCheckout';
@@ -45,6 +46,8 @@ const CreditManagement = () => {
   const { company } = useCurrentUser();
   const currencyNote = checkoutCurrencyNote(company?.paymentCurrency);
   const [quickStats, setQuickStats] = useState(null);
+  const [quickStatsFailed, setQuickStatsFailed] = useState(false);
+  const statsReady = !!quickStats || quickStatsFailed;
   // ?tab=analytics — a link that opens straight on one tab (Purchased's "View analytics", the bell's refund and
   // correction notices), also when it is clicked while the page is already open.
   const [searchParams] = useSearchParams();
@@ -99,7 +102,7 @@ const CreditManagement = () => {
           hiresThisMonth: thisMonth.hires,
         });
       })
-      .catch(() => {});
+      .catch(() => setQuickStatsFailed(true));
   }, []);
 
   const tabs = [
@@ -161,10 +164,10 @@ const CreditManagement = () => {
                       <span className={`${styles.chip} ${styles.chipAmber}`} aria-hidden="true"><span className={styles.chipCoin}></span></span>
                       <span>Used this month</span>
                     </dt>
-                    <dd className={styles.ovStatValue}>
+                    <BoneValue as="dd" ready={statsReady} className={styles.ovStatValue}>
                       <span>{quickStats ? quickStats.usedThisMonth : '—'}</span>
                       {quickStats && <span className={styles.ovStatUnit}>{creditWord(quickStats.usedThisMonth)}</span>}
-                    </dd>
+                    </BoneValue>
                   </div>
 
                   <div className={styles.ovStat}>
@@ -172,10 +175,10 @@ const CreditManagement = () => {
                       <span className={`${styles.chip} ${styles.chipBlue}`} aria-hidden="true"><Icon name="UserRound" size={18} /></span>
                       <span>Profiles unlocked</span>
                     </dt>
-                    <dd className={styles.ovStatValue}>
+                    <BoneValue as="dd" ready={statsReady} className={styles.ovStatValue}>
                       <span>{quickStats ? quickStats.profilesUnlocked : '—'}</span>
                       {quickStats && <span className={styles.ovStatUnit}>in total</span>}
-                    </dd>
+                    </BoneValue>
                   </div>
 
                   <div className={styles.ovStat}>
@@ -183,10 +186,10 @@ const CreditManagement = () => {
                       <span className={`${styles.chip} ${styles.chipIndigo}`} aria-hidden="true"><Icon name="Wallet" size={18} /></span>
                       <span>Average monthly spend</span>
                     </dt>
-                    <dd className={styles.ovStatValue}>
+                    <BoneValue as="dd" ready={statsReady} className={styles.ovStatValue}>
                       <span>{quickStats ? quickStats.avgUsed : '—'}</span>
                       {quickStats && <span className={styles.ovStatUnit}>{creditWord(quickStats.avgUsed)}</span>}
-                    </dd>
+                    </BoneValue>
                   </div>
 
                   <div className={styles.ovStat}>
@@ -194,9 +197,9 @@ const CreditManagement = () => {
                       <span className={`${styles.chip} ${styles.chipGreen}`} aria-hidden="true"><Icon name="TrendingUp" size={18} /></span>
                       <span>Hires this month</span>
                     </dt>
-                    <dd className={`${styles.ovStatValue} ${styles.positive}`}>
+                    <BoneValue as="dd" ready={statsReady} className={`${styles.ovStatValue} ${styles.positive}`}>
                       <span>{quickStats ? quickStats.hiresThisMonth : '—'}</span>
-                    </dd>
+                    </BoneValue>
                   </div>
                 </dl>
               </section>
@@ -246,7 +249,7 @@ const CreditManagement = () => {
       case 'purchase':
         return <CreditPackages onPurchase={handlePurchase} />;
       case 'history':
-        return <TransactionHistory balance={currentBalance} balanceLoaded={balanceLoaded} />;
+        return <TransactionHistory balance={currentBalance} balanceLoaded={balanceLoaded} balanceFailed={balanceFailed} />;
       case 'analytics':
         return <UsageAnalytics />;
       case 'settings':
@@ -254,6 +257,7 @@ const CreditManagement = () => {
           <LowBalanceAlertSettings
             balance={currentBalance}
             balanceLoaded={hasCreditHistory !== null}
+            balanceFailed={balanceFailed}
             pacePerMonth={quickStats?.pacePerMonth}
             onBuy={() => setActiveTab('purchase')}
           />
@@ -278,7 +282,9 @@ const CreditManagement = () => {
           <div className={styles.headR}>
             <div className={`${styles.balChip} ${isLowBalance ? styles.low : ''}`}>
               <CreditCoin size={20} tone="light" />
-              <span>{balanceLoaded ? currentBalance?.toLocaleString('sr-RS') : '–'}</span>
+              <BoneValue ready={balanceLoaded || balanceFailed} w={28}>
+                {balanceLoaded ? currentBalance?.toLocaleString('sr-RS') : '–'}
+              </BoneValue>
               <span className={styles.balChipUnit}>{creditWord(balanceLoaded ? currentBalance : 2)}</span>
             </div>
 

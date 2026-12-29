@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import Icon from 'components/AppIcon';
 import { useConfirmDialog } from 'components/ui/ConfirmDialog';
+import ContentSwap from 'components/ui/ContentSwap';
+import Skeleton, { Bone, BoneLines } from 'components/ui/Skeleton';
 import Unfold from 'components/ui/Unfold';
 import { useCurrentUser } from 'lib/CurrentUserContext';
 import {
@@ -127,14 +129,8 @@ const PaymentMethods = ({ onNotify = () => {}, onBuy }) => {
     : others > 0 && { closed: 'See other cards', open: 'Hide other cards' };
 
   let main;
-  if (loading) {
-    main = (
-      <>
-        <CardFace />
-        <p data-loading="" className={styles.pmText}>Loading your cards…</p>
-      </>
-    );
-  } else if (loadError) {
+  if (loading) main = null;
+  else if (loadError) {
     main = (
       <>
         <CardFace />
@@ -231,7 +227,22 @@ const PaymentMethods = ({ onNotify = () => {}, onBuy }) => {
       </div>
 
       <div className={styles.pmGrid}>
-        <div className={styles.pmMain}>{main}</div>
+        <ContentSwap
+          id={loadError ? 'failed' : primary ? 'card' : 'none'}
+          className={styles.pmMain}
+          fallback={(
+            <>
+              <CardFace />
+              <Skeleton label="Loading your cards…" className={styles.pmLoading}>
+                <Bone w={150} h={18} r={8} />
+                <BoneLines widths={['88%', '64%']} />
+                <Bone w={132} h={42} r={10} />
+              </Skeleton>
+            </>
+          )}
+        >
+          {main}
+        </ContentSwap>
 
         <aside className={styles.pmSecurity} aria-label="Payment security">
           <h3><Icon name="ShieldCheck" size={18} strokeWidth={1.75} />Payment security</h3>

@@ -14,6 +14,7 @@ import ReputationManagementTab from './components/ReputationManagementTab';
 import AccountPreferencesTab from './components/AccountPreferencesTab';
 import FilterSettingsTab from './components/FilterSettingsTab';
 import PublicProfilePreview from './components/PublicProfilePreview';
+import SettingsSkeleton from './components/SettingsSkeleton';
 import DeleteAccountModal from './components/DeleteAccountModal';
 import { useSettingsToast } from './components/SettingsToast';
 import {
@@ -342,16 +343,6 @@ const CompanyProfileSettings = () => {
     return () => observer.disconnect();
   }, [loading]);
 
-  if (loading) {
-    return (
-      <div className={styles.page}>
-        <main className={shell.narrow} style={{ paddingBottom: '70px' }}>
-          <p style={{ color: '#566776', padding: '40px 0' }}>Loading your company profile…</p>
-        </main>
-      </div>
-    );
-  }
-
   if (loadError) {
     return (
       <div className={styles.page}>
@@ -382,7 +373,7 @@ const CompanyProfileSettings = () => {
           </div>
 
           <div className={styles.headR}>
-            <button className={styles.btnGhost} onClick={() => setShowPreview(true)}>
+            <button className={styles.btnGhost} onClick={() => setShowPreview(true)} disabled={loading}>
               <Icon name="Eye" size={16} />Preview profile
             </button>
             {/* Recruiters can only save their own settings — the company profile is owner-only.
@@ -390,10 +381,10 @@ const CompanyProfileSettings = () => {
             <button
               className={`${styles.btnPrimary} ${styles.saveTop} ${canSave ? '' : styles.saveAway}`}
               onClick={activeTab === 'preferences' ? handleSavePreferences : handleSaveCompany}
-              disabled={isSaving || isSavingPrefs}
+              disabled={loading || isSaving || isSavingPrefs}
               inert={!canSave}
             >
-              <Icon name="Save" size={16} />{(isSaving || isSavingPrefs) ? 'Saving...' : 'Save'}
+              <Icon name="Save" size={16} />{(isSaving || isSavingPrefs) ? 'Saving…' : 'Save'}
             </button>
           </div>
         </div>
@@ -481,7 +472,9 @@ const CompanyProfileSettings = () => {
 
           {/* Main Content */}
           <div className={styles.panel}>
-            <ContentSwap id={activeTab}>{renderTabContent()}</ContentSwap>
+            <ContentSwap id={loading ? 'loading' : activeTab}>
+              {loading ? <SettingsSkeleton label="Loading your company profile…" /> : renderTabContent()}
+            </ContentSwap>
           </div>
         </div>
       </main>

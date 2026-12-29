@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import Icon from 'components/AppIcon';
 import ContentSwap from 'components/ui/ContentSwap';
+import Skeleton, { Bone, BoneLines } from 'components/ui/Skeleton';
 import useSlidingThumb from 'hooks/useSlidingThumb';
 import { creditWord } from 'utils/formatCredits';
 import { formatPrice, getUsageAnalytics } from '../creditsApi';
@@ -85,6 +86,31 @@ const Kpi = ({ label, value, unit, hint, dark }) => (
     </span>
     <span className={styles.anKpiHint}>{hint}</span>
   </div>
+);
+
+// The numbers and the two cards while they load.
+const AnalyticsLoading = () => (
+  <Skeleton label="Loading your analytics…">
+    <div className={styles.anKpis}>
+      {Array.from({ length: 5 }, (_, i) => (
+        <div key={i} className={`${styles.anKpi} ${styles.anKpiLoading} ${i ? '' : styles.anKpiDark}`}>
+          <Bone w="58%" />
+          <Bone w={i % 2 ? 48 : 72} h={26} r={8} />
+          <Bone w="82%" h={10} />
+        </div>
+      ))}
+    </div>
+    <div className={styles.anGrid}>
+      <div className={`${styles.anCard} ${styles.anCardLoading}`}>
+        <BoneLines widths={['42%', '64%']} />
+        <Bone h={220} r={12} />
+      </div>
+      <div className={`${styles.anCard} ${styles.anCardLoading}`}>
+        <BoneLines widths={['56%', '78%']} />
+        <BoneLines widths={['100%', '100%', '100%', '100%', '100%']} h={14} gap={26} />
+      </div>
+    </div>
+  </Skeleton>
 );
 
 const UsageAnalytics = () => {
@@ -305,7 +331,7 @@ const UsageAnalytics = () => {
 
       <ContentSwap
         id={failed ? 'failed' : data?.months}
-        fallback={<div data-loading="" className={styles.anCard}><p className={styles.anMuted}>Loading…</p></div>}
+        fallback={<AnalyticsLoading />}
       >
         {failed ? (
           <div className={styles.anCard}>

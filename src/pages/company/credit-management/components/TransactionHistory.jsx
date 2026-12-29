@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Icon from 'components/AppIcon';
 import ContentSwap from 'components/ui/ContentSwap';
+import Skeleton, { BoneRows, BoneValue } from 'components/ui/Skeleton';
 import Unfold from 'components/ui/Unfold';
 import Select from 'components/ui/Select';
 import useSlidingThumb from 'hooks/useSlidingThumb';
@@ -85,7 +86,13 @@ const downloadCsv = (rows) => {
   URL.revokeObjectURL(url);
 };
 
-const TransactionHistory = ({ balance, balanceLoaded = true }) => {
+const HistoryLoading = () => (
+  <Skeleton label="Loading your transactions…" className={styles.histLoading}>
+    <BoneRows rows={5} icon={42} h={69} />
+  </Skeleton>
+);
+
+const TransactionHistory = ({ balance, balanceLoaded = true, balanceFailed }) => {
   const [filterType, setFilterType] = useState('all');
   const [sortBy, setSortBy] = useState('date-desc');
   const [transactions, setTransactions] = useState([]);
@@ -202,31 +209,31 @@ const TransactionHistory = ({ balance, balanceLoaded = true }) => {
       <div className={styles.histStats}>
         <div className={`${styles.histStat} ${styles.histStatDark}`}>
           <span className={styles.histStatLabel}>Current balance</span>
-          <span className={styles.histStatValue}>
+          <BoneValue dark ready={balanceLoaded || balanceFailed} className={styles.histStatValue}>
             {balanceLoaded ? balance ?? 0 : '—'}
             <span className={styles.histStatUnit}>{creditWord(balanceLoaded ? balance ?? 0 : 2)}</span>
-          </span>
+          </BoneValue>
         </div>
         <div className={styles.histStat}>
           <span className={styles.histStatLabel}>Credits purchased</span>
-          <span className={styles.histStatValue}>
+          <BoneValue ready={summary || loadError} w={64} className={styles.histStatValue}>
             {summary ? summary.purchasedCredits : '—'}
             {summary && (
               <span className={styles.histStatUnit}>
                 in {summary.purchaseCount} {summary.purchaseCount === 1 ? 'purchase' : 'purchases'}
               </span>
             )}
-          </span>
+          </BoneValue>
         </div>
         <div className={styles.histStat}>
           <span className={styles.histStatLabel}>Total spent</span>
-          <span className={styles.histStatValue}>
+          <BoneValue ready={summary || loadError} w={84} className={styles.histStatValue}>
             {summary ? formatPrice(summary.spentCents / 100, summary.currency, { cents: summary.spentCents % 100 !== 0 }) : '—'}
-          </span>
+          </BoneValue>
         </div>
       </div>
 
-      {summary?.byMember?.length > 0 && (
+      <Unfold when={summary?.byMember?.length > 0}>{summary?.byMember?.length > 0 && (
         <section className={`${styles.memberCard} ${styles.histMembers}`} aria-labelledby="purchases-by-member-title">
           <h3 className={styles.memberCardTitle} id="purchases-by-member-title">Purchases by member</h3>
           <p className={styles.memberCardSub}>Who on your team bought Credits, and what they paid</p>
@@ -256,7 +263,7 @@ const TransactionHistory = ({ balance, balanceLoaded = true }) => {
             </table>
           </div>
         </section>
-      )}
+      )}</Unfold>
 
       <div className={styles.histCard}>
         <div className={styles.histHead}>
@@ -280,7 +287,7 @@ const TransactionHistory = ({ balance, balanceLoaded = true }) => {
           </div>
         </div>
 
-        <ContentSwap id={loadError ? 'failed' : list} fallback={<div data-loading="" className={styles.histEmpty}><p>Loading…</p></div>}>
+        <ContentSwap id={loadError ? 'failed' : list} fallback={<HistoryLoading />}>
           {loading ? (
             null
           ) : loadError ? (

@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import Icon from 'components/AppIcon';
+import ContentSwap from 'components/ui/ContentSwap';
+import Skeleton, { Bone, BoneLines } from 'components/ui/Skeleton';
 import { useCurrentUser } from 'lib/CurrentUserContext';
 import { creditWord } from 'utils/formatCredits';
 import { checkoutCurrencyNote, formatPrice, listPackagesWithBonuses, savingsPercent } from '../creditsApi';
@@ -36,6 +38,23 @@ const PackagesHead = () => (
   </div>
 );
 
+// The cards while they load.
+const PackagesLoading = () => (
+  <div className={styles.pkgsWrap}>
+    <Skeleton label="Loading packages…" className={styles.pkgs}>
+      {Array.from({ length: 5 }, (_, i) => (
+        <div key={i} className={`${styles.pkg} ${styles.pkgLoading}`}>
+          <Bone w="52%" h={14} />
+          <Bone w="70%" h={34} r={9} />
+          <BoneLines widths={['44%', '84%']} />
+          <Bone h={56} r={12} />
+          <Bone h={44} r={11} />
+        </div>
+      ))}
+    </Skeleton>
+  </div>
+);
+
 const CreditPackages = ({ onPurchase }) => {
   const [packages, setPackages] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -55,36 +74,13 @@ const CreditPackages = ({ onPurchase }) => {
 
   useEffect(load, []);
 
-  if (loading) {
-    return (
-      <div>
-        <PackagesHead />
-        <p data-loading="" style={{ color: '#8693A0' }}>Loading packages…</p>
-      </div>
-    );
-  }
-
-  if (loadError) {
-    return (
-      <div>
-        <PackagesHead />
-        <div className={styles.lbaLoadError} role="alert">
-          <Icon name="CloudOff" size={20} />
-          <span>Couldn’t load the packages.</span>
-          <button type="button" className={styles.btnGhost} onClick={load}>Try again</button>
-        </div>
-      </div>
-    );
-  }
 
   const basePackage = packages.find((pkg) => pkg.credits === 1);
   // The smallest package with a bonus, for the cards without one ("From 30 Credits").
   const firstBonus = packages.filter((pkg) => pkg.bookmarkBonus > 0).sort((a, b) => a.credits - b.credits)[0];
 
-  return (
-    <div>
-      <PackagesHead />
-
+  const cards = (
+    <>
       <div className={styles.pkgsWrap}>
         <div className={styles.pkgs} style={{ '--pkg-count': packages.length }}>
           {packages.map((pkg) => {
@@ -158,6 +154,22 @@ const CreditPackages = ({ onPurchase }) => {
       </div>
 
       {currencyNote && <p className={styles.pkgsNote}>* {currencyNote}</p>}
+    </>
+  );
+
+  return (
+    <div>
+      <PackagesHead />
+
+      <ContentSwap id={loadError ? 'failed' : 'packages'} fallback={<PackagesLoading />}>
+        {!loading && (loadError ? (
+          <div className={styles.lbaLoadError} role="alert">
+            <Icon name="CloudOff" size={20} />
+            <span>Couldn’t load the packages.</span>
+            <button type="button" className={styles.btnGhost} onClick={load}>Try again</button>
+          </div>
+        ) : cards)}
+      </ContentSwap>
 
       <ul className={styles.paynote}>
         {payNotes.map((note) => (

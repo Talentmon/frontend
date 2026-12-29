@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
 import Icon from 'components/AppIcon';
 import ContentSwap from 'components/ui/ContentSwap';
+import Skeleton, { Bone, BoneLines, BoneValue } from 'components/ui/Skeleton';
 import TextareaField from 'components/ui/TextareaField';
 import { relativeTime } from 'utils/formatDate';
 import {
@@ -396,7 +397,7 @@ const SuggestionCard = ({ suggestion, areas, yoursTitle, highlighted, voting, on
               Cancel
             </button>
             <button type="button" className={styles.btnRed} onClick={remove} disabled={busy}>
-              Delete
+              {busy ? 'Deleting…' : 'Delete'}
             </button>
           </div>
         ) : (
@@ -416,7 +417,7 @@ const SuggestionCard = ({ suggestion, areas, yoursTitle, highlighted, voting, on
                   title={tooShort ? `At least ${MIN_LENGTH} characters` : 'Ctrl + Enter'}
                 >
                   <Glyph name="check" strokeWidth={2.4} />
-                  Save
+                  {busy ? 'Saving…' : 'Save'}
                 </button>
               </>
             )}
@@ -448,6 +449,17 @@ const SuggestionCard = ({ suggestion, areas, yoursTitle, highlighted, voting, on
     </article>
   );
 };
+
+const SuggestionsLoading = () => (
+  <Skeleton label="Loading suggestions…" className={styles.items}>
+    {[['94%', '52%'], ['88%', '34%'], ['96%', '61%']].map((widths, i) => (
+      <div key={i} className={`${styles.item} ${styles.itemLoading}`}>
+        <BoneLines widths={['26%', ...widths]} />
+        <Bone w="58%" h={34} r={10} />
+      </div>
+    ))}
+  </Skeleton>
+);
 
 // ----- Page -----
 
@@ -622,7 +634,7 @@ const Suggestions = ({ board = 'COMPANY' }) => {
             >
               <span className={styles.viewIcon}><Icon name={v.icon} size={18} /></span>
               <span className={styles.viewText}>
-                <b>{items ? counts.byView[v.id] : '–'}</b>
+                <BoneValue as="b" ready={items || loadError} w={20}>{items ? counts.byView[v.id] : '–'}</BoneValue>
                 <span>{v.label}</span>
               </span>
             </button>
@@ -643,7 +655,7 @@ const Suggestions = ({ board = 'COMPANY' }) => {
                   >
                     <span className={styles.areaIcon}><Icon name="LayoutGrid" size={14} /></span>
                     <span className={styles.areaName}>All areas</span>
-                    <span className={styles.areaCount}>{counts.total}</span>
+                    <BoneValue ready={items || loadError} w={14} className={styles.areaCount}>{items ? counts.total : '–'}</BoneValue>
                   </button>
                 </li>
                 {areas.map((a) => (
@@ -655,7 +667,9 @@ const Suggestions = ({ board = 'COMPANY' }) => {
                     >
                       <span className={styles.areaIcon}><AreaIcon area={a.value} /></span>
                       <span className={styles.areaName}>{a.label}</span>
-                      <span className={styles.areaCount}>{counts.byArea[a.value] || 0}</span>
+                      <BoneValue ready={items || loadError} w={14} className={styles.areaCount}>
+                        {items ? counts.byArea[a.value] || 0 : '–'}
+                      </BoneValue>
                     </button>
                   </li>
                 ))}
@@ -741,10 +755,9 @@ const Suggestions = ({ board = 'COMPANY' }) => {
                       {areaLabel && <span className={styles.listScope}> · {areaLabel}</span>}
                     </h2>
                     <p className={styles.listSub}>
-                      <span aria-live="polite">
+                      <BoneValue ready={items || loadError} w={92} aria-live="polite">
                         {items && `${visible.length} ${visible.length === 1 ? 'suggestion' : 'suggestions'}`}
-                        {!items && !loadError && 'Loading…'}
-                      </span>
+                      </BoneValue>
                       {filtered && (
                         <button
                           type="button"
@@ -763,14 +776,14 @@ const Suggestions = ({ board = 'COMPANY' }) => {
                     options={SHOWS}
                     value={onlyMine ? 'mine' : 'all'}
                     onChange={(id) => setOnlyMine(id === 'mine')}
-                    counts={{ mine: counts.mine }}
+                    counts={{ mine: items ? counts.mine : undefined }}
                   />
                   <Segment label="Sort" options={SORTS} value={sort} onChange={setSort} />
                 </div>
               </header>
 
-              <ContentSwap id={`${view}|${areaFilter}|${onlyMine}|${sort}`}>
-                <div className={styles.items}>
+              <ContentSwap id={`${view}|${areaFilter}|${onlyMine}|${sort}`} fallback={<SuggestionsLoading />}>
+                {(items || loadError) && <div className={styles.items}>
                   {listError && <div role="alert" className={styles.itemError}>{listError}</div>}
                   {loadError && <div role="alert" className={styles.itemError}>{loadError}</div>}
 
@@ -797,7 +810,7 @@ const Suggestions = ({ board = 'COMPANY' }) => {
                       onDeleted={removeItem}
                     />
                   ))}
-                </div>
+                </div>}
               </ContentSwap>
             </section>
           </div>

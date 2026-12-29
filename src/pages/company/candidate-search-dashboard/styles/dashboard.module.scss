@@ -3842,11 +3842,36 @@ $qb-phone: 560px; // below it the rows tighten and the balance chip goes under t
   }
 }
 
+// The packages and the summary, one under the other.
+.qbStack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+// The packages while they load: their own boxes, empty.
 .qbLoading {
-  margin: 0;
-  font-size: 13.5px;
-  line-height: 19px;
-  color: $qb-dim;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  .qbPack {
+    justify-content: space-between;
+    height: 64.6px;
+  }
+
+  .qbSummary {
+    height: 70px;
+    box-sizing: border-box;
+    margin-top: 10px;
+  }
+}
+
+.qbRetry {
+  font-weight: 700;
+  color: $gold;
+
+  &:hover { text-decoration: underline; }
 }
 
 .qbPacks {

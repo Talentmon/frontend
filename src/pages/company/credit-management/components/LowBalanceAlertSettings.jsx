@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import Icon from 'components/AppIcon';
+import ContentSwap from 'components/ui/ContentSwap';
+import Skeleton, { Bone, BoneLines, BoneValue } from 'components/ui/Skeleton';
+import Unfold from 'components/ui/Unfold';
 import { useCurrentUser } from 'lib/CurrentUserContext';
 import { creditWord, formatCredits, LOW_BALANCE_EVENT } from 'utils/formatCredits';
 import { getLowBalanceAlert, updateLowBalanceAlert } from '../creditsApi';
@@ -37,12 +40,33 @@ const NotificationPreview = ({ title, description }) => (
   </div>
 );
 
+// The controls and how the alert looks, while they load.
+const SettingsLoading = () => (
+  <Skeleton label="Loading your alert settings…" className={styles.lbaGrid}>
+    <div className={styles.lbaLoading}>
+      <BoneLines widths={['28%', '86%']} />
+      <Bone w={210} h={48} r={12} />
+      <Bone w={250} h={34} r={99} />
+      <Bone h={138} r={14} />
+      <Bone h={124} r={14} />
+    </div>
+    <div className={styles.lbaSide}>
+      <div className={`${styles.lbaStatus} ${styles.lbaLoadingStatus}`} />
+      <div className={`${styles.lbaPreview} ${styles.lbaLoading}`}>
+        <Bone w="38%" />
+        <Bone h={72} r={12} />
+        <Bone h={72} r={12} />
+      </div>
+    </div>
+  </Skeleton>
+);
+
 /**
  * When the company counts as "running low" and whether the team's bell is told.
  * Saves each change on its own (no Save button); only the owner can change it,
  * the rest of the team sees how it's set.
  */
-const LowBalanceAlertSettings = ({ balance, balanceLoaded, pacePerMonth, onBuy }) => {
+const LowBalanceAlertSettings = ({ balance, balanceLoaded, balanceFailed, pacePerMonth, onBuy }) => {
   const { isCompanyOwner } = useCurrentUser();
   const [settings, setSettings] = useState(null);
   const [draft, setDraft] = useState('');
@@ -148,27 +172,24 @@ const LowBalanceAlertSettings = ({ balance, balanceLoaded, pacePerMonth, onBuy }
     </div>
   );
 
+  const card = (content) => (
+    <div className={styles.settingsCard}>
+      {head}
+      <ContentSwap id={loadError ? 'failed' : 'settings'} fallback={<SettingsLoading />}>{content}</ContentSwap>
+    </div>
+  );
+
   if (loadError) {
-    return (
-      <div className={styles.settingsCard}>
-        {head}
-        <div className={styles.lbaLoadError}>
-          <Icon name="CloudOff" size={20} />
-          <span>Couldn’t load your alert settings.</span>
-          <button type="button" className={styles.btnGhost} onClick={load}>Try again</button>
-        </div>
-      </div>
+    return card(
+      <div className={styles.lbaLoadError}>
+        <Icon name="CloudOff" size={20} />
+        <span>Couldn’t load your alert settings.</span>
+        <button type="button" className={styles.btnGhost} onClick={load}>Try again</button>
+      </div>,
     );
   }
 
-  if (!settings) {
-    return (
-      <div className={styles.settingsCard}>
-        {head}
-        <p data-loading="" className={styles.lbaLoading}>Loading…</p>
-      </div>
-    );
-  }
+  if (!settings) return card(null);
 
   const typed = parseInt(draft, 10);
   const threshold = Number.isNaN(typed) ? settings.thresholdCredits : clamp(typed);
@@ -184,10 +205,8 @@ const LowBalanceAlertSettings = ({ balance, balanceLoaded, pacePerMonth, onBuy }
   const hasPace = balanceLoaded && pacePerMonth > 0;
   const suggested = hasPace ? clamp(Math.ceil((pacePerMonth * 7) / AVG_MONTH_DAYS)) : null;
 
-  return (
-    <div className={styles.settingsCard}>
-      {head}
-
+  return card(
+    <>
       {!isCompanyOwner && (
         <div className={styles.noteRow} style={{ marginBottom: 20 }}>
           <Icon name="Lock" size={18} />
@@ -280,7 +299,9 @@ const LowBalanceAlertSettings = ({ balance, balanceLoaded, pacePerMonth, onBuy }
           <div className={`${styles.lbaStatus} ${tone}`}>
             <div className={styles.lbaEyebrow}>Right now</div>
             <div className={styles.lbaBalance}>
-              <span className={styles.lbaBalanceValue}>{balanceLoaded ? balance.toLocaleString('sr-RS') : '—'}</span>
+              <BoneValue dark ready={balanceLoaded || balanceFailed} className={styles.lbaBalanceValue}>
+                {balanceLoaded ? balance.toLocaleString('sr-RS') : '—'}
+              </BoneValue>
               <span className={styles.lbaBalanceUnit}>{creditWord(balance)}</span>
             </div>
 
@@ -291,6 +312,7 @@ const LowBalanceAlertSettings = ({ balance, balanceLoaded, pacePerMonth, onBuy }
               </span>
             </div>
 
+            <Unfold when={`${balanceLoaded}|${hasPace}`}>
             {balanceLoaded && (
               <div className={styles.lbaState}>
                 <Icon name={isOut || isLow ? 'AlertTriangle' : 'CheckCircle'} size={17} />
@@ -321,6 +343,7 @@ const LowBalanceAlertSettings = ({ balance, balanceLoaded, pacePerMonth, onBuy }
                 <Icon name="Plus" size={16} />Buy Credits
               </button>
             )}
+            </Unfold>
           </div>
 
           <div className={`${styles.lbaPreview} ${settings.enabled ? '' : styles.off}`}>
@@ -337,7 +360,7 @@ const LowBalanceAlertSettings = ({ balance, balanceLoaded, pacePerMonth, onBuy }
           </div>
         </aside>
       </div>
-    </div>
+    </>,
   );
 };
 

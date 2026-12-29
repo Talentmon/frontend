@@ -807,6 +807,17 @@ $two-col-from: 981px;
   transition: border-color .6s, box-shadow .6s;
 }
 
+.itemLoading {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 167px;
+  box-sizing: border-box;
+  padding: 20px;
+
+  > span { flex: none; }
+}
+
 // Just posted, or opened from the bell.
 .itemFlash {
   border-color: $gold;

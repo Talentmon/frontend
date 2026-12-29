@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import Icon from 'components/AppIcon';
 import { closing } from 'components/ui/closing';
+import ContentSwap from 'components/ui/ContentSwap';
+import Skeleton, { Bone, BoneValue } from 'components/ui/Skeleton';
 import CreditCoin from 'components/ui/CreditCoin';
 import { usePaddleCheckout } from 'lib/usePaddleCheckout';
 import { useCreditBalance } from 'lib/creditBalance';
@@ -55,11 +57,12 @@ const Line = ({ size = 14, strokeWidth = 2.2, children }) => (
  */
 /** `notice`: why it opened, shown inside the modal (e.g. not enough Credits for an unlock). */
 const BuyCreditsModal = ({ onClose, onPurchased = () => {}, notice = '' }) => {
-  const { balance, loaded: balanceLoaded } = useCreditBalance();
+  const { balance, loaded: balanceLoaded, failed: balanceFailed } = useCreditBalance();
   // Focus moves into the modal and stays there (Escape is handled below).
   const dialogRef = useRef(null);
   useDialogFocus(dialogRef);
   const [packages, setPackages] = useState([]);
+  const [failed, setFailed] = useState(false);
   const [pickedId, setPickedId] = useState(null);
   const [result, setResult] = useState(null);
   // The balance when Continue was pressed: "After this purchase" keeps counting from it while the
@@ -76,13 +79,11 @@ const BuyCreditsModal = ({ onClose, onPurchased = () => {}, notice = '' }) => {
     },
   });
 
-  useEffect(() => {
-    let alive = true;
-    loadPackages()
-      .then((rows) => alive && setPackages(rows))
-      .catch(() => {});
-    return () => { alive = false; };
-  }, []);
+  const load = () => {
+    setFailed(false);
+    loadPackages().then(setPackages).catch(() => setFailed(true));
+  };
+  useEffect(load, []);
 
   // The most popular package is picked until the user picks another.
   const selected = packages.find((p) => p.id === pickedId) || packages.find((p) => p.popular) || packages[0];
@@ -135,7 +136,11 @@ const BuyCreditsModal = ({ onClose, onPurchased = () => {}, notice = '' }) => {
           </div>
           <span className={styles.qbHave}>
             <CreditCoin size={18} />
-            You have <strong>{balanceLoaded ? count(balance) : '–'} {unitWord(balanceLoaded ? balance : 2)}</strong>
+            You have{' '}
+            <strong>
+              <BoneValue dark ready={balanceLoaded || balanceFailed} w={18}>{balanceLoaded ? count(balance) : '–'}</BoneValue>
+              {' '}{unitWord(balanceLoaded ? balance : 2)}
+            </strong>
           </span>
           <button type="button" className={styles.qbClose} onClick={onClose} disabled={busy} aria-label="Close">
             <Line size={18}><path d="M6 6l12 12M18 6L6 18" /></Line>
@@ -151,9 +156,23 @@ const BuyCreditsModal = ({ onClose, onPurchased = () => {}, notice = '' }) => {
 
         {/* Only this middle part scrolls, so the title, Close and the pay button stay in view on short screens. */}
         <div className={styles.qbBody}>
-        {packages.length === 0 ? (
-          <p className={styles.qbLoading}>Loading packages…</p>
-        ) : (
+        <ContentSwap
+          id={failed ? 'failed' : 'packages'}
+          className={styles.qbStack}
+          fallback={(
+            <Skeleton label="Loading packages…" className={styles.qbLoading}>
+              {Array.from({ length: 5 }, (_, i) => <span key={i} className={styles.qbPack}><Bone dark w="34%" h={14} /><Bone dark w={58} h={14} /></span>)}
+              <span className={styles.qbSummary} />
+            </Skeleton>
+          )}
+        >
+        {failed ? (
+          <p className={styles.qbError} role="alert">
+            Couldn’t load the packages.{' '}
+            <button type="button" className={styles.qbRetry} onClick={load}>Try again</button>
+          </p>
+        ) : selected && (
+          <>
           <div className={styles.qbPacks} role="radiogroup" aria-labelledby="qb-title">
             {packages.map((pkg) => {
               const on = pkg.id === selected?.id;
@@ -190,9 +209,7 @@ const BuyCreditsModal = ({ onClose, onPurchased = () => {}, notice = '' }) => {
               );
             })}
           </div>
-        )}
 
-        {selected && (
           <div className={styles.qbSummary}>
             <div className={styles.qbRow}>
               <span className={styles.qbRowLabel}>After this purchase</span>
@@ -216,7 +233,9 @@ const BuyCreditsModal = ({ onClose, onPurchased = () => {}, notice = '' }) => {
               </div>
             )}
           </div>
+          </>
         )}
+        </ContentSwap>
         </div>
 
         <div className={styles.qbFooter}>

@@ -3,6 +3,7 @@ import { useClerk } from '@clerk/react';
 import { formatDistanceToNow } from 'date-fns';
 import Icon from 'components/AppIcon';
 import ContentSwap from 'components/ui/ContentSwap';
+import Skeleton, { BoneRows } from 'components/ui/Skeleton';
 import Unfold from 'components/ui/Unfold';
 import SectionHead from './SectionHead';
 import styles from '../styles/company.module.scss';
@@ -89,7 +90,7 @@ const YourDevicesCard = ({ fireToast, refreshKey, limit }) => {
         subtitle="Where you're signed in with this login — only you see this list. Sign out anything you don't recognize."
       />
 
-      <ContentSwap id={error ? 'failed' : 'list'} fallback={<p className={styles.devNote}>Loading…</p>}>
+      <ContentSwap id={error ? 'failed' : 'list'} fallback={<Skeleton part label="Loading your devices…"><BoneRows rows={2} icon={36} h={60} /></Skeleton>}>
         {(error || sessions) && (
           <>
             {error && <p className={styles.devNote}>{error}</p>}

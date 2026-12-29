@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import Icon from 'components/AppIcon';
 import { useConfirmDialog } from 'components/ui/ConfirmDialog';
+import ContentSwap from 'components/ui/ContentSwap';
+import Skeleton, { BoneRows } from 'components/ui/Skeleton';
+import { cn } from 'utils/cn';
 import { useCurrentUser } from 'lib/CurrentUserContext';
 import {
   listTeam,
@@ -64,7 +67,7 @@ const TeamManagementTab = ({ fireToast, onOwnershipTransferred, onOpenAccount })
   const [inviteError, setInviteError] = useState('');
   const [inviteBusy, setInviteBusy] = useState(false);
   const [justInvited, setJustInvited] = useState('');
-  const [busyId, setBusyId] = useState(null);
+  const [busy, setBusy] = useState(null); // { id, doing: 'resend' | 'remove' }
   const [transferTo, setTransferTo] = useState(null);
   const [transferBusy, setTransferBusy] = useState(false);
   const [transferError, setTransferError] = useState('');
@@ -79,8 +82,8 @@ const TeamManagementTab = ({ fireToast, onOwnershipTransferred, onOpenAccount })
   );
 
   useEffect(() => {
-    loadTeam().finally(() => setLoading(false));
-    if (isCompanyOwner) getTeamSeats().then(({ limit }) => setSeatLimit(limit)).catch(() => {});
+    const seats = isCompanyOwner && getTeamSeats().then(({ limit }) => setSeatLimit(limit)).catch(() => {});
+    Promise.all([loadTeam(), seats]).then(() => setLoading(false));
   }, [loadTeam, isCompanyOwner]);
 
   const seatsFull = typeof seatLimit === 'number' && team.length >= seatLimit;
@@ -115,7 +118,7 @@ const TeamManagementTab = ({ fireToast, onOwnershipTransferred, onOpenAccount })
   };
 
   const handleResend = async (member) => {
-    setBusyId(member.id);
+    setBusy({ id: member.id, doing: 'resend' });
     try {
       const row = await resendTeamInvite(member.id);
       setTeam((prev) => prev.map((m) => (m.id === member.id ? memberToFrontend(row) : m)));
@@ -123,7 +126,7 @@ const TeamManagementTab = ({ fireToast, onOwnershipTransferred, onOpenAccount })
     } catch (err) {
       fireToast?.(err?.response?.data?.message || 'Could not resend the invite — please try again.', 'error');
     } finally {
-      setBusyId(null);
+      setBusy(null);
     }
   };
 
@@ -149,7 +152,7 @@ const TeamManagementTab = ({ fireToast, onOwnershipTransferred, onOpenAccount })
     );
     if (!confirmed) return;
 
-    setBusyId(member.id);
+    setBusy({ id: member.id, doing: 'remove' });
     try {
       const { bookmarksRemoved } = await removeTeamMember(member.id);
       setTeam((prev) => prev.filter((m) => m.id !== member.id));
@@ -163,7 +166,7 @@ const TeamManagementTab = ({ fireToast, onOwnershipTransferred, onOpenAccount })
       fireToast?.(err?.response?.data?.message || 'Could not remove — please try again.', 'error');
       loadTeam();
     } finally {
-      setBusyId(null);
+      setBusy(null);
     }
   };
 
@@ -194,7 +197,8 @@ const TeamManagementTab = ({ fireToast, onOwnershipTransferred, onOpenAccount })
 
   // Seats used, beside the Team members title — the owner's view only (the seats call is owner-only).
   let seatMeter = null;
-  if (isCompanyOwner && typeof seatLimit === 'number') {
+  if (loading) seatMeter = null;
+  else if (isCompanyOwner && typeof seatLimit === 'number') {
     seatMeter = (
       <div
         className={styles.seatMeter}
@@ -235,17 +239,24 @@ const TeamManagementTab = ({ fireToast, onOwnershipTransferred, onOpenAccount })
           bookmark and purchase shows who made it.
         </p>
 
-        <ul className={styles.memberList} aria-label="Team members">
-          {loading ? (
-            <li data-loading="" className={styles.emptyTeam}>Loading…</li>
-          ) : team.length === 0 ? (
-            <li className={styles.emptyTeam}>No team members yet.</li>
+        <ContentSwap
+          id="team"
+          fallback={(
+            <Skeleton label="Loading your team…" className={cn(styles.memberList, styles.skelRows)}>
+              <BoneRows rows={2} icon={40} round end={120} h={64} />
+            </Skeleton>
+          )}
+        >
+          {!loading && <ul className={styles.memberList} aria-label="Team members">
+          {team.length === 0 ? (
+            // You're always on it: an empty list is one that didn't load.
+            <li className={styles.emptyTeam}>Couldn’t load your team. Please refresh the page.</li>
           ) : (
             team.map((member) => {
               const isOwner = member.role === 'Owner';
               const invited = member.status !== 'active';
               const meta = metaLine(member);
-              const busy = busyId === member.id;
+              const doing = busy?.id === member.id && busy.doing;
               return (
                 <li className={styles.teamRow} key={member.id}>
                   <span
@@ -279,10 +290,11 @@ const TeamManagementTab = ({ fireToast, onOwnershipTransferred, onOpenAccount })
                         className={styles.teamIconBtn}
                         title="Resend invite"
                         aria-label={`Resend invite to ${member.email}`}
-                        disabled={busy}
+                        aria-busy={doing === 'resend'}
+                        disabled={!!doing}
                         onClick={() => handleResend(member)}
                       >
-                        <Icon name="RotateCw" size={15} strokeWidth={2.1} />
+                        <Icon name="RotateCw" size={15} strokeWidth={2.1} className={doing === 'resend' ? styles.spin : undefined} />
                       </button>
                     )}
                     {isCompanyOwner && !isOwner && !invited && (
@@ -290,7 +302,7 @@ const TeamManagementTab = ({ fireToast, onOwnershipTransferred, onOpenAccount })
                         type="button"
                         className={styles.teamAction}
                         title="Hand the company account over to this person"
-                        disabled={busy}
+                        disabled={!!doing}
                         onClick={() => openTransfer(member)}
                       >
                         Make owner
@@ -302,10 +314,13 @@ const TeamManagementTab = ({ fireToast, onOwnershipTransferred, onOpenAccount })
                         className={invited ? styles.teamIconBtn : styles.teamRemove}
                         title={invited ? 'Cancel invite' : 'Remove member'}
                         aria-label={invited ? `Cancel invite for ${member.email}` : `Remove ${member.name || member.email}`}
-                        disabled={busy}
+                        aria-busy={doing === 'remove'}
+                        disabled={!!doing}
                         onClick={() => handleRemove(member)}
                       >
-                        <Icon name={invited ? 'X' : 'Trash2'} size={15} strokeWidth={2.2} />
+                        {doing === 'remove'
+                          ? <Icon name="Loader2" size={15} strokeWidth={2.2} className={styles.spin} />
+                          : <Icon name={invited ? 'X' : 'Trash2'} size={15} strokeWidth={2.2} />}
                       </button>
                     )}
                   </div>
@@ -313,7 +328,8 @@ const TeamManagementTab = ({ fireToast, onOwnershipTransferred, onOpenAccount })
               );
             })
           )}
-        </ul>
+          </ul>}
+        </ContentSwap>
       </div>
 
       {isCompanyOwner ? (

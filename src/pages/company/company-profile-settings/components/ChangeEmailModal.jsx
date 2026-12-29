@@ -31,6 +31,7 @@ const ChangeEmailModal = ({ isVisible, currentEmail, isOwner, onClose, onChanged
   const [error, setError] = useState('');
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
+  const [resending, setResending] = useState(false);
   const pendingAddress = useRef(null);
 
   // Clerk may ask the user to confirm it's them before adding an address — this shows its own prompt when it does.
@@ -97,11 +98,15 @@ const ChangeEmailModal = ({ isVisible, currentEmail, isOwner, onClose, onChanged
 
   const resendCode = async () => {
     setError('');
+    setNote('');
+    setResending(true);
     try {
       await address.prepareVerification({ strategy: 'email_code' });
       setNote('New code sent.');
     } catch (err) {
       setError(clerkError(err, 'Could not send a new code — please try again.'));
+    } finally {
+      setResending(false);
     }
   };
 
@@ -232,7 +237,7 @@ const ChangeEmailModal = ({ isVisible, currentEmail, isOwner, onClose, onChanged
               </div>
               <div className={styles.mLinks}>
                 {!isVerified(address) ? (
-                  <button type="button" className={styles.teamAction} onClick={resendCode} disabled={busy}>Resend code</button>
+                  <button type="button" className={styles.teamAction} onClick={resendCode} disabled={busy || resending}>{resending ? 'Sending…' : 'Resend code'}</button>
                 ) : <span />}
                 <button type="button" className={styles.teamAction} onClick={pickDifferentAddress} disabled={busy}>
                   Use a different address

@@ -1,4 +1,6 @@
 import Icon from 'components/AppIcon';
+import { BoneValue } from 'components/ui/Skeleton';
+import Unfold from 'components/ui/Unfold';
 import { creditWord } from 'utils/formatCredits';
 import styles from '../styles/credits.module.scss';
 
@@ -37,7 +39,9 @@ const CreditBalance = ({ balance, loaded = true, failed = false, onRetry, isLowB
           <h2 className={styles.balTitle} id="credit-balance-title">Current Credits balance</h2>
           <p className={styles.balSub}>Available Credits for unlocking profiles</p>
           <p className={styles.balAmount}>
-            <span className={styles.balValue}>{loaded ? balance?.toLocaleString('sr-RS') : '–'}</span>
+            <BoneValue dark ready={loaded || failed} w="1.4em" h="0.62em" className={styles.balValue}>
+              {loaded ? balance?.toLocaleString('sr-RS') : '–'}
+            </BoneValue>
             <span className={styles.balUnit}>{creditWord(loaded ? balance : 2)}</span>
           </p>
           <div className={styles.balActions}>
@@ -53,6 +57,7 @@ const CreditBalance = ({ balance, loaded = true, failed = false, onRetry, isLowB
         </div>
       </div>
 
+      <Unfold when={loaded ? isLowBalance : failed}>
       {failed && !loaded && (
         <div className={styles.balAlert} role="alert">
           <span className={styles.balAlertIcon} aria-hidden="true">
@@ -79,6 +84,7 @@ const CreditBalance = ({ balance, loaded = true, failed = false, onRetry, isLowB
           </p>
         </div>
       )}
+      </Unfold>
     </section>
   );
 };

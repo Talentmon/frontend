@@ -1,7 +1,7 @@
 import { Component, createRef } from 'react';
 import { cn } from 'utils/cn';
 import { getPageScroller, scrollBehavior } from './appScroll';
-import { SLIDE_EASE, slideTime } from './slide';
+import { MOVING, SLIDE_EASE, slideTime } from './slide';
 import styles from './unfold.module.scss';
 
 // `backwards`: a busy browser can paint a frame just before an animation's start; without it the end shows there.
@@ -70,6 +70,7 @@ class Unfold extends Component {
       ? el.animate([{ opacity: opacity ?? 0, offset: 0 }], { ...TIMING, duration })
       : el.animate([{ opacity: opacity ?? 1 }, { opacity: 0 }], { ...TIMING, duration: duration * 0.7, fill: 'both' })));
     box.style.overflowY = 'clip';
+    box.setAttribute(MOVING, '');
     // Everything is where it was before the change; so is the scroll, which the browser moved to fit the end.
     if (page.scrollTop !== scrolled) page.scrollTop = scrolled;
     // Safari holds nothing in place: a list shortened from far down goes back to its start, or it runs off the screen.
@@ -84,6 +85,7 @@ class Unfold extends Component {
       [slide, ...fades].forEach((animation) => animation.cancel());
       gone.forEach(([el]) => el.remove());
       box.style.overflowY = '';
+      box.removeAttribute(MOVING);
     };
     slide.onfinish = this.stop;
   }

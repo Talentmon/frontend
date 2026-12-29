@@ -1,6 +1,7 @@
 import { Component, createRef } from 'react';
 import { cn } from 'utils/cn';
 import { getPageScroller, scrollBehavior } from './appScroll';
+import { MOVING } from './slide';
 import styles from './contentSwap.module.scss';
 
 // As long as the switches' thumb slides (styles/_slidingThumb.scss), so the two end together.
@@ -87,6 +88,7 @@ class ContentSwap extends Component {
     // Still held from the last switch: that picture is what's on the screen.
     const picture = old.place ? old.place(box) : this.release();
     box.classList.add(styles.swapping);
+    box.setAttribute(MOVING, '');
 
     const { height, page, scrolled } = old;
     const moved = page.scrollTop - scrolled;
@@ -115,7 +117,9 @@ class ContentSwap extends Component {
     const fadeOut = picture.animate({ opacity: [getComputedStyle(picture).opacity, 0] }, { ...TIMING, fill: 'both' });
     fadeOut.onfinish = () => {
       picture.remove();
-      if (box.childElementCount === 1) box.classList.remove(styles.swapping);
+      if (box.childElementCount > 1) return;
+      box.classList.remove(styles.swapping);
+      box.removeAttribute(MOVING);
     };
   }
 

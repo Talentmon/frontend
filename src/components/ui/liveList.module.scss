@@ -1,0 +1,34 @@
+// LiveList.jsx: `className` lays the rows out.
+:where(.box) {
+  display: flow-root;
+  min-width: 0;
+}
+
+.box { position: relative; }
+
+// The rows stay as tall as they are while the height slides.
+.sliding {
+  align-content: flex-start !important;
+  overflow-y: clip;
+
+  // The cards' shadows reach a little past the list.
+  @supports (overflow-clip-margin: 1px) {
+    overflow: clip;
+    overflow-clip-margin: 14px;
+  }
+}
+
+.column > * { flex-shrink: 0 !important; }
+
+// What has gone fades out where it was, under what glides over it.
+.leaving {
+  position: absolute !important;
+  z-index: -1 !important;
+  grid-area: auto !important;
+  margin: 0 !important;
+  transform: none !important;
+  transition: none !important;
+  view-transition-name: none !important;
+}
+
+.box:has(> .leaving) { isolation: isolate; }

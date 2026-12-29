@@ -58,22 +58,22 @@ const Sender = ({ request: { side, company, candidate, member } }) => {
 const RequestCard = ({ request, canEdit, confirm, onChanged, onDeleted }) => {
   const [replying, setReplying] = useState(false);
   const [reply, setReply] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(null); // 'reply', 'delete', 'close' or 'reopen', while it's being done
   const toast = useAdminToast();
   const who = request.side === 'COMPANY' ? 'company' : 'candidate';
   const status = requestStatus(request.status);
   const open = request.status === 'OPEN';
   const closed = request.status === 'CLOSED';
 
-  const run = async (action, done) => {
-    setBusy(true);
+  const run = async (action, done, doing) => {
+    setBusy(doing);
     try {
       await action();
       toast(done);
     } catch (err) {
       toast.failed(errorText(err, 'Could not save — please try again.'));
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   };
   const change = async (dto) => onChanged({ ...request, ...(await updateSupportRequest(request.id, dto)) });
@@ -85,7 +85,7 @@ const RequestCard = ({ request, canEdit, confirm, onChanged, onDeleted }) => {
       text: 'It is final: the request is answered and can’t get a second reply.',
       confirmLabel: 'Send reply',
     });
-    if (sure) run(() => change({ reply: reply.trim() }), `Sent — the ${who} has been notified.`);
+    if (sure) run(() => change({ reply: reply.trim() }), `Sent — the ${who} has been notified.`, 'reply');
   };
   const remove = async () => {
     const sure = await confirm({
@@ -99,7 +99,7 @@ const RequestCard = ({ request, canEdit, confirm, onChanged, onDeleted }) => {
     run(async () => {
       await deleteSupportRequest(request.id);
       onDeleted(request.id);
-    }, 'Request deleted.');
+    }, 'Request deleted.', 'delete');
   };
 
   return (
@@ -121,11 +121,11 @@ const RequestCard = ({ request, canEdit, confirm, onChanged, onDeleted }) => {
           <div className="answer">
             <label>
               <span className="answer-label">Reply to the {who} <span>(once: it answers the request)</span></span>
-              <TextareaField value={reply} onChange={(e) => setReply(e.target.value)} limit={REPLY_MAX} disabled={busy} autoFocus />
+              <TextareaField value={reply} onChange={(e) => setReply(e.target.value)} limit={REPLY_MAX} disabled={!!busy} autoFocus />
             </label>
             <div className="actions">
-              <button type="button" className="btn" disabled={busy} onClick={() => setReplying(false)}>Cancel</button>
-              <button type="button" className="btn primary" disabled={busy || !reply.trim()} onClick={answer}><Icon name="Send" size={17} />{busy ? 'Sending…' : 'Send reply'}</button>
+              <button type="button" className="btn" disabled={!!busy} onClick={() => setReplying(false)}>Cancel</button>
+              <button type="button" className="btn primary" disabled={!!busy || !reply.trim()} onClick={answer}><Icon name="Send" size={17} />{busy ? 'Sending…' : 'Send reply'}</button>
             </div>
           </div>
         ) : (canEdit || closed) && (
@@ -133,12 +133,12 @@ const RequestCard = ({ request, canEdit, confirm, onChanged, onDeleted }) => {
             {closed && <span className="muted">Closed {shortDate(request.closedAt)}</span>}
             {canEdit && (
               <div className="actions">
-                <button type="button" className="btn compact quiet danger" disabled={busy} onClick={remove}><Icon name="Trash2" size={16} />Delete</button>
-                {closed && <button type="button" className="btn compact" disabled={busy} onClick={() => run(() => change({ status: 'OPEN' }), 'Reopened.')}><Icon name="Undo2" size={16} />Reopen</button>}
+                <button type="button" className="btn compact quiet danger" disabled={!!busy} onClick={remove}><Icon name="Trash2" size={16} />{busy === 'delete' ? 'Deleting…' : 'Delete'}</button>
+                {closed && <button type="button" className="btn compact" disabled={!!busy} onClick={() => run(() => change({ status: 'OPEN' }), 'Reopened.', 'reopen')}><Icon name="Undo2" size={16} />{busy === 'reopen' ? 'Saving…' : 'Reopen'}</button>}
                 {open && (
                   <>
-                    <button type="button" className="btn compact quiet" disabled={busy} onClick={() => run(() => change({ status: 'CLOSED' }), `Closed — the ${who} has been notified.`)}>Close without reply</button>
-                    <button type="button" className="btn compact primary" disabled={busy} onClick={() => setReplying(true)}><Icon name="MessageSquare" size={16} />Reply</button>
+                    <button type="button" className="btn compact quiet" disabled={!!busy} onClick={() => run(() => change({ status: 'CLOSED' }), `Closed — the ${who} has been notified.`, 'close')}>{busy === 'close' ? 'Closing…' : 'Close without reply'}</button>
+                    <button type="button" className="btn compact primary" disabled={!!busy} onClick={() => setReplying(true)}><Icon name="MessageSquare" size={16} />Reply</button>
                   </>
                 )}
               </div>
@@ -183,6 +183,7 @@ const AdminSupport = () => {
         label="Request lists"
         tabs={TABS.map((t) => ({ ...t, count: ofSender?.filter(inTab(t.id)).length }))}
         of={['request']}
+        failed={failed}
         value={tab}
         onChange={(id) => show({ show: id })}
       >
@@ -194,7 +195,7 @@ const AdminSupport = () => {
         />
       </HeadCard>
 
-      <ContentSwap id={failed ? 'failed' : `${from}|${tab}`} className="lists" fallback={<PageLoading />}>
+      <ContentSwap id={failed ? 'failed' : `${from}|${tab}`} className="lists" fallback={<PageLoading kind="posts" />}>
         {failed ? <LoadFailed onRetry={load}>The requests couldn’t be loaded.</LoadFailed> : items && (
           <>
             {!visible.length && (

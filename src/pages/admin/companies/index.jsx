@@ -112,7 +112,7 @@ const LISTS = {
 
 /** `list`: a key of LISTS. Only the whole list has a status to pick, and the money columns. */
 const DirectoryList = ({ directory, list, shown, show }) => {
-  const { items, limit, counts } = directory;
+  const { items, limit, counts, q } = directory;
   const [typed, setTyped] = useTypedSearch(shown.q, (q) => show({ q }));
   const { label, columns, empty } = LISTS[list];
   const whole = list === 'active';
@@ -134,7 +134,7 @@ const DirectoryList = ({ directory, list, shown, show }) => {
         </span>
         {whole && <Segmented label="Columns" options={VIEWS} value={shown.view} onChange={(view) => show({ view, sort: '' })} />}
       </div>
-      <ContentSwap id={inMoney ? 'money' : 'basics'}>
+      <ContentSwap id={inMoney ? 'money' : 'basics'} className={`fading${q !== shown.q ? ' refetching' : ''}`}>
         <AdminTable
           label={label}
           size="wide"
@@ -154,12 +154,12 @@ const DirectoryList = ({ directory, list, shown, show }) => {
 const AdminCompanies = () => {
   const [shown, show] = useAddress({ show: 'active', q: '', status: 'all', view: 'basics', sort: '' });
   const tab = ['suspended', 'deleted', 'matches'].includes(shown.show) ? shown.show : 'active';
-  const [directory, setDirectory] = useState(null); // the answer, with the tab it belongs to
+  const [directory, setDirectory] = useState(null); // the answer, with the tab and the search it belongs to
   const [counts, setCounts] = useState(null);
   const [matches, setMatches] = useState(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const [busyId, setBusyId] = useState(null);
+  const [busy, setBusy] = useState(null); // { id, same }: the decision being saved
   const [dialog, confirm] = useAdminConfirm();
   const canEdit = useCanEdit();
   const toast = useAdminToast();
@@ -176,7 +176,7 @@ const AdminCompanies = () => {
       .then(([data, pairs]) => {
         if (!current) return;
         setCounts(data.counts);
-        setDirectory({ tab, ...data });
+        setDirectory({ tab, q: shown.q, ...data });
         if (pairs) setMatches(pairs);
       })
       .catch(() => current && setFailed(true));
@@ -197,7 +197,7 @@ const AdminCompanies = () => {
       });
       if (!sure) return;
     }
-    setBusyId(match.id);
+    setBusy({ id: match.id, same });
     try {
       if (same) {
         const { movedReviews: moved, reviewsReviewedTwice: twice } = await confirmCompanyMatch(match.id);
@@ -212,7 +212,7 @@ const AdminCompanies = () => {
     } catch (err) {
       toast.failed(errorText(err, 'Could not save the decision — please try again.'));
     } finally {
-      setBusyId(null);
+      setBusy(null);
     }
   };
 
@@ -234,6 +234,7 @@ const AdminCompanies = () => {
         label="Company lists"
         tabs={tabs}
         of={['company', 'companies']}
+        failed={failed}
         value={tab}
         onChange={(next) => show({ show: next, q: '', status: 'all', sort: '' })}
       />
@@ -248,7 +249,7 @@ const AdminCompanies = () => {
         ) : !matches.length ? (
           <section className="card"><Empty good icon="CircleCheck">No possible matches waiting.</Empty></section>
         ) : (
-          matches.map((match) => <MatchCard key={match.id} match={match} canEdit={canEdit} busy={busyId === match.id} onDecide={decide} />)
+          matches.map((match) => <MatchCard key={match.id} match={match} canEdit={canEdit} saving={busy?.id === match.id && busy} onDecide={decide} />)
         )}
       </ContentSwap>
     </AdminPage>

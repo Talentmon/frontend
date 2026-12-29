@@ -6,6 +6,7 @@ import Select from 'components/ui/Select';
 import Unfold from 'components/ui/Unfold';
 import useSlidingThumb from 'hooks/useSlidingThumb';
 import SectionHead from 'pages/company/company-profile-settings/components/SectionHead';
+import SettingsSkeleton from 'pages/company/company-profile-settings/components/SettingsSkeleton';
 import styles from 'pages/company/company-profile-settings/styles/company.module.scss';
 import { addCatalogAlias, errorText, getAdminCatalog, leaveAsTyped, removeCatalogEntry, saveCatalogEntry, shortDate, undoSorted } from '../../adminApi';
 import { EntryDialog, NameDialog, SameAsDialog } from './CatalogDialogs';
@@ -34,10 +35,12 @@ const OPEN_LISTS = {
 };
 
 /** "Edit" and "Remove" at the end of a row or a chip. */
-const RowButtons = ({ name, busy, onEdit, onRemove }) => (
+const RowButtons = ({ id, name, busy, onEdit, onRemove }) => (
   <span className={s.rowButtons}>
-    <button type="button" className={s.rowBtn} title="Edit" aria-label={`Edit ${name}`} disabled={busy} onClick={onEdit}><Icon name="Pencil" size={15} /></button>
-    <button type="button" className={styles.teamRemove} title="Remove" aria-label={`Remove ${name}`} disabled={busy} onClick={onRemove}><Icon name="Trash2" size={15} strokeWidth={2.2} /></button>
+    <button type="button" className={s.rowBtn} title="Edit" aria-label={`Edit ${name}`} disabled={!!busy} onClick={onEdit}><Icon name="Pencil" size={15} /></button>
+    <button type="button" className={styles.teamRemove} title="Remove" aria-label={`Remove ${name}`} disabled={!!busy} onClick={onRemove}>
+      {busy === `remove ${id}` ? <Icon name="Loader2" size={15} strokeWidth={2.2} className={styles.spin} /> : <Icon name="Trash2" size={15} strokeWidth={2.2} />}
+    </button>
   </span>
 );
 
@@ -78,9 +81,11 @@ const TypedCard = ({ list, typed, canEdit, busy, onAdd, onSame, onLeave }) => {
             </div>
             {canEdit && (
               <div className={s.typedButtons}>
-                <button type="button" className={styles.btnSm} disabled={busy} onClick={() => onAdd(row)}>Add to the list</button>
-                <button type="button" className={styles.btnSm} disabled={busy} title={`It’s another name of a ${noun} in the list`} onClick={() => onSame(row)}>Same as…</button>
-                <button type="button" className={s.leave} disabled={busy} title="It stays on the CVs as typed and leaves this list" onClick={() => onLeave(row)}>Leave as typed</button>
+                <button type="button" className={styles.btnSm} disabled={!!busy} onClick={() => onAdd(row)}>Add to the list</button>
+                <button type="button" className={styles.btnSm} disabled={!!busy} title={`It’s another name of a ${noun} in the list`} onClick={() => onSame(row)}>Same as…</button>
+                <button type="button" className={s.leave} disabled={!!busy} title="It stays on the CVs as typed and leaves this list" onClick={() => onLeave(row)}>
+                  {busy === `leave ${row.name}` ? 'Saving…' : 'Leave as typed'}
+                </button>
               </div>
             )}
           </li>
@@ -110,7 +115,11 @@ const SortedCard = ({ list, sorted, catalog, canEdit, busy, onUndo }) => {
               <b>{row.name}</b>
               <span>{row.added ? `Added to the list, in ${groupOf(row)}` : `Another name of ${row.entry.name}`} · {shortDate(row.at)}</span>
             </div>
-            {canEdit && <button type="button" className={styles.btnSm} disabled={busy} aria-label={`Undo ${row.name}`} onClick={() => onUndo(row)}>Undo</button>}
+            {canEdit && (
+              <button type="button" className={styles.btnSm} disabled={!!busy} aria-label={`Undo ${row.name}`} onClick={() => onUndo(row)}>
+                {busy === `undo ${row.name}` ? 'Undoing…' : 'Undo'}
+              </button>
+            )}
           </li>
         ))}
       </Unfold>
@@ -140,7 +149,7 @@ const EntriesCard = ({ list, catalog, canEdit, busy, onEdit, onRemove }) => {
         icon={icon}
         title={title}
         subtitle={`${count(catalog[list].length, noun)} candidates and companies pick from.`}
-        aside={canEdit && <button type="button" className={styles.btnGold} disabled={busy} onClick={() => onEdit({ [groupIds]: group ? [group] : [] })}><Icon name="Plus" size={16} strokeWidth={2.4} />Add {noun}</button>}
+        aside={canEdit && <button type="button" className={styles.btnGold} disabled={!!busy} onClick={() => onEdit({ [groupIds]: group ? [group] : [] })}><Icon name="Plus" size={16} strokeWidth={2.4} />Add {noun}</button>}
       />
       <div className={s.filters}>
         <SearchField label={`Search ${lower(title)}`} value={query} onChange={setQuery} />
@@ -164,7 +173,7 @@ const EntriesCard = ({ list, catalog, canEdit, busy, onEdit, onRemove }) => {
                 </span>
               </div>
               <span className={s.used}>{entry.cvs > 0 && count(entry.cvs, 'CV')}</span>
-              {canEdit && <RowButtons name={entry.name} busy={busy} onEdit={() => onEdit(entry)} onRemove={() => onRemove(entry)} />}
+              {canEdit && <RowButtons id={entry.id} name={entry.name} busy={busy} onEdit={() => onEdit(entry)} onRemove={() => onRemove(entry)} />}
             </li>
           ))}
         </Unfold>
@@ -184,14 +193,14 @@ const GroupsCard = ({ list, catalog, canEdit, busy, onEdit, onRemove }) => {
         icon="Tags"
         title={groupsTitle}
         subtitle={groupsSub}
-        aside={canEdit && <button type="button" className={styles.btnSm} disabled={busy} onClick={() => onEdit({})}><Icon name="Plus" size={15} strokeWidth={2.4} />Add {groupNoun}</button>}
+        aside={canEdit && <button type="button" className={styles.btnSm} disabled={!!busy} onClick={() => onEdit({})}><Icon name="Plus" size={15} strokeWidth={2.4} />Add {groupNoun}</button>}
       />
       <ul className={styles.memberList} aria-label={groupsTitle}>
         {catalog[groups].map((g) => (
           <li className={s.entry} key={g.id}>
             <div className={s.entryMain}><b>{g.name}</b></div>
             <span className={s.used}>{count(g.entries, noun)}</span>
-            {canEdit && <RowButtons name={g.name} busy={busy} onEdit={() => onEdit(g)} onRemove={() => onRemove(g)} />}
+            {canEdit && <RowButtons id={g.id} name={g.name} busy={busy} onEdit={() => onEdit(g)} onRemove={() => onRemove(g)} />}
           </li>
         ))}
       </ul>
@@ -214,7 +223,7 @@ const IndustriesCard = ({ industries, canEdit, busy, onEdit, onRemove }) => {
         icon="Factory"
         title="Industries"
         subtitle="For a job on a CV and a company’s profile. Nobody types one, so there is nothing to match here."
-        aside={canEdit && <button type="button" className={styles.btnGold} disabled={busy} onClick={() => onEdit('industries', {})}><Icon name="Plus" size={16} strokeWidth={2.4} />Add industry</button>}
+        aside={canEdit && <button type="button" className={styles.btnGold} disabled={!!busy} onClick={() => onEdit('industries', {})}><Icon name="Plus" size={16} strokeWidth={2.4} />Add industry</button>}
       />
       <div className={s.filters}><SearchField label="Search industries and subindustries" value={query} onChange={setQuery} /></div>
       {found.length > 0 && (
@@ -236,7 +245,7 @@ const IndustriesCard = ({ industries, canEdit, busy, onEdit, onRemove }) => {
                     <span className={s.entryMain}><b>{industry.name}</b><span>{count(industry.subIndustries.length, 'subindustry', 'subindustries')}</span></span>
                   </button>
                   <span className={s.used}>{industryUse(industry)}</span>
-                  {canEdit && <RowButtons name={industry.name} busy={busy} onEdit={() => onEdit('industries', industry)} onRemove={() => onRemove('industries', industry)} />}
+                  {canEdit && <RowButtons id={industry.id} name={industry.name} busy={busy} onEdit={() => onEdit('industries', industry)} onRemove={() => onRemove('industries', industry)} />}
                 </div>
                 <Unfold when={clicked}>
                   {open && (
@@ -246,12 +255,12 @@ const IndustriesCard = ({ industries, canEdit, busy, onEdit, onRemove }) => {
                           <div className={s.entryMain}>{sub.name}</div>
                           <span className={s.used}>{sub.jobs > 0 && count(sub.jobs, 'job')}</span>
                           {canEdit && (
-                            <RowButtons name={sub.name} busy={busy} onEdit={() => onEdit('sub-industries', { ...sub, industryId: industry.id })} onRemove={() => onRemove('sub-industries', sub)} />
+                            <RowButtons id={sub.id} name={sub.name} busy={busy} onEdit={() => onEdit('sub-industries', { ...sub, industryId: industry.id })} onRemove={() => onRemove('sub-industries', sub)} />
                           )}
                         </li>
                       ))}
                       {canEdit && (
-                        <li><button type="button" className={s.addSub} disabled={busy} onClick={() => onEdit('sub-industries', { industryId: industry.id })}><Icon name="Plus" size={15} strokeWidth={2.4} />Add subindustry</button></li>
+                        <li><button type="button" className={s.addSub} disabled={!!busy} onClick={() => onEdit('sub-industries', { industryId: industry.id })}><Icon name="Plus" size={15} strokeWidth={2.4} />Add subindustry</button></li>
                       )}
                     </ul>
                   )}
@@ -279,7 +288,7 @@ const CatalogsTab = ({ canEdit, onTyped, fireToast }) => {
   const listsRef = useSlidingThumb(catalog && list); // the switch is there once the catalogs are
   // The open form: { type: 'entry' | 'name' | 'same', … }
   const [form, setForm] = useState(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(''); // a row's button at work: "undo React", "remove <id>"
   const [confirmDialog, askConfirm] = useConfirmDialog();
 
   const show = (next) => {
@@ -309,15 +318,15 @@ const CatalogsTab = ({ canEdit, onTyped, fireToast }) => {
     fireToast(`“${typed}” now counts as ${entry.name}`);
   };
   // From a row
-  const run = async (change, done) => {
-    setBusy(true);
+  const run = async (doing, change, done) => {
+    setBusy(doing);
     try {
       show(await change());
       fireToast(done);
     } catch (err) {
       fireToast(errorText(err, 'Could not save — please try again.'), 'error');
     } finally {
-      setBusy(false);
+      setBusy('');
     }
   };
   /** `inUse`: why it can't go yet (the backend would refuse too); `message`: what happens when it goes. */
@@ -327,121 +336,125 @@ const CatalogsTab = ({ canEdit, onTyped, fireToast }) => {
       return;
     }
     const yes = await askConfirm({ title: `Remove ${entry.name}?`, message, confirmLabel: 'Remove', tone: 'danger', icon: 'Trash2' });
-    if (yes) run(() => removeCatalogEntry(where, entry.id), `${entry.name} removed`);
+    if (yes) run(`remove ${entry.id}`, () => removeCatalogEntry(where, entry.id), `${entry.name} removed`);
   };
 
-  if (!catalog) {
-    return failed ? (
-      <div className={styles.loadError} role="alert">
-        <Icon name="CloudOff" size={22} />
-        <div>
-          <h2>Couldn’t load the catalogs</h2>
-          <p>Nothing was changed. Check your connection and try again.</p>
-        </div>
-        <button type="button" className={styles.btnPrimary} onClick={() => setAttempt((n) => n + 1)}>Try again</button>
-      </div>
-    ) : <p data-loading="" className={s.loading}>Loading the catalogs…</p>;
-  }
-
-  const open = OPEN_LISTS[list];
-  const typed = open ? catalog.typed[list] : [];
-  const sorted = (open && catalog.sorted?.[list]) || [];
-  const removeEntry = (entry) => remove(list, entry, {
-    message: entry.cvs
-      ? `It’s on ${count(entry.cvs, 'CV')} and stays there as written, but companies can’t pick it in Search’s filters any more.`
-      : 'No CV has it. Candidates and companies can’t pick it any more.',
-  });
-  const removeGroup = (group) => remove(open.groupList, group, {
-    inUse: group.entries > 0 && `It still has ${count(group.entries, open.noun)}. Move ${group.entries === 1 ? 'it' : 'them'} to another ${open.groupNoun} first, or rename this one.`,
-    message: 'There is nothing in it.',
-  });
-  const removeIndustry = (where, entry) => {
-    const use = where === 'industries' ? industryUse(entry) : entry.jobs > 0 && `${count(entry.jobs, 'job')} on CVs`;
-    return remove(where, entry, {
-      inUse: use && `It’s in use: ${use}. You can rename it instead${where === 'industries' ? '' : ', or move it to another industry'}.`,
-      message: entry.subIndustries?.length ? `Its ${count(entry.subIndustries.length, 'subindustry', 'subindustries')} go with it. Nobody uses them.` : 'Nobody uses it.',
+  const lists = () => {
+    const open = OPEN_LISTS[list];
+    const typed = open ? catalog.typed[list] : [];
+    const sorted = (open && catalog.sorted?.[list]) || [];
+    const removeEntry = (entry) => remove(list, entry, {
+      message: entry.cvs
+        ? `It’s on ${count(entry.cvs, 'CV')} and stays there as written, but companies can’t pick it in Search’s filters any more.`
+        : 'No CV has it. Candidates and companies can’t pick it any more.',
     });
-  };
+    const removeGroup = (group) => remove(open.groupList, group, {
+      inUse: group.entries > 0 && `It still has ${count(group.entries, open.noun)}. Move ${group.entries === 1 ? 'it' : 'them'} to another ${open.groupNoun} first, or rename this one.`,
+      message: 'There is nothing in it.',
+    });
+    const removeIndustry = (where, entry) => {
+      const use = where === 'industries' ? industryUse(entry) : entry.jobs > 0 && `${count(entry.jobs, 'job')} on CVs`;
+      return remove(where, entry, {
+        inUse: use && `It’s in use: ${use}. You can rename it instead${where === 'industries' ? '' : ', or move it to another industry'}.`,
+        message: entry.subIndustries?.length ? `Its ${count(entry.subIndustries.length, 'subindustry', 'subindustries')} go with it. Nobody uses them.` : 'Nobody uses it.',
+      });
+    };
 
-  return (
-    <div className={styles.stack}>
-      <div className={s.lists} role="group" aria-label="Catalog" ref={listsRef}>
-        {LISTS.map((l) => {
-          const waiting = waitingIn(catalog.typed[l.id]);
-          return (
-            <button key={l.id} type="button" className={list === l.id ? s.on : undefined} aria-pressed={list === l.id} onClick={() => setList(l.id)}>
-              {l.label}
-              {waiting > 0 && <span className={s.waiting} title={`${waiting} typed by more than one candidate`}>{waiting}</span>}
-            </button>
-          );
-        })}
-      </div>
-
-      {!canEdit && (
-        <div className={styles.readOnlyNote}>
-          <Icon name="Lock" size={15} />
-          An Analyst can look at the catalogs. An Owner or an Admin changes them.
+    return (
+      <div className={styles.stack}>
+        <div className={s.lists} role="group" aria-label="Catalog" ref={listsRef}>
+          {LISTS.map((l) => {
+            const waiting = waitingIn(catalog.typed[l.id]);
+            return (
+              <button key={l.id} type="button" className={list === l.id ? s.on : undefined} aria-pressed={list === l.id} onClick={() => setList(l.id)}>
+                {l.label}
+                {waiting > 0 && <span className={s.waiting} title={`${waiting} typed by more than one candidate`}>{waiting}</span>}
+              </button>
+            );
+          })}
         </div>
-      )}
 
-      <ContentSwap id={list} className={styles.stack}>
-        {open ? (
-          <>
-            {typed.length > 0 && (
-              <TypedCard
-                key={`typed-${list}`}
+        {!canEdit && (
+          <div className={styles.readOnlyNote}>
+            <Icon name="Lock" size={15} />
+            An Analyst can look at the catalogs. An Owner or an Admin changes them.
+          </div>
+        )}
+
+        <ContentSwap id={list} className={styles.stack}>
+          {open ? (
+            <>
+              {typed.length > 0 && (
+                <TypedCard
+                  key={`typed-${list}`}
+                  list={list}
+                  typed={typed}
+                  canEdit={canEdit}
+                  busy={busy}
+                  onAdd={(row) => setForm({ type: 'entry', entry: { name: row.name, issuer: row.issuer } })}
+                  onSame={(row) => setForm({ type: 'same', typed: row.name })}
+                  onLeave={(row) => run(`leave ${row.name}`, () => leaveAsTyped(open.kind, row.name), `“${row.name}” stays as typed`)}
+                />
+              )}
+              {sorted.length > 0 && (
+                <SortedCard
+                  key={`sorted-${list}`}
+                  list={list}
+                  sorted={sorted}
+                  catalog={catalog}
+                  canEdit={canEdit}
+                  busy={busy}
+                  onUndo={(row) => run(`undo ${row.name}`, () => undoSorted(open.kind, row.name), row.added ? `${row.name} is off the list` : `“${row.name}” no longer counts as ${row.entry.name}`)}
+                />
+              )}
+              <EntriesCard key={list} list={list} catalog={catalog} canEdit={canEdit} busy={busy} onEdit={(entry) => setForm({ type: 'entry', entry })} onRemove={removeEntry} />
+              <GroupsCard
                 list={list}
-                typed={typed}
-                canEdit={canEdit}
-                busy={busy}
-                onAdd={(row) => setForm({ type: 'entry', entry: { name: row.name, issuer: row.issuer } })}
-                onSame={(row) => setForm({ type: 'same', typed: row.name })}
-                onLeave={(row) => run(() => leaveAsTyped(open.kind, row.name), `“${row.name}” stays as typed`)}
-              />
-            )}
-            {sorted.length > 0 && (
-              <SortedCard
-                key={`sorted-${list}`}
-                list={list}
-                sorted={sorted}
                 catalog={catalog}
                 canEdit={canEdit}
                 busy={busy}
-                onUndo={(row) => run(() => undoSorted(open.kind, row.name), row.added ? `${row.name} is off the list` : `“${row.name}” no longer counts as ${row.entry.name}`)}
+                onEdit={(entry) => setForm({ type: 'name', list: open.groupList, noun: open.groupNoun, entry })}
+                onRemove={removeGroup}
               />
-            )}
-            <EntriesCard key={list} list={list} catalog={catalog} canEdit={canEdit} busy={busy} onEdit={(entry) => setForm({ type: 'entry', entry })} onRemove={removeEntry} />
-            <GroupsCard
-              list={list}
-              catalog={catalog}
+            </>
+          ) : (
+            <IndustriesCard
+              industries={catalog.industries}
               canEdit={canEdit}
               busy={busy}
-              onEdit={(entry) => setForm({ type: 'name', list: open.groupList, noun: open.groupNoun, entry })}
-              onRemove={removeGroup}
+              onEdit={(where, entry) => setForm({
+                type: 'name',
+                list: where,
+                noun: where === 'industries' ? 'industry' : 'subindustry',
+                sub: entry.id && 'A new name also goes on the CVs, company profiles and saved filters that have this one.',
+                entry,
+              })}
+              onRemove={removeIndustry}
             />
-          </>
-        ) : (
-          <IndustriesCard
-            industries={catalog.industries}
-            canEdit={canEdit}
-            busy={busy}
-            onEdit={(where, entry) => setForm({
-              type: 'name',
-              list: where,
-              noun: where === 'industries' ? 'industry' : 'subindustry',
-              sub: entry.id && 'A new name also goes on the CVs, company profiles and saved filters that have this one.',
-              entry,
-            })}
-            onRemove={removeIndustry}
-          />
-        )}
-      </ContentSwap>
+          )}
+        </ContentSwap>
 
-      {form?.type === 'entry' && <EntryDialog list={list} entry={form.entry} catalog={catalog} onSave={save} onClose={() => setForm(null)} />}
-      {form?.type === 'name' && <NameDialog {...form} catalog={catalog} onSave={save} onClose={() => setForm(null)} />}
-      {form?.type === 'same' && <SameAsDialog list={list} typed={form.typed} catalog={catalog} onSave={saveSame} onClose={() => setForm(null)} />}
-      {confirmDialog}
-    </div>
+        {form?.type === 'entry' && <EntryDialog list={list} entry={form.entry} catalog={catalog} onSave={save} onClose={() => setForm(null)} />}
+        {form?.type === 'name' && <NameDialog {...form} catalog={catalog} onSave={save} onClose={() => setForm(null)} />}
+        {form?.type === 'same' && <SameAsDialog list={list} typed={form.typed} catalog={catalog} onSave={saveSame} onClose={() => setForm(null)} />}
+        {confirmDialog}
+      </div>
+    );
+  };
+
+  return (
+    <ContentSwap id={catalog ? 'lists' : failed ? 'failed' : 'loading'} fallback={<SettingsSkeleton label="Loading the catalogs…" />}>
+      {catalog ? lists() : failed && (
+        <div className={styles.loadError} role="alert">
+          <Icon name="CloudOff" size={22} />
+          <div>
+            <h2>Couldn’t load the catalogs</h2>
+            <p>Nothing was changed. Check your connection and try again.</p>
+          </div>
+          <button type="button" className={styles.btnPrimary} onClick={() => setAttempt((n) => n + 1)}>Try again</button>
+        </div>
+      )}
+    </ContentSwap>
   );
 };
 

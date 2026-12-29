@@ -733,9 +733,21 @@
   .answer-label { display: block; margin-bottom: 7px; font-weight: 700; span { font-weight: 400; color: var(--adp-muted); } }
 
   // ---- Still loading ----
-  .bones { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
-  .bone { height: 110px; border-radius: 20px; background: #E3E7EC; animation: adp-breathe 1.2s infinite alternate; }
-  .bone.tall { height: 420px; }
+  .loading-rows { padding: 6px 24px 14px; }
+  .loading-tray { display: grid; gap: 8px; padding-top: 48px; }
+  .loading-row { display: flex; align-items: center; gap: 14px; height: 64px; padding: 0 16px; border-radius: 14px; background: var(--adp-white); }
+  .loading-head { display: flex; align-items: center; gap: 18px; min-height: 150px; padding: 0 24px; }
+  .loading-post {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 18px;
+    min-height: 200px;
+    padding: 18px 22px;
+
+    > span { flex: none; }
+    > div { display: flex; align-items: center; gap: 13px; }
+  }
 
   @media (max-width: 1439px) {
     .strip-cell { gap: 11px; padding: 16px 14px; }
@@ -755,7 +767,7 @@
   }
   @media (max-width: 1023px) {
     .cols.two { grid-template-columns: minmax(0, 1fr); }
-    .bones { grid-template-columns: 1fr 1fr; }
+
     .strip.four {
       grid-auto-flow: row;
       grid-template-columns: 1fr 1fr;
@@ -820,7 +832,7 @@
     textarea { font-size: 16px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .bone { animation: none; }
+
     .head-tabs::before, .head-tabs::after, .head-tab .itile, .track i, .fading { transition: none; }
   }
 }
@@ -887,7 +899,6 @@
   }
 }
 
-@keyframes adp-breathe { to { opacity: .55; } }
 
 // styles/index.css gives every element `line-height: normal`; here text takes it from what it stands in. Weaker than
 // any class, so whatever sets its own keeps it. The CV on a candidate's page looks as it does everywhere else.

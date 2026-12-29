@@ -1,5 +1,6 @@
 import Icon from 'components/AppIcon';
 import Select from 'components/ui/Select';
+import { BoneValue } from 'components/ui/Skeleton';
 import { cn } from 'utils/cn';
 import { count } from '../adminApi';
 import { IconTile } from './PageParts';
@@ -39,9 +40,9 @@ const sum = (numbers) => numbers.reduce((a, b) => a + b, 0);
 /**
  * The tabs, each with a second line. tabs: [{ id, label, icon, count, hot, sub }], `of` what they count: ['company', 'companies'].
  * `byName`: each as wide as its name needs, for many tabs of uneven names; equal without it. While other numbers are
- * `loading` these stay, faded.
+ * `loading` these stay, faded. The first ones are grey shapes until they're here, or "—" if they `failed`.
  */
-const HeadTabs = ({ label, tabs, value, onChange, of, byName, loading }) => {
+const HeadTabs = ({ label, tabs, value, onChange, of, byName, loading, failed }) => {
   const widths = tabs.map((tab) => (byName ? Math.max(tab.label.length, SHORTEST) + AROUND : 1));
   const picked = tabs.findIndex((tab) => tab.id === value);
   const percent = (part) => `${(100 * part) / sum(widths)}%`;
@@ -58,7 +59,9 @@ const HeadTabs = ({ label, tabs, value, onChange, of, byName, loading }) => {
           <IconTile icon={tab.icon} tone="white" size="s" iconSize={18} />
           <span className="head-tab-text">
             <span className="head-tab-name">{tab.label}</span>
-            <span className={cn('head-tab-sub fading', tab.hot && tab.count > 0 && 'hot', loading && 'refetching')}>{under(tab, of)}</span>
+            <BoneValue ready={failed || tab.sub !== undefined || tab.count !== undefined} w={76} className={cn('head-tab-sub fading', tab.hot && tab.count > 0 && 'hot', loading && 'refetching')}>
+              {under(tab, of)}
+            </BoneValue>
           </span>
         </button>
       ))}

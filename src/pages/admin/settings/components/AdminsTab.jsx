@@ -28,6 +28,7 @@ const messageOf = (err, fallback) => {
 const AdminsTab = ({ admins, onAdminsChange, me, fireToast }) => {
   const [confirmDialog, askConfirm] = useConfirmDialog();
   const [busyId, setBusyId] = useState(null);
+  const [removing, setRemoving] = useState(false); // the busy row's own button turns, not only fades
   const [email, setEmail] = useState('');
   const [role, setRole] = useState('ADMIN');
   const [error, setError] = useState('');
@@ -71,6 +72,7 @@ const AdminsTab = ({ admins, onAdminsChange, me, fireToast }) => {
     });
     if (!ok) return;
     setBusyId(admin.userId);
+    setRemoving(true);
     try {
       await removeAdmin(admin.userId);
       onAdminsChange((prev) => prev.filter((a) => a.userId !== admin.userId));
@@ -79,6 +81,7 @@ const AdminsTab = ({ admins, onAdminsChange, me, fireToast }) => {
       fireToast(messageOf(err, 'Could not remove admin — please try again.'), 'error');
     } finally {
       setBusyId(null);
+      setRemoving(false);
     }
   };
 
@@ -146,7 +149,9 @@ const AdminsTab = ({ admins, onAdminsChange, me, fireToast }) => {
                         disabled={busy}
                         onClick={() => handleRemove(admin)}
                       >
-                        <Icon name="Trash2" size={15} strokeWidth={2.2} />
+                        {busy && removing
+                          ? <Icon name="Loader2" size={15} strokeWidth={2.2} className={styles.spin} />
+                          : <Icon name="Trash2" size={15} strokeWidth={2.2} />}
                       </button>
                     </>
                   ) : (

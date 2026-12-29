@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import Icon from 'components/AppIcon';
+import ContentSwap from 'components/ui/ContentSwap';
 import TextareaField from 'components/ui/TextareaField';
 import Unfold from 'components/ui/Unfold';
 import { cn } from 'utils/cn';
@@ -126,7 +127,7 @@ const Sent = ({ notification: n, onWithdraw, busy }) => (
       <p className="typed">{n.text}</p>
       <span className="sub">To {sentTo(n)}{!n.account && ` · ${count(n.recipients, 'account')}`}{!n.withdrawnAt && ` · ${n.read === 0 ? 'nobody has read it yet' : n.account ? 'read' : `${n.read} read it`}`}</span>
       <span className="sub">{dateTime(n.sentAt)}{n.sentBy && ` · ${n.sentBy}`}</span>
-      {onWithdraw && !n.withdrawnAt && <button type="button" className="btn compact" disabled={busy} onClick={onWithdraw}><Icon name="Undo2" size={15} />Withdraw</button>}
+      {onWithdraw && !n.withdrawnAt && <button type="button" className="btn compact" disabled={busy} onClick={onWithdraw}><Icon name="Undo2" size={15} />{busy ? 'Withdrawing…' : 'Withdraw'}</button>}
     </div>
   </div>
 );
@@ -169,11 +170,10 @@ const AdminNotifications = () => {
     <AdminPage>
       <HeadCard icon="Megaphone" title="Notifications" sub="Write to everyone at once, about maintenance or news, or to one account." />
       {dialog}
+      <ContentSwap id={failed ? 'failed' : 'notifications'} fallback={<PageLoading kind="posts" />}>
       {failed ? (
         <LoadFailed onRetry={load}>The notifications couldn’t be loaded.</LoadFailed>
-      ) : !data ? (
-        <PageLoading />
-      ) : (
+      ) : data && (
         <div className={cn('notifications', !canEdit && 'reading')}>
           {canEdit && <Write receivers={data.receivers} startAccount={state?.account} onSent={load} />}
           <section className="card">
@@ -184,6 +184,7 @@ const AdminNotifications = () => {
           </section>
         </div>
       )}
+      </ContentSwap>
     </AdminPage>
   );
 };

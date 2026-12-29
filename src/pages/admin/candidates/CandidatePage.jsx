@@ -237,7 +237,7 @@ const OneCandidate = ({ candidateId }) => {
 
   if (failed === 'missing') return <section className="card"><Empty icon="UserX">There is no such candidate.</Empty></section>;
   if (failed === 'error') return <LoadFailed onRetry={load}>The candidate couldn’t be loaded.</LoadFailed>;
-  if (!data) return <PageLoading />;
+  if (!data) return <PageLoading kind="page" />;
 
   const { candidate, unlocks } = data;
   const deleted = !!candidate.deletedAt;

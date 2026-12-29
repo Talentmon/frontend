@@ -4,6 +4,7 @@ import Icon from 'components/AppIcon';
 import ContentSwap from 'components/ui/ContentSwap';
 import Select from 'components/ui/Select';
 import { scrollPageToTop } from 'components/ui/appScroll';
+import SettingsSkeleton from 'pages/company/company-profile-settings/components/SettingsSkeleton';
 import { useSettingsToast } from 'pages/company/company-profile-settings/components/SettingsToast';
 import styles from 'pages/company/company-profile-settings/styles/company.module.scss';
 import shell from 'styles/pageShell.module.scss';
@@ -159,24 +160,20 @@ const AdminSettings = () => {
     }
   };
 
-  if (loading || loadError) {
+  if (loadError) {
     return (
       <div className={styles.page}>
         <main className={shell.narrow} style={{ paddingBottom: '70px' }}>
-          {loading ? (
-            <p data-loading="" className={s.loading}>Loading your settings…</p>
-          ) : (
-            <div className={styles.loadError} role="alert">
-              <Icon name="CloudOff" size={22} />
-              <div>
-                <h2>Couldn’t load your settings</h2>
-                <p>Nothing was changed. Check your connection and try again.</p>
-              </div>
-              <button type="button" className={styles.btnPrimary} onClick={() => setReloadKey((k) => k + 1)}>
-                Try again
-              </button>
+          <div className={styles.loadError} role="alert">
+            <Icon name="CloudOff" size={22} />
+            <div>
+              <h2>Couldn’t load your settings</h2>
+              <p>Nothing was changed. Check your connection and try again.</p>
             </div>
-          )}
+            <button type="button" className={styles.btnPrimary} onClick={() => setReloadKey((k) => k + 1)}>
+              Try again
+            </button>
+          </div>
         </main>
       </div>
     );
@@ -195,7 +192,7 @@ const AdminSettings = () => {
           {/* Desktop only: on phones/tablets the header scrolls away, so Account settings has its Save at the bottom.
               The other tabs save each change on its own, so it fades out there. */}
           <div className={`${styles.headR} ${s.headSave} ${activeTab === 'account' ? '' : s.away}`} inert={activeTab !== 'account'}>
-            <button type="button" className={`${styles.btnPrimary} ${styles.saveTop}`} onClick={handleSave} disabled={isSaving}>
+            <button type="button" className={`${styles.btnPrimary} ${styles.saveTop}`} onClick={handleSave} disabled={loading || isSaving}>
               <Icon name="Save" size={16} />{isSaving ? 'Saving…' : 'Save'}
             </button>
           </div>
@@ -251,7 +248,7 @@ const AdminSettings = () => {
 
           {/* Main Content */}
           <div className={styles.panel}>
-            <ContentSwap id={activeTab}>{renderTab()}</ContentSwap>
+            <ContentSwap id={loading ? 'loading' : activeTab}>{loading ? <SettingsSkeleton /> : renderTab()}</ContentSwap>
           </div>
         </div>
       </main>

@@ -94,7 +94,8 @@ const Review = ({ review, replyId, onRemove }) => (
 /** Whether the text a report is about was already written again after a removal: removing it is final then. */
 const isSecond = ({ review, replyId }) => (replyId ? !!review.replies.find((r) => r.id === replyId)?.rewritten : !!review.rewrittenAt);
 
-const ReportCard = ({ report, canEdit, busy, onDecide }) => {
+/** `busy`: a decision is being saved, on this card or another one; `saving`: this one's. */
+const ReportCard = ({ report, canEdit, busy, saving, onDecide }) => {
   const { company, review, target } = report;
   const open = report.status === 'OPEN';
   const decision = DECIDED[report.status];
@@ -129,8 +130,8 @@ const ReportCard = ({ report, canEdit, busy, onDecide }) => {
         <div className="card-foot">
           <span className="judge muted small">Judge the text against the rules only — not who is right. Both sides get a notification.</span>
           <div className="actions">
-            <button type="button" className="btn danger" disabled={busy} onClick={() => onDecide(report, 'REMOVE')}><Icon name="Trash2" size={17} />Remove {TEXT[target].short}</button>
-            <button type="button" className="btn primary" disabled={busy} onClick={() => onDecide(report, 'KEEP')}><Icon name="Check" size={17} />Keep {TEXT[target].short}</button>
+            <button type="button" className="btn danger" disabled={busy} onClick={() => onDecide(report, 'REMOVE')}><Icon name="Trash2" size={17} />{saving === 'REMOVE' ? 'Removing…' : `Remove ${TEXT[target].short}`}</button>
+            <button type="button" className="btn primary" disabled={busy} onClick={() => onDecide(report, 'KEEP')}><Icon name="Check" size={17} />{saving === 'KEEP' ? 'Saving…' : `Keep ${TEXT[target].short}`}</button>
           </div>
         </div>
       )}
@@ -195,7 +196,7 @@ const AllReviews = ({ reviews: { list, stale, load, loading, more }, shown, show
       </FilterBar>
       <div className="showing"><span>{count(list.total, 'review')} on companies’ profiles</span></div>
       {!list.items.length && <section className="card"><Empty icon="Star">{q || companyId ? 'No such reviews.' : 'Nobody has reviewed a company yet.'}</Empty></section>}
-      <Unfold when={list.page} className="posts" aria-busy={stale}>
+      <Unfold when={list.page} className={`posts fading${stale ? ' refetching' : ''}`} aria-busy={stale}>
         {list.items.map(({ company, review }) => (
           <section key={review.id} className="card post">
             <div className="post-head">
@@ -221,7 +222,7 @@ const AdminReviews = () => {
   const all = useAllReviews(tab === 'ALL', shown);
   const [reports, setReports] = useState(null); // { OPEN, RESOLVED }
   const [failed, setFailed] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(null); // { id, decision } being saved
   const [dialog, confirm] = useAdminConfirm();
   const canEdit = useCanEdit();
   const toast = useAdminToast();
@@ -252,7 +253,7 @@ const AdminReviews = () => {
       });
       if (!sure) return;
     }
-    setBusy(true);
+    setBusy({ id: report.id, decision });
     try {
       await resolveReviewReport(report.id, decision);
       toast(`${remove ? 'Removed' : 'Kept'} — both sides have been notified.`);
@@ -261,7 +262,7 @@ const AdminReviews = () => {
     } catch (err) {
       toast.failed(errorText(err, 'Could not save — please try again.'));
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   };
 
@@ -280,18 +281,19 @@ const AdminReviews = () => {
           { id: 'ALL', label: 'All reviews', icon: 'Star', sub: 'On companies’ profiles' },
         ]}
         of={['report']}
+        failed={failed}
         value={tab}
         onChange={(id) => show({ show: id, q: '', company: '' })}
       />
 
-      <ContentSwap id={(tab === 'ALL' ? all.failed : failed) ? 'failed' : tab} className="lists" fallback={<PageLoading />}>
+      <ContentSwap id={(tab === 'ALL' ? all.failed : failed) ? 'failed' : tab} className="lists" fallback={<PageLoading kind="posts" />}>
         {tab === 'ALL' ? (
           all.failed ? <LoadFailed onRetry={all.load}>The reviews couldn’t be loaded.</LoadFailed> : all.list && <AllReviews reviews={all} shown={shown} show={show} canEdit={canEdit} />
         ) : failed ? <LoadFailed onRetry={load}>The reports couldn’t be loaded.</LoadFailed> : items && (
           <>
             {!items.length && <section className="card"><Empty good icon="CircleCheck">{tab === 'OPEN' ? 'Nothing to decide — no open reports.' : 'No decided reports yet.'}</Empty></section>}
             <div className="posts">
-              {items.map((r) => <ReportCard key={r.id} report={r} canEdit={canEdit} busy={busy} onDecide={decide} />)}
+              {items.map((r) => <ReportCard key={r.id} report={r} canEdit={canEdit} busy={!!busy} saving={busy?.id === r.id && busy.decision} onDecide={decide} />)}
             </div>
           </>
         )}

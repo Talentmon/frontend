@@ -157,6 +157,7 @@ const AdminCandidates = () => {
         tabs={TABS.filter((t) => !t.onlyWithSome || t.id === tab.id || counts?.[t.id] > 0).map((t) => ({ ...t, count: counts?.[t.id] }))}
         of={['candidate']}
         byName
+        failed={failed}
         value={tab.id}
         onChange={switchTab}
       />

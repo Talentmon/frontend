@@ -97,21 +97,21 @@ const AnswerForm = ({ suggestion, board, onSave, onCancel }) => {
 
 const SuggestionCard = ({ suggestion, board, canEdit, confirm, onChanged, onDeleted }) => {
   const [answering, setAnswering] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(null); // 'hide' or 'delete', while it's being done
   const toast = useAdminToast();
   // Who posted it: a company on the company board, a candidate on the candidate board.
   const { candidate, company, area, status } = suggestion;
   const author = candidate || company;
 
-  const run = async (action, done) => {
-    setBusy(true);
+  const run = async (action, done, doing) => {
+    setBusy(doing);
     try {
       await action();
       toast(done);
     } catch (err) {
       toast.failed(errorText(err, 'Could not save — please try again.'));
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   };
   const change = async (dto) => onChanged({ ...suggestion, ...(await updateSuggestionAdmin(suggestion.id, dto)) });
@@ -124,7 +124,7 @@ const SuggestionCard = ({ suggestion, board, canEdit, confirm, onChanged, onDele
       setAnswering(false);
     }, notifies ? `Saved — the ${board.who} has been notified.` : 'Saved.');
   };
-  const toggleHidden = () => run(() => change({ hidden: !suggestion.hidden }), suggestion.hidden ? `Shown to ${board.everyone} again.` : 'Hidden from the board.');
+  const toggleHidden = () => run(() => change({ hidden: !suggestion.hidden }), suggestion.hidden ? `Shown to ${board.everyone} again.` : 'Hidden from the board.', 'hide');
   const remove = async () => {
     const sure = await confirm({
       icon: 'Trash2',
@@ -137,7 +137,7 @@ const SuggestionCard = ({ suggestion, board, canEdit, confirm, onChanged, onDele
     run(async () => {
       await deleteSuggestionAdmin(suggestion.id);
       onDeleted(suggestion.id);
-    }, 'Suggestion deleted.');
+    }, 'Suggestion deleted.', 'delete');
   };
 
   return (
@@ -177,11 +177,11 @@ const SuggestionCard = ({ suggestion, board, canEdit, confirm, onChanged, onDele
               <span className="muted small">{saidWhen(suggestion)}</span>
               {canEdit && (
                 <div className="actions">
-                  <button type="button" className="btn compact quiet danger" disabled={busy} onClick={remove}><Icon name="Trash2" size={16} />Delete</button>
-                  <button type="button" className="btn compact quiet" disabled={busy} onClick={toggleHidden}>
-                    <Icon name={suggestion.hidden ? 'Eye' : 'EyeOff'} size={16} />{suggestion.hidden ? `Show to ${board.everyone}` : 'Hide'}
+                  <button type="button" className="btn compact quiet danger" disabled={!!busy} onClick={remove}><Icon name="Trash2" size={16} />{busy === 'delete' ? 'Deleting…' : 'Delete'}</button>
+                  <button type="button" className="btn compact quiet" disabled={!!busy} onClick={toggleHidden}>
+                    <Icon name={suggestion.hidden ? 'Eye' : 'EyeOff'} size={16} />{busy === 'hide' ? 'Saving…' : suggestion.hidden ? `Show to ${board.everyone}` : 'Hide'}
                   </button>
-                  <button type="button" className="btn compact" disabled={busy} onClick={() => setAnswering(true)}><Icon name="Pencil" size={16} />Status and reply</button>
+                  <button type="button" className="btn compact" disabled={!!busy} onClick={() => setAnswering(true)}><Icon name="Pencil" size={16} />Status and reply</button>
                 </div>
               )}
             </div>
@@ -230,6 +230,7 @@ const AdminSuggestions = () => {
           { id: 'hidden', label: 'Hidden', icon: 'EyeOff', count: inList('hidden') },
         ]}
         of={['suggestion']}
+        failed={failed}
         value={tab}
         onChange={(id) => show({ show: id })}
       >
@@ -242,7 +243,7 @@ const AdminSuggestions = () => {
         <Segmented label="Order" options={ORDERS} value={shown.order === 'newest' ? 'newest' : 'top'} onChange={(order) => show({ order })} />
       </HeadCard>
 
-      <ContentSwap id={failed ? 'failed' : `${boardId}|${tab}|${shown.order}`} className="lists" fallback={<PageLoading />}>
+      <ContentSwap id={failed ? 'failed' : `${boardId}|${tab}|${shown.order}`} className="lists" fallback={<PageLoading kind="posts" />}>
         {failed ? <LoadFailed onRetry={load}>The suggestions couldn’t be loaded.</LoadFailed> : items && (
           <>
             {tab === 'new' && (

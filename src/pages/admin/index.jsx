@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import ContentSwap from 'components/ui/ContentSwap';
 import { count, eur, getBurn, getOverview, getProfit, getPurchases, getSupplyDemand, getWaiting } from './adminApi';
 import AdminLoadError from './components/AdminLoadError';
-import { AdminPage } from './components/PageParts';
+import { AdminPage, PageLoading } from './components/PageParts';
 import BurnTab from './dashboard/BurnTab';
 import CompaniesTab from './dashboard/CompaniesTab';
 import OverviewTab from './dashboard/OverviewTab';
@@ -53,11 +53,16 @@ const AdminPanel = () => {
   const { id: numbersFor, label: periodLabel, before } = periodOf(reports.period ?? period);
   const loading = numbersFor !== period;
   const common = { periodLabel, isAllTime: numbersFor === 'all' };
+  const loaded = reports.period !== undefined;
+  const numberOf = (t) => {
+    const report = reports[t.from ?? 'overview'];
+    return report ? t.main(report) : loaded ? '—' : undefined;
+  };
 
   return (
     <AdminPage>
       <OwnerHeader
-        tabs={TABS.map((t) => ({ ...t, sub: reports[t.from ?? 'overview'] ? t.main(reports[t.from ?? 'overview']) : '—' }))}
+        tabs={TABS.map((t) => ({ ...t, sub: numberOf(t) }))}
         tab={tab}
         onTab={(next) => show({ tab: next })}
         period={period}
@@ -67,10 +72,10 @@ const AdminPanel = () => {
 
       {failed && <AdminLoadError text="Some numbers couldn’t be loaded. They show as “—”, not as zero." onRetry={reload} />}
 
-      <ContentSwap id={tab}>
+      <ContentSwap id={tab} fallback={<PageLoading kind="board" />}>
         {tab === 'companies' ? (
-          <div className="stack"><CompaniesTab shown={shown} show={show} /></div>
-        ) : (
+          <CompaniesTab shown={shown} show={show} />
+        ) : loaded && (
           <div className={`stack fading${loading ? ' refetching' : ''}`} aria-busy={loading}>
             {tab === 'overview' && <OverviewTab overview={reports.overview} waiting={reports.waiting} before={before} {...common} />}
             {tab === 'profit' && <ProfitTab profit={reports.profit} period={period} onChanged={reload} {...common} />}

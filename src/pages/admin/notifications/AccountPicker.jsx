@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Icon from 'components/AppIcon';
 import ContentSwap from 'components/ui/ContentSwap';
+import Skeleton, { BoneRows } from 'components/ui/Skeleton';
 import { findAccounts } from '../adminApi';
 import { Avatar, Badge, SearchField } from '../components/PageParts';
 import { useTypedSearch } from '../listAddress';
@@ -23,16 +24,32 @@ const AccountPicker = ({ account, onPick, disabled }) => {
   const [typed, setTyped] = useTypedSearch(query, setQuery);
   const [found, setFound] = useState(null); // { query, accounts }, or { query, failed }
 
+  const short = query.length < SHORTEST;
   useEffect(() => {
-    if (query.length < SHORTEST) return undefined;
+    if (short) {
+      setFound(null);
+      return undefined;
+    }
     let current = true;
     findAccounts(query)
       .then((accounts) => current && setFound({ query, accounts }))
       .catch(() => current && setFound({ query, failed: true }));
     return () => { current = false; };
-  }, [query]);
+  }, [query, short]);
 
-  const answer = query.length >= SHORTEST && found?.query === query ? found : null;
+  // While another search runs, what the last one found stays, faded.
+  let results = null;
+  if (short) results = true; // nothing under the field
+  else if (!found) results = <Skeleton label="Searching…"><BoneRows rows={2} icon={38} end={76} h={60} /></Skeleton>;
+  else if (found.query === query) {
+    results = found.accounts?.length > 0 ? (
+      <ul className="accounts">
+        {found.accounts.map((a) => (
+          <li key={a.id}><button type="button" className="account" onClick={() => onPick(a)}><Account account={a} /></button></li>
+        ))}
+      </ul>
+    ) : <p className="muted small" role="status">{found.failed ? 'The search didn’t work. Please try again.' : 'Nobody by that name or email.'}</p>;
+  }
   return (
     <ContentSwap id={!!account}>
       {account ? (
@@ -44,14 +61,7 @@ const AccountPicker = ({ account, onPick, disabled }) => {
       ) : (
         <div className="account-search">
           <SearchField label="Name or email of a company or a candidate" value={typed} onChange={(e) => setTyped(e.target.value)} />
-          {answer?.accounts?.length > 0 && (
-            <ul className="accounts">
-              {answer.accounts.map((a) => (
-                <li key={a.id}><button type="button" className="account" onClick={() => onPick(a)}><Account account={a} /></button></li>
-              ))}
-            </ul>
-          )}
-          {answer && !answer.accounts?.length && <p className="muted small" role="status">{answer.failed ? 'The search didn’t work. Please try again.' : 'Nobody by that name or email.'}</p>}
+          <ContentSwap id={short ? 'short' : found?.query ?? 'first'}>{results && <div className={short ? undefined : 'account-results'}>{results}</div>}</ContentSwap>
         </div>
       )}
     </ContentSwap>

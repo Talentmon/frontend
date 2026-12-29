@@ -47,7 +47,7 @@ const PaymentsToSee = () => {
   const tab = shown.show === 'SEEN' ? 'SEEN' : 'OPEN';
   const [lists, setLists] = useState(null); // { OPEN, SEEN }
   const [failed, setFailed] = useState(false);
-  const [busyId, setBusyId] = useState(null);
+  const [busy, setBusy] = useState(null); // { id, doing: 'check' | 'seen' }
   const toast = useAdminToast();
   const canEdit = useCanEdit();
 
@@ -59,21 +59,22 @@ const PaymentsToSee = () => {
   }, []);
   useEffect(() => { load(); }, [load]);
 
-  const act = async (id, action, failure) => {
-    setBusyId(id);
+  const act = async (id, doing, action, failure) => {
+    setBusy({ id, doing });
     try {
       toast(await action());
       await load();
     } catch (err) {
       toast.failed(errorText(err, failure));
     } finally {
-      setBusyId(null);
+      setBusy(null);
     }
   };
-  const check = (payment) => act(payment.id, () => checkPayment(payment.id).then(paddleAnswer), 'Could not reach Paddle — please try again.');
-  const seen = (kind, id) => act(id, () => markSeen(kind, id).then(() => 'Marked as seen.'), 'Could not mark it — please try again.');
+  const check = (payment) => act(payment.id, 'check', () => checkPayment(payment.id).then(paddleAnswer), 'Could not reach Paddle — please try again.');
+  const seen = (kind, id) => act(id, 'seen', () => markSeen(kind, id).then(() => 'Marked as seen.'), 'Could not mark it — please try again.');
+  const doing = (id) => busy?.id === id && busy.doing;
   const seenButton = (kind, id) => (
-    <button type="button" className="btn compact" disabled={busyId === id} onClick={() => seen(kind, id)}><Icon name="Check" size={15} />Mark as seen</button>
+    <button type="button" className="btn compact" disabled={!!doing(id)} onClick={() => seen(kind, id)}><Icon name="Check" size={15} />{doing(id) === 'seen' ? 'Saving…' : 'Mark as seen'}</button>
   );
 
   const total = (list) => list && list.payments.length + list.disputes.length;
@@ -91,11 +92,12 @@ const PaymentsToSee = () => {
           { id: 'SEEN', label: 'Seen (last 50)', icon: 'CircleCheck', count: total(lists?.SEEN) },
         ]}
         of={['payment']}
+        failed={failed}
         value={tab}
         onChange={(id) => show({ show: id })}
       />
 
-      <ContentSwap id={failed ? 'failed' : tab} className="lists" fallback={<PageLoading />}>
+      <ContentSwap id={failed ? 'failed' : tab} className="lists" fallback={<PageLoading kind="posts" />}>
         {failed ? (
           <LoadFailed onRetry={load}>The payments couldn’t be loaded.</LoadFailed>
         ) : list && (
@@ -116,7 +118,7 @@ const PaymentsToSee = () => {
                         seen={payment}
                         actions={canEdit && (
                           <>
-                            <button type="button" className="btn compact" disabled={busyId === payment.id} onClick={() => check(payment)}>Check with Paddle</button>
+                            <button type="button" className="btn compact" disabled={!!doing(payment.id)} onClick={() => check(payment)}>{doing(payment.id) === 'check' ? 'Checking…' : 'Check with Paddle'}</button>
                             {seenButton('payments', payment.id)}
                           </>
                         )}

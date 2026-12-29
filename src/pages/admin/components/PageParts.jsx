@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import Icon from 'components/AppIcon';
+import Skeleton, { Bone, BoneLines, BoneRows } from 'components/ui/Skeleton';
 import Unfold from 'components/ui/Unfold';
 import { cn } from 'utils/cn';
 import { companyVisual } from '../adminApi';
@@ -30,7 +31,8 @@ export const Segmented = ({ label, options, value, onChange, className }) => (
     {options.map((option) => (
       <button key={option.id} type="button" className={value === option.id ? 'on' : undefined} aria-pressed={value === option.id} onClick={() => onChange(option.id)}>
         {option.label}
-        {option.count !== undefined && <span className={cn('adp-count', option.count > 0 && 'hot')} title={option.countTitle}>{option.count}</span>}
+        {/* Empty until its number is loaded, so the switch doesn't grow then. */}
+        {'count' in option && <span className={cn('adp-count', option.count > 0 && 'hot')} title={option.count === undefined ? undefined : option.countTitle}>{option.count}</span>}
       </button>
     ))}
   </div>
@@ -165,12 +167,49 @@ export const Check = ({ checked, onChange, children }) => (
   <label className="check"><input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />{children}</label>
 );
 
-/** The page while its first answer is on the way. */
-export const PageLoading = () => (
-  <div className="stack" role="status" aria-label="Loading">
-    <div className="bones">{[1, 2, 3, 4].map((i) => <div key={i} className="bone" />)}</div>
-    <div className="bone tall" />
-  </div>
+const LoadingCard = ({ rows = 5 }) => (
+  <section className="card">
+    <div className="card-head"><Bone w={44} h={44} r={13} /><BoneLines widths={['28%', '52%']} /></div>
+    <div className="loading-rows"><BoneRows rows={rows} icon={0} end={90} h={52} /></div>
+  </section>
+);
+
+/**
+ * A page, or what its tabs show, while the first answer is on the way. `kind`: a 'list' under its search, 'posts' (cards
+ * with something written in them), 'board' (a row of numbers over a card), or a company's or candidate's own 'page'.
+ */
+export const PageLoading = ({ kind = 'list' }) => (
+  <Skeleton label="Loading…" className={kind === 'posts' ? 'posts' : kind === 'list' ? 'lists' : 'stack'}>
+    {kind === 'list' && (
+      <>
+        <div className="card filter-bar"><Bone h={42} r={12} /></div>
+        <div className="showing"><Bone w={190} /></div>
+        <div className="tray loading-tray">
+          {[1, 2, 3, 4, 5, 6].map((n) => <div key={n} className="loading-row"><Bone w={38} h={38} r={11} /><BoneLines widths={n % 2 ? ['30%', '20%'] : ['24%', '28%']} /><Bone w={90} /></div>)}
+        </div>
+      </>
+    )}
+    {kind === 'posts' && [1, 2, 3, 4].map((n) => (
+      <section key={n} className="card loading-post">
+        <div><Bone w={44} h={44} r={13} /><BoneLines widths={['38%', '56%']} /></div>
+        <BoneLines widths={['96%', '88%', '42%']} />
+        <Bone w="46%" h={34} r={10} />
+      </section>
+    ))}
+    {kind === 'page' && <section className="card loading-head"><Bone w={72} h={72} r={20} /><BoneLines widths={['26%', '44%', '34%']} h={13} /></section>}
+    {kind === 'board' && (
+      <div className="strip four">
+        {[1, 2, 3, 4].map((n) => <div key={n} className="strip-cell"><Bone w={42} h={42} r={12} /><BoneLines widths={['60%', '40%', '76%']} /></div>)}
+      </div>
+    )}
+    {kind === 'board' && <LoadingCard rows={6} />}
+    {kind === 'page' && (
+      <div className="cols wide">
+        <div className="stack"><LoadingCard rows={3} /><LoadingCard /></div>
+        <div className="stack"><LoadingCard rows={2} /><LoadingCard rows={3} /></div>
+      </div>
+    )}
+  </Skeleton>
 );
 
 /** What couldn't be loaded, in the place of empty or zero values, and a way to ask for it again. */

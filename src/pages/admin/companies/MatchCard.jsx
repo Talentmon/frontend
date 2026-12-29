@@ -26,7 +26,7 @@ const signalText = (signal, { company, deletedCompany }) => {
 export const reviewsText = (reviews) => (reviews?.total ? <Rating value={reviews.averageRating} reviews={reviews.total} /> : <span className="muted nowrap">No reviews</span>);
 
 /** A company that may be a deleted one come back: what they share, and the question whether they are the same. */
-const MatchCard = ({ match, canEdit, busy, onDecide }) => {
+const MatchCard = ({ match, canEdit, saving, onDecide }) => {
   const [all, setAll] = useState(false);
   const { company, deletedCompany, signals } = match;
   const moving = deletedCompany.reviews?.total || 0;
@@ -100,9 +100,11 @@ const MatchCard = ({ match, canEdit, busy, onDecide }) => {
         {canEdit && (
           <div className="actions">
             <span className="match-question">Is this the same company?</span>
-            <button type="button" className="btn" disabled={busy} onClick={() => onDecide(match, false)}>No, different companies</button>
-            <button type="button" className="btn primary" disabled={busy} onClick={() => onDecide(match, true)}>
-              <Icon name="Check" size={17} />{moving > 0 ? `Yes — move ${count(moving, 'review')}` : 'Yes, same company'}
+            <button type="button" className="btn" disabled={!!saving} onClick={() => onDecide(match, false)}>
+              {saving && !saving.same ? 'Saving…' : 'No, different companies'}
+            </button>
+            <button type="button" className="btn primary" disabled={!!saving} onClick={() => onDecide(match, true)}>
+              <Icon name="Check" size={17} />{saving?.same ? 'Saving…' : moving > 0 ? `Yes — move ${count(moving, 'review')}` : 'Yes, same company'}
             </button>
           </div>
         )}

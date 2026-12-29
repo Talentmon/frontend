@@ -457,7 +457,7 @@ const OneCompany = ({ companyId }) => {
 
   if (failed === 'missing') return <section className="card"><Empty icon="Building2">There is no such company.</Empty></section>;
   if (failed === 'error') return <LoadFailed onRetry={load}>The company couldn’t be loaded.</LoadFailed>;
-  if (!data) return <PageLoading />;
+  if (!data) return <PageLoading kind="page" />;
 
   const { company, credits, support } = data;
   const mayEdit = canEdit && !company.deletedAt;

@@ -1,7 +1,9 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Icon from 'components/AppIcon';
 import ContentSwap from 'components/ui/ContentSwap';
+import LiveList from 'components/ui/LiveList';
 import { SortableList, useSortableItem } from 'components/ui/Sortable';
+import Unfold from 'components/ui/Unfold';
 import { catalogSkillName, skillSuggestions } from 'utils/skillMatch';
 import { useCatalog } from 'utils/catalog';
 import { LEVEL_NOTES } from 'utils/languages';
@@ -610,6 +612,7 @@ const ListSection = ({
 
   const entries = (
     <>
+      <Unfold when={listed.length === 0 && !fresh}>
       {listed.length > 0 && (
         <SortableList
           ids={listed.map((e) => e.id)}
@@ -623,13 +626,19 @@ const ListSection = ({
           onDragStart={() => setEntriesFolded(true)}
           onDropped={() => setEntriesFolded(false)}
         >
-          <ul className={`entries${LIST_CLASS[layout]}${entriesFolded ? ' is-folded' : ''}`}>
+          {/* A new entry's box gives way to its row at once, in the same place (EntryBox); a chip comes after it. */}
+          <LiveList
+            as="ul"
+            set={layout === 'chips' ? null : fresh?.id}
+            className={`entries${LIST_CLASS[layout]}${entriesFolded ? ' is-folded' : ''}`}
+          >
             {listed.map((entry) => (
               <SortableEntry key={entry.id} Item={Item} {...itemProps(entry)} />
             ))}
-          </ul>
+          </LiveList>
         </SortableList>
       )}
+      </Unfold>
       {editingInterest && (
         <EntryBox
           key={editingInterest.id}

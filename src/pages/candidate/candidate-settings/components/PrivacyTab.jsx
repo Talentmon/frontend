@@ -3,6 +3,7 @@ import { format } from 'date-fns';
 import { Link } from 'react-router';
 import Icon from 'components/AppIcon';
 import ContentSwap from 'components/ui/ContentSwap';
+import LiveList from 'components/ui/LiveList';
 import Select from 'components/ui/Select';
 import Skeleton, { BoneLines, BoneRows, BoneValue } from 'components/ui/Skeleton';
 import SectionHead from 'pages/company/company-profile-settings/components/SectionHead';
@@ -140,7 +141,7 @@ const PrivacyTab = ({ fireToast, cvEmployer }) => {
             fallback={<Skeleton part label="Loading your blocked companies…" className={styles.benChips}><BoneLines widths={['88%', '46%']} h={10} gap={16} /></Skeleton>}
           >
           {!listsReady ? null : blocked.length > 0 ? (
-            <div className={styles.benChips}>
+            <LiveList className={styles.benChips}>
               {blocked.map((row) => {
                 const name = row.companyName || row.blockedDomain;
                 return (
@@ -152,7 +153,7 @@ const PrivacyTab = ({ fireToast, cvEmployer }) => {
                   </span>
                 );
               })}
-            </div>
+            </LiveList>
           ) : (
             <Hint>A blocked company can't see you in search, and you come off its saved candidates. One that already unlocked you keeps what it unlocked.</Hint>
           )}
@@ -166,9 +167,9 @@ const PrivacyTab = ({ fireToast, cvEmployer }) => {
           title="Current employers you're hiding from"
           subtitle="These companies will never see that you're job hunting, regardless of your availability status."
         />
-        <ContentSwap id="employers" fallback={<Skeleton part label="Loading the employers…"><BoneRows rows={1} icon={36} end={34} h={46} /></Skeleton>}>
+        <ContentSwap id={fromCv || employers.length > 0 ? 'employers' : 'none'} fallback={<Skeleton part label="Loading the employers…"><BoneRows rows={1} icon={36} end={34} h={46} /></Skeleton>}>
         {listsReady && <>{(fromCv || employers.length > 0) && (
-          <ul className={s.rowList}>
+          <LiveList as="ul" className={s.rowList}>
             {fromCv && (
               <li className={s.listRow}>
                 <span className={s.listIcon}><Icon name="Building2" size={17} /></span>
@@ -201,7 +202,7 @@ const PrivacyTab = ({ fireToast, cvEmployer }) => {
                 </button>
               </li>
             ))}
-          </ul>
+          </LiveList>
         )}</>}
         </ContentSwap>
         <div className={`${styles.inputAction} ${s.addRow}`}>

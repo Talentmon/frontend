@@ -4,6 +4,7 @@ import AppLayout from 'components/ui/AppLayout';
 import { scrollPageToTop } from 'components/ui/appScroll';
 import { useCatalog } from 'utils/catalog';
 import ContentSwap from 'components/ui/ContentSwap';
+import LiveList from 'components/ui/LiveList';
 import Skeleton, { Bone, BoneLines } from 'components/ui/Skeleton';
 import { SortableList } from 'components/ui/Sortable';
 import useSlidingThumb from 'hooks/useSlidingThumb';
@@ -916,7 +917,7 @@ const CandidateProfileEdit = () => {
                         onDropped={() => setSectionsFolded(false)}
                         labelOf={(id) => state.sections.find((s) => s.id === id)?.title}
                       >
-                        <div className="sections">
+                        <LiveList className="sections">
                           <BasicsSection
                             basics={state.basics}
                             open={!!openIds.basics}
@@ -936,7 +937,7 @@ const CandidateProfileEdit = () => {
                             <I name="plus" strokeWidth={2.6} />
                             Add section
                           </button>
-                        </div>
+                        </LiveList>
                       </SortableList>
                     </SectionsFoldedContext.Provider>}
                     </ContentSwap>

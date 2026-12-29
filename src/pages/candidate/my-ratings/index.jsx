@@ -1,6 +1,7 @@
 import { Fragment, useState, useRef, useCallback, useEffect, useLayoutEffect } from 'react';
 import Icon from 'components/AppIcon';
 import ContentSwap from 'components/ui/ContentSwap';
+import LiveList from 'components/ui/LiveList';
 import Select from 'components/ui/Select';
 import Skeleton, { Bone, BoneLines, BoneValue } from 'components/ui/Skeleton';
 import ReportPanel from 'pages/company/company-profile-settings/components/ReportPanel';
@@ -936,7 +937,7 @@ const MyRatingsPage = () => {
           </div>
         </section>
 
-        <ContentSwap id={failed ? 'failed' : 'ratings'} className={styles.lists} fallback={<RatingsLoading />}>
+        <ContentSwap id={failed ? 'failed' : 'ratings'} fallback={<RatingsLoading />}>
         {loading ? null : failed ? (
           <div className={styles.empty}>
             <h2 className={styles.emptyTitle}>Couldn’t load your ratings</h2>
@@ -944,21 +945,21 @@ const MyRatingsPage = () => {
             <button type="button" className={styles.btnGhost} onClick={load}>Try again</button>
           </div>
         ) : (
-        <>
+        <LiveList className={styles.lists}>
         {toRate.length > 0 && (
-          <section className={styles.section} aria-labelledby="sec-pending">
+          <LiveList as="section" className={styles.section} aria-labelledby="sec-pending">
             <SectionHead id="sec-pending" title="To rate" count={toRate.length} tight />
             {toRate.map(entry => (
               <PendingCard key={entry.key} entry={entry} onRate={openNewRating} />
             ))}
-          </section>
+          </LiveList>
         )}
 
         {upcoming.length > 0 && (
-          <section className={styles.section} aria-labelledby="sec-upcoming">
+          <LiveList as="section" className={styles.section} aria-labelledby="sec-upcoming">
             <SectionHead id="sec-upcoming" title="Coming up" count={upcoming.length} tight />
             {upcoming.map(entry => <UpcomingCard key={entry.key} entry={entry} />)}
-          </section>
+          </LiveList>
         )}
 
         <section className={styles.section} aria-labelledby="sec-rated">
@@ -991,7 +992,7 @@ const MyRatingsPage = () => {
             )}
           </SectionHead>
 
-          <ContentSwap id={`${sortBy}|${filterBy}`} className={styles.reviews}>
+          <ContentSwap id={rated.length === 0 ? 'empty' : `${sortBy}|${filterBy}|${displayedRated.length > 0}`}>
           {rated.length === 0 ? (
             <div className={styles.empty}>
               <div className={styles.emptyIcon}>
@@ -1015,20 +1016,22 @@ const MyRatingsPage = () => {
               </button>
             </div>
           ) : (
-            displayedRated.map(rating => (
-              <RatedCard
-                key={rating.id}
-                rating={rating}
-                onEdit={() => openEditRating(rating)}
-                onDelete={() => handleDelete(rating)}
-                onRejoin={(text) => handleRejoin(rating.id, text)}
-                onReport={(reason, details) => handleReport(rating.id, reason, details)}
-              />
-            ))
+            <LiveList className={styles.reviews}>
+              {displayedRated.map(rating => (
+                <RatedCard
+                  key={rating.id}
+                  rating={rating}
+                  onEdit={() => openEditRating(rating)}
+                  onDelete={() => handleDelete(rating)}
+                  onRejoin={(text) => handleRejoin(rating.id, text)}
+                  onReport={(reason, details) => handleReport(rating.id, reason, details)}
+                />
+              ))}
+            </LiveList>
           )}
           </ContentSwap>
         </section>
-        </>
+        </LiveList>
         )}
         </ContentSwap>
       </main>

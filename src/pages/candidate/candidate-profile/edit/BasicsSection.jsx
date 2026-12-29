@@ -1,4 +1,5 @@
 import { useMemo, useRef } from 'react';
+import LiveList from 'components/ui/LiveList';
 import SectionShell from './SectionShell';
 import { I } from './icons';
 import { initials, PHONE_CODES, DEFAULT_PHONE_CODE } from './data';
@@ -129,7 +130,7 @@ const BasicsSection = ({ basics, open, onToggleOpen, onChangeField, onPhotoUploa
 
       <div className="field">
         <label>Other links</label>
-        <div className="links-list">
+        <LiveList className="links-list">
           {(b.links || []).map((lk) => (
             <div className="link-row" key={lk.id}>
               <input
@@ -157,7 +158,7 @@ const BasicsSection = ({ basics, open, onToggleOpen, onChangeField, onPhotoUploa
             <I name="plus" strokeWidth={2.4} />
             Add link
           </button>
-        </div>
+        </LiveList>
       </div>
 
       <div className="ed-note green">

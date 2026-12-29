@@ -24,6 +24,13 @@ $slate: #5b6b7f;
   animation: appear 0.25s ease 0.6s forwards;
 }
 
+// The candidate's bar stands around RequireAuth, so it is there already.
+:global(.ui-app) .loading {
+  height: 100%;
+
+  :global(.ui-header) { display: none; }
+}
+
 .page {
   width: 100%;
   max-width: 1240px;

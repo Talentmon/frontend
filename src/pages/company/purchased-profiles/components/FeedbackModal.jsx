@@ -5,32 +5,27 @@ import AutoTextarea from 'components/ui/AutoTextarea';
 import { closing } from 'components/ui/closing';
 import styles from '../styles/purchased.module.scss';
 
+const EMPTY = { rating: '', hireDate: '', position: '', salaryClauseRespected: '', comments: '' };
 const RATING_LABELS = { 1: 'Poor', 2: 'Average', 3: 'Good', 4: 'Very good', 5: 'Excellent' };
 
+/** `onSubmitFeedback` answers whether it was saved: until then the window waits, and if it wasn't, what's typed stays. */
 const FeedbackModal = ({
   isOpen,
   onClose,
   candidateProfile,
   onSubmitFeedback
 }) => {
-  const emptyFeedback = {
-    rating: '',
-    hireDate: '',
-    position: '',
-    salaryClauseRespected: '',
-    comments: ''
-  };
-
-  const [feedback, setFeedback] = useState(emptyFeedback);
+  const [feedback, setFeedback] = useState(EMPTY);
+  const [sending, setSending] = useState(false);
   const [hoverRating, setHoverRating] = useState(0);
   // Focus moves into the form and stays there; Escape closes it.
   const dialogRef = useRef(null);
-  useDialogFocus(dialogRef, { onClose, active: isOpen });
+  useDialogFocus(dialogRef, { onClose, active: isOpen, disabled: sending });
 
   // Each opening starts clean for this candidate; "Position hired for" from their "Hiring for", if set.
   useEffect(() => {
     if (!isOpen) return;
-    setFeedback({ ...emptyFeedback, position: candidateProfile?.hiringFor || '' });
+    setFeedback({ ...EMPTY, position: candidateProfile?.hiringFor || '' });
     setHoverRating(0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, candidateProfile?.id]);
@@ -42,12 +37,12 @@ const FeedbackModal = ({
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e?.preventDefault();
-    onSubmitFeedback(candidateProfile?.id, feedback);
-    onClose();
-    setFeedback(emptyFeedback);
-    setHoverRating(0);
+    setSending(true);
+    const saved = await onSubmitFeedback(candidateProfile?.id, feedback);
+    setSending(false);
+    if (saved) onClose();
   };
 
   if (!isOpen) return null;
@@ -56,7 +51,7 @@ const FeedbackModal = ({
   const activeRating = hoverRating || Number(feedback?.rating) || 0;
 
   return (
-    <div ref={closing} className={styles.overlay} onClick={(e) => e.target === e.currentTarget && onClose()}>
+    <div ref={closing} className={styles.overlay} onClick={(e) => e.target === e.currentTarget && !sending && onClose()}>
       <div ref={dialogRef} className={styles.modal} role="dialog" aria-modal="true" aria-label="Hiring feedback">
         <div className={styles.mHead}>
           <span className={styles.mIc}>
@@ -66,13 +61,13 @@ const FeedbackModal = ({
             <h2>Hiring feedback</h2>
             <p>Rate your experience with <b>{candidateProfile?.name}</b> — this helps keep the candidate pool high quality.</p>
           </div>
-          <button type="button" className={styles.mClose} onClick={onClose} aria-label="Close">
+          <button type="button" className={styles.mClose} onClick={onClose} disabled={sending} aria-label="Close">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m6 6 12 12M18 6 6 18" /></svg>
           </button>
         </div>
 
         <form onSubmit={handleSubmit}>
-          <div className={styles.mBody}>
+          <div className={styles.mBody} inert={sending}>
             <div className={styles.cand}>
               <span className={styles.candAv}>{candidateProfile?.name?.charAt(0)}</span>
               <div>
@@ -163,10 +158,10 @@ const FeedbackModal = ({
           </div>
 
           <div className={styles.mFoot}>
-            <button type="button" className={styles.btnCancel} onClick={onClose}>Cancel</button>
-            <button type="submit" className={styles.btnSend} disabled={!isValid}>
+            <button type="button" className={styles.btnCancel} onClick={onClose} disabled={sending}>Cancel</button>
+            <button type="submit" className={styles.btnSend} disabled={!isValid || sending}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z" /></svg>
-              Submit rating
+              {sending ? 'Sending…' : 'Submit rating'}
             </button>
           </div>
         </form>

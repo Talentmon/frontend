@@ -259,7 +259,7 @@ const PurchasedProfiles = () => {
 
   const handleSubmitFeedback = async (profileId, feedback) => {
     const purchase = purchasedProfiles?.find((p) => p?.id === profileId);
-    if (!purchase) return;
+    if (!purchase) return false;
 
     try {
       const hire = await createHire(purchase.purchaseId, {
@@ -278,8 +278,10 @@ const PurchasedProfiles = () => {
         hire,
       }));
       showNotification('Feedback submitted successfully. Thank you for your input!');
+      return true;
     } catch (err) {
       showNotification(err?.response?.data?.message || 'Could not submit feedback — please try again.', 'error');
+      return false;
     }
   };
 

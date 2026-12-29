@@ -24,6 +24,7 @@ import { MONEY_COLUMNS } from '../components/moneyColumns';
 import { AdminPage, Badge, Empty, FilterBar, LoadFailed, ManyUploads, PageLoading, SearchField, Segmented } from '../components/PageParts';
 import { parseSort, sortText, useAddress, useTypedSearch } from '../listAddress';
 import useCanEdit from '../useCanEdit';
+import { PossiblyFake } from './doubts';
 import MatchCard, { reviewsText } from './MatchCard';
 import './companies.scss';
 
@@ -72,6 +73,7 @@ const BASIC_COLUMNS = [
         {c.suspendedAt
           ? <Badge dot tone="red">Suspended</Badge>
           : c.missingFields.length > 0 && <Badge dot tone="amber" title="Some of the company’s own details are missing">Profile incomplete</Badge>}
+        {c.doubts.length > 0 && <PossiblyFake doubts={c.doubts} />}
         {c.uploadFlagged && <ManyUploads />}
       </div>
     ),
@@ -94,12 +96,16 @@ const DELETED_COLUMNS = [
   REGISTERED,
 ];
 
-const INCOMPLETE = 'incomplete';
-const hasStatus = (status) => (c) => status === 'all' || (status === INCOMPLETE ? c.missingFields.length > 0 : c.money?.status === status);
+// Picked beside a customer's status: { id: [name, is it that] }.
+const MARKS = {
+  incomplete: ['Profile incomplete', (c) => c.missingFields.length > 0],
+  fake: ['Possibly fake', (c) => c.doubts.length > 0],
+};
+const hasStatus = (status) => (c) => status === 'all' || (MARKS[status] ? MARKS[status][1](c) : c.money?.status === status);
 const statusOptions = (items) => [
   ['all', 'All statuses'],
   ...Object.entries(COMPANY_STATUS).map(([id, { label }]) => [id, label]),
-  [INCOMPLETE, 'Profile incomplete'],
+  ...Object.entries(MARKS).map(([id, [label]]) => [id, label]),
 ].map(([value, label]) => ({ value, label: `${label} (${items.filter(hasStatus(value)).length})` }));
 
 /** A row of MONEY_COLUMNS out of a row of the directory. */

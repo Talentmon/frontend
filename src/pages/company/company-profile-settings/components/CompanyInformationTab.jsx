@@ -13,6 +13,7 @@ import { FieldError, Group, Hint } from './FormBits';
 import styles from '../styles/company.module.scss';
 import { ACCEPTED_IMAGE_TYPES } from 'utils/resizeImage';
 import { COUNTRY_NAMES, COUNTRY_OPTIONS } from 'utils/countries';
+import { registrationNumberHint } from 'utils/registrationNumber';
 
 const BENEFITS_LIST = [
   'Private health insurance',
@@ -341,18 +342,21 @@ const CompanyInformationTab = ({ companyData, onDataChange, onSave, isSaving, fi
             )}
           </div>
 
-          <div className={styles.field}>
-            <label className={styles.flabel} htmlFor="coReg">Company registration number</label>
+          <div {...fieldProps('registrationNumber')}>
+            <label className={styles.flabel} htmlFor="coReg">Company registration number {requiredMark}</label>
             {withIcon('Hash', (
               <input
                 id="coReg"
-                className={styles.finput}
+                className={inputClass('registrationNumber')}
                 type="text"
-                placeholder="12345678"
+                maxLength={50}
                 value={companyData?.registrationNumber || ''}
                 onChange={(e) => handleInputChange('registrationNumber', e.target.value)}
+                aria-invalid={!!errors.registrationNumber}
               />
             ))}
+            {fieldError('registrationNumber')}
+            {!errors.registrationNumber && <Hint>{registrationNumberHint(companyData?.country)}</Hint>}
           </div>
 
           <div className={styles.field}>

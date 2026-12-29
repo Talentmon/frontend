@@ -12,6 +12,7 @@ import {
   eur,
   getCompanyPage,
   getCompanyTransactions,
+  markCompanyChecked,
   removeLogo,
   restoreCompany,
   shortDate,
@@ -30,6 +31,7 @@ import { ADJUSTMENT, adjustmentState, creditsBack, paddleAnswer } from '../payme
 import useCanEdit from '../useCanEdit';
 import CorrectBalanceDialog from './CorrectBalanceDialog';
 import DeleteCompanyDialog from './DeleteCompanyDialog';
+import { DoubtsText, PossiblyFake, registerOf } from './doubts';
 import { fieldValue, PROFILE_FIELDS } from './profileFields';
 import SuspendCompanyDialog from './SuspendCompanyDialog';
 import './companyPage.scss';
@@ -269,6 +271,7 @@ const ADMIN_ACTION = {
   RESTORED: { icon: 'CircleCheck', what: 'Let it back in' },
   DELETED: { icon: 'Trash2', what: 'Deleted the account' },
   LOGO_REMOVED: { icon: 'ImageOff', what: 'Removed the logo' },
+  CHECKED: { icon: 'BadgeCheck', what: 'Checked that the company is real' },
 };
 const adminRows = (actions) => actions.map(({ id, action, note, by, createdAt }) => ({ key: id, by, at: createdAt, why: note, ...ADMIN_ACTION[action] }));
 
@@ -355,6 +358,7 @@ const Head = ({ data, children }) => {
             {status && <Badge dot tone={status.tone} title={status.title}>{status.label}</Badge>}
             {company.deletedAt && <Badge dot>Deleted {[shortDate(company.deletedAt), DELETION_REASON_LABEL[company.deletionReason]].filter(Boolean).join(' · ')}</Badge>}
             {company.missingFields.length > 0 && <Badge tone="amber" title="Some of the company’s own details are missing">Profile incomplete</Badge>}
+            {company.doubts.length > 0 && <PossiblyFake doubts={company.doubts} />}
             {!company.deletedAt && company.uploadFlagged && <ManyUploads />}
           </div>
           <div className="meta">
@@ -449,12 +453,33 @@ const OneCompany = ({ companyId }) => {
     }
   };
 
+  const checked = async () => {
+    const sure = await confirm({
+      icon: 'BadgeCheck',
+      title: `Is ${data.company.name} a real company?`,
+      text: 'It isn’t marked as possibly fake any more, until its registration number, country, website or contact email changes. The company isn’t told.',
+      confirmLabel: 'Yes, it’s real',
+    });
+    if (!sure) return;
+    setBusy(true);
+    try {
+      await markCompanyChecked(companyId);
+      await load();
+      toast(`${data.company.name} is marked as a real company.`);
+    } catch (err) {
+      toast.failed(errorText(err, 'Could not save that — please try again.'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   if (failed === 'missing') return <section className="card"><Empty icon="Building2">There is no such company.</Empty></section>;
   if (failed === 'error') return <LoadFailed onRetry={load}>The company couldn’t be loaded.</LoadFailed>;
   if (!data) return <PageLoading kind="page" />;
 
   const { company, credits, support } = data;
   const mayEdit = canEdit && !company.deletedAt;
+  const register = registerOf(company);
   return (
     <>
       {dialog}
@@ -472,6 +497,14 @@ const OneCompany = ({ companyId }) => {
       {company.suspendedAt && (
         <Note tone="red" icon="Ban">
           {company.deletedAt ? 'It was suspended when the account was deleted, since' : 'Suspended on'} {shortDate(company.suspendedAt)}. The reason the company read: “{company.suspendedReason}”
+        </Note>
+      )}
+      {company.doubts.length > 0 && (
+        <Note tone="amber" action={mayEdit && <button type="button" className="btn compact" disabled={busy} onClick={checked}><Icon name="BadgeCheck" size={16} />It’s a real company</button>}>
+          <b>Possibly fake.</b> <DoubtsText doubts={company.doubts} />{' '}
+          {register
+            ? <>Look it up in <a className="link" href={register.href} target="_blank" rel="noreferrer">{register.name}</a>.</>
+            : `Look it up in the business register${company.country ? ` of ${company.country}` : ''}.`}
         </Note>
       )}
       {support.open > 0 && (

@@ -75,7 +75,7 @@ const FLOW = [
 ];
 
 // The required fields of Company information and Filter settings (backend company profile-complete check).
-const REQUIRED_FIELDS = ['Company name', 'Year founded', 'Industry', 'City', 'Country', 'Address'];
+const REQUIRED_FIELDS = ['Company name', 'Year founded', 'Industry', 'City', 'Country', 'Address', 'Company registration number'];
 
 const FILTER_GROUPS = [
   { icon: 'Search', name: 'Basic search', text: 'Position, one or more cities and countries' },

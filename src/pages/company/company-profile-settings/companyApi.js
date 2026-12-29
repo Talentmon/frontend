@@ -3,6 +3,7 @@ import { ACCEPTED_IMAGE_TYPES, resizeImageToWebp } from 'utils/resizeImage';
 import { industryNames } from 'utils/catalog';
 import { CURRENCY_MAP } from 'utils/currencies';
 import { shortDate } from 'utils/formatDate';
+import { registrationNumberProblem } from 'utils/registrationNumber';
 
 /**
  * Fields that must be filled in (and saved) before the company can use
@@ -19,6 +20,7 @@ export const REQUIRED_COMPANY_FIELD_LABELS = {
   location: 'City',
   country: 'Country',
   address: 'Address',
+  registrationNumber: 'Company registration number',
   description: 'Description',
   salaryViewBasis: 'Salary view: net or gross',
   salaryViewPeriod: 'Salary view: per month or per year',
@@ -67,6 +69,8 @@ export function validateCompany(companyData) {
   if (!errors.foundedYear && (!Number.isInteger(year) || year < MIN_FOUNDED_YEAR || year > currentYear)) {
     errors.foundedYear = `Enter a year between ${MIN_FOUNDED_YEAR} and ${currentYear}.`;
   }
+  const numberProblem = registrationNumberProblem(companyData?.country, companyData?.registrationNumber);
+  if (numberProblem) errors.registrationNumber = numberProblem;
   return errors;
 }
 

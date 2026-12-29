@@ -133,7 +133,7 @@ export { companyVisual };
 export const ROLE_LABEL = { OWNER: 'Owner', ADMIN: 'Admin', ANALYST: 'Analyst' };
 
 // ---- Companies page (directory + returning-company matches) ----
-/** status: 'active' (the suspended ones too) | 'suspended' | 'deleted'. Returns { items (each but a deleted one with its `money`, as getCompanies), counts: { active, suspended, deleted, pendingMatches }, limit }. */
+/** status: 'active' (the suspended ones too) | 'suspended' | 'deleted'. Returns { items (each but a deleted one with its `money`, as getCompanies, and its `doubts`: see companies/doubts.jsx), counts: { active, suspended, deleted, pendingMatches }, limit }. */
 export function getCompanyDirectory({ status, search }) {
   return apiClient.get('/admin/company-directory', { params: { status, search: search || undefined } }).then((r) => r.data);
 }
@@ -174,6 +174,10 @@ export function removeLogo(id, reason) {
 /** The candidate's photo, off the CVs companies unlocked too; the candidate is told why. */
 export function removePhoto(id, reason) {
   return apiClient.post(`/admin/candidate-directory/${id}/remove-photo`, { reason }).then((r) => r.data);
+}
+/** Looked up in its country's register, and real: no longer marked as possibly fake. */
+export function markCompanyChecked(id) {
+  return apiClient.post(`/admin/company-directory/${id}/checked`).then((r) => r.data);
 }
 export function restoreCompany(id) {
   return apiClient.post(`/admin/company-directory/${id}/restore`).then((r) => r.data);

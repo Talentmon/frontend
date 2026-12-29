@@ -2,7 +2,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { format } from 'date-fns';
 import { Link } from 'react-router';
 import Icon from 'components/AppIcon';
+import ContentSwap from 'components/ui/ContentSwap';
 import Select from 'components/ui/Select';
+import Skeleton, { BoneLines, BoneRows, BoneValue } from 'components/ui/Skeleton';
 import SectionHead from 'pages/company/company-profile-settings/components/SectionHead';
 import { Hint } from 'pages/company/company-profile-settings/components/FormBits';
 import styles from 'pages/company/company-profile-settings/styles/company.module.scss';
@@ -33,13 +35,18 @@ const PrivacyTab = ({ fireToast, cvEmployer }) => {
   const [empInput, setEmpInput] = useState('');
   const [empBusy, setEmpBusy] = useState(false);
   const [unlocks, setUnlocks] = useState(null);
+  const [unlocksFailed, setUnlocksFailed] = useState(false);
+  // The two lists are in (or couldn't load): until then neither looks empty.
+  const [listsReady, setListsReady] = useState(false);
   const [showUnlockLog, setShowUnlockLog] = useState(false);
 
   useEffect(() => {
-    listBlockedCompanies().then(setBlocked).catch(() => {});
+    Promise.all([
+      listBlockedCompanies().then(setBlocked).catch(() => {}),
+      listHiddenEmployers().then(setEmployers).catch(() => {}),
+    ]).then(() => setListsReady(true));
     listBlockOptions().then(setCompanies).catch(() => setCompanies([]));
-    listHiddenEmployers().then(setEmployers).catch(() => {});
-    listMyUnlocks().then(setUnlocks).catch(() => setUnlocks([]));
+    listMyUnlocks().then(setUnlocks).catch(() => setUnlocksFailed(true));
   }, []);
 
   const companyOptions = useMemo(() => (companies || []).map((c) => ({ value: c.id, label: c.name })), [companies]);
@@ -128,7 +135,11 @@ const PrivacyTab = ({ fireToast, cvEmployer }) => {
             placeholder="Find a company…"
             multipleLabel={(count) => `${count} companies blocked`}
           />
-          {blocked.length > 0 ? (
+          <ContentSwap
+            id={blocked.length > 0 ? 'blocked' : 'none'}
+            fallback={<Skeleton part label="Loading your blocked companies…" className={styles.benChips}><BoneLines widths={['88%', '46%']} h={10} gap={16} /></Skeleton>}
+          >
+          {!listsReady ? null : blocked.length > 0 ? (
             <div className={styles.benChips}>
               {blocked.map((row) => {
                 const name = row.companyName || row.blockedDomain;
@@ -145,6 +156,7 @@ const PrivacyTab = ({ fireToast, cvEmployer }) => {
           ) : (
             <Hint>A blocked company can't see you in search, and you come off its saved candidates. One that already unlocked you keeps what it unlocked.</Hint>
           )}
+          </ContentSwap>
         </div>
       </div>
 
@@ -154,7 +166,8 @@ const PrivacyTab = ({ fireToast, cvEmployer }) => {
           title="Current employers you're hiding from"
           subtitle="These companies will never see that you're job hunting, regardless of your availability status."
         />
-        {(fromCv || employers.length > 0) && (
+        <ContentSwap id="employers" fallback={<Skeleton part label="Loading the employers…"><BoneRows rows={1} icon={36} end={34} h={46} /></Skeleton>}>
+        {listsReady && <>{(fromCv || employers.length > 0) && (
           <ul className={s.rowList}>
             {fromCv && (
               <li className={s.listRow}>
@@ -189,7 +202,8 @@ const PrivacyTab = ({ fireToast, cvEmployer }) => {
               </li>
             ))}
           </ul>
-        )}
+        )}</>}
+        </ContentSwap>
         <div className={`${styles.inputAction} ${s.addRow}`}>
           <div className={styles.inputIcon}>
             <Icon name="BriefcaseBusiness" size={16} />
@@ -203,7 +217,7 @@ const PrivacyTab = ({ fireToast, cvEmployer }) => {
             />
           </div>
           <button type="button" className={styles.btnSm} style={{ height: 42 }} disabled={empBusy || !empInput.trim()} onClick={addEmployer}>
-            Add
+            {empBusy ? 'Adding…' : 'Add'}
           </button>
         </div>
       </div>
@@ -212,8 +226,14 @@ const PrivacyTab = ({ fireToast, cvEmployer }) => {
         <SectionHead icon="ScrollText" title="Unlock log" subtitle="The companies that unlocked your profile, and when." />
         <div className={s.actionRow}>
           <div className={styles.switchText}>
-            <b>{unlocks === null ? 'Loading…' : unlockCount === 0 ? 'No unlocks yet' : `${unlockCount} ${unlockCount === 1 ? 'company' : 'companies'} unlocked you`}</b>
-            <span>{unlockCount > 0 ? `The last one on ${format(new Date(unlocks[0].unlockedAt), 'd MMM yyyy')}.` : 'A company that unlocks you shows up here.'}</span>
+            <BoneValue as="b" ready={unlocks || unlocksFailed} w={170}>
+              {unlocksFailed ? 'Couldn’t load the log' : unlockCount === 0 ? 'No unlocks yet' : `${unlockCount} ${unlockCount === 1 ? 'company' : 'companies'} unlocked you`}
+            </BoneValue>
+            <BoneValue ready={unlocks || unlocksFailed} w={210}>
+              {unlocksFailed
+                ? 'Refresh the page to try again.'
+                : unlockCount > 0 ? `The last one on ${format(new Date(unlocks[0].unlockedAt), 'd MMM yyyy')}.` : 'A company that unlocks you shows up here.'}
+            </BoneValue>
           </div>
           <button type="button" className={styles.btnSm} disabled={unlocks === null} onClick={() => setShowUnlockLog(true)}>
             <Icon name="ScrollText" size={15} />

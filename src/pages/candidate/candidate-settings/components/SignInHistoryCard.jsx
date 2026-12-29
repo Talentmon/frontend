@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { format, isToday, isYesterday } from 'date-fns';
 import Icon from 'components/AppIcon';
 import ContentSwap from 'components/ui/ContentSwap';
+import Skeleton, { BoneRows } from 'components/ui/Skeleton';
 import Unfold from 'components/ui/Unfold';
 import SectionHead from 'pages/company/company-profile-settings/components/SectionHead';
 import styles from 'pages/company/company-profile-settings/styles/company.module.scss';
@@ -49,7 +50,7 @@ const SignInHistoryCard = ({ refreshKey, load = getSignInHistory }) => {
         subtitle="Your last sign-ins, newest first — only you see this list. Don't recognize one? Change your password and sign out of the other devices."
       />
 
-      <ContentSwap id={error ? 'failed' : 'list'} fallback={<p className={styles.devNote}>Loading…</p>}>
+      <ContentSwap id={error ? 'failed' : 'list'} fallback={<Skeleton part label="Loading your sign-ins…"><BoneRows icon={36} h={63} /></Skeleton>}>
         {(error || rows) && (
           <>
             {error && <p className={styles.devNote}>{error}</p>}

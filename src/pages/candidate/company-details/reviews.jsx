@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
+import ContentSwap from 'components/ui/ContentSwap';
 import Select from 'components/ui/Select';
+import Skeleton, { Bone, BoneLines, BoneValue } from 'components/ui/Skeleton';
 import { scrollBehavior, scrollPageToTop } from 'components/ui/appScroll';
 import { cn } from 'utils/cn';
 import { getCompanyById, getCompanyReviews, companyToDetails, reviewToFrontend } from '../companiesApi';
@@ -8,7 +10,7 @@ import PublicReviewCard from './PublicReviewCard';
 import CategoryBars from './components/CategoryBars';
 import RatingBox from './components/RatingBox';
 import RingStat, { recommendSub, salarySub, wageTone } from './components/RingStat';
-import PageState from './components/PageState';
+import CompanyMissing from './components/CompanyMissing';
 import useEvenRows from './components/useEvenRows';
 import { BackIcon, DollarIcon, ThumbUpIcon } from './components/icons';
 import styles from './styles/companyDetails.module.scss';
@@ -29,6 +31,30 @@ const WAGE_OPTIONS = [
   { value: 'no', label: 'Salary minimum not honored' },
 ];
 
+const HeadLoading = () => (
+  <Skeleton label="Loading the company…" className={cn(styles.card, styles.allCard, styles.allLoading)}>
+    <div className={styles.loadingHead}>
+      <Bone w={56} h={56} r={16} />
+      <BoneLines widths={['16%', '30%']} h={14} />
+      <Bone w={190} h={56} r={14} />
+    </div>
+    <Bone h={118} r={16} />
+    <Bone w="46%" h={40} r={10} />
+  </Skeleton>
+);
+
+const ReviewsLoading = () => (
+  <Skeleton label="Loading reviews…" className={styles.allGrid}>
+    {Array.from({ length: 4 }, (_, i) => (
+      <div key={i} className={cn(styles.card, styles.reviewLoading)}>
+        <BoneLines widths={['44%', '28%']} />
+        <Bone h={92} r={14} />
+        <BoneLines widths={['100%', '94%', '62%']} />
+      </div>
+    ))}
+  </Skeleton>
+);
+
 // All of a company's reviews, per the 2026-12-13 "CandCompanyReviews" design:
 // a card with the company and its rating, a band with the category bars and
 // the two rings, and the filters; the review cards under it, two a row.
@@ -48,6 +74,11 @@ const CompanyDetailsReviews = () => {
   const [total, setTotal] = useState(null);
   const [totalPages, setTotalPages] = useState(1);
   const [failed, setFailed] = useState(false);
+  const [companyError, setCompanyError] = useState(null);
+  const [attempt, setAttempt] = useState(0);
+  // Which filters and page the cards are for: while others load, the old cards stay, faded.
+  const [loadedKey, setLoadedKey] = useState(null);
+  const askedKey = [companyId, dept, minRating, wage, page].join('|');
   const gridRef = useEvenRows(reviews);
 
   useEffect(() => {
@@ -57,8 +88,10 @@ const CompanyDetailsReviews = () => {
       .then((c) => {
         if (!cancelled) setCompany(companyToDetails(c));
       })
-      .catch(() => {
-        if (!cancelled) setCompany(null);
+      .catch((err) => {
+        if (cancelled) return;
+        setCompany(null);
+        setCompanyError(err);
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -66,7 +99,7 @@ const CompanyDetailsReviews = () => {
     return () => {
       cancelled = true;
     };
-  }, [companyId]);
+  }, [companyId, attempt]);
 
   useEffect(() => {
     if (!company) return undefined;
@@ -88,11 +121,14 @@ const CompanyDetailsReviews = () => {
       })
       .catch(() => {
         if (!cancelled) setFailed(true);
+      })
+      .finally(() => {
+        if (!cancelled) setLoadedKey(askedKey);
       });
     return () => {
       cancelled = true;
     };
-  }, [companyId, company, dept, minRating, wage, page]);
+  }, [companyId, company, dept, minRating, wage, page, askedKey]);
 
   const updateFilter = (setter) => (value) => {
     setter(value);
@@ -124,29 +160,19 @@ const CompanyDetailsReviews = () => {
     fitOptions: true,
   });
 
-  if (loading) {
-    return <PageState><p className={styles.stateText}>Loading…</p></PageState>;
-  }
-
-  if (!company) {
-    return (
-      <PageState>
-        <h2 className={styles.stateTitle}>Company not found</h2>
-        <Link to="/company-list" className={styles.ghostBtn}>Back to company list</Link>
-      </PageState>
-    );
-  }
+  if (!loading && !company) return <CompanyMissing error={companyError} onRetry={() => setAttempt((n) => n + 1)} />;
 
   return (
     <div className={styles.page}>
-      <title>{`Reviews · ${company.name} · Talentmon`}</title>
+      {!loading && <title>{`Reviews · ${company.name} · Talentmon`}</title>}
 
       <main className={styles.main}>
-        <Link to={`/company-details/${company.id}`} state={{ tab: 'reputation' }} className={styles.back}>
+        <Link to={`/company-details/${companyId}`} state={{ tab: 'reputation' }} className={styles.back}>
           <BackIcon />Back to company profile
         </Link>
 
-        <section className={cn(styles.card, styles.allCard)}>
+        <ContentSwap id={company?.id} fallback={<HeadLoading />}>
+        {!loading && <section className={cn(styles.card, styles.allCard)}>
           <div className={styles.allHead}>
             <div className={styles.allTop}>
               <div className={styles.allIdentity}>
@@ -193,16 +219,18 @@ const CompanyDetailsReviews = () => {
             {hasActiveFilters && (
               <button type="button" className={styles.clearBtn} onClick={resetFilters}>Clear filters</button>
             )}
-            {total !== null && (
-              <span className={styles.allCount}>
+            {(total !== null || !failed) && (
+              <BoneValue ready={total !== null} w={150} className={styles.allCount}>
                 Showing <strong>{total}</strong> of <strong>{allCount}</strong> {allCount === 1 ? 'review' : 'reviews'}
-              </span>
+              </BoneValue>
             )}
           </div>
-        </section>
+        </section>}
+        </ContentSwap>
 
-        {total === null ? (
-          <p className={styles.stateText}>{failed ? 'The reviews could not be loaded. Try again later.' : 'Loading reviews…'}</p>
+        <ContentSwap id={failed ? 'failed' : askedKey} fallback={<ReviewsLoading />}>
+        {loadedKey !== askedKey ? null : failed ? (
+          <p className={styles.stateText}>The reviews could not be loaded. Try again later.</p>
         ) : reviews.length === 0 ? (
           <div className={cn(styles.noReviews, styles.allEmpty)}>
             <span className={styles.noReviewsTitle}>
@@ -219,6 +247,7 @@ const CompanyDetailsReviews = () => {
             ))}
           </div>
         )}
+        </ContentSwap>
 
         {totalPages > 1 && (
           <div className={styles.pager}>

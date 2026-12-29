@@ -1844,6 +1844,40 @@ $phone: 680px;
 }
 
 // ===== Loading, not found =====
+.cardLoading,
+.allLoading,
+.reviewLoading {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  box-sizing: border-box;
+
+  > span { flex: none; }
+}
+
+.cardLoading {
+  height: 689px;
+  padding: 22px 32px 24px;
+}
+
+.allLoading {
+  height: 306px;
+  padding: 24px 28px;
+}
+
+.reviewLoading {
+  height: 392px;
+  padding: 22px;
+  border-radius: 20px;
+}
+
+.loadingHead {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
 .state {
   display: flex;
   flex-direction: column;

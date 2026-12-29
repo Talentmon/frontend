@@ -274,6 +274,22 @@ $phone: 680px;
   flex-wrap: wrap;
 }
 
+// The three sections, and the reviews in theirs.
+.lists,
+.reviews {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cardLoading {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 96px;
+  padding: 20px 22px;
+}
+
 // "To rate" and "Coming up": 12px down to the card ("Your reviews" keeps 16px).
 .secHeadTight {
   margin-bottom: -4px;

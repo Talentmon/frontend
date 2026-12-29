@@ -2,10 +2,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { formatLocation } from 'utils/countries';
 import { useNavigate } from 'react-router';
 import ContentSwap from 'components/ui/ContentSwap';
+import { BoneValue } from 'components/ui/Skeleton';
+import Unfold from 'components/ui/Unfold';
 import Select from 'components/ui/Select';
 import { loadProfile } from './profileStore';
 import { createEmptyState, initials, DEFAULT_PHONE_CODE } from './edit/data';
 import { CvBanner, CvHeader, CvSheet, contactGroups, unlockText } from './cv/CvParts';
+import CvLoading from './cv/CvLoading';
 import CvSections from './cv/CvSections';
 import {
   candidateToBasics,
@@ -70,20 +73,24 @@ const RING_LENGTH = 2 * Math.PI * 25;
 const CandidateProfile = () => {
   const navigate = useNavigate();
   const { user } = useCurrentUser();
-  const { candidate } = useMyCandidateProfile();
-  const [profile, setProfile] = useState(() => loadProfile(user?.id) || createEmptyState());
+  const { candidate, error, refetch } = useMyCandidateProfile();
+  const [localCopy] = useState(() => loadProfile(user?.id));
+  const [profile, setProfile] = useState(() => localCopy || createEmptyState());
+  // This browser's copy draws the CV at once; without one, the CV waits for the backend's.
+  const [ready, setReady] = useState(!!localCopy);
   // Anonymous CV (what a company sees before it unlocks you) or Unlocked CV (everything, after).
   const [anonymous, setAnonymous] = useState(false);
   const [status, setStatus] = useState(profile.basics.status || 'open');
   const [currentEmployer, setCurrentEmployer] = useState(profile.basics.currentEmployer || '');
   // "Your reach": every period's numbers come at once, so switching period asks nothing more.
   const [reach, setReach] = useState(null);
+  const [reachFailed, setReachFailed] = useState(false);
   const [reachPeriod, setReachPeriod] = useState('30d');
   // Profile strength shows its ring and state; the arrow slides the tip and the steps open.
   const [strengthOpen, setStrengthOpen] = useState(false);
 
   useEffect(() => {
-    getMyReach().then(setReach).catch(() => {});
+    getMyReach().then(setReach).catch(() => setReachFailed(true));
   }, []);
 
   // Merge real basics + links + experience + education from the backend once
@@ -100,6 +107,7 @@ const CandidateProfile = () => {
     }));
     setStatus(realBasics.status);
     setCurrentEmployer(realBasics.currentEmployer);
+    setReady(true);
   }, [candidate, user?.email]);
 
   const handleStatusChange = (key) => {
@@ -184,15 +192,23 @@ const CandidateProfile = () => {
           </div>
 
           {/* Companies can't find the CV: Talentmon hid it, or it lacks what Search needs. */}
-          {candidate?.adminHiddenAt
-            ? <HiddenProfileNotice reason={candidate.adminHiddenReason} />
-            : <SearchGateNotice missing={candidate?.searchMissing} status={status} />}
+          <Unfold when={!!candidate}>
+            {candidate?.adminHiddenAt
+              ? <HiddenProfileNotice reason={candidate.adminHiddenReason} />
+              : <SearchGateNotice missing={candidate?.searchMissing} status={status} />}
+          </Unfold>
 
           {/* DASH */}
           <div className="dash">
             {/* ===== CV DOCUMENT ===== */}
-            <ContentSwap id={anonymous ? 'anonymous' : 'unlocked'}>
-              <CvSheet card fit={788} id="cv">
+            <ContentSwap id={!ready ? 'failed' : anonymous ? 'anonymous' : 'unlocked'} fallback={<CvLoading card />}>
+              {!ready ? error && (
+                <div className="cv-failed" role="alert">
+                  <h2>Couldn’t load your CV</h2>
+                  <p>Check your connection and try again.</p>
+                  <button type="button" className="edit-btn" onClick={() => refetch().catch(() => {})}>Try again</button>
+                </div>
+              ) : <CvSheet card fit={788} id="cv">
                 {/* What the anonymous CV hides: CvHeader's name, photo and contacts, and CvSections'
                     employers, websites and links. */}
                 {anonymous && (
@@ -217,7 +233,7 @@ const CandidateProfile = () => {
                   lockText={unlockText(1)}
                 />
                 <CvSections sections={profile.sections} anonymous={anonymous} />
-              </CvSheet>
+              </CvSheet>}
             </ContentSwap>
 
             {/* ===== SIDEBAR (per the 2026-12-14 CandCVSidebar design) ===== */}
@@ -230,7 +246,7 @@ const CandidateProfile = () => {
                 </div>
                 <div className="sb-status" role="radiogroup" aria-label="Your status">
                   {STATUS_OPTIONS.map((opt) => {
-                    const on = status === opt.key;
+                    const on = ready && status === opt.key;
                     return (
                       <button
                         key={opt.key}
@@ -238,6 +254,7 @@ const CandidateProfile = () => {
                         role="radio"
                         aria-checked={on}
                         className={`sb-opt ${opt.tone}${on ? ' on' : ''}`}
+                        disabled={!ready}
                         onClick={() => handleStatusChange(opt.key)}
                       >
                         <span className="sb-opt-ic" aria-hidden="true">
@@ -270,6 +287,7 @@ const CandidateProfile = () => {
                       id="curco"
                       type="text"
                       aria-labelledby="curco-label"
+                      disabled={!ready}
                       value={currentEmployer}
                       onChange={(e) => setCurrentEmployer(e.target.value)}
                       onBlur={handleCurrentEmployerBlur}
@@ -296,9 +314,12 @@ const CandidateProfile = () => {
                 </div>
                 {/* Companies: each counts once however often it opened, saved or unlocked the CV. */}
                 <div className="sb-stats">
-                  <div className="sb-stat"><span className="n">{reach?.[reachPeriod]?.views ?? '–'}</span><span className="l">Views</span></div>
-                  <div className="sb-stat"><span className="n">{reach?.[reachPeriod]?.unlocks ?? '–'}</span><span className="l">Unlocks</span></div>
-                  <div className="sb-stat"><span className="n">{reach?.[reachPeriod]?.saves ?? '–'}</span><span className="l">Saved</span></div>
+                  {[['views', 'Views'], ['unlocks', 'Unlocks'], ['saves', 'Saved']].map(([key, label]) => (
+                    <div key={key} className="sb-stat">
+                      <BoneValue ready={reach || reachFailed} w={24} className="n">{reach?.[reachPeriod]?.[key] ?? '–'}</BoneValue>
+                      <span className="l">{label}</span>
+                    </div>
+                  ))}
                 </div>
                 <p className="sb-foot">
                   <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 3l18 18" /><path d="M10.6 5.6A10 10 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-3 3.8M6.6 6.6A16.5 16.5 0 0 0 2.5 12S6 18.5 12 18.5a9.6 9.6 0 0 0 4.4-1.1" /><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" /></svg>
@@ -322,15 +343,15 @@ const CandidateProfile = () => {
                         transform="rotate(-90 31 31)"
                       />
                     </svg>
-                    <span className="pct">{strengthPct}%</span>
+                    <BoneValue ready={candidate || error} w={22} h={9} className="pct">{candidate ? `${strengthPct}%` : '–'}</BoneValue>
                   </span>
                   <div className="sb-str-title">
                     <h2>Profile strength</h2>
-                    {strengthItems.length > 0 && (
-                      <span className="sb-str-state">
+                    {!error && (
+                      <BoneValue ready={strengthItems.length > 0} w={120} h={10} className="sb-str-state">
                         <span className="state"><span className="dot" aria-hidden="true" />{strengthComplete ? 'Complete' : `${strengthLeft} ${strengthLeft === 1 ? 'step' : 'steps'} left`}</span>
                         <span className="count">{strengthItems.length - strengthLeft} of {strengthItems.length} steps</span>
-                      </span>
+                      </BoneValue>
                     )}
                   </div>
                   {/* The arrow opens and closes the steps; its click layer covers the whole header. */}

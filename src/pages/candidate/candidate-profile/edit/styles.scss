@@ -432,6 +432,28 @@
       }
     }
   }
+  .sec-loading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 70px;
+    padding: 0 16px 0 30px;
+  }
+  .load-failed {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 56px 24px;
+    background: var(--cpe-white);
+    border: 1px solid var(--cpe-line);
+    border-radius: 16px;
+    font-family: "Inter", system-ui, sans-serif;
+    text-align: center;
+    h2 { font-size: 18px; }
+    .btn { margin-top: 12px; }
+  }
+  .pv-scroll .load-failed { border: 0; }
   .sec-head {
     position: relative;
     display: flex;

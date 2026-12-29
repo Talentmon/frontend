@@ -691,13 +691,13 @@ $phone: 680px;
   color: $green;
 }
 
-.loading {
-  margin: 0;
-  padding: 56px 0;
-  text-align: center;
-  font-size: 14px;
-  line-height: 20px;
-  color: $slate-2;
+// A card while the list loads.
+.cardLoading {
+  gap: 18px;
+  height: 238px;
+  box-sizing: border-box;
+  padding: 18px 16px 16px;
+  pointer-events: none;
 }
 
 .empty {

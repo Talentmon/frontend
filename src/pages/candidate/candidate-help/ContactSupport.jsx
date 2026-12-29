@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
 import Icon from 'components/AppIcon';
+import ContentSwap from 'components/ui/ContentSwap';
+import Skeleton, { BoneLines } from 'components/ui/Skeleton';
 import TextareaField from 'components/ui/TextareaField';
 import { relativeTime } from 'utils/formatDate';
 import { cn } from 'utils/cn';
@@ -96,7 +98,7 @@ const ContactSupport = ({ side = 'CANDIDATE' }) => {
     const number = Number(hash.slice('request-'.length));
     if (!requests.some((r) => r.number === number)) return undefined;
     setHighlight(number);
-    const scroll = setTimeout(() => document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 120);
+    const scroll = setTimeout(() => document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300); // once the list is all there (ContentSwap)
     const unflash = setTimeout(() => setHighlight(null), 2600);
     return () => { clearTimeout(scroll); clearTimeout(unflash); };
   }, [location.hash, requests]);
@@ -196,8 +198,18 @@ const ContactSupport = ({ side = 'CANDIDATE' }) => {
           <h3>Your requests</h3>
           {requests?.length > 0 && <span>{requests.length}</span>}
         </div>
+        <ContentSwap
+          id={loadError ? 'failed' : 'requests'}
+          className={styles.requestList}
+          fallback={(
+            <Skeleton part label="Loading your requests…" className={styles.request}>
+              <BoneLines widths={['34%', '82%']} gap={20} />
+            </Skeleton>
+          )}
+        >
+        {(loadError || requests) && (
+        <>
         {loadError && <p className={styles.footError}>{loadError}</p>}
-        {!requests && !loadError && <p className={styles.empty}>Loading…</p>}
         {requests?.length === 0 && (
           <p className={styles.empty}>
             <span className={styles.emptyIcon}><Icon name="Inbox" size={16} strokeWidth={1.9} /></span>
@@ -207,6 +219,9 @@ const ContactSupport = ({ side = 'CANDIDATE' }) => {
           </p>
         )}
         {requests?.map((r) => <RequestCard key={r.id} request={r} highlighted={highlight === r.number} />)}
+        </>
+        )}
+        </ContentSwap>
       </div>
     </div>
   );

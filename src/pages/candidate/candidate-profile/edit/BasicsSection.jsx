@@ -52,7 +52,7 @@ const BasicsSection = ({ basics, open, onToggleOpen, onChangeField, onPhotoUploa
               Upload unavailable
             </button>
             <button type="button" className="ph-remove" disabled={photoBusy || !b.photo} onClick={onPhotoRemove}>
-              Remove
+              {photoBusy ? 'Removing…' : 'Remove'}
             </button>
           </div>
           <input

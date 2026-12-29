@@ -2,6 +2,7 @@ import { Fragment, useState, useRef, useCallback, useEffect, useLayoutEffect } f
 import Icon from 'components/AppIcon';
 import ContentSwap from 'components/ui/ContentSwap';
 import Select from 'components/ui/Select';
+import Skeleton, { Bone, BoneLines, BoneValue } from 'components/ui/Skeleton';
 import ReportPanel from 'pages/company/company-profile-settings/components/ReportPanel';
 import { REPLY_REPORT_REASONS } from 'utils/reviewRules';
 import RatingStars, { StarDot, StarSolid, StarEmpty } from './components/RatingStars';
@@ -697,14 +698,14 @@ const UpcomingCard = ({ entry }) => {
 };
 
 // One count in the summary card; "Awaiting your rating" turns gold while there is one.
-const Stat = ({ label, value, of, alert }) => (
+const Stat = ({ label, value, of, alert, ready }) => (
   <div className={`${styles.stat} ${alert ? styles.statAlert : ''}`}>
     <dt>{label}</dt>
     <dd>
-      <span className={styles.statNum}>
+      <BoneValue ready={ready} w={16} className={styles.statNum}>
         {value}
         {of && <span className={styles.statOf}>{of}</span>}
-      </span>
+      </BoneValue>
       {alert && <span className={styles.statDot} aria-hidden="true" />}
     </dd>
   </div>
@@ -720,10 +721,26 @@ const SectionHead = ({ id, title, count, tight, children }) => (
   </div>
 );
 
+const RatingsLoading = () => (
+  <Skeleton label="Loading your ratings…" className={styles.lists}>
+    {[1, 2].map((n) => (
+      <div key={n} className={styles.section}>
+        <Bone w={150} h={22} r={8} />
+        <div className={`${styles.ratedCard} ${styles.cardLoading}`}>
+          <Bone w={56} h={56} r={16} />
+          <BoneLines widths={['38%', '56%']} />
+          <Bone w={132} h={42} r={11} />
+        </div>
+      </div>
+    ))}
+  </Skeleton>
+);
+
 const MyRatingsPage = () => {
   const [rated,   setRated]   = useState([]);
   const [pending, setPending] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [failed,  setFailed]  = useState(false);
   const [sortBy,  setSortBy]  = useState('new');
   const [filterBy,setFilterBy]= useState('all');
   const [modal,   setModal]   = useState(null);
@@ -737,15 +754,18 @@ const MyRatingsPage = () => {
     [],
   );
 
-  useEffect(() => {
+  const load = useCallback(() => {
+    setLoading(true);
     Promise.all([getRated(), getPending()])
       .then(([ratedRows, pendingRows]) => {
         setRated(ratedRows.map(ratedToFrontend));
         setPending(pendingRows.map(pendingToFrontend));
+        setFailed(false);
       })
-      .catch(() => {})
+      .catch(() => setFailed(true))
       .finally(() => setLoading(false));
   }, []);
+  useEffect(load, [load]);
 
   const showToast = useCallback((msg, actionLabel = '', onAction = null) => {
     setToast({ msg, actionLabel, onAction });
@@ -900,9 +920,9 @@ const MyRatingsPage = () => {
               <span>Your ratings help other candidates choose well.</span>
             </p>
             <dl className={styles.stats}>
-              <Stat label="Reviews written" value={visibleRated.length} />
-              <Stat label="Average you gave" value={avgRating ? avgRating.toFixed(1) : '—'} of={avgRating ? '/5' : null} />
-              <Stat label="Awaiting your rating" value={toRate.length} alert={toRate.length > 0} />
+              <Stat ready={!loading} label="Reviews written" value={failed ? '—' : visibleRated.length} />
+              <Stat ready={!loading} label="Average you gave" value={avgRating ? avgRating.toFixed(1) : '—'} of={avgRating ? '/5' : null} />
+              <Stat ready={!loading} label="Awaiting your rating" value={failed ? '—' : toRate.length} alert={toRate.length > 0} />
             </dl>
           </div>
           <div className={styles.note} role="note">
@@ -916,6 +936,15 @@ const MyRatingsPage = () => {
           </div>
         </section>
 
+        <ContentSwap id={failed ? 'failed' : 'ratings'} className={styles.lists} fallback={<RatingsLoading />}>
+        {loading ? null : failed ? (
+          <div className={styles.empty}>
+            <h2 className={styles.emptyTitle}>Couldn’t load your ratings</h2>
+            <p className={styles.emptyText}>Check your connection and try again.</p>
+            <button type="button" className={styles.btnGhost} onClick={load}>Try again</button>
+          </div>
+        ) : (
+        <>
         {toRate.length > 0 && (
           <section className={styles.section} aria-labelledby="sec-pending">
             <SectionHead id="sec-pending" title="To rate" count={toRate.length} tight />
@@ -962,7 +991,8 @@ const MyRatingsPage = () => {
             )}
           </SectionHead>
 
-          {loading ? null : rated.length === 0 ? (
+          <ContentSwap id={`${sortBy}|${filterBy}`} className={styles.reviews}>
+          {rated.length === 0 ? (
             <div className={styles.empty}>
               <div className={styles.emptyIcon}>
                 <Icon name="Star" size={26} />
@@ -996,7 +1026,11 @@ const MyRatingsPage = () => {
               />
             ))
           )}
+          </ContentSwap>
         </section>
+        </>
+        )}
+        </ContentSwap>
       </main>
 
       {/* Rating / edit modal */}

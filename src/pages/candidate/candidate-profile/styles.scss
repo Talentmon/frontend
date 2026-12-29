@@ -189,6 +189,21 @@
     transform: translateX(100%);
   }
   /* Edit profile: soft gold, a gold-brown pencil, 42px tall. */
+  /* In the CV's place, when it couldn't load. */
+  .cv-failed {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 56px 24px;
+    background: var(--cp-white);
+    border: 1px solid var(--cp-line);
+    border-radius: 26px;
+    font-family: "Inter", system-ui, sans-serif;
+    text-align: center;
+    h2 { font-size: 18px; }
+    .edit-btn { margin-top: 12px; padding: 0 18px; }
+  }
   .edit-btn {
     flex: none;
     height: 42px;
@@ -748,6 +763,8 @@
     gap: 4px;
   }
   .sb-str-state {
+    font-size: 12.5px;
+    line-height: 16px;
     display: flex;
     align-items: center;
     flex-wrap: wrap;

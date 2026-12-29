@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
+import ContentSwap from 'components/ui/ContentSwap';
 import Select from 'components/ui/Select';
+import Skeleton, { Bone, BoneLines, BoneValue } from 'components/ui/Skeleton';
 import Unfold from 'components/ui/Unfold';
 import { cn } from 'utils/cn';
 import RatingStars from '../my-ratings/components/RatingStars';
@@ -167,6 +169,21 @@ const CompanyCard = ({ c }) => {
   );
 };
 
+const CompaniesLoading = () => (
+  <Skeleton label="Loading companies…" className={styles.grid}>
+    {Array.from({ length: PAGE_SIZE }, (_, i) => (
+      <div key={i} className={cn(styles.card, styles.cardLoading)}>
+        <div className={styles.cardTop}>
+          <Bone w={50} h={50} r={15} />
+          <BoneLines widths={[['62%', '40%'], ['74%', '34%'], ['54%', '46%']][i % 3]} />
+        </div>
+        <Bone w="66%" />
+        <Bone h={76} r={14} />
+      </div>
+    ))}
+  </Skeleton>
+);
+
 const CompanyList = () => {
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -183,7 +200,10 @@ const CompanyList = () => {
   const [totalPages, setTotalPages] = useState(1);
   // null until the first answer, so the count never flashes "0 companies".
   const [total, setTotal] = useState(null);
-  const [loading, setLoading] = useState(true);
+  // Which filters the cards are for: while others load, the old cards stay, faded.
+  const [loadedKey, setLoadedKey] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const [reload, setReload] = useState(0);
   const [loadingMore, setLoadingMore] = useState(false);
 
   useEffect(() => {
@@ -206,20 +226,25 @@ const CompanyList = () => {
     limit: PAGE_SIZE,
   };
   const queryKey = JSON.stringify(query);
+  const loading = loadedKey !== queryKey;
 
   useEffect(() => {
-    setLoading(true);
-    setPage(1);
+    let stale = false;
+    setLoadedKey(null);
     listCompanies({ ...query, page: 1 })
       .then((data) => {
+        if (stale) return;
         setCompanies(data.items.map(companyToListCard));
+        setPage(1);
         setTotal(data.total);
         setTotalPages(data.totalPages);
+        setFailed(false);
       })
-      .catch(() => {})
-      .finally(() => setLoading(false));
+      .catch(() => { if (!stale) setFailed(true); })
+      .finally(() => { if (!stale) setLoadedKey(queryKey); });
+    return () => { stale = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [queryKey]);
+  }, [queryKey, reload]);
 
   const loadMore = () => {
     const nextPage = page + 1;
@@ -274,8 +299,10 @@ const CompanyList = () => {
               </p>
             </div>
           </div>
-          {total !== null && (
-            <span className={styles.count}><strong>{total}</strong> {plural(total, 'company', 'companies')}</span>
+          {(total !== null || !failed) && (
+            <BoneValue ready={total !== null} w={84} className={styles.count}>
+              <strong>{total}</strong> {plural(total, 'company', 'companies')}
+            </BoneValue>
           )}
         </header>
 
@@ -320,8 +347,14 @@ const CompanyList = () => {
           </div>
         </div>
 
-        {loading ? (
-          <p className={styles.loading}>Loading companies…</p>
+        <ContentSwap id={failed ? 'failed' : queryKey} fallback={<CompaniesLoading />}>
+        {loading ? null : failed ? (
+          <div className={styles.empty}>
+            <span className={styles.emptyIcon}><SearchIcon /></span>
+            <h2 className={styles.emptyTitle}>Couldn’t load the companies</h2>
+            <p className={styles.emptyText}>Check your connection and try again.</p>
+            <button type="button" className={styles.moreBtn} onClick={() => setReload((n) => n + 1)}>Try again</button>
+          </div>
         ) : companies.length === 0 ? (
           <div className={styles.empty}>
             <span className={styles.emptyIcon}><SearchIcon /></span>
@@ -334,7 +367,7 @@ const CompanyList = () => {
             )}
           </div>
         ) : (
-          <Unfold when={page}>
+          <Unfold key={queryKey} when={page}>
             <div className={styles.grid}>
               {companies.map((c) => <CompanyCard key={c.id} c={c} />)}
             </div>
@@ -352,6 +385,7 @@ const CompanyList = () => {
             )}
           </Unfold>
         )}
+        </ContentSwap>
       </main>
     </div>
   );

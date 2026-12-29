@@ -9,6 +9,7 @@ import apiClient from 'lib/apiClient';
 import { useCurrentUser } from 'lib/CurrentUserContext';
 import { useMyCandidateProfile } from 'hooks/useMyCandidateProfile';
 import { DEFAULT_PHONE_CODE } from 'pages/candidate/candidate-profile/edit/data';
+import SettingsSkeleton from 'pages/company/company-profile-settings/components/SettingsSkeleton';
 import { useSettingsToast } from 'pages/company/company-profile-settings/components/SettingsToast';
 import styles from 'pages/company/company-profile-settings/styles/company.module.scss';
 import shell from 'styles/pageShell.module.scss';
@@ -41,7 +42,7 @@ const CandidateSettings = () => {
   const navigate = useNavigate();
   const clerk = useClerk();
   const { user, refetch: refetchCurrentUser } = useCurrentUser();
-  const { candidate, refetch: refetchCandidate } = useMyCandidateProfile();
+  const { candidate, error: candidateError, refetch: refetchCandidate } = useMyCandidateProfile();
 
   const [activeTab, setActiveTab] = useState(() => tabFromSearch(location.search));
   const [toast, fireToast] = useSettingsToast();
@@ -49,6 +50,7 @@ const CandidateSettings = () => {
 
   // The time zone saves as it changes; the phone (the CV's country code + number) waits for Save.
   const [prefs, setPrefs] = useState(null);
+  const [prefsFailed, setPrefsFailed] = useState(false);
   const [phone, setPhone] = useState('');
   const [phoneCode, setPhoneCode] = useState(DEFAULT_PHONE_CODE);
   const [isSaving, setIsSaving] = useState(false);
@@ -58,9 +60,17 @@ const CandidateSettings = () => {
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [deleteError, setDeleteError] = useState('');
 
-  useEffect(() => {
-    getAccountPreferences().then(setPrefs).catch(() => {});
-  }, []);
+  const loadPrefs = () => {
+    setPrefsFailed(false);
+    getAccountPreferences().then(setPrefs).catch(() => setPrefsFailed(true));
+  };
+  useEffect(loadPrefs, []);
+
+  // The phone, the hidden employers…: not shown as empty when they only didn't load.
+  const loadAgain = () => {
+    refetchCandidate().catch(() => {});
+    if (!prefs) loadPrefs();
+  };
 
   useEffect(() => {
     if (!candidate) return;
@@ -160,7 +170,24 @@ const CandidateSettings = () => {
     setDeleteError('');
   }, []);
 
+  // The fields wait for what's saved, so none shows up empty first.
+  const loading = !((candidate || candidateError) && (prefs || prefsFailed));
+  const failed = !loading && !candidate;
+
   const renderTab = () => {
+    if (loading) return <SettingsSkeleton />;
+    if (failed) {
+      return (
+        <div className={styles.loadError} role="alert">
+          <Icon name="CloudOff" size={22} />
+          <div>
+            <h2>Couldn’t load your settings</h2>
+            <p>Nothing was changed. Check your connection and try again.</p>
+          </div>
+          <button type="button" className={styles.btnPrimary} onClick={loadAgain}>Try again</button>
+        </div>
+      );
+    }
     switch (activeTab) {
       case 'account':
         return (
@@ -198,7 +225,7 @@ const CandidateSettings = () => {
 
           <div className={styles.headR}>
             {/* Desktop only: on phones/tablets the header scrolls away, so Account settings has its Save at the bottom. */}
-            <button className={`${styles.btnPrimary} ${styles.saveTop}`} onClick={handleSave} disabled={isSaving}>
+            <button className={`${styles.btnPrimary} ${styles.saveTop}`} onClick={handleSave} disabled={loading || failed || isSaving}>
               <Icon name="Save" size={16} />{isSaving ? 'Saving…' : 'Save'}
             </button>
           </div>
@@ -253,7 +280,7 @@ const CandidateSettings = () => {
 
           {/* Main Content */}
           <div className={styles.panel}>
-            <ContentSwap id={activeTab}>{renderTab()}</ContentSwap>
+            <ContentSwap id={loading ? 'loading' : failed ? 'failed' : activeTab}>{renderTab()}</ContentSwap>
           </div>
         </div>
       </main>

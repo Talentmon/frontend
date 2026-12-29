@@ -4,10 +4,12 @@ import AppLayout from 'components/ui/AppLayout';
 import { scrollPageToTop } from 'components/ui/appScroll';
 import { useCatalog } from 'utils/catalog';
 import ContentSwap from 'components/ui/ContentSwap';
+import Skeleton, { Bone, BoneLines } from 'components/ui/Skeleton';
 import { SortableList } from 'components/ui/Sortable';
 import useSlidingThumb from 'hooks/useSlidingThumb';
 import { I } from './icons';
 import { createEmptyState, createId, nounPlural, schemaOf } from './data';
+import CvLoading from '../cv/CvLoading';
 import { loadProfile, saveProfile } from '../profileStore';
 import {
   candidateToBasics,
@@ -69,12 +71,16 @@ const CandidateProfileEdit = () => {
   useCatalog(); // the skill, industry and certificate lists: here, so they are in before the first field is opened
   const navigate = useNavigate();
   const { user } = useCurrentUser();
-  const { candidate, loading: candidateLoading, refetch: refetchCandidate } = useMyCandidateProfile();
+  const { candidate, loading: candidateLoading, error: candidateError, refetch: refetchCandidate } = useMyCandidateProfile();
+  const [localCopy] = useState(() => loadProfile(user?.id));
   // Blank until the backend answers (never the sample profile, which Save would have stored as real).
   const [state, setState] = useState(() => {
-    const local = loadProfile(user?.id) || createEmptyState();
+    const local = localCopy || createEmptyState();
     return { ...local, sections: pinTopSections(local.sections || []) };
   });
+  // This browser's copy draws the editor at once; without one, grey shapes stand for the CV meanwhile.
+  const [cvIn, setCvIn] = useState(!!localCopy);
+  const loadFailed = !cvIn && !!candidateError;
   const [saving, setSaving] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(false);
   // savedCopyOf the CV as it loaded. Null again after a save that broke off halfway (part of it
@@ -135,6 +141,7 @@ const CandidateProfileEdit = () => {
       basics: { ...prev.basics, ...basics, photo: prev.basics.photo || basics.photo },
       sections: sectionsFromBackend(candidate, prev.sections),
     }));
+    setCvIn(true);
   }, [candidate, user?.email]);
 
   // `markDirty: false`: a change the backend has already (the photo, uploaded or removed at once).
@@ -821,6 +828,15 @@ const CandidateProfileEdit = () => {
     </header>
   );
 
+  // Never an empty CV in its place: it would look as if everything were gone. Beside the sections and in the preview.
+  const notLoaded = (
+    <div className="load-failed" role="alert">
+      <h2>Couldn’t load your CV</h2>
+      <p>Check your connection and try again.</p>
+      <button type="button" className="btn btn-ghost" onClick={() => refetchCandidate().catch(() => {})}>Try again</button>
+    </div>
+  );
+
   return (
     <div className="cpe-page">
       <title>Edit profile · Talentmon</title>
@@ -872,7 +888,22 @@ const CandidateProfileEdit = () => {
                     </div>
                     {/* Sections are dragged by their six dots; while one is, they all fold to their
                         headers and afterwards open again as they were (user, 2026-12-20). */}
-                    <SectionsFoldedContext.Provider value={sectionsFolded}>
+                    <ContentSwap
+                      id={loadFailed ? 'failed' : 'sections'}
+                      fallback={(
+                        <Skeleton label="Loading your CV…" className="sections">
+                          {[1, 2, 3, 4, 5, 6].map((n) => (
+                            <div key={n} className="sec">
+                              <div className="sec-loading">
+                                <Bone w={38} h={38} r={11} />
+                                <BoneLines widths={n % 2 ? ['34%', '22%'] : ['42%', '18%']} />
+                              </div>
+                            </div>
+                          ))}
+                        </Skeleton>
+                      )}
+                    >
+                    {loadFailed ? notLoaded : cvIn && <SectionsFoldedContext.Provider value={sectionsFolded}>
                       <SortableList
                         ids={movableIds}
                         onMove={reorderSections}
@@ -907,7 +938,8 @@ const CandidateProfileEdit = () => {
                           </button>
                         </div>
                       </SortableList>
-                    </SectionsFoldedContext.Provider>
+                    </SectionsFoldedContext.Provider>}
+                    </ContentSwap>
                   </div>
 
                   {/* What the view shows and the Anonymous / Unlocked toggle sit in a white card of their
@@ -960,8 +992,8 @@ const CandidateProfileEdit = () => {
                     </div>
                     <div className="pv-frame">
                       <div className="pv-scroll">
-                        <ContentSwap id={previewMode}>
-                          <CvPreview state={state} mode={previewMode} pad fit={712} valueSize={14} />
+                        <ContentSwap id={loadFailed ? 'failed' : previewMode} fallback={<CvLoading />}>
+                          {loadFailed ? notLoaded : cvIn && <CvPreview state={state} mode={previewMode} pad fit={712} valueSize={14} />}
                         </ContentSwap>
                       </div>
                     </div>

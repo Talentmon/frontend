@@ -1,0 +1,33 @@
+// CvLoading.jsx: about as tall as a filled CV's first screen.
+.cv {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  min-height: 640px;
+  box-sizing: border-box;
+  padding: 36px 40px 40px;
+
+  @media (max-width: 767px) { padding: 28px 18px; }
+}
+
+.card {
+  background: #fff;
+  border: 1px solid #e6e9ed;
+  border-radius: 26px;
+
+  @media (max-width: 767px) { border-radius: 18px; }
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  > span { flex: none; }
+}

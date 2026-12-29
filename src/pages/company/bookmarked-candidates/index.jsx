@@ -10,6 +10,7 @@ import BulkActionsToolbar, { BulkUnlockedModal } from './components/BulkActionsT
 import BookmarkedCandidatesGrid from './components/BookmarkedCandidatesGrid';
 import EmptyBookmarksState from './components/EmptyBookmarksState';
 import Toast from 'components/ui/Toast';
+import { CandidatesPageSkeleton } from '../candidate-search-dashboard/components/CandidateCardsSkeleton';
 import UnlockConfirmModal from '../candidate-search-dashboard/components/UnlockConfirmModal';
 import BuyCreditsModal from '../candidate-search-dashboard/components/BuyCreditsModal';
 import CandidatePreviewDrawer from '../candidate-search-dashboard/components/CandidatePreviewDrawer';
@@ -630,7 +631,7 @@ const BookmarkedCandidatesPage = () => {
     <div className={`${styles.page} ${previewId !== null ? styles.previewOpen : ''}`}>
       <main className={cn(shell.wide, isCompact && cf.cvMain)}>
         {/* Beside an open CV the page is laid out another way: one melts into the other while the CV slides in. */}
-        <ContentSwap id={isCompact} wide>
+        <ContentSwap id={loading ? 'loading' : isCompact} wide>
           {/* Title, the slots strip and Search candidates (just the title beside an open CV) */}
           {isCompact ? (
             <header className={cf.cvTitle}>
@@ -638,6 +639,7 @@ const BookmarkedCandidatesPage = () => {
             </header>
           ) : (
             <BookmarkedCandidatesHeader
+              loading={loading}
               // No slot counts until the list is in (it said 0/10 while loading or after a failed load).
               slots={loading || loadError ? null : {
                 used: sharedCount,
@@ -652,9 +654,7 @@ const BookmarkedCandidatesPage = () => {
           )}
 
           {loading ? (
-            <div className={styles.noResults} role="status">
-              <p>Loading bookmarked candidates…</p>
-            </div>
+            <CandidatesPageSkeleton kind="bookmarked" label="Loading bookmarked candidates…" gridClassName={styles.cgrid} />
           ) : loadError ? (
             <div className={styles.noResults} role="alert">
               <Icon name="CloudOff" size={48} />

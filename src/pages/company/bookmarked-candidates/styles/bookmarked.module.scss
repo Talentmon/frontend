@@ -141,6 +141,17 @@ $push-bp: 1400px;
   }
 }
 
+// While the list loads: the strip with nothing in it yet, as wide as with 10 slots (two rows of it on a phone).
+.slotsLoading {
+  align-self: flex-start;
+  width: 549px;
+  max-width: 100%;
+  height: 46px;
+  padding-right: 16px;
+
+  @media (max-width: 600px) { height: 76px; }
+}
+
 // One segment per slot; thinner past 10 slots so 30 still fits.
 .slotsMeter {
   display: flex;

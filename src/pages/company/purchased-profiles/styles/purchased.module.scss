@@ -2030,6 +2030,21 @@ $t-quiet: #5b6573;
   }
 }
 
+// In the place of the numbers while they load, as tall as they are.
+.kpiLoading {
+  flex: 0 1 933px;
+
+  @media (max-width: 1180px) { flex: none; }
+}
+
+.kpiBones {
+  height: 76px;
+  padding: 18px 20px;
+
+  @media (max-width: 1180px) { height: 139px; }
+  @media (max-width: 999px) { height: 206px; }
+}
+
 .kpiCard {
   flex: none;
   display: flex;

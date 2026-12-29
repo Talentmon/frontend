@@ -21,7 +21,7 @@ const PANEL_HEIGHT = 190;
 const HiringForField = ({ id, value = '', suggestions = [], onSave, size = 'card' }) => {
   const [pos, setPos] = useState(null);
   const [draft, setDraft] = useState(value);
-  const [saving, setSaving] = useState(false);
+  const [saving, setSaving] = useState(''); // 'save' | 'remove'
   const triggerRef = useRef(null);
   const panelRef = useRef(null);
   const panel = useClosing(panelRef);
@@ -92,9 +92,9 @@ const HiringForField = ({ id, value = '', suggestions = [], onSave, size = 'card
 
   const save = async (text) => {
     if (saving) return;
-    setSaving(true);
+    setSaving(text.trim() ? 'save' : 'remove');
     const ok = await onSave(text.trim());
-    setSaving(false);
+    setSaving('');
     if (ok) close(true);
   };
 
@@ -143,8 +143,8 @@ const HiringForField = ({ id, value = '', suggestions = [], onSave, size = 'card
           <p className={styles.hfHint}>The position you&apos;re considering them for. The pipeline and the filters use it.</p>
           <div className={styles.hfFoot}>
             {value && (
-              <button type="button" className={styles.hfRemove} onClick={() => save('')} disabled={saving}>
-                Remove
+              <button type="button" className={styles.hfRemove} onClick={() => save('')} disabled={!!saving}>
+                {saving === 'remove' ? 'Removing…' : 'Remove'}
               </button>
             )}
             <button type="button" className={styles.hfCancel} onClick={() => close(true)}>
@@ -154,10 +154,10 @@ const HiringForField = ({ id, value = '', suggestions = [], onSave, size = 'card
               type="button"
               className={styles.hfSave}
               onClick={() => save(draft)}
-              disabled={saving || !draft.trim() || draft.trim() === value}
+              disabled={!!saving || !draft.trim() || draft.trim() === value}
             >
               <Icon name="Check" size={15} strokeWidth={2.2} />
-              Save
+              {saving === 'save' ? 'Saving…' : 'Save'}
             </button>
           </div>
         </div>,

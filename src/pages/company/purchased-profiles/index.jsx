@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router';
 import Icon from 'components/AppIcon';
 import Toast from 'components/ui/Toast';
 import ContentSwap from 'components/ui/ContentSwap';
+import { CandidatesPageSkeleton } from '../candidate-search-dashboard/components/CandidateCardsSkeleton';
 import PurchasedProfileCard from './components/PurchasedProfileCard';
 import PurchasedProfilesTable from './components/PurchasedProfilesTable';
 import PurchasedHeader from './components/PurchasedHeader';
@@ -362,11 +363,7 @@ const PurchasedProfiles = () => {
         )}
       </ContentSwap>
 
-      {loading && (
-        <div className={styles.emptyState} role="status">
-          <p>Loading unlocked candidates…</p>
-        </div>
-      )}
+      {loading && <CandidatesPageSkeleton kind="purchased" label="Loading unlocked candidates…" gridClassName={styles.cgrid} />}
       {!loading && loadError && (
         <div className={styles.emptyState} role="alert">
           <Icon name="CloudOff" size={48} />
@@ -411,14 +408,14 @@ const PurchasedProfiles = () => {
 
         <main className={cn(shell.wide, isCompact && cf.cvMain)}>
           {/* Beside an open CV the page is laid out another way: one melts into the other while the CV slides in. */}
-          <ContentSwap id={isCompact} wide>
+          <ContentSwap id={loading ? 'loading' : isCompact} wide>
             {isCompact ? (
               <header className={cf.cvTitle}>
                 <h1>Purchased Profiles</h1>
               </header>
             ) : (
               // The numbers only once the list is in (they read 0% / 0 of 0 while loading).
-              <PurchasedHeader analytics={analytics} showStats={!loading && !loadError} />
+              <PurchasedHeader analytics={analytics} loading={loading} showStats={!loading && !loadError} />
             )}
 
             {/* Pipeline — folds away while the CV drawer pushes the page aside. */}

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import Icon from 'components/AppIcon';
+import Skeleton, { BoneCard, BoneLines } from 'components/ui/Skeleton';
 import BuyCreditsModal from '../../candidate-search-dashboard/components/BuyCreditsModal';
 import { useCreditBalance } from 'lib/creditBalance';
 import styles from '../styles/purchased.module.scss';
@@ -16,7 +17,7 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
  * company's low-balance level, with Buy.
  * (Beside an open CV the page shows just the title instead.)
  */
-const PurchasedHeader = ({ analytics, showStats = true }) => {
+const PurchasedHeader = ({ analytics, loading = false, showStats = true }) => {
   const { balance, lowBalanceThreshold, loaded: balanceLoaded } = useCreditBalance();
   const [buyOpen, setBuyOpen] = useState(false);
 
@@ -97,6 +98,11 @@ const PurchasedHeader = ({ analytics, showStats = true }) => {
         <p>Manage your unlocked candidates and track the recruitment process</p>
       </div>
 
+      {loading && (
+        <Skeleton label="Loading the key numbers…" className={styles.kpiLoading}>
+          <BoneCard className={styles.kpiBones}><BoneLines widths={['88%', '64%']} h={14} /></BoneCard>
+        </Skeleton>
+      )}
       {showStats && (
       <div className={styles.kpiCard}>
         <dl className={styles.kpis} aria-label="Key numbers">

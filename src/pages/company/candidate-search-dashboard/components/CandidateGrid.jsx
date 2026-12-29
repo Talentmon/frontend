@@ -20,7 +20,6 @@ const CandidateGrid = ({
   onPrefetchCandidate = null,
   activePreviewId = null,
   isPreviewOpen = false,
-  loading = false,
   // The search failed: an error with Try again instead of the "no candidates match" state.
   error = false,
   onRetry,
@@ -38,33 +37,6 @@ const CandidateGrid = ({
       cardRefs.current?.[candidateId]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }, LAYOUT_SETTLE_MS);
   };
-
-  if (loading) {
-    return (
-      <div className={styles.gridWrap}>
-        <div className={gridClassName}>
-          {Array.from({ length: 8 })?.map((_, index) => (
-            <div key={index} className={styles.skeletonCard}>
-              <div className={styles.skeletonCardPulse}>
-                <div className={styles.skelAvatar}></div>
-                <div className={styles.skelLineWide}></div>
-                <div className={styles.skelLineNarrow}></div>
-                <div className={styles.skelBody}></div>
-                <div className={styles.skelBody}></div>
-                <div className={styles.skelBody}></div>
-                <div className={styles.skelTagRow}>
-                  <div className={styles.skelTag} style={{ width: 64 }}></div>
-                  <div className={styles.skelTag} style={{ width: 80 }}></div>
-                  <div className={styles.skelTag} style={{ width: 56 }}></div>
-                </div>
-                <div className={styles.skelButton}></div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    );
-  }
 
   if (error) {
     return (

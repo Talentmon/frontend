@@ -182,7 +182,7 @@ const NoteEditor = ({ note, draft, setDraft, saving, onSave, onCancel, tabIndex 
           tabIndex={tabIndex}
         >
           <Icon name="Check" size={14} strokeWidth={2.4} />
-          Save
+          {saving ? 'Saving…' : 'Save'}
         </button>
       </div>
     </>
@@ -443,7 +443,7 @@ const CardNotes = ({
           tabIndex={tabIndex}
         >
           <Icon name="Plus" size={14} strokeWidth={2.4} />
-          Add note
+          {savingDraft ? 'Adding…' : 'Add note'}
         </button>
       </div>
     </div>

@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom';
 import FilterSidebar from './components/FilterSidebar';
 import SearchToolbar from './components/SearchToolbar';
 import CandidateGrid from './components/CandidateGrid';
+import CandidateCardsSkeleton from './components/CandidateCardsSkeleton';
 import CandidatePreviewDrawer from './components/CandidatePreviewDrawer';
 import UnlockConfirmModal from './components/UnlockConfirmModal';
 import BuyCreditsModal from './components/BuyCreditsModal';
@@ -11,7 +12,9 @@ import styles from './styles/dashboard.module.scss';
 import { formatCredits } from 'utils/formatCredits';
 import { hasCredits, setCreditBalance, useCreditBalance } from 'lib/creditBalance';
 import { useSalaryView } from 'lib/salaryView';
+import { cn } from 'utils/cn';
 import ContentSwap from 'components/ui/ContentSwap';
+import Skeleton from 'components/ui/Skeleton';
 import { getAppScroller } from 'components/ui/appScroll';
 import { useMinWidth } from '../candidate-filters/cvLayout';
 import {
@@ -29,6 +32,8 @@ import {
 const UNLOCK_COST = 1;
 // Cards per batch: 12 fill whole rows in 2 or 3 columns.
 const PAGE_SIZE = 12;
+// In bookmarksById while a new bookmark is on its way to the server.
+const SAVING = 'saving';
 
 // Hiding / showing the filters (toggleFilters): they roll up to their title
 // (or down from it), and the title changes into the toolbar's Filters button
@@ -93,6 +98,8 @@ const CandidateSearchDashboard = () => {
   const [total, setTotal] = useState(0);
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
+  // Which search the cards are from (0 before the first): while the next one runs they stay, faded.
+  const [answer, setAnswer] = useState(0);
   const [loadingMore, setLoadingMore] = useState(false);
   // The last search failed (server or network): an error with Try again, not "No candidates match these filters".
   const [searchError, setSearchError] = useState(false);
@@ -227,7 +234,11 @@ const CandidateSearchDashboard = () => {
       })
       .finally(() => {
         if (!isLatest()) return;
-        append ? setLoadingMore(false) : setLoading(false);
+        if (append) setLoadingMore(false);
+        else {
+          setLoading(false);
+          setAnswer(generation);
+        }
       });
   };
 
@@ -283,6 +294,7 @@ const CandidateSearchDashboard = () => {
 
   const handleBookmarkCandidate = async (candidateId) => {
     const existingId = bookmarksById[candidateId];
+    if (existingId === SAVING) return;
 
     if (existingId) {
       setBookmarksById((prev) => {
@@ -300,12 +312,15 @@ const CandidateSearchDashboard = () => {
       return;
     }
 
+    // Shown at once; taken back if it can't be saved.
+    setBookmarksById((prev) => ({ ...prev, [candidateId]: SAVING }));
     try {
       // The bookmark keeps their Match from this search.
       const bookmark = await createBookmark(candidateId, candidates.find((c) => c.id === candidateId)?.matchScore);
       setBookmarksById((prev) => ({ ...prev, [candidateId]: bookmark.id }));
       showToast('Saved to bookmarks');
     } catch (err) {
+      setBookmarksById(({ [candidateId]: _, ...rest }) => rest);
       showToast(err?.response?.data?.message || 'Could not bookmark this candidate — please try again.');
     }
   };
@@ -483,25 +498,34 @@ const CandidateSearchDashboard = () => {
 
             {/* Results */}
             <div className={styles.results}>
-              <ContentSwap id={`${viewMode}|${salaryView.basis}|${salaryView.period}`}>
-                <CandidateGrid
-                  candidates={candidates}
-                  viewMode={viewMode}
-                  bookmarkedCandidates={bookmarkedCandidates}
-                  onBookmarkCandidate={handleBookmarkCandidate}
-                  onUnlockCandidate={handleRequestUnlock}
-                  onPreviewCandidate={handlePreviewCandidate}
-                  onPrefetchCandidate={loadCv}
-                  activePreviewId={previewId}
-                  isPreviewOpen={previewId !== null}
-                  loading={loading}
-                  error={searchError}
-                  onRetry={() => runSearch()}
-                  isFilterCollapsed={filtersCollapsed}
-                  hasMore={hasMore}
-                  loadingMore={loadingMore}
-                  onLoadMore={handleLoadMore}
-                />
+              <ContentSwap
+                id={`${answer}|${viewMode}|${salaryView.basis}|${salaryView.period}`}
+                fallback={(
+                  <Skeleton label="Loading candidates…" className={styles.gridWrap}>
+                    <CandidateCardsSkeleton kind="search" count={9} className={cn(styles.grid, filtersCollapsed && styles.filtersCollapsed)} />
+                  </Skeleton>
+                )}
+              >
+                {!loading && (
+                  <CandidateGrid
+                    key={answer}
+                    candidates={candidates}
+                    viewMode={viewMode}
+                    bookmarkedCandidates={bookmarkedCandidates}
+                    onBookmarkCandidate={handleBookmarkCandidate}
+                    onUnlockCandidate={handleRequestUnlock}
+                    onPreviewCandidate={handlePreviewCandidate}
+                    onPrefetchCandidate={loadCv}
+                    activePreviewId={previewId}
+                    isPreviewOpen={previewId !== null}
+                    error={searchError}
+                    onRetry={() => runSearch()}
+                    isFilterCollapsed={filtersCollapsed}
+                    hasMore={hasMore}
+                    loadingMore={loadingMore}
+                    onLoadMore={handleLoadMore}
+                  />
+                )}
               </ContentSwap>
             </div>
           </div>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Icon from 'components/AppIcon';
 import { scrollBehavior } from 'components/ui/appScroll';
+import LiveList from 'components/ui/LiveList';
 import { closing } from 'components/ui/closing';
 import { SortableList, useSortableItem } from 'components/ui/Sortable';
 import BookmarkedCandidateCard from './BookmarkedCandidateCard';
@@ -213,7 +214,7 @@ const BookmarkedCandidatesGrid = ({
       onDropped={onDropped}
       labelOf={(candidateId) => candidates.find((c) => c?.id === candidateId)?.position}
     >
-      <div className={styles.cgrid}>
+      <LiveList className={styles.cgrid}>
         {candidates?.map((candidate) => {
           const isSelected = !!selectedCandidates?.includes(candidate?.id);
           const slotClass = [
@@ -252,7 +253,7 @@ const BookmarkedCandidatesGrid = ({
             </CardSlot>
           );
         })}
-      </div>
+      </LiveList>
     </SortableList>
   );
 };

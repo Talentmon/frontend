@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
 import Icon from 'components/AppIcon';
 import ContentSwap from 'components/ui/ContentSwap';
+import LiveList from 'components/ui/LiveList';
 import Skeleton, { Bone, BoneLines, BoneValue } from 'components/ui/Skeleton';
 import TextareaField from 'components/ui/TextareaField';
 import { relativeTime } from 'utils/formatDate';
@@ -783,7 +784,7 @@ const Suggestions = ({ board = 'COMPANY' }) => {
               </header>
 
               <ContentSwap id={`${view}|${areaFilter}|${onlyMine}|${sort}`} fallback={<SuggestionsLoading />}>
-                {(items || loadError) && <div className={styles.items}>
+                {(items || loadError) && <LiveList className={styles.items}>
                   {listError && <div role="alert" className={styles.itemError}>{listError}</div>}
                   {loadError && <div role="alert" className={styles.itemError}>{loadError}</div>}
 
@@ -810,7 +811,7 @@ const Suggestions = ({ board = 'COMPANY' }) => {
                       onDeleted={removeItem}
                     />
                   ))}
-                </div>}
+                </LiveList>}
               </ContentSwap>
             </section>
           </div>

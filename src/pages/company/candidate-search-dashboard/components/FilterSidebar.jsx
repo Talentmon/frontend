@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Icon from 'components/AppIcon';
 import ContentSwap from 'components/ui/ContentSwap';
+import LiveList from 'components/ui/LiveList';
 import Unfold from 'components/ui/Unfold';
 import Input from 'components/ui/Input';
 import Select from 'components/ui/Select';
@@ -885,10 +886,11 @@ const FilterSidebar = ({
       </div>
       {/* Scrollable middle: saved filters + collapsible groups */}
       <div className={styles.filtersBody} onKeyDown={handleBodyKeyDown}>
+        <Unfold when={savedFilters?.length > 0}>
         {savedFilters?.length > 0 && (
           <div className={styles.savedFilters}>
             <h4 className={styles.savedFiltersTitle}>Your filters</h4>
-            <Unfold as="ul" when={showAllSaved} className={styles.savedFiltersList} id="saved-filter-list">
+            <LiveList as="ul" className={styles.savedFiltersList} id="saved-filter-list">
               {visibleSavedFilters?.map((entry) => {
                 const isCurrent = isSavedFilterCurrent(entry);
                 return (
@@ -916,26 +918,29 @@ const FilterSidebar = ({
                   </li>
                 );
               })}
+            </LiveList>
+            <Unfold when={savedFilters?.length > SAVED_FILTERS_PREVIEW}>
+              {savedFilters?.length > SAVED_FILTERS_PREVIEW && (
+                <button
+                  type="button"
+                  className={styles.savedFiltersMore}
+                  onClick={() => setShowAllSaved((prev) => !prev)}
+                  aria-controls="saved-filter-list"
+                  aria-expanded={showAllSaved}
+                >
+                  {showAllSaved ? 'Show less' : `Show all (${savedFilters.length})`}
+                  <Icon
+                    name="ChevronDown"
+                    size={14}
+                    strokeWidth={2.4}
+                    className={`${styles.savedFiltersMoreIcon} ${showAllSaved ? styles.savedFiltersMoreIconOpen : ''}`}
+                  />
+                </button>
+              )}
             </Unfold>
-            {savedFilters?.length > SAVED_FILTERS_PREVIEW && (
-              <button
-                type="button"
-                className={styles.savedFiltersMore}
-                onClick={() => setShowAllSaved((prev) => !prev)}
-                aria-controls="saved-filter-list"
-                aria-expanded={showAllSaved}
-              >
-                {showAllSaved ? 'Show less' : `Show all (${savedFilters.length})`}
-                <Icon
-                  name="ChevronDown"
-                  size={14}
-                  strokeWidth={2.4}
-                  className={`${styles.savedFiltersMoreIcon} ${showAllSaved ? styles.savedFiltersMoreIconOpen : ''}`}
-                />
-              </button>
-            )}
           </div>
         )}
+        </Unfold>
         {FILTER_GROUPS?.map((group) => {
           const isOpen = !!openGroups?.[group?.id];
           const activeCount = countActiveInGroup(group, localFilters);

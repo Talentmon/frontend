@@ -499,7 +499,7 @@ const CandidateSearchDashboard = () => {
             {/* Results */}
             <div className={styles.results}>
               <ContentSwap
-                id={`${answer}|${viewMode}|${salaryView.basis}|${salaryView.period}`}
+                id={`${answer}|${viewMode}|${salaryView.basis}|${salaryView.period}|${candidates.length > 0}`}
                 fallback={(
                   <Skeleton label="Loading candidates…" className={styles.gridWrap}>
                     <CandidateCardsSkeleton kind="search" count={9} className={cn(styles.grid, filtersCollapsed && styles.filtersCollapsed)} />

@@ -590,8 +590,8 @@ const BookmarkedCandidatesPage = () => {
       />
 
       {/* Candidates Grid */}
-      {filteredCandidates?.length > 0 ? (
-        <ContentSwap id={`${salaryView.basis}|${salaryView.period}`}>
+      <ContentSwap id={filteredCandidates?.length > 0 ? `${salaryView.basis}|${salaryView.period}|${sortBy}` : 'none'}>
+        {filteredCandidates?.length > 0 ? (
           <BookmarkedCandidatesGrid
             candidates={filteredCandidates}
             selectedCandidates={selectedCandidates}
@@ -613,17 +613,17 @@ const BookmarkedCandidatesPage = () => {
               draggingRef.current = false;
             }}
           />
-        </ContentSwap>
-      ) : (
-        <div className={styles.noResults}>
-          <Icon name="Search" size={48} />
-          <h3>No results</h3>
-          <p>Try different filters or search for new candidates.</p>
-          <button className={styles.btnGhost} onClick={handleClearFilters}>
-            <Icon name="RotateCcw" size={16} />Clear filters
-          </button>
-        </div>
-      )}
+        ) : (
+          <div className={styles.noResults}>
+            <Icon name="Search" size={48} />
+            <h3>No results</h3>
+            <p>Try different filters or search for new candidates.</p>
+            <button className={styles.btnGhost} onClick={handleClearFilters}>
+              <Icon name="RotateCcw" size={16} />Clear filters
+            </button>
+          </div>
+        )}
+      </ContentSwap>
     </>
   );
 
@@ -631,7 +631,7 @@ const BookmarkedCandidatesPage = () => {
     <div className={`${styles.page} ${previewId !== null ? styles.previewOpen : ''}`}>
       <main className={cn(shell.wide, isCompact && cf.cvMain)}>
         {/* Beside an open CV the page is laid out another way: one melts into the other while the CV slides in. */}
-        <ContentSwap id={loading ? 'loading' : isCompact} wide>
+        <ContentSwap id={loading ? 'loading' : !loadError && allBookmarkedCandidates?.length === 0 ? 'empty' : isCompact} wide>
           {/* Title, the slots strip and Search candidates (just the title beside an open CV) */}
           {isCompact ? (
             <header className={cf.cvTitle}>

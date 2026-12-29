@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import Icon from 'components/AppIcon';
 import { useConfirmDialog } from 'components/ui/ConfirmDialog';
 import ContentSwap from 'components/ui/ContentSwap';
+import LiveList from 'components/ui/LiveList';
 import Skeleton, { Bone, BoneLines } from 'components/ui/Skeleton';
 import Unfold from 'components/ui/Unfold';
 import { useCurrentUser } from 'lib/CurrentUserContext';
@@ -197,7 +198,7 @@ const PaymentMethods = ({ onNotify = () => {}, onBuy }) => {
 
         <Unfold when={listOpen}>
           {listToggle && listOpen && (
-            <ul className={styles.pmList} id="pm-saved-cards" aria-label="Saved cards">
+            <LiveList as="ul" className={styles.pmList} id="pm-saved-cards" aria-label="Saved cards">
               {paymentMethods.map((method) => (
                 <li key={method.id}>
                   <span className={styles.pmListIcon}><Icon name="CreditCard" size={16} /></span>
@@ -212,7 +213,7 @@ const PaymentMethods = ({ onNotify = () => {}, onBuy }) => {
                   )}
                 </li>
               ))}
-            </ul>
+            </LiveList>
           )}
         </Unfold>
       </>

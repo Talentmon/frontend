@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import Icon from 'components/AppIcon';
 import { useClosing } from 'components/ui/closing';
 import Image from 'components/AppImage';
+import LiveList from 'components/ui/LiveList';
 import Select from 'components/ui/Select';
 import CandidateNotes, { NotesButton } from '../../candidate-search-dashboard/components/CandidateNotes';
 import { formatSalaryAmount, salaryForView, useSalaryView } from 'lib/salaryView';
@@ -291,7 +292,7 @@ const PurchasedProfilesTable = ({
   return (
     <div className={styles.ptable}>
       <div className={styles.tScroll}>
-        <div role="table" aria-label="Unlocked candidates" aria-rowcount={totalItems} className={styles.tGrid}>
+        <LiveList role="table" aria-label="Unlocked candidates" aria-rowcount={totalItems} className={styles.tGrid}>
           <div role="rowgroup">
             <div role="row" className={`${styles.tRow} ${styles.tHeadRow}`}>
               <SortHeader id="name" label="Candidate" sort={sort} onSort={handleSort} />
@@ -413,7 +414,7 @@ const PurchasedProfilesTable = ({
               </div>
             );
           })}
-        </div>
+        </LiveList>
       </div>
 
       <div className={styles.pagBar}>

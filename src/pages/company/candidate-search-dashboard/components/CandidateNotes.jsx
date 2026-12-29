@@ -1,6 +1,7 @@
 import { forwardRef, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Icon from 'components/AppIcon';
 import ContentSwap from 'components/ui/ContentSwap';
+import LiveList from 'components/ui/LiveList';
 import { noteTime } from 'utils/formatDate';
 import useNotesFold from 'hooks/useNotesFold';
 import dashboardStyles from '../styles/dashboard.module.scss';
@@ -397,14 +398,16 @@ const CardNotes = ({
   );
 
   const list = notes.length > 0 ? (
-    <ul
-      ref={listRef}
+    <LiveList
+      as="ul"
+      boxRef={listRef}
+      set={showAllNotes}
       aria-label={columns ? 'Saved notes' : 'Notes'}
       className={`${styles.cnList} ${windowed ? styles.cnListScroll : ''}`}
       tabIndex={windowed && notes.length > SCROLL_NOTES ? (tabIndex ?? 0) : undefined}
     >
       {shownNotes.map(noteItem)}
-    </ul>
+    </LiveList>
   ) : (
     <p className={styles.cnEmpty}>
       <EmptySheetIcon />
@@ -462,7 +465,7 @@ const CardNotes = ({
         </div>
         <div className={styles.cnColumn}>
           {head('Saved notes')}
-          {list}
+          <ContentSwap id={notes.length > 0 ? 'notes' : 'none'}>{list}</ContentSwap>
         </div>
       </div>
     );
@@ -471,7 +474,7 @@ const CardNotes = ({
   return (
     <>
       {head('Notes')}
-      {list}
+      <ContentSwap id={notes.length > 0 ? 'notes' : 'none'}>{list}</ContentSwap>
       {composer}
     </>
   );

@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import Icon from 'components/AppIcon';
 import Image from 'components/AppImage';
+import ContentSwap from 'components/ui/ContentSwap';
+import LiveList from 'components/ui/LiveList';
 import Select from 'components/ui/Select';
 import TextareaField from 'components/ui/TextareaField';
 import { COMPANY_SIZE_OPTIONS, PAYMENT_CURRENCY_OPTIONS, WORK_MODE_OPTIONS, uploadCompanyLogo } from '../companyApi';
@@ -524,8 +526,9 @@ const CompanyInformationTab = ({ companyData, onDataChange, onSave, isSaving, fi
             placeholder="Choose benefits…"
             multipleLabel={(count) => `${count} benefits selected`}
           />
+          <ContentSwap id={benefits.length > 0 ? 'picked' : 'none'}>
           {benefits.length > 0 ? (
-            <div className={styles.benChips}>
+            <LiveList className={styles.benChips}>
               {benefits.map((benefit) => (
                 <span key={benefit} className={`${styles.benChip}${readOnly ? ` ${styles.benChipRO}` : ''}`}>
                   {benefit}
@@ -541,10 +544,11 @@ const CompanyInformationTab = ({ companyData, onDataChange, onSave, isSaving, fi
                   )}
                 </span>
               ))}
-            </div>
+            </LiveList>
           ) : (
             <Hint>Pick everything you offer. Candidates see these on your profile.</Hint>
           )}
+          </ContentSwap>
         </div>
       </div>
 

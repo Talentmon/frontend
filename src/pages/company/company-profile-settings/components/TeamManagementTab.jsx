@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Icon from 'components/AppIcon';
 import { useConfirmDialog } from 'components/ui/ConfirmDialog';
 import ContentSwap from 'components/ui/ContentSwap';
+import LiveList from 'components/ui/LiveList';
 import Skeleton, { BoneRows } from 'components/ui/Skeleton';
 import { cn } from 'utils/cn';
 import { useCurrentUser } from 'lib/CurrentUserContext';
@@ -247,7 +248,7 @@ const TeamManagementTab = ({ fireToast, onOwnershipTransferred, onOpenAccount })
             </Skeleton>
           )}
         >
-          {!loading && <ul className={styles.memberList} aria-label="Team members">
+          {!loading && <LiveList as="ul" className={styles.memberList} aria-label="Team members">
           {team.length === 0 ? (
             // You're always on it: an empty list is one that didn't load.
             <li className={styles.emptyTeam}>Couldn’t load your team. Please refresh the page.</li>
@@ -328,7 +329,7 @@ const TeamManagementTab = ({ fireToast, onOwnershipTransferred, onOpenAccount })
               );
             })
           )}
-          </ul>}
+          </LiveList>}
         </ContentSwap>
       </div>
 

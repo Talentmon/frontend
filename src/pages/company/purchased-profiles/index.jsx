@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router';
 import Icon from 'components/AppIcon';
 import Toast from 'components/ui/Toast';
 import ContentSwap from 'components/ui/ContentSwap';
+import LiveList from 'components/ui/LiveList';
 import { CandidatesPageSkeleton } from '../candidate-search-dashboard/components/CandidateCardsSkeleton';
 import PurchasedProfileCard from './components/PurchasedProfileCard';
 import PurchasedProfilesTable from './components/PurchasedProfilesTable';
@@ -290,6 +291,7 @@ const PurchasedProfiles = () => {
   // left, the search, Sort and the cards (440px) beside it.
   const isCompact = isCardsPreviewOpen && isPushWide;
   const hasProfiles = purchasedProfiles.length > 0;
+  const noMatch = hasProfiles && visibleProfiles.length === 0;
 
   // The cards (or table) with the results bar; beside an open CV the search and
   // the Needs attention chip come along above them.
@@ -325,9 +327,20 @@ const PurchasedProfiles = () => {
       )}
 
       {/* Content */}
-      <ContentSwap id={`${viewMode}|${salaryView.basis}|${salaryView.period}`}>
-        {viewMode === 'cards' ? (
-          <div className={`${styles.cgrid} ${isCardsPreviewOpen ? styles.previewOpen : ''}`}>
+      <ContentSwap id={noMatch ? 'none' : `${viewMode}|${salaryView.basis}|${salaryView.period}|${sortBy}`}>
+        {noMatch ? (
+          <div className={styles.noMatch}>
+            <Icon name="Filter" size={28} strokeWidth={1.9} className={styles.noMatchIcon} />
+            <p className={styles.noMatchTitle}>No purchased profiles match these filters</p>
+            <p className={styles.noMatchText}>
+              {isFiltered ? 'Remove a filter or start over.' : 'Try a different search.'}
+            </p>
+            <button type="button" className={styles.noMatchBtn} onClick={clearFilters}>
+              Clear filters
+            </button>
+          </div>
+        ) : viewMode === 'cards' ? (
+          <LiveList className={`${styles.cgrid} ${isCardsPreviewOpen ? styles.previewOpen : ''}`}>
             {visibleProfiles.map((profile) => (
               <PurchasedProfileCard
                 key={profile?.id}
@@ -344,7 +357,7 @@ const PurchasedProfiles = () => {
                 positionSuggestions={positionSuggestions}
               />
             ))}
-          </div>
+          </LiveList>
         ) : (
           <PurchasedProfilesTable
             profiles={visibleProfiles}
@@ -375,7 +388,7 @@ const PurchasedProfiles = () => {
         </div>
       )}
 
-      {/* Empty states: nothing unlocked yet, or nothing left after the filters */}
+      {/* Nothing unlocked yet */}
       {!loading && !loadError && !hasProfiles && (
         <div className={styles.emptyState}>
           <Icon name="Search" size={48} />
@@ -386,18 +399,7 @@ const PurchasedProfiles = () => {
           </button>
         </div>
       )}
-      {!loading && hasProfiles && visibleProfiles.length === 0 && (
-        <div className={styles.noMatch}>
-          <Icon name="Filter" size={28} strokeWidth={1.9} className={styles.noMatchIcon} />
-          <p className={styles.noMatchTitle}>No purchased profiles match these filters</p>
-          <p className={styles.noMatchText}>
-            {isFiltered ? 'Remove a filter or start over.' : 'Try a different search.'}
-          </p>
-          <button type="button" className={styles.noMatchBtn} onClick={clearFilters}>
-            Clear filters
-          </button>
-        </div>
-      )}
+
     </div>
   );
 

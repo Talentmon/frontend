@@ -1080,7 +1080,7 @@ $fold: 0.28s;
 }
 
 // Basic Search open under Your filters: the card clears the chips.
-.savedFilters + .fgroupOpen {
+:has(> .savedFilters) + .fgroupOpen {
   margin-top: 10px;
 }
 

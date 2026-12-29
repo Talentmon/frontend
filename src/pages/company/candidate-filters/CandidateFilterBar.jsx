@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Icon from 'components/AppIcon';
+import LiveList from 'components/ui/LiveList';
 import Unfold from 'components/ui/Unfold';
 import Popover, { CheckBox } from '../bookmarked-candidates/components/Popover';
 import bm from '../bookmarked-candidates/styles/bookmarked.module.scss';
@@ -236,13 +237,13 @@ const CandidateFilterBar = ({
 
       <Unfold when={chips.length > 0}>
         {chips.length > 0 && (
-          <div className={bm.chipsRow}>
+          <LiveList className={bm.chipsRow}>
             <span className={bm.chipsLabel}>Active filters</span>
             {chips.map(({ key, label, onRemove }) => <FilterChip key={key} label={label} onRemove={onRemove} />)}
             <button type="button" className={bm.chipsClear} onClick={onClearAll}>
               Clear all
             </button>
-          </div>
+          </LiveList>
         )}
       </Unfold>
 

@@ -3,6 +3,7 @@ import { useClerk } from '@clerk/react';
 import { formatDistanceToNow } from 'date-fns';
 import Icon from 'components/AppIcon';
 import ContentSwap from 'components/ui/ContentSwap';
+import LiveList from 'components/ui/LiveList';
 import Skeleton, { BoneRows } from 'components/ui/Skeleton';
 import Unfold from 'components/ui/Unfold';
 import SectionHead from './SectionHead';
@@ -96,7 +97,7 @@ const YourDevicesCard = ({ fireToast, refreshKey, limit }) => {
             {error && <p className={styles.devNote}>{error}</p>}
 
             {sessions && (
-              <Unfold as="ul" when={showAll} className={styles.devList}>
+              <LiveList as="ul" className={styles.devList}>
                 {shown.map((s) => {
                   const current = s.id === currentId;
                   const activity = s.latestActivity;
@@ -124,25 +125,27 @@ const YourDevicesCard = ({ fireToast, refreshKey, limit }) => {
                     </li>
                   );
                 })}
-              </Unfold>
+              </LiveList>
             )}
 
-            {(folded || others.length > 1) && (
-              <div className={styles.devFoot}>
-                {folded && (
-                  <button type="button" className={`${styles.btnSm} ${styles.devAll}`} onClick={() => setShowAll((v) => !v)}>
-                    <Icon name={showAll ? 'ChevronUp' : 'ChevronDown'} size={14} />
-                    {showAll ? 'Show fewer' : `Show all (${sessions.length})`}
-                  </button>
-                )}
-                {others.length > 1 && (
-                  <button type="button" className={`${styles.btnSm} ${styles.devAll}`} disabled={!!busyId} onClick={signOutOthers}>
-                    <Icon name="LogOut" size={14} />
-                    {busyId === 'all' ? 'Signing out…' : 'Sign out of all other devices'}
-                  </button>
-                )}
-              </div>
-            )}
+            <Unfold when={folded || others.length > 1}>
+              {(folded || others.length > 1) && (
+                <div className={styles.devFoot}>
+                  {folded && (
+                    <button type="button" className={`${styles.btnSm} ${styles.devAll}`} onClick={() => setShowAll((v) => !v)}>
+                      <Icon name={showAll ? 'ChevronUp' : 'ChevronDown'} size={14} />
+                      {showAll ? 'Show fewer' : `Show all (${sessions.length})`}
+                    </button>
+                  )}
+                  {others.length > 1 && (
+                    <button type="button" className={`${styles.btnSm} ${styles.devAll}`} disabled={!!busyId} onClick={signOutOthers}>
+                      <Icon name="LogOut" size={14} />
+                      {busyId === 'all' ? 'Signing out…' : 'Sign out of all other devices'}
+                    </button>
+                  )}
+                </div>
+              )}
+            </Unfold>
           </>
         )}
       </ContentSwap>

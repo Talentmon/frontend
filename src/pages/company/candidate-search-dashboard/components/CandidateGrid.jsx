@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import CandidateCard from './CandidateCard';
 import Icon from 'components/AppIcon';
+import LiveList from 'components/ui/LiveList';
 import Unfold from 'components/ui/Unfold';
 import styles from '../styles/dashboard.module.scss';
 
@@ -79,7 +80,7 @@ const CandidateGrid = ({
   return (
     // "Load more" gives it another last one.
     <Unfold when={candidates?.at(-1)?.id} className={styles.gridWrap}>
-      <div className={gridClassName}>
+      <LiveList className={gridClassName}>
         {candidates?.map((candidate) => (
           <CandidateCard
             key={candidate?.id}
@@ -95,7 +96,7 @@ const CandidateGrid = ({
             onPrefetch={onPrefetchCandidate}
           />
         ))}
-      </div>
+      </LiveList>
 
       {hasMore && (
         <div className={styles.loadMoreWrap}>

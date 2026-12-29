@@ -26,7 +26,10 @@ const pictureOf = (content) => {
   // A table scrolled sideways stays where it was; a copy starts from its beginning.
   const copies = picture.getElementsByTagName('*');
   const scrolled = [];
+  const moving = new Set(content.getAnimations({ subtree: true }).map((animation) => animation.effect.target));
   Array.from(content.getElementsByTagName('*')).forEach((el, i) => {
+    // The copy stands still, as it was: a skeleton's grey shapes don't blink as they go.
+    if (moving.has(el)) copies[i].style.opacity = getComputedStyle(el).opacity;
     if (el.scrollLeft || el.scrollTop) scrolled.push([copies[i], el.scrollLeft, el.scrollTop]);
   });
   const was = content.getBoundingClientRect();
@@ -49,11 +52,11 @@ const pictureOf = (content) => {
  * Only a picture of the old content fades out, so nothing in the content starts over: an open form or typed text stays.
  *
  * Nothing as `children` means the content for this `id` isn't there yet: the old one stays meanwhile, faded, and before
- * the first one there is `fallback`. `className` lays the content out.
+ * the first one there is `fallback` (a Skeleton). `className` lays the content out.
  *
  * `wide`: the new content may be narrower than the old one, whose sides still show as it fades.
  *
- * New content that is nothing but a "Loading…" at first (a tab of Settings) has `data-loading` on it: the old one stays,
+ * New content that is nothing but a Skeleton at first (a tab of Settings; `data-loading` is on it): the old one stays,
  * faded, until that is gone. A smaller part that comes later (a list in one of the cards) has its own ContentSwap.
  */
 class ContentSwap extends Component {

@@ -4,6 +4,7 @@ import Icon from '../AppIcon';
 import apiClient from '../../lib/apiClient';
 import useSlidingThumb from '../../hooks/useSlidingThumb';
 import ContentSwap from './ContentSwap';
+import Skeleton, { BoneRows } from './Skeleton';
 import { closing } from './closing';
 import { HEADER_FOCUS, headerTray } from './headerStyles';
 
@@ -71,6 +72,7 @@ const NotificationsBell = ({ looks = {}, actions = {}, emphasis = {}, linkOf = o
   // 'loading' until the first answer, 'error' while nothing could be loaded: the panel says so
   // instead of "You're all caught up".
   const [status, setStatus] = useState('loading');
+  const loading = status === 'loading';
   const [place, setPlace] = useState(null);
   // Wide while anything unread is shown (the "N new" pill needs the room). It doesn't narrow
   // again while open, so marking things read doesn't make the panel jump.
@@ -251,29 +253,26 @@ const NotificationsBell = ({ looks = {}, actions = {}, emphasis = {}, linkOf = o
 
             <div role="tablist" aria-label="Show" className="ui-notif__tabs" ref={tabsRef}>
               <button type="button" role="tab" aria-selected={tab === 'all'} onClick={() => setTab('all')} className={tabClass(tab === 'all')}>
-                All<span className="ui-notif__tab-count">{notifs.length}</span>
+                All<span className="ui-notif__tab-count">{loading ? '–' : notifs.length}</span>
               </button>
               <button type="button" role="tab" aria-selected={tab === 'unread'} onClick={() => setTab('unread')} className={tabClass(tab === 'unread')}>
-                Unread<span className="ui-notif__tab-count">{unread}</span>
+                Unread<span className="ui-notif__tab-count">{loading ? '–' : unread}</span>
               </button>
             </div>
           </div>
 
           <div className="ui-notif__list">
-            <ContentSwap id={tab}>
-              {status !== 'ok' && notifs.length === 0 ? (
+            <ContentSwap
+              id={status === 'error' ? 'failed' : tab}
+              fallback={<Skeleton label="Loading notifications…" className="ui-notif__loading"><BoneRows rows={4} icon={36} end={0} h={84} /></Skeleton>}
+            >
+              {loading ? null : status === 'error' ? (
                 <div className="ui-notif__empty" role="status">
-                  {status === 'loading' ? (
-                    <p className="ui-notif__empty-text">Loading notifications…</p>
-                  ) : (
-                    <>
-                      <p className="ui-notif__empty-title">Couldn’t load notifications</p>
-                      <p className="ui-notif__empty-text">
-                        Check your connection and{' '}
-                        <button type="button" className="ui-notif__retry" onClick={retry}>try again</button>.
-                      </p>
-                    </>
-                  )}
+                  <p className="ui-notif__empty-title">Couldn’t load notifications</p>
+                  <p className="ui-notif__empty-text">
+                    Check your connection and{' '}
+                    <button type="button" className="ui-notif__retry" onClick={retry}>try again</button>.
+                  </p>
                 </div>
               ) : shown.length === 0 ? (
                 <div className="ui-notif__empty">

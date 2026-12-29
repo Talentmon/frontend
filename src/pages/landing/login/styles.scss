@@ -112,6 +112,8 @@
   .auth-topbar { display: none; }
 
   .auth-card { width: 100%; max-width: 412px; margin: auto; padding: 8px 0 0; }
+  /* The invite while it loads. */
+  .card-loading { display: flex; flex-direction: column; gap: 18px; > span { flex: none; } }
 
   /* tabs */
   .tabs { position: relative; display: flex; background: var(--ap-mist); border-radius: 12px; padding: 5px; margin-bottom: 30px; }

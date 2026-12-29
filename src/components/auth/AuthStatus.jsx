@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useClerk } from '@clerk/react';
 import Icon from '../AppIcon';
+import { Bone, BoneCard, BoneLines } from '../ui/Skeleton';
 import styles from './authStatus.module.scss';
 
 /**
@@ -8,10 +9,29 @@ import styles from './authStatus.module.scss';
  * or when it couldn't be loaded: offline, the server down or still waking up.
  */
 export const AuthLoading = () => (
-  <div className={styles.wrap} role="status" aria-live="polite">
-    <div className={styles.loading}>
-      <span className={styles.spinner} aria-hidden="true" />
-      <span>Loading your account…</span>
+  <div className={`ui-app ${styles.loading}`}>
+    <span role="status" className={styles.srText}>Loading your account…</span>
+    {/* The bar every signed-in page has (AppHeader), so it stands still when the page comes. */}
+    <div className="ui-header" aria-hidden="true">
+      <div className="ui-header__bar">
+        <div className="ui-header__brand">
+          <span className="ui-header__home">
+            <span className="ui-header__logo">
+              <img src="/assets/images/talentmon.png" alt="" className="ui-header__logo-img" />
+            </span>
+            <span className="ui-header__wordmark">
+              <span className="ui-header__title">Talent<span className="ui-header__title-accent">mon</span></span>
+            </span>
+          </span>
+        </div>
+        <Bone w={150} h={32} r={10} dark />
+      </div>
+    </div>
+    <div className={styles.page}>
+      <Bone w={260} h={30} r={9} />
+      <div className={styles.cards}>
+        {[1, 2, 3].map((n) => <BoneCard key={n} h={220}><BoneLines widths={['46%', '92%', '84%', '58%']} gap={16} /></BoneCard>)}
+      </div>
     </div>
   </div>
 );

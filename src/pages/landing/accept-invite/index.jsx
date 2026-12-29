@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { useClerk } from '@clerk/react';
 import { useSignUp } from '@clerk/react/legacy';
+import ContentSwap from '../../../components/ui/ContentSwap';
+import Skeleton, { Bone, BoneLines } from '../../../components/ui/Skeleton';
 import apiClient from '../../../lib/apiClient';
 import { homePathFor, useCurrentUser } from '../../../lib/CurrentUserContext';
 import { setRememberLogin } from '../../../lib/rememberMe';
@@ -124,11 +126,9 @@ const AcceptInvite = () => {
     </>
   );
 
-  const renderBody = () => {
-    if (!preview || currentUserLoading) {
-      return <p className="form-note show">Loading your invite…</p>;
-    }
+  const ready = !!preview && !currentUserLoading;
 
+  const renderBody = () => {
     if (isSignedIn && !signedInAsInvitee) {
       return (
         <>
@@ -311,7 +311,20 @@ const AcceptInvite = () => {
               <span>Talent<b>mon</b></span>
             </a>
           </div>
-          <div className="auth-card">{renderBody()}</div>
+          <div className="auth-card">
+            <ContentSwap
+              id="invite"
+              fallback={(
+                <Skeleton label="Loading your invite…" className="card-loading">
+                  <Bone w="64%" h={26} r={8} />
+                  <BoneLines widths={['92%', '58%']} />
+                  {[1, 2, 3].map((n) => <Bone key={n} h={50} r={12} />)}
+                </Skeleton>
+              )}
+            >
+              {ready && renderBody()}
+            </ContentSwap>
+          </div>
         </main>
       </div>
     </div>

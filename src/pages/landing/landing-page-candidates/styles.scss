@@ -382,6 +382,63 @@
     }
   }
 
+  /* ---------- the goal and the earliest opening, while CVs are collected (CollectingStrip) ---------- */
+  .collecting {
+    position: relative;
+    z-index: 1;
+    margin-top: 56px;
+    padding: 20px 26px;
+    border: 1px solid rgba(230, 169, 60, 0.32);
+    border-radius: 18px;
+    background: rgba(230, 169, 60, 0.08);
+    color: #c2d2e2;
+    font-size: 0.96rem;
+    text-align: center;
+
+    b {
+      color: var(--lp-text-light);
+      font-weight: 700;
+    }
+    p + p {
+      margin-top: 6px;
+    }
+  }
+  .collecting-goal {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 14px;
+    font-size: 1.12rem;
+
+    span::before {
+      content: "·";
+      margin-right: 14px;
+      color: var(--lp-gold);
+    }
+    span b {
+      color: var(--lp-gold-2);
+    }
+  }
+  .collecting-count {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+  .collecting-bar {
+    width: min(260px, 45%);
+    height: 6px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+    i {
+      display: block;
+      height: 100%;
+      border-radius: 99px;
+      background: var(--lp-gold);
+    }
+  }
+
   /* ---------- hero profile card ---------- */
   .card-stage {
     position: relative;
@@ -2466,6 +2523,17 @@
   }
   // Phones: the headline first, the profile card under it.
   @media (max-width: 767px) {
+    .collecting {
+      margin-top: 40px;
+      padding: 18px;
+    }
+    // One under the other, so no dot between them.
+    .collecting-goal {
+      flex-direction: column;
+      span::before {
+        content: none;
+      }
+    }
     .card-stage {
       order: 0;
     }

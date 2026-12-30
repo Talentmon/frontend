@@ -121,6 +121,12 @@
   }
 }
 
+// The box around it shows the focus. Written to win over a page's own `.page :focus-visible`
+// outline (My CV has one), which would draw a second frame inside the box.
+.ui-combo .ui-combo__input:focus-visible {
+  outline-color: transparent;
+}
+
 // Without chips the field is at least as wide as its placeholder.
 .ui-combo__input--alone {
   min-width: 96px;

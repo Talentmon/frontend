@@ -264,12 +264,13 @@ const CandidateProfile = () => {
                     );
                   })}
                 </div>
-                {/* Anew once the saved one is known: until then it is this browser's copy. */}
+                {/* This browser's copy until the saved one is known, and only then can it be changed: it starts anew
+                    with the saved one, and what is typed before that would be gone. */}
                 <CurrentEmployer
                   key={candidate ? 'saved' : 'local'}
                   name={candidate ? candidate.currentEmployerName || '' : basics.currentEmployer || ''}
                   company={candidate?.currentEmployerCompany}
-                  disabled={!ready}
+                  disabled={!candidate}
                 />
               </section>
 

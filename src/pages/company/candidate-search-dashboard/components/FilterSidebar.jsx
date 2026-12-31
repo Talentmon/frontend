@@ -32,7 +32,6 @@ import {
   savedFilterView,
 } from '../candidateSearchApi';
 import { EMPTY_EXPERIENCE, experienceActive, experienceLabel } from 'utils/experienceRange';
-import { useSearchDraft } from './searchDraft';
 import ExperienceRangeFilter from './ExperienceRangeFilter';
 import LanguageLevelFilter from './LanguageLevelFilter';
 import PickedChips from './PickedChips';
@@ -303,7 +302,7 @@ const emptyValueForType = (type) => {
 
 // skillsMatch, languagesMatch and certMatch aren't filters of their own (they
 // never count as active): each says whether 2+ picks are "any of" or "all of".
-export const DEFAULT_FILTERS = {
+const DEFAULT_FILTERS = {
   ...ALL_FIELDS?.reduce((acc, field) => {
     acc[field.key] = emptyValueForType(field?.type);
     return acc;
@@ -431,7 +430,7 @@ const fieldId = (key) => `filter-${key}`;
 const INPUT_CLASS = styles.fieldInput;
 
 /**
- * The fields are a draft (searchDraft.js): nothing is searched until Apply filters (or
+ * The fields are a draft: nothing is searched until Apply filters (or
  * Enter in a text field). A saved filter is searched right away; Clear all and taking off
  * the last filter take the results away.
  * `appliedFilters` / `appliedView`: what the results show now (the view the
@@ -451,7 +450,7 @@ const FilterSidebar = ({
   onActiveCountChange = () => {},
   onNotify = () => {}
 }) => {
-  const [localFilters, setLocalFilters] = useSearchDraft();
+  const [localFilters, setLocalFilters] = useState(DEFAULT_FILTERS);
   // While other countries still wait for their CVs (prelaunch): whom Search shows from where.
   const { launch } = useCurrentUser();
   const countryHint = !locked && launch?.openCountries && `Everyone in ${listed(launch.openCountries)}. Elsewhere, only people who work remotely or would relocate.`;

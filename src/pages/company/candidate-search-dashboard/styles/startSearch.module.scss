@@ -1,107 +1,248 @@
 // Search before the first filter (StartSearch): who are you looking for, and the example for who is new.
 $ink: #0b1a2c;
 $gold-soft: #fdf3e1;
+$gold-line: #f3ddb0;
 $gold-text: #9a6410;
 $gold: #e6a93c;
-$slate: #566776;
+$slate: #4b5563;
 $line: #e4e7ea;
 $white: #ffffff;
+$card-w: 440px; // as Search's cards
+// Its own width, not the window's: with the filters beside it, or a CV open, it is one card wide on a computer too.
+$medium: 641px;
+$wide: 861px;
 
 .start {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
+  container-type: inline-size;
   padding-top: 20px;
 }
 
-.panel {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  padding: 24px;
+@mixin box {
   border: 1px solid $line;
-  border-radius: 18px;
+  border-radius: 20px;
   background: $white;
-
-  @media (max-width: 480px) {
-    padding: 18px 16px;
-  }
+  box-shadow:
+    0 1px 2px rgba(11, 26, 44, 0.04),
+    0 14px 32px -20px rgba(11, 26, 44, 0.22);
 }
 
-.head {
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
-
+@mixin text {
   h2 {
-    font-size: 1.25rem;
+    font-size: 1.375rem;
     font-weight: 700;
-    line-height: 26px;
+    line-height: 28px;
+    letter-spacing: -0.015em;
     color: $ink;
   }
 
   p {
-    margin-top: 4px;
-    font-size: 0.9rem;
-    line-height: 1.5;
+    margin-top: 5px;
+    font-size: 0.9375rem;
+    line-height: 23px;
     color: $slate;
+    text-wrap: pretty;
   }
 }
 
-.icon {
+// ===== Who are you looking for? =====
+.panel {
+  @include box;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 18px;
+  background: linear-gradient(100deg, $white 48%, #fdf6e8);
+
+  @container (min-width: #{$medium}) {
+    padding: 18px 28px 18px 24px;
+  }
+}
+
+.panelText {
+  @include text;
+  flex: 1;
+  min-width: 0;
+
+  b {
+    font-weight: 700;
+    color: $ink;
+  }
+
+  h2 {
+    font-size: 1.25rem;
+
+    @container (min-width: #{$medium}) {
+      font-size: 1.375rem;
+    }
+  }
+}
+
+// It points at the filters.
+.arrow {
   flex: none;
-  width: 44px;
-  height: 44px;
-  display: grid;
+  width: 56px;
+  height: 56px;
+  display: none;
   place-items: center;
-  border-radius: 12px;
+  border: 1px solid $gold-line;
+  border-radius: 17px;
   background: $gold-soft;
   color: $gold-text;
-}
 
-// In one row while each field has room, with the button under them where it hasn't.
-.fields {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 16px;
-}
+  svg {
+    animation: nudge 1.8s ease-in-out infinite;
+  }
 
-.field {
-  flex: 1 1 220px;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
+  @container (min-width: #{$medium}) {
+    display: grid;
+  }
 
-.submit {
-  flex: 0 1 160px;
-
-  @media (max-width: 600px) {
-    flex-basis: 100%;
+  @media (prefers-reduced-motion: reduce) {
+    svg {
+      animation: none;
+    }
   }
 }
 
+@keyframes nudge {
+  0%,
+  100% {
+    transform: translateX(2px);
+  }
+
+  50% {
+    transform: translateX(-4px);
+  }
+}
+
+.drawing {
+  flex: none;
+  display: none;
+
+  @container (min-width: #{$medium}) {
+    display: block;
+  }
+}
+
+// ===== New here? =====
 .new {
-  font-size: 0.9rem;
-  line-height: 24px;
-  color: $slate;
+  @include box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 20px;
+  overflow: hidden;
 
-  button {
-    border-radius: 4px;
-    color: $gold-text;
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-
-    &:hover {
-      color: $ink;
-    }
-
-    &:focus-visible {
-      outline: 2px solid $gold;
-      outline-offset: 2px;
-    }
+  @container (min-width: #{$medium}) {
+    grid-template-columns: 320px minmax(0, 1fr);
   }
+
+  @container (min-width: #{$wide}) {
+    grid-template-columns: 372px minmax(0, 1fr);
+  }
+}
+
+// The top of the example's card, fading out at the bottom.
+.peek {
+  position: relative;
+  height: 176px;
+  overflow: hidden;
+  background: $gold-soft;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 56px;
+    background: linear-gradient(rgba($gold-soft, 0), $gold-soft);
+  }
+
+  @container (min-width: #{$medium}) {
+    height: 218px;
+  }
+}
+
+.peekCard {
+  --scale: 0.61;
+  position: absolute;
+  top: 24px;
+  left: calc(50% - #{$card-w} * var(--scale) / 2); // in the middle
+  width: $card-w;
+  transform: scale(var(--scale));
+  transform-origin: 0 0;
+  transition: transform 0.3s cubic-bezier(0.3, 0.7, 0.3, 1);
+
+  .new:hover & {
+    transform: translateY(-6px) scale(var(--scale));
+  }
+
+  // Cards glide on their own as the filters hide or show (CandidateCard); this one would come out of the box, whole.
+  > div {
+    view-transition-name: none !important;
+  }
+
+  @container (min-width: #{$medium}) {
+    top: 30px;
+    left: 26px;
+  }
+
+  @container (min-width: #{$wide}) {
+    --scale: 0.67;
+    left: 38px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.newText {
+  @include text;
+  align-self: center;
+  padding: 18px;
+
+  @container (min-width: #{$medium}) {
+    padding: 20px 24px;
+  }
+
+  @container (min-width: #{$wide}) {
+    padding: 22px 32px;
+  }
+}
+
+// The arrow's look (.arrow), as a button.
+.see {
+  width: 100%;
+  height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 18px;
+  padding: 0 20px;
+  border: 1px solid $gold-line;
+  border-radius: 14px;
+  background: $gold-soft;
+  color: $gold-text;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: border-color 0.15s;
+
+  &:hover {
+    border-color: $gold;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $gold;
+    outline-offset: 2px;
+  }
+
+  @container (min-width: #{$medium}) {
+    width: auto;
+  }
+}
+
+// The example, once it's open (ExampleCandidate).
+.example {
+  margin-top: 30px;
 }

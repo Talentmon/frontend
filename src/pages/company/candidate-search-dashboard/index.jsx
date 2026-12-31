@@ -1,13 +1,12 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { flushSync } from 'react-dom';
-import FilterSidebar, { DEFAULT_FILTERS, hasActiveFilters } from './components/FilterSidebar';
+import FilterSidebar, { hasActiveFilters } from './components/FilterSidebar';
 import SearchToolbar from './components/SearchToolbar';
 import CandidateGrid from './components/CandidateGrid';
 import CandidatePreviewDrawer from './components/CandidatePreviewDrawer';
 import PrelaunchSearch from './components/PrelaunchSearch';
 import StartSearch from './components/StartSearch';
 import useExampleCandidate from './components/useExampleCandidate';
-import { SearchDraftContext } from './components/searchDraft';
 import UnlockConfirmModal from './components/UnlockConfirmModal';
 import BuyCreditsModal from './components/BuyCreditsModal';
 import Toast from 'components/ui/Toast';
@@ -305,7 +304,7 @@ const LiveSearch = () => {
     toastTimer.current = setTimeout(() => setToastMsg(''), 2600);
   };
 
-  // The start panel's example, behind a link; it starts over each time.
+  // The start page's example, on See an example; it starts over each time.
   const example = useExampleCandidate(showToast);
   const [exampleShown, setExampleShown] = useState(false);
   const hideExample = () => {
@@ -541,7 +540,7 @@ const LiveSearch = () => {
               <ContentSwap id={started ? `${answer}|${viewMode}|${salaryView.basis}|${salaryView.period}|${candidates.length > 0}` : 'start'}>
                 {!started ? (
                   <StartSearch
-                    onSearch={handleApplyFilters}
+                    filtersOnLeft={!filtersSlideIn && !filtersCollapsed}
                     example={example.card}
                     exampleShown={exampleShown}
                     onShowExample={() => setExampleShown(true)}
@@ -616,16 +615,10 @@ const LiveSearch = () => {
   );
 };
 
-// Typing in the filters renders only what uses the draft, not the cards.
-const SearchDraft = ({ children }) => {
-  const draft = useState(DEFAULT_FILTERS);
-  return <SearchDraftContext value={draft}>{children}</SearchDraftContext>;
-};
-
 /** Search, or until it opens for the company what it will look like. */
 const CandidateSearchDashboard = () => {
   const { searchOpen } = useCurrentUser();
-  return <SearchDraft>{searchOpen ? <LiveSearch /> : <PrelaunchSearch />}</SearchDraft>;
+  return searchOpen ? <LiveSearch /> : <PrelaunchSearch />;
 };
 
 export default CandidateSearchDashboard;

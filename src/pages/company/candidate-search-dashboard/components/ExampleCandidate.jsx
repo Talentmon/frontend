@@ -16,6 +16,9 @@ const NOTES = [
   { icon: 'Bookmark', name: 'Bookmark', text: 'Saves the candidate for later. Free.' },
 ];
 
+/** On the card's top edge. */
+export const ExampleTag = () => <span className={s.exampleTag}>Example</span>;
+
 /** The same card once unlocked, as on Purchased: the name, the initials and the contact details. */
 const UnlockedCard = ({ candidate, isActive, onOpenCv }) => (
   <article className={`${styles.card} ${styles.scCard} ${styles.unlocked} ${isActive ? styles.active : ''}`}>
@@ -55,14 +58,14 @@ const ExampleCandidate = ({ saved, unlocked, previewed, onSave, onUnlock, onPrev
         <p>This person is made up. Try the buttons: nothing is saved and no Credits are spent.</p>
       </div>
       <button type="button" className={s.exampleToggle} onClick={onHide} autoFocus={autoFocus}>
-        <Icon name="EyeOff" size={16} />
+        <Icon name="EyeOff" size={18} strokeWidth={1.9} />
         Hide example
       </button>
     </div>
 
     <div className={s.exampleBody}>
       <div className={s.exampleCard}>
-        <span className={s.exampleTag}>Example</span>
+        <ExampleTag />
         <ContentSwap id={unlocked}>
           {unlocked ? (
             <UnlockedCard candidate={EXAMPLE_UNLOCKED} isActive={previewed} onOpenCv={onPreview} />
@@ -82,11 +85,11 @@ const ExampleCandidate = ({ saved, unlocked, previewed, onSave, onUnlock, onPrev
       <ul className={s.exampleNotes}>
         {NOTES.map((note) => (
           <li key={note.name}>
-            <span className={s.noteIcon} aria-hidden="true"><Icon name={note.icon} size={17} /></span>
-            <span className={s.noteText}>
-              <b>{note.name}</b>
-              <span>{note.text}</span>
-            </span>
+            <p className={s.noteName}>
+              <span className={s.noteIcon} aria-hidden="true"><Icon name={note.icon} size={20} strokeWidth={1.9} /></span>
+              {note.name}
+            </p>
+            <p className={s.noteText}>{note.text}</p>
           </li>
         ))}
       </ul>

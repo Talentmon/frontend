@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from 'react';
 import Icon from 'components/AppIcon';
 import ContentSwap from 'components/ui/ContentSwap';
 import { richTextToPlain } from 'utils/richText';
@@ -46,6 +47,34 @@ const UnlockedCard = ({ candidate, isActive, onOpenCv }) => (
   </article>
 );
 
+/** What the card's parts are, as tall as the locked card beside it. Unlocked, the card grows and this stays as it was. */
+const Notes = ({ unlocked }) => {
+  const ref = useRef(null);
+  const [height, setHeight] = useState();
+
+  useLayoutEffect(() => {
+    if (unlocked) return undefined;
+    const list = ref.current;
+    const observer = new ResizeObserver(() => setHeight(list.getBoundingClientRect().height));
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, [unlocked]);
+
+  return (
+    <ul ref={ref} className={s.exampleNotes} style={unlocked ? { alignSelf: 'start', minHeight: height } : undefined}>
+      {NOTES.map((note) => (
+        <li key={note.name}>
+          <p className={s.noteName}>
+            <span className={s.noteIcon} aria-hidden="true"><Icon name={note.icon} size={20} strokeWidth={1.9} /></span>
+            {note.name}
+          </p>
+          <p className={s.noteText}>{note.text}</p>
+        </li>
+      ))}
+    </ul>
+  );
+};
+
 /**
  * What Search shows, on one made-up candidate, with a word on each button. The buttons work, on this page only:
  * nothing is saved and no Credits are spent. What is on comes from useExampleCandidate, as does the CV drawer's.
@@ -82,17 +111,7 @@ const ExampleCandidate = ({ saved, unlocked, previewed, onSave, onUnlock, onPrev
         </ContentSwap>
       </div>
 
-      <ul className={s.exampleNotes}>
-        {NOTES.map((note) => (
-          <li key={note.name}>
-            <p className={s.noteName}>
-              <span className={s.noteIcon} aria-hidden="true"><Icon name={note.icon} size={20} strokeWidth={1.9} /></span>
-              {note.name}
-            </p>
-            <p className={s.noteText}>{note.text}</p>
-          </li>
-        ))}
-      </ul>
+      <Notes unlocked={unlocked} />
     </div>
   </section>
 );

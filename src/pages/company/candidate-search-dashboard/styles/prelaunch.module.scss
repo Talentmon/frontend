@@ -203,7 +203,7 @@ $card-w: 440px; // as Search's cards
   color: $green-text;
 }
 
-// As tall as the card beside it, shared evenly by the rows.
+// As tall as the locked card beside it (Notes), shared evenly by the rows.
 .exampleNotes {
   display: grid;
   padding: 6px 24px;

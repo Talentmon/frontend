@@ -78,7 +78,9 @@
     line-height: 1.1;
   }
   .wrap {
-    max-width: 1180px;
+    // The CV gets 794px, an A4 page's width on the screen, as in the company's drawer: 1186 less
+    // the sides (44), the sidebar (326) and the gap (22). CvSheet keeps `fit` at 788, as there.
+    max-width: 1186px;
     margin: 0 auto;
     padding: 0 22px;
   }

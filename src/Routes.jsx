@@ -11,7 +11,6 @@ import AdminLayout from "./pages/admin/components/AdminLayout";
 
 // Landing / public
 import LandingPage from './pages/landing/landing-page';
-import LandingPageCandidates from './pages/landing/landing-page-candidates';
 import Login from './pages/landing/login';
 import AcceptInvite from './pages/landing/accept-invite';
 import TermsOfService from './pages/landing/legal/TermsOfService';
@@ -52,6 +51,10 @@ import CompanyDetailsReviews from './pages/candidate/company-details/reviews';
 import MyRatingsPage from './pages/candidate/my-ratings';
 import CandidateHelp from './pages/candidate/candidate-help';
 import CandidateSuggestions from './pages/candidate/candidate-suggestions';
+
+// Last on purpose: it shows parts of the pages above, and imported before them it would move their
+// styles ahead of the ones they build on.
+import LandingPageCandidates from './pages/landing/landing-page-candidates';
 
 const Routes = () => {
   return (

@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router';
 import PublicScroll, { PUBLIC_SHELL } from 'components/ui/PublicScroll';
 import PublicNavMenu from 'components/ui/PublicNavMenu';
 import PageMeta from 'components/PageMeta';
-import SalaryNetGross from '../SalaryNetGross';
+import { STATUS_OPTIONS } from 'pages/candidate/candidate-profile/statusOptions';
 import CollectingStrip from './CollectingStrip';
+import { DemoCompanies, DemoCompanyProfile, DemoCv, DemoNotification, DemoRating, DemoUnlock } from './AppDemos';
+import { EMILY } from './example';
 import './styles.scss';
 
 const SUPPORT_EMAIL = 'talentmon.app@gmail.com';
@@ -24,46 +26,57 @@ const MENU_GROUPS = [
   ],
 ];
 
-const RATE_CATEGORIES = [
-  { key: 'hiring', label: 'Hiring process', hint: 'Speed, clarity, fairness' },
-  { key: 'comm', label: 'Communication', hint: 'Feedback and tone' },
-  { key: 'culture', label: 'Work culture', hint: 'Team, values, atmosphere' },
-  { key: 'benefits', label: 'Benefits', hint: 'Health coverage, days off, equipment' },
-];
+// Emily's card in the hero: My CV's sidebar (status, reach, profile strength) in this page's colours.
+const REACH = [['38', 'Views'], ['5', 'Unlocks'], ['12', 'Saved']];
+const STRENGTH = 85; // all but the summary, as the app counts it: 6 of 7 steps
+const RING = 2 * Math.PI * 25;
 
-const STAR_POLYGON = '12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26';
+const StatusIcon = ({ status }) => (
+  <span className={`st-ic ${status.tone}`} aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{status.icon}</svg>
+  </span>
+);
 
-const renderPartialStars = (value) => {
-  const full = Math.floor(value);
-  const remainder = value - full;
-  return Array.from({ length: 5 }).map((_, i) => {
-    if (i < full) return <svg key={i} viewBox="0 0 24 24" fill="currentColor"><polygon points={STAR_POLYGON} /></svg>;
-    if (i === full && remainder > 0) {
-      return (
-        <span key={i} className="star-partial">
-          <svg className="empty" viewBox="0 0 24 24" fill="currentColor"><polygon points={STAR_POLYGON} /></svg>
-          <span className="star-partial-fill" style={{ width: `${remainder * 100}%` }}><svg viewBox="0 0 24 24" fill="currentColor"><polygon points={STAR_POLYGON} /></svg></span>
+const HeroCard = () => {
+  const status = STATUS_OPTIONS.find((s) => s.key === 'open');
+  return (
+    <div className="profile-card">
+      <div className="pc-top">
+        <div className="pc-av" aria-hidden="true">{EMILY.initials}</div>
+        <div>
+          <div className="pc-name">{EMILY.name}</div>
+          <div className="pc-role">{EMILY.role} · {EMILY.years} years</div>
+        </div>
+      </div>
+      <div className="pc-status">
+        <StatusIcon status={status} />
+        <div className="pc-status-text"><b>{status.title}</b><span>{status.desc}</span></div>
+        <span className="pc-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.2 4.2L19 7" /></svg></span>
+      </div>
+      <div className="pc-row"><b>Your reach</b><span className="pc-period">Last 30 days</span></div>
+      <div className="pc-stats">
+        {REACH.map(([n, label]) => <div className="pc-stat" key={label}><span className="n">{n}</span><span className="l">{label}</span></div>)}
+      </div>
+      <p className="pc-foot">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 3l18 18" /><path d="M10.6 5.6A10 10 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-3 3.8M6.6 6.6A16.5 16.5 0 0 0 2.5 12S6 18.5 12 18.5a9.6 9.6 0 0 0 4.4-1.1" /><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" /></svg>
+        Companies stay anonymous, just like you.
+      </p>
+      <div className="pc-strength">
+        <span className="pc-ring">
+          <svg aria-hidden="true" viewBox="0 0 62 62">
+            <circle className="track" cx="31" cy="31" r="25" />
+            <circle className="value" cx="31" cy="31" r="25" strokeDasharray={`${(STRENGTH / 100) * RING} ${RING}`} transform="rotate(-90 31 31)" />
+          </svg>
+          <span>{STRENGTH}%</span>
         </span>
-      );
-    }
-    return <svg key={i} className="empty" viewBox="0 0 24 24" fill="currentColor"><polygon points={STAR_POLYGON} /></svg>;
-  });
+        <div><b>Profile strength</b><span className="pc-steps"><i>1 step left</i>6 of 7 steps</span></div>
+      </div>
+    </div>
+  );
 };
 
 const ForCandidates = () => {
   const rootRef = useRef(null);
-  const [ratings, setRatings] = useState({ hiring: 5, comm: 5, culture: 5, benefits: 5 });
-  const [honored, setHonored] = useState('no');
-  const [rec, setRec] = useState(null);
-
-  const { overall, overallValue, capped } = useMemo(() => {
-    const vals = Object.values(ratings).filter((v) => v > 0);
-    if (!vals.length) return { overall: null, overallValue: 0, capped: false };
-    const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
-    const isCapped = honored === 'no' && avg > 3;
-    const value = isCapped ? 3 : avg;
-    return { overall: value.toFixed(1), overallValue: value, capped: isCapped };
-  }, [ratings, honored]);
 
   useEffect(() => {
     const nodes = rootRef.current?.querySelectorAll('.fx') || [];
@@ -145,24 +158,7 @@ const ForCandidates = () => {
             </div>
 
             <div className="card-stage fx">
-              <div className="profile-card">
-                <div className="pc-top">
-                  <div className="pc-av">EB</div>
-                  <div>
-                    <div className="pc-name">Emily Bennett</div>
-                    <div className="pc-role">Product Designer · 5 yrs</div>
-                  </div>
-                </div>
-                <span className="pc-status"><span className="pdot" />Open to offers</span>
-                <div className="pc-barlab">Profile strength · 88%</div>
-                <div className="pc-bar"><i style={{ width: '88%' }} /></div>
-                <div className="pc-stats">
-                  <div className="pc-stat"><span className="n">38</span><span className="l">Views</span></div>
-                  <div className="pc-stat"><span className="n">5</span><span className="l">Unlocks</span></div>
-                  <div className="pc-stat"><span className="n">12</span><span className="l">Saved</span></div>
-                </div>
-                <div className="pc-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>View company profile and rating anytime</div>
-              </div>
+              <HeroCard />
             </div>
           </div>
           <div className="wrap">
@@ -190,9 +186,9 @@ const ForCandidates = () => {
                 <div className="step-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="3" /></svg></div>
                 <h3>Set your status</h3>
                 <ul className="step-status">
-                  <li><span className="dot dot-green" /><div><b>Actively looking</b><span className="d">Open to all companies</span></div></li>
-                  <li><span className="dot dot-gold" /><div><b>Open to offers</b><span className="d">Employed, but listening</span></div></li>
-                  <li><span className="dot dot-grey" /><div><b>Not interested</b><span className="d">Hidden from search</span></div></li>
+                  {STATUS_OPTIONS.map((s) => (
+                    <li key={s.key}><StatusIcon status={s} /><div><b>{s.title}</b><span className="d">{s.desc}</span></div></li>
+                  ))}
                 </ul>
               </div>
               <div className="step fx">
@@ -264,144 +260,14 @@ const ForCandidates = () => {
                 </div>
                 <div className="cv-point">
                   <span className="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg></span>
-                  <div><b>Anonymous until unlocked</b><span>Companies see your skills and experience, but your name, photo and contact stay hidden until they spend a credit.</span></div>
+                  <div><b>Anonymous until unlocked</b><span>Companies see your skills and experience, but your name, photo, contact, employers and links stay hidden until they spend a credit.</span></div>
                 </div>
                 <div className="cv-point">
                   <span className="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M20 6 9 17l-5-5" /></svg></span>
-                  <div><b>Preview both views</b><span>See exactly what companies see before anyone reaches you — full view and the anonymized one, side by side.</span></div>
+                  <div><b>See both versions</b><span>Switch between your Anonymous CV and your Unlocked CV, here and in your profile, so you always know what a company sees.</span></div>
                 </div>
               </div>
-              <div className="cv-doc fx">
-                <span className="cv-doc-tag">Standardized CV</span>
-                <div className="cv-doc-scroll">
-                  <div className="cv-head cv-head-self">
-                    <div className="cv-photo"><span className="ph">EB</span></div>
-                    <div>
-                      <div className="cv-name">Emily Bennett</div>
-                      <div className="cv-role">Product Designer · 5 years</div>
-                      <div className="cv-loc">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z" /><circle cx="12" cy="10" r="2.5" /></svg>
-                        London, United Kingdom
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="cv-contact-strip">
-                    <span className="cv-c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>emily.bennett@gmail.com</span>
-                    <span className="cv-c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.6 3 .2 2 .7 2.6a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.5-1.2a2 2 0 0 1 2.1-.5c.8.3 1.7.6 2.6.7a2 2 0 0 1 1.7 2z" /></svg>+1 415 555 0198</span>
-                    <span className="cv-c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="2" width="20" height="20" rx="3" /><path d="M7 10v7M7 7v.01M11 17v-4a2 2 0 0 1 4 0v4" /></svg>/in/emilybennett</span>
-                  </div>
-
-                  <div className="cv-block cv-prefs">
-                    <div className="prefs">
-                      <div className="pref"><span className="pl">Work mode</span><span className="pv">On-site</span></div>
-                      <div className="pref pref-type"><span className="pl">Type</span><span className="pv">Full-time</span></div>
-                      <div className="pref pref-salary">
-                        <span className="pl">Salary minimum / month</span>
-                        <SalaryNetGross className="pv pv-salary" net="3.200 EUR net" gross="4.600 EUR gross" label="Salary minimum per month" />
-                      </div>
-                      <div className="pref pref-avail"><span className="pl">Availability</span><span className="pv">2 weeks</span></div>
-                    </div>
-                  </div>
-
-                  <div className="cv-block">
-                    <div className="cv-h"><b>Summary</b></div>
-                    <div className="cv-about">Product designer with 5 years of experience crafting clean, usable interfaces for fintech and SaaS teams. I love design systems, fast iteration, and decisions backed by user research.</div>
-                  </div>
-
-                  <div className="cv-block">
-                    <div className="cv-h"><b>Experience</b></div>
-                    <div className="xp">
-                      <div className="xp-role">Product Designer</div>
-                      <div className="xp-date">2022 — Present</div>
-                      <div className="xp-co"><span className="co">Nordwave</span> · London, United Kingdom</div>
-                      <div className="xp-desc">Lead designer on the core dashboard. Built and maintained the design system, led usability testing, and cut new-feature design time by ~40%.</div>
-                      <div className="xp-tags">
-                        <span className="tag">Figma</span>
-                        <span className="tag">Design Systems</span>
-                        <span className="tag">User Research</span>
-                        <span className="tag">Prototyping</span>
-                      </div>
-                    </div>
-                    <div className="xp">
-                      <div className="xp-role">UX Designer</div>
-                      <div className="xp-date">2020 — 2022</div>
-                      <div className="xp-co"><span className="co">Beacon</span> · London, United Kingdom</div>
-                      <div className="xp-desc">Owned end-to-end flows for the mobile app, from research to handoff. Launched an onboarding redesign that lifted activation by 18%.</div>
-                      <div className="xp-tags">
-                        <span className="tag">Figma</span>
-                        <span className="tag">Wireframing</span>
-                        <span className="tag">Mobile UX</span>
-                      </div>
-                    </div>
-                    <div className="xp">
-                      <div className="xp-role">Junior Designer</div>
-                      <div className="xp-date">2019 — 2020</div>
-                      <div className="xp-co"><span className="co">Forge Labs</span> · London, United Kingdom</div>
-                      <div className="xp-desc">Supported brand and UI work across web projects. First hands-on experience with component-based design.</div>
-                      <div className="xp-tags">
-                        <span className="tag">UI Design</span>
-                        <span className="tag">Webflow</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="cv-block">
-                    <div className="cv-h"><b>Education</b></div>
-                    <div className="edu">
-                      <div>
-                        <div className="edu-name">BFA, Graphic Design</div>
-                        <div className="edu-sub">University of Oxford · Oxford</div>
-                        <div className="edu-desc">Visual Communications</div>
-                      </div>
-                      <div className="edu-date">2015 — 2019</div>
-                    </div>
-                  </div>
-
-                  <div className="cv-block">
-                    <div className="cv-h"><b>Skills</b></div>
-                    <div className="skills-wrap">
-                      <span className="tag">CSS</span>
-                      <span className="tag">HTML</span>
-                      <span className="tag">Vite</span>
-                    </div>
-                  </div>
-
-                  <div className="cv-block">
-                    <div className="cv-h"><b>Languages</b></div>
-                    <div className="langs">
-                      <div className="lang">
-                        <span className="ln">English</span>
-                        <span className="lvwrap"><span className="lv">C1</span><span className="lnote"><span className="dot">·</span>Advanced</span></span>
-                      </div>
-                      <div className="lang">
-                        <span className="ln">German</span>
-                        <span className="lvwrap"><span className="lv">B1</span><span className="lnote"><span className="dot">·</span>Intermediate</span></span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="cv-block">
-                    <div className="cv-h"><b>Certifications</b></div>
-                    <div className="certs">
-                      <div className="cert">
-                        <span className="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="6" /><path d="M9 8.2 11 10.2 15 6.2" /><path d="M8.3 13.5 7 21l5-3 5 3-1.3-7.5" /></svg></span>
-                        <div className="cert-body">
-                          <div className="cert-row"><b>UX Certification</b><span><span className="dot">·</span>AAMA</span><span><span className="dot">·</span>Issued 12/2024</span><span><span className="dot">·</span>Expires 12/2026</span></div>
-                          <div className="cert-row cert-id-row"><span>ID: dasdad</span></div>
-                        </div>
-                      </div>
-                      <div className="cert">
-                        <span className="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="6" /><path d="M9 8.2 11 10.2 15 6.2" /><path d="M8.3 13.5 7 21l5-3 5 3-1.3-7.5" /></svg></span>
-                        <div className="cert-body">
-                          <div className="cert-row"><b>Google UX Design</b><span><span className="dot">·</span>Coursera</span><span><span className="dot">·</span>Issued 2026</span><span><span className="dot">·</span>No expiration</span></div>
-                          <div className="cert-row cert-id-row"><span>ID: daskldja343k2j4kl3j4lk3j224</span></div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <DemoCv />
             </div>
           </div>
         </section>
@@ -433,30 +299,7 @@ const ForCandidates = () => {
                   <div><b>You only negotiate up</b><span>Your number is the starting point, not the ceiling. Every conversation begins at your floor — or above it.</span></div>
                 </div>
               </div>
-              <div className="clause-modal fx">
-                <div className="clm-head">
-                  <span className="clm-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0" /></svg></span>
-                  <div>
-                    <div className="clm-eyebrow">Unlocking profile</div>
-                    <div className="clm-title">Unlock this candidate?</div>
-                  </div>
-                  <span className="clm-x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg></span>
-                </div>
-                <p className="clm-sub">You'll reveal the full name, contact info, and profile details.</p>
-                <div className="clm-rows">
-                  <div className="clm-row"><span>Candidate</span><b>UX/UI Designer</b></div>
-                  <div className="clm-row"><span>Price</span><span className="gold">1 Credit</span></div>
-                  <div className="clm-row"><span>Balance after</span><b>124 Credits</b></div>
-                </div>
-                <div className="clm-clause">
-                  <span className="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4M12 8h.01" /></svg></span>
-                  <p>By unlocking, I accept that <b>the salary stated by the candidate, €3,200 net per month (€4,600 gross per month), is the salary minimum that will be offered to them.</b></p>
-                </div>
-                <div className="clm-btns">
-                  <button className="clm-confirm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0" /></svg>Confirm unlock</button>
-                  <button className="clm-cancel">Cancel</button>
-                </div>
-              </div>
+              <DemoUnlock />
             </div>
           </div>
         </section>
@@ -476,14 +319,8 @@ const ForCandidates = () => {
                     <span className="after-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.73 21a2 2 0 0 1-3.46 0" /></svg></span>
                     <h3>Know the instant you're unlocked</h3>
                   </div>
-                  <p>No more black holes. When a company unlocks you, you're notified right away — with the role and the exact salary floor they just committed to.</p>
-                  <div className="mock-notif">
-                    <span className="mn-av">M</span>
-                    <div>
-                      <div className="mn-t"><span className="pip" />Meridian unlocked your profile</div>
-                      <div className="mn-d">Senior Product Designer · <span className="mn-floor">€4,500 / month</span></div>
-                    </div>
-                  </div>
+                  <p>No more black holes. When a company unlocks you, you're notified right away and you see exactly who it is. By then it has already accepted your salary minimum.</p>
+                  <DemoNotification />
                 </div>
                 <div className="after-card">
                   <div className="after-card-head">
@@ -502,67 +339,7 @@ const ForCandidates = () => {
                 </div>
               </div>
 
-              <div className="rate-modal fx">
-                <div className="rm-head">
-                  <span className="rm-av">M</span>
-                  <div><div className="rm-title">Rate · Meridian</div><div className="rm-sub">Health Tech · Boston · Product Designer</div></div>
-                  <span className="rm-x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg></span>
-                </div>
-
-                {RATE_CATEGORIES.map((cat) => (
-                  <div className="rm-cat" key={cat.key}>
-                    <div className="rm-cat-l"><b>{cat.label}</b><span>{cat.hint}</span></div>
-                    <div className="rm-stars">
-                      {[1, 2, 3, 4, 5].map((v) => (
-                        <button
-                          key={v}
-                          type="button"
-                          className={`rm-star${v <= ratings[cat.key] ? ' on' : ''}`}
-                          aria-label={`${v} star${v > 1 ? 's' : ''}`}
-                          onClick={() => setRatings((prev) => ({ ...prev, [cat.key]: v }))}
-                        >
-                          <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26" /></svg>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-
-                <div className="rm-salary">
-                  <div className="rs-q"><b>Was the salary minimum from your profile honored?</b><span>If not, the overall rating cannot exceed 3.</span></div>
-                  <div className="rm-ynwrap">
-                    <button type="button" className={`rm-ynb${honored === 'yes' ? ' sel-yes' : ''}`} onClick={() => setHonored('yes')}>Yes</button>
-                    <button type="button" className={`rm-ynb${honored === 'no' ? ' sel-no' : ''}`} onClick={() => setHonored('no')}>No</button>
-                  </div>
-                </div>
-
-                <div className="rm-overall">
-                  Overall rating: <b>{overall ?? '—'}</b>
-                  {overall && <span className="rm-overall-stars">{renderPartialStars(overallValue)}</span>}
-                  {capped && <span className="rm-cap">Capped at 3 · minimum not honored</span>}
-                </div>
-
-                <label className="rm-clab" htmlFor="rmComment">Your comment</label>
-                <textarea className="rm-comment" id="rmComment" placeholder="What was the process, communication, culture like…" />
-
-                <div className="rm-rec">
-                  <button type="button" className={`rm-recb${rec === 'up' ? ' sel-up' : ''}`} onClick={() => setRec('up')}>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 10v11M2 13v6a2 2 0 0 0 2 2h13.5a2 2 0 0 0 2-1.7l1.1-7A2 2 0 0 0 19.6 10H14V5a2 2 0 0 0-2-2l-3 7" /></svg>
-                    Recommend
-                  </button>
-                  <button type="button" className={`rm-recb${rec === 'down' ? ' sel-down' : ''}`} onClick={() => setRec('down')}>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 14V3M22 11V5a2 2 0 0 0-2-2H6.5a2 2 0 0 0-2 1.7l-1.1 7A2 2 0 0 0 5.4 14H11v5a2 2 0 0 0 2 2l3-7" /></svg>
-                    Don't recommend
-                  </button>
-                </div>
-                <p className="rm-note">Optional — you can leave it neutral.</p>
-
-                <div className="rm-foot">
-                  <div className="rm-anon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>Your review is submitted anonymously</div>
-                  <button type="button" className="rm-cancel">Cancel</button>
-                  <button type="button" className="rm-save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>Save rating</button>
-                </div>
-              </div>
+              <DemoRating />
             </div>
           </div>
         </section>
@@ -575,135 +352,26 @@ const ForCandidates = () => {
               <h2>Vet every company before they vet you</h2>
               <p>Every employer sourcing here has an open profile — ratings, reviews, and whether they actually pay what they promise. It's always available to you, so you never walk in blind.</p>
             </div>
-            <div className="co-grid">
-              <div className="sal-points fx">
-                <div className="sal-point">
-                  <span className="sk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg></span>
-                  <div><b>Browse the whole directory</b><span>See every company sourcing on the platform, searchable by name, location, industry, size and rating.</span></div>
-                </div>
-                <div className="sal-point">
-                  <span className="sk"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26" /></svg></span>
-                  <div><b>Ratings &amp; reviews up front</b><span>Read what other candidates said about a company's hiring process and culture before anyone ever contacts you.</span></div>
-                </div>
-                <div className="sal-point">
-                  <span className="sk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><path d="m9 12 2 2 4-4" /></svg></span>
-                  <div><b>Salary minimum accountability</b><span>Reviews flag whether a company respected the salary they agreed to — so your floor stays a promise, not just words.</span></div>
-                </div>
-                <div className="sal-point">
-                  <span className="sk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9.88 4.24A9.4 9.4 0 0 1 12 4c7 0 10 8 10 8a13.3 13.3 0 0 1-1.9 2.94M6.5 6.5A13.4 13.4 0 0 0 2 12s3 8 10 8a9.5 9.5 0 0 0 5-1.4" /><path d="M2 2l20 20" /></svg></span>
-                  <div><b>Your employer can't see you</b><span>They're in the list too — but the one company you work for is the only one that can never discover you.</span></div>
-                </div>
+            <div className="sal-points co-points fx">
+              <div className="sal-point">
+                <span className="sk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg></span>
+                <div><b>Browse the whole directory</b><span>See every company sourcing on the platform. Search by name, or filter by location, industry, size, rating and how often they honor the salary minimum.</span></div>
               </div>
-
-              <div className="co-dir fx">
-                <div className="co-bar">
-                  <div className="co-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>Search companies by name…</div>
-                  <div className="co-filter">Any rating<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg></div>
-                  <div className="co-count">8 of 8</div>
-                </div>
-                <div className="co-cards">
-                  <div className="co-card you">
-                    <span className="coc-badge">YOUR EMPLOYER</span>
-                    <span className="coc-av" style={{ background: 'linear-gradient(140deg,#3f597a,#1f3550)' }}>N</span>
-                    <div className="coc-name">Nordwave</div>
-                    <div className="coc-meta">Software · London</div>
-                    <div className="coc-pills"><span className="coc-pill">51–200 employees</span><span className="coc-pill"><span className="st">★</span>4.6</span></div>
-                    <div className="coc-honor">Candidate salary: honored 88%</div>
-                    <div className="coc-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>Can't see you</div>
-                  </div>
-                  <div className="co-card">
-                    <span className="coc-av" style={{ background: 'linear-gradient(140deg,#e0a63f,#c98a1f)' }}>A</span>
-                    <div className="coc-name">Atlas &amp; Co</div>
-                    <div className="coc-meta">Consulting · Manchester</div>
-                    <div className="coc-pills"><span className="coc-pill">1–50 employees</span><span className="coc-pill"><span className="st">★</span>4.2</span></div>
-                    <div className="coc-honor">Candidate salary: honored 96%</div>
-                    <div className="coc-hiring"><span className="gd" />Actively hiring</div>
-                  </div>
-                  <div className="co-card">
-                    <span className="coc-av" style={{ background: 'linear-gradient(140deg,#a24b4b,#7d3535)' }}>Q</span>
-                    <div className="coc-name">Quantum</div>
-                    <div className="coc-meta">AI / ML · Remote</div>
-                    <div className="coc-pills"><span className="coc-pill">201–1000 employees</span><span className="coc-pill"><span className="st">★</span>4.4</span></div>
-                    <div className="coc-honor">Candidate salary: honored 97%</div>
-                    <div className="coc-hiring"><span className="gd" />Actively hiring</div>
-                  </div>
-                  <div className="co-card">
-                    <span className="coc-av" style={{ background: 'linear-gradient(140deg,#4f7d9e,#33566f)' }}>M</span>
-                    <div className="coc-name">Meridian</div>
-                    <div className="coc-meta">Health Tech · Boston</div>
-                    <div className="coc-pills"><span className="coc-pill">201–1000 employees</span><span className="coc-pill"><span className="st">★</span>4.1</span></div>
-                    <div className="coc-honor">Candidate salary: honored 93%</div>
-                    <div className="coc-hiring"><span className="gd" />Actively hiring</div>
-                  </div>
-                </div>
+              <div className="sal-point">
+                <span className="sk"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26" /></svg></span>
+                <div><b>Ratings &amp; reviews up front</b><span>Read what other candidates said about a company's hiring process and culture before anyone ever contacts you.</span></div>
+              </div>
+              <div className="sal-point">
+                <span className="sk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><path d="m9 12 2 2 4-4" /></svg></span>
+                <div><b>Salary minimum accountability</b><span>Reviews flag whether a company respected the salary they agreed to — so your floor stays a promise, not just words.</span></div>
+              </div>
+              <div className="sal-point">
+                <span className="sk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9.88 4.24A9.4 9.4 0 0 1 12 4c7 0 10 8 10 8a13.3 13.3 0 0 1-1.9 2.94M6.5 6.5A13.4 13.4 0 0 0 2 12s3 8 10 8a9.5 9.5 0 0 0 5-1.4" /><path d="M2 2l20 20" /></svg></span>
+                <div><b>Your employer can't see you</b><span>They're in the list too — but the one company you work for is the only one that can never discover you.</span></div>
               </div>
             </div>
-
-            <div className="co-rep fx">
-              <div className="rep-head">
-                <span className="rep-av" style={{ background: 'linear-gradient(140deg,#e0a63f,#c98a1f)' }}>A</span>
-                <div><div className="rep-name">Atlas &amp; Co</div><div className="rep-meta">Consulting · Manchester · Reputation</div></div>
-                <div className="rep-rating">
-                  <div className="rep-stars">{renderPartialStars(4.2)}</div>
-                  <div><span className="rep-score">4.2</span> <span className="rep-rc">52 reviews</span></div>
-                </div>
-              </div>
-              <div className="rep-tags">
-                <span className="rep-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z" /><circle cx="12" cy="10" r="3" /></svg>On-site</span>
-              </div>
-              <div className="rep-stats">
-                <div className="rep-stat"><span className="n g">4.2</span><span className="l">Average rating</span></div>
-                <div className="rep-stat"><span className="n">52</span><span className="l">Reviews</span></div>
-                <div className="rep-stat"><span className="n gr">34</span><span className="l">Hires</span></div>
-                <div className="rep-stat"><span className="n g">87%</span><span className="l">Recommends</span></div>
-                <div className="rep-stat"><span className="n gr">96%</span><span className="l">Profile salary</span></div>
-              </div>
-              <div className="rep-more"><a href="#">See all reviews</a></div>
-              <div className="rep-reviews">
-                <div className="rev-card">
-                  <div className="rev-top">
-                    <div><div className="rev-role">Business Analyst</div><div className="rev-dept">Consulting</div></div>
-                    <div className="rev-r">
-                      <div className="rev-score">3.8</div>
-                      <div className="rev-r-stars">{renderPartialStars(3.8)}</div>
-                    </div>
-                  </div>
-                  <div className="rev-cats">
-                    <div className="rev-cat"><div className="rev-cat-l">Hiring process</div><div className="ms"><span className="on">★★★★</span><span className="off">★</span></div></div>
-                    <div className="rev-cat"><div className="rev-cat-l">Communication</div><div className="ms"><span className="on">★★★★</span><span className="off">★</span></div></div>
-                    <div className="rev-cat"><div className="rev-cat-l">Work culture</div><div className="ms"><span className="on">★★★★</span><span className="off">★</span></div></div>
-                    <div className="rev-cat"><div className="rev-cat-l">Benefits</div><div className="ms"><span className="on">★★★</span><span className="off">★★</span></div></div>
-                  </div>
-                  <div className="rev-text">Fast learning and work on diverse projects, but occasionally an intense pace.</div>
-                  <div className="rev-wage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>Salary minimum from profile: honored</div>
-                  <div className="rev-bottom">
-                    <div className="rev-date">03.07.2025</div>
-                    <span className="rev-rec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 10v11M2 13v6a2 2 0 0 0 2 2h13.5a2 2 0 0 0 2-1.7l1.1-7A2 2 0 0 0 19.6 10H14V5a2 2 0 0 0-2-2l-3 7" /></svg>Recommend</span>
-                  </div>
-                </div>
-                <div className="rev-card">
-                  <div className="rev-top">
-                    <div><div className="rev-role">Junior Consultant</div><div className="rev-dept">Consulting</div></div>
-                    <div className="rev-r">
-                      <div className="rev-score">4.5</div>
-                      <div className="rev-r-stars">{renderPartialStars(4.5)}</div>
-                    </div>
-                  </div>
-                  <div className="rev-cats">
-                    <div className="rev-cat"><div className="rev-cat-l">Hiring process</div><div className="ms"><span className="on">★★★★</span><span className="off">★</span></div></div>
-                    <div className="rev-cat"><div className="rev-cat-l">Communication</div><div className="ms"><span className="on">★★★★★</span></div></div>
-                    <div className="rev-cat"><div className="rev-cat-l">Work culture</div><div className="ms"><span className="on">★★★★★</span></div></div>
-                    <div className="rev-cat"><div className="rev-cat-l">Benefits</div><div className="ms"><span className="on">★★★★</span><span className="off">★</span></div></div>
-                  </div>
-                  <div className="rev-text">Great mentorship relationship with senior colleagues, I felt real progress within a few months.</div>
-                  <div className="rev-wage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>Salary minimum from profile: honored</div>
-                  <div className="rev-bottom">
-                    <div className="rev-date">19.05.2025</div>
-                    <span className="rev-rec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 10v11M2 13v6a2 2 0 0 0 2 2h13.5a2 2 0 0 0 2-1.7l1.1-7A2 2 0 0 0 19.6 10H14V5a2 2 0 0 0-2-2l-3 7" /></svg>Recommend</span>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <DemoCompanies />
+            <DemoCompanyProfile />
           </div>
         </section>
 
@@ -739,7 +407,7 @@ const ForCandidates = () => {
               <div className="benefit fx">
                 <span className="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.73 21a2 2 0 0 1-3.46 0" /></svg></span>
                 <h3>Instant unlock alerts</h3>
-                <p>The moment a company spends a credit on you, you're notified — with the role and the salary floor they just committed to.</p>
+                <p>The moment a company spends a credit on you, you're notified and see who it is — and it has already accepted your salary as the floor.</p>
               </div>
               <div className="benefit fx">
                 <span className="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg></span>
@@ -753,8 +421,8 @@ const ForCandidates = () => {
               </div>
               <div className="benefit fx">
                 <span className="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 17l6-6 4 4 7-7" /></svg></span>
-                <h3>See your impact</h3>
-                <p>Track how often you're viewed, unlocked and shortlisted — your details stay hidden until someone pays to reach you.</p>
+                <h3>See your reach</h3>
+                <p>See how many companies viewed, saved and unlocked you — in the last 30 days, 6 months, a year or all time.</p>
               </div>
               <div className="benefit fx">
                 <span className="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18M6 6l12 12" /></svg></span>

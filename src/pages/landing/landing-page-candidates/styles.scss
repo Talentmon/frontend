@@ -4,6 +4,10 @@
    stylesheets ship in the same bundle), so colors/spacing stay in sync across
    the "for companies" and "for candidates" landing pages. */
 
+// The rules below for bare elements skip what's inside .app-view: the app's own screens shown on this
+// page (AppDemos.jsx). :where() adds nothing to their weight.
+$page: ":where(:not(.app-view *))";
+
 .fc {
   font-family:
     "Plus Jakarta Sans",
@@ -18,22 +22,22 @@
   overflow-x: clip;
   scroll-behavior: smooth;
 
-  *,
-  *::before,
-  *::after {
+  *#{$page},
+  *#{$page}::before,
+  *#{$page}::after {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
   }
-  img {
+  img#{$page} {
     max-width: 100%;
     display: block;
   }
-  a {
+  a#{$page} {
     color: inherit;
     text-decoration: none;
   }
-  button {
+  button#{$page} {
     font-family: inherit;
     cursor: pointer;
     border: none;
@@ -58,9 +62,9 @@
     font-weight: 500;
     color: var(--lp-gold-deep);
   }
-  h1,
-  h2,
-  h3 {
+  h1#{$page},
+  h2#{$page},
+  h3#{$page} {
     font-family: "Bricolage Grotesque", sans-serif;
     font-weight: 700;
     line-height: 1.05;
@@ -114,10 +118,19 @@
     font-size: 1.02rem;
   }
 
-  :focus-visible {
+  :focus-visible#{$page} {
     outline: 3px solid var(--lp-gold);
     outline-offset: 3px;
     border-radius: 4px;
+  }
+
+  // One of the app's screens: its font and text colour, as AppLayout gives them.
+  .app-view {
+    min-width: 0;
+    font-family: Inter, sans-serif;
+    font-size: 16px;
+    line-height: normal;
+    color: var(--lp-ink);
   }
 
   /* ============================ NAV ============================ */
@@ -456,19 +469,6 @@
     width: 100%;
     max-width: 392px;
   }
-  .pc-score {
-    position: absolute;
-    top: 22px;
-    right: 22px;
-    font-family: "JetBrains Mono", monospace;
-    font-size: 0.72rem;
-    font-weight: 600;
-    color: var(--lp-gold-2);
-    background: rgba(230, 169, 60, 0.14);
-    border: 1px solid rgba(230, 169, 60, 0.4);
-    padding: 0.35em 0.7em;
-    border-radius: 99px;
-  }
   .pc-top {
     display: flex;
     align-items: center;
@@ -497,56 +497,85 @@
     font-size: 0.9rem;
     color: var(--lp-text-dim);
   }
+  // Her status, as the picked one in My CV's list.
   .pc-status {
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    gap: 0.5em;
-    background: rgba(230, 169, 60, 0.14);
-    border: 1px solid rgba(230, 169, 60, 0.4);
-    color: var(--lp-gold-2);
-    font-size: 0.84rem;
-    font-weight: 600;
-    padding: 0.4em 0.85em;
-    border-radius: 99px;
-    margin-bottom: 16px;
-    .pdot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--lp-gold-2);
+    gap: 12px;
+    padding: 12px 14px;
+    background: rgba(230, 169, 60, 0.1);
+    border: 1px solid rgba(230, 169, 60, 0.34);
+    border-radius: 14px;
+    margin-bottom: 20px;
+    .st-ic.amber {
+      background: rgba(230, 169, 60, 0.18);
+      color: var(--lp-gold-2);
     }
   }
-  .pc-bar {
-    height: 8px;
-    border-radius: 5px;
-    background: rgba(255, 255, 255, 0.1);
-    overflow: hidden;
-    margin-bottom: 16px;
-    i {
+  .pc-status-text {
+    flex: 1;
+    min-width: 0;
+    b,
+    span {
       display: block;
-      height: 100%;
-      background: linear-gradient(90deg, var(--lp-gold-deep), var(--lp-gold));
-      border-radius: 5px;
+      line-height: 1.35;
+    }
+    b {
+      font-size: 0.95rem;
+      color: var(--lp-text-light);
+    }
+    span {
+      font-size: 0.82rem;
+      color: var(--lp-text-dim);
     }
   }
-  .pc-barlab {
-    font-size: 0.78rem;
+  .pc-check {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--lp-gold);
+    color: var(--lp-ink);
+    display: grid;
+    place-items: center;
+    svg {
+      width: 13px;
+      height: 13px;
+    }
+  }
+  .pc-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+    b {
+      font-size: 0.95rem;
+      color: var(--lp-text-light);
+    }
+  }
+  .pc-period {
+    padding: 0.3em 0.8em;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 99px;
+    font-size: 0.76rem;
     color: var(--lp-text-dim);
-    font-family: "JetBrains Mono", monospace;
-    margin-bottom: 9px;
+    white-space: nowrap;
   }
   .pc-stats {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-    margin-bottom: 16px;
-  }
-  .pc-stat {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 12px;
-    padding: 13px 8px;
+    border-radius: 14px;
+    margin-bottom: 10px;
+  }
+  .pc-stat {
+    padding: 15px 8px 13px;
     text-align: center;
+    & + .pc-stat {
+      border-left: 1px solid rgba(255, 255, 255, 0.08);
+    }
     .n {
       font-family: "Bricolage Grotesque";
       font-weight: 700;
@@ -556,27 +585,106 @@
       line-height: 1;
     }
     .l {
-      font-size: 0.7rem;
+      display: block;
+      font-size: 0.8rem;
       color: var(--lp-text-dim);
-      font-family: "JetBrains Mono", monospace;
-      margin-top: 5px;
+      margin-top: 6px;
+      line-height: 1.3;
     }
   }
-  .pc-note {
+  .pc-foot {
     display: flex;
     align-items: center;
-    gap: 0.6em;
+    gap: 0.55em;
     font-size: 0.82rem;
     color: var(--lp-text-dim);
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    border-radius: 10px;
-    padding: 11px 13px;
     svg {
-      width: 16px;
-      height: 16px;
-      color: var(--lp-gold);
+      width: 15px;
+      height: 15px;
       flex: none;
+    }
+  }
+  .pc-strength {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    b {
+      display: block;
+      font-size: 0.95rem;
+      color: var(--lp-text-light);
+      margin-bottom: 4px;
+    }
+  }
+  .pc-ring {
+    position: relative;
+    flex: none;
+    width: 62px;
+    height: 62px;
+    display: grid;
+    place-items: center;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--lp-text-light);
+    svg {
+      position: absolute;
+      inset: 0;
+    }
+    circle {
+      fill: none;
+      stroke-width: 5;
+    }
+    .track {
+      stroke: rgba(255, 255, 255, 0.1);
+    }
+    .value {
+      stroke: var(--lp-gold);
+      stroke-linecap: round;
+    }
+  }
+  .pc-steps {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 9px;
+    font-size: 0.82rem;
+    color: var(--lp-text-dim);
+    i {
+      font-style: normal;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--lp-gold-2);
+      background: rgba(230, 169, 60, 0.14);
+      border-radius: 99px;
+      padding: 0.25em 0.75em;
+    }
+  }
+
+  // A status' icon in its tone (My CV's Status card).
+  .st-ic {
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    svg {
+      width: 17px;
+      height: 17px;
+    }
+    &.green {
+      background: #e7f4ec;
+      color: #2e9e63;
+    }
+    &.amber {
+      background: #fdf3e1;
+      color: #9a6410;
+    }
+    &.grey {
+      background: #f1f3f6;
+      color: #5b6573;
     }
   }
 
@@ -599,7 +707,6 @@
       color: var(--lp-slate);
     }
   }
-  .reveal-sec .sec-head p,
   .cv-sec .sec-head p {
     color: #c2d2e2;
   }
@@ -655,30 +762,13 @@
   }
   .step-status {
     display: grid;
-    gap: 6px;
-    margin-top: 10px;
+    gap: 11px;
+    margin-top: 12px;
     li {
       display: flex;
-      align-items: flex-start;
-      gap: 0.55em;
-      font-size: 0.82rem;
-    }
-    .dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      flex: none;
-      position: relative;
-      top: 6px;
-    }
-    .dot-green {
-      background: #2f9e69;
-    }
-    .dot-gold {
-      background: var(--lp-gold-deep);
-    }
-    .dot-grey {
-      background: var(--lp-slate-2);
+      align-items: center;
+      gap: 11px;
+      font-size: 0.88rem;
     }
     b {
       display: block;
@@ -688,10 +778,9 @@
     }
     .d {
       display: block;
-      margin-left: 8px;
       color: var(--lp-slate);
-      font-size: 0.9em;
-      line-height: 1.3;
+      font-size: 0.92em;
+      line-height: 1.35;
     }
   }
 
@@ -823,9 +912,7 @@
   }
   .cv-doc {
     background: var(--lp-white);
-    color: var(--lp-ink);
     border-radius: 18px;
-    padding: 26px 0 26px 26px;
     box-shadow: 0 40px 80px -28px rgba(0, 0, 0, 0.6);
     position: relative;
   }
@@ -845,372 +932,80 @@
     z-index: 2;
   }
 
+  // My CV's toggle (candidate-profile/styles.scss, .cv-toggle), over a CV that scrolls in its box.
+  .cv-views {
+    display: flex;
+    justify-content: center;
+    padding: 28px 16px 16px;
+    border-bottom: 1px solid var(--lp-line);
+  }
+  .cv-toggle {
+    position: relative;
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 13px;
+    background: #e6e9ee;
+    box-shadow: inset 0 1px 2px rgba(11, 26, 44, 0.08);
+    button {
+      position: relative;
+      z-index: 1;
+      width: 152px;
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 10px;
+      color: #6b7482;
+      font-size: 14px;
+      line-height: 16px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: color 0.2s ease;
+      svg {
+        flex: none;
+        width: 16px;
+        height: 16px;
+        transition: color 0.2s ease;
+      }
+      &.on {
+        color: var(--lp-ink);
+        font-weight: 700;
+        svg {
+          color: #c98a12;
+        }
+      }
+      &:hover:not(.on) {
+        color: var(--lp-ink);
+      }
+      &:focus-visible {
+        outline: 2px solid var(--lp-gold);
+        outline-offset: 2px;
+      }
+    }
+  }
+  .cv-toggle-pill {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: calc(50% - 3px);
+    height: 36px;
+    border-radius: 10px;
+    background: var(--lp-white);
+    box-shadow:
+      0 1px 2px rgba(11, 26, 44, 0.1),
+      0 4px 10px -4px rgba(11, 26, 44, 0.18);
+    transition: transform 0.25s cubic-bezier(0.3, 0.7, 0.3, 1);
+  }
+  .cv-toggle.is-unlocked .cv-toggle-pill {
+    transform: translateX(100%);
+  }
   .cv-doc-scroll {
     max-height: 560px;
     overflow-y: auto;
-    padding-right: 26px;
-    &::-webkit-scrollbar {
-      width: 9px;
-    }
-    &::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    &::-webkit-scrollbar-thumb {
-      background: var(--lp-line);
-      border-radius: 99px;
-    }
-  }
-
-  .cv-doc {
-    .cv-head {
-      display: flex;
-      gap: 14px;
-      align-items: center;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--lp-line);
-    }
-    .cv-photo {
-      width: 58px;
-      height: 58px;
-      border-radius: 15px;
-      flex: none;
-      display: grid;
-      place-items: center;
-      background: linear-gradient(140deg, #5b8fc4, #2c4d72);
-      color: #fff;
-      font-family: "Bricolage Grotesque";
-      font-weight: 700;
-      font-size: 1.25rem;
-    }
-    .cv-name {
-      font-family: "Bricolage Grotesque";
-      font-weight: 700;
-      font-size: 1.2rem;
-      line-height: 1.1;
-    }
-    .cv-role {
-      font-size: 0.88rem;
-      color: var(--lp-gold-deep);
-      font-weight: 600;
-      margin-top: 2px;
-    }
-    .cv-loc {
-      font-size: 0.8rem;
-      color: var(--lp-slate);
-      margin-top: 6px;
-      display: flex;
-      align-items: center;
-      gap: 0.4em;
-      svg {
-        width: 13px;
-        height: 13px;
-      }
-    }
-
-    .cv-contact-strip {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-evenly;
-      gap: 8px 18px;
-      padding: 13px 0 15px;
-      border-bottom: 1px solid var(--lp-line);
-    }
-    .cv-c {
-      display: flex;
-      align-items: center;
-      gap: 0.4em;
-      font-size: 0.78rem;
-      color: #2c3a47;
-      svg {
-        width: 13px;
-        height: 13px;
-        color: var(--lp-slate-2);
-        flex: none;
-      }
-    }
-
-    .cv-block {
-      padding-top: 18px;
-    }
-    .cv-h {
-      display: flex;
-      align-items: center;
-      gap: 0.6em;
-      font-family: "JetBrains Mono", monospace;
-      font-size: 0.66rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--lp-slate-2);
-      margin-bottom: 11px;
-      &::after {
-        content: "";
-        flex: 1;
-        height: 1px;
-        background: var(--lp-line);
-      }
-      b {
-        color: var(--lp-ink);
-        font-weight: 600;
-      }
-    }
-    .cv-about {
-      font-size: 0.87rem;
-      color: #33424f;
-      line-height: 1.55;
-    }
-
-    // The four preferences in one row. Where the CV is too narrow for that
-    // (phones, and its narrower column just above 960px) they go two by two,
-    // Work mode | Availability over Salary | Type, so the long salary label
-    // shares its row with the shortest one.
-    .cv-prefs {
-      container-type: inline-size;
-    }
-    .prefs {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 14px 24px;
-    }
-    @container (max-width: 460px) {
-      .prefs {
-        display: grid;
-        grid-template-columns: auto auto;
-        justify-content: space-between;
-        gap: 14px 12px;
-      }
-      .pref-avail {
-        order: 1;
-      }
-      .pref-salary {
-        order: 2;
-      }
-      .pref-type {
-        order: 3;
-      }
-    }
-    // Net by default, gross while hovered or tapped (../SalaryNetGross): the dotted line says it changes.
-    .pv-salary {
-      align-self: flex-start;
-      &:focus-visible {
-        outline-offset: 1px; // clear of the label just above
-      }
-      .salary-ng-text {
-        text-decoration-color: var(--lp-slate-2);
-      }
-    }
-    .pref {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      .pl {
-        font-size: 0.66rem;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        color: var(--lp-slate-2);
-        font-family: "JetBrains Mono", monospace;
-        white-space: nowrap;
-      }
-      .pv {
-        font-weight: 600;
-        color: var(--lp-ink);
-        font-size: 0.85rem;
-        white-space: nowrap;
-      }
-    }
-
-    .xp {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 2px 14px;
-      padding-bottom: 14px;
-      margin-bottom: 14px;
-      border-bottom: 1px dashed var(--lp-line);
-      &:last-child {
-        border-bottom: none;
-        margin-bottom: 0;
-        padding-bottom: 0;
-      }
-    }
-    .xp-role {
-      font-family: "Bricolage Grotesque";
-      font-weight: 700;
-      font-size: 0.95rem;
-      color: var(--lp-ink);
-    }
-    .xp-date {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 0.72rem;
-      color: var(--lp-slate-2);
-      text-align: right;
-      white-space: nowrap;
-    }
-    .xp-co {
-      font-size: 0.83rem;
-      color: var(--lp-slate);
-      font-weight: 500;
-      .co {
-        color: var(--lp-gold-deep);
-      }
-    }
-    .xp-desc {
-      grid-column: 1 / -1;
-      font-size: 0.83rem;
-      color: #445261;
-      margin-top: 6px;
-      line-height: 1.5;
-    }
-    .xp-tags {
-      grid-column: 1 / -1;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 9px;
-    }
-    .tag {
-      font-size: 0.72rem;
-      font-weight: 500;
-      color: #33424f;
-      background: var(--lp-mist);
-      border: 1px solid var(--lp-line);
-      padding: 0.24em 0.56em;
-      border-radius: 6px;
-    }
-
-    .edu {
-      display: flex;
-      justify-content: space-between;
-      gap: 14px;
-      align-items: baseline;
-      padding-bottom: 12px;
-      margin-bottom: 12px;
-      border-bottom: 1px dashed var(--lp-line);
-      &:last-child {
-        border-bottom: none;
-        margin-bottom: 0;
-        padding-bottom: 0;
-      }
-    }
-    .edu-name {
-      font-weight: 600;
-      color: var(--lp-ink);
-      font-size: 0.9rem;
-    }
-    .edu-sub {
-      font-size: 0.8rem;
-      color: var(--lp-slate);
-    }
-    .edu-desc {
-      font-size: 0.82rem;
-      color: #445261;
-      margin-top: 4px;
-    }
-    .edu-date {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 0.72rem;
-      color: var(--lp-slate-2);
-      white-space: nowrap;
-    }
-
-    .skills-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-    }
-
-    .langs {
-      display: grid;
-      gap: 9px;
-    }
-    .lang {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      font-size: 0.86rem;
-      .ln {
-        font-weight: 600;
-        color: var(--lp-ink);
-        width: 76px;
-        flex: none;
-      }
-      .lvwrap {
-        display: flex;
-        align-items: center;
-        flex: none;
-      }
-      .lv {
-        color: var(--lp-slate-2);
-      }
-      .lnote {
-        display: flex;
-        align-items: center;
-        font-size: 0.78rem;
-        font-weight: 400;
-        color: var(--lp-slate);
-        .dot {
-          display: inline-block;
-          width: 3px;
-          height: 3px;
-          border-radius: 50%;
-          background: var(--lp-gold-deep);
-          font-size: 0;
-          margin: 0 7px;
-          flex: none;
-        }
-      }
-    }
-
-    .certs {
-      display: grid;
-      gap: 9px;
-    }
-    .cert {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.86rem;
-      .ci {
-        width: 30px;
-        height: 30px;
-        border-radius: 9px;
-        background: var(--lp-mist);
-        display: grid;
-        place-items: center;
-        flex: none;
-        color: var(--lp-gold-deep);
-        svg {
-          width: 15px;
-          height: 15px;
-        }
-      }
-      .cert-body {
-        display: flex;
-        flex-direction: column;
-        gap: 3px;
-      }
-      .cert-row {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        b {
-          font-weight: 600;
-          color: var(--lp-ink);
-        }
-        span {
-          color: var(--lp-slate);
-          font-size: 0.78rem;
-        }
-      }
-      .cert-id-row {
-        color: var(--lp-slate);
-        font-size: 0.74rem;
-      }
-      .dot {
-        color: var(--lp-gold-deep);
-        font-weight: 700;
-        margin: 0 5px;
-      }
-    }
+    border-radius: 0 0 18px 18px;
+    scrollbar-width: thin;
+    scrollbar-color: #cdd4dc transparent;
   }
 
   /* ============================ SALARY CLAUSE ============================ */
@@ -1253,160 +1048,18 @@
       color: var(--lp-slate);
     }
   }
-  .clause-modal {
-    background: linear-gradient(168deg, var(--lp-ink-2), #0b1d31);
-    border: 1px solid var(--lp-ink-3);
-    border-radius: 22px;
-    padding: 24px;
+  // The app's window, standing on the page instead of over it.
+  .unlock-window {
+    max-height: none;
+    overflow: visible;
+    margin-inline: auto;
+    animation: none;
     box-shadow: 0 44px 90px -30px rgba(0, 0, 0, 0.6);
-    color: var(--lp-text-light);
-    width: 100%;
-    max-width: 480px;
-    justify-self: center;
   }
-  .clm-head {
-    display: flex;
-    align-items: center;
-    gap: 13px;
-    margin-bottom: 16px;
-  }
-  .clm-lock {
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    background: rgba(230, 169, 60, 0.14);
-    border: 1px solid rgba(230, 169, 60, 0.4);
-    display: grid;
-    place-items: center;
-    color: var(--lp-gold-2);
-    flex: none;
-    svg {
-      width: 21px;
-      height: 21px;
-    }
-  }
-  .clm-eyebrow {
-    font-family: "JetBrains Mono", monospace;
-    font-size: 0.66rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--lp-gold-deep);
-    font-weight: 600;
-  }
-  .clm-title {
-    font-family: "Bricolage Grotesque";
-    font-weight: 700;
-    font-size: 1.28rem;
-    color: var(--lp-text-light);
-    line-height: 1.1;
-  }
-  .clm-x {
-    margin-left: auto;
-    color: var(--lp-text-dim);
-    flex: none;
-    svg {
-      width: 19px;
-      height: 19px;
-    }
-  }
-  .clm-sub {
-    font-size: 0.9rem;
-    color: #b6c6d6;
-    margin-bottom: 16px;
-    white-space: nowrap;
-  }
-  .clm-rows {
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    border-radius: 14px;
-    padding: 2px 16px;
-    margin-bottom: 15px;
-  }
-  .clm-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 13px 0;
-    font-size: 0.94rem;
-    color: #b6c6d6;
-    & + .clm-row {
-      border-top: 1px solid rgba(255, 255, 255, 0.07);
-    }
-    b {
-      color: var(--lp-text-light);
-      font-weight: 700;
-    }
-    .gold {
-      color: var(--lp-gold-2);
-      font-family: "JetBrains Mono", monospace;
-      font-weight: 600;
-    }
-  }
-  .clm-clause {
-    display: flex;
-    gap: 0.7em;
-    align-items: flex-start;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    border-radius: 12px;
-    padding: 14px 15px;
-    margin-bottom: 16px;
-    .ci {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      background: rgba(230, 169, 60, 0.14);
-      border: 1px solid rgba(230, 169, 60, 0.4);
-      display: grid;
-      place-items: center;
-      flex: none;
-      margin-top: 1px;
-      svg {
-        width: 15px;
-        height: 15px;
-        color: var(--lp-gold-2);
-      }
-    }
-    p {
-      font-size: 0.86rem;
-      color: #b6c6d6;
-      line-height: 1.55;
-    }
-    b {
-      color: var(--lp-gold-2);
-      font-weight: 700;
-    }
-  }
-  .clm-btns {
-    display: flex;
-    gap: 10px;
-  }
-  .clm-confirm {
-    flex: 1;
-    white-space: nowrap;
+  .unlock-cancel {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5em;
-    background: var(--lp-gold);
-    color: #241704;
-    font-weight: 700;
-    border-radius: var(--lp-r-sm);
-    padding: 0.82em 1em;
-    font-size: 0.94rem;
-    svg {
-      width: 1em;
-      height: 1em;
-    }
-  }
-  .clm-cancel {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    color: var(--lp-text-light);
-    font-weight: 600;
-    border-radius: var(--lp-r-sm);
-    padding: 0.82em 1.35em;
-    font-size: 0.94rem;
   }
 
   /* ============================ AFTER THE UNLOCK ============================ */
@@ -1416,7 +1069,8 @@
   }
   .after-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    // The rating form's own footer needs 470px.
+    grid-template-columns: minmax(0, 1fr) minmax(470px, 1fr);
     gap: 24px;
     align-items: start;
   }
@@ -1501,800 +1155,42 @@
       color: #b6c6d6;
     }
   }
-  .mock-notif {
-    display: flex;
-    gap: 12px;
-    align-items: flex-start;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    border-radius: 13px;
-    padding: 14px;
-    .mn-av {
-      width: 40px;
-      height: 40px;
-      border-radius: 11px;
-      background: linear-gradient(140deg, #5b8fc4, #2c4d72);
-      display: grid;
-      place-items: center;
-      color: #fff;
-      font-family: "Bricolage Grotesque";
-      font-weight: 700;
-      font-size: 1.05rem;
-      flex: none;
-    }
-    .mn-t {
-      font-weight: 700;
-      color: var(--lp-text-light);
-      font-size: 0.95rem;
-      display: flex;
-      align-items: center;
-      gap: 0.5em;
-      .pip {
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: #56d291;
-        box-shadow: 0 0 0 3px rgba(60, 200, 130, 0.13);
-        flex: none;
-      }
-    }
-    .mn-d {
-      font-size: 0.85rem;
-      color: #b6c6d6;
-      margin-top: 3px;
-    }
-    .mn-floor {
-      color: var(--lp-gold-2);
-      font-weight: 600;
-    }
-  }
-
-  /* ---------- interactive rate modal ---------- */
-  .rate-modal {
+  .notif-demo {
     background: var(--lp-white);
-    color: var(--lp-ink);
-    border-radius: 20px;
-    padding: 24px;
-    box-shadow: 0 44px 90px -30px rgba(0, 0, 0, 0.6);
+    border-radius: 14px;
+    overflow: hidden;
   }
-  .rm-head {
-    display: flex;
-    align-items: center;
-    gap: 13px;
-    margin-bottom: 16px;
-  }
-  .rm-av {
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    background: linear-gradient(140deg, #5b8f99, #356b7d);
-    display: grid;
-    place-items: center;
-    color: #fff;
-    font-family: "Bricolage Grotesque";
-    font-weight: 700;
-    font-size: 1.1rem;
-    flex: none;
-  }
-  .rm-title {
-    font-family: "Bricolage Grotesque";
-    font-weight: 700;
-    font-size: 1.24rem;
-    line-height: 1.1;
-  }
-  .rm-sub {
-    font-size: 0.82rem;
-    color: var(--lp-slate);
-    margin-top: 2px;
-  }
-  .rm-x {
-    margin-left: auto;
-    color: var(--lp-slate-2);
-    flex: none;
-    svg {
-      width: 19px;
-      height: 19px;
-    }
-  }
-  .rm-cat {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    justify-content: space-between;
-    padding: 12px 0;
-    border-bottom: 1px dashed var(--lp-line);
-  }
-  .rm-cat-l {
-    b {
-      font-family: "Bricolage Grotesque";
-      font-weight: 700;
-      font-size: 1rem;
-      display: block;
-    }
-    span {
-      font-size: 0.77rem;
-      color: var(--lp-slate);
-    }
-  }
-  .rm-stars {
-    display: flex;
-    gap: 4px;
-    flex: none;
-  }
-  .rm-star {
-    color: rgba(207, 214, 221, 0.85);
-    line-height: 0;
-    transition:
-      color 0.12s,
-      transform 0.12s;
-    padding: 1px;
-    svg {
-      width: 22px;
-      height: 22px;
-      display: block;
-    }
-    &:hover {
-      transform: scale(1.14);
-    }
-    &.on {
-      color: var(--lp-gold);
-    }
-  }
-  .rm-salary {
-    background: rgba(230, 169, 60, 0.1);
-    border: 1px solid rgba(230, 169, 60, 0.42);
-    border-radius: 13px;
-    padding: 15px 16px;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    flex-wrap: wrap;
-    margin: 16px 0;
-    .rs-q {
-      flex: 1;
-      min-width: 180px;
-      b {
-        font-size: 0.94rem;
-        display: block;
-        line-height: 1.25;
-      }
-      span {
-        font-size: 0.8rem;
-        color: var(--lp-slate);
-      }
-    }
-  }
-  .rm-ynwrap {
-    display: flex;
-    gap: 8px;
-    flex: none;
-  }
-  .rm-ynb {
-    border: 1px solid var(--lp-line);
-    background: var(--lp-white);
-    border-radius: 9px;
-    padding: 0.5em 1.05em;
-    font-weight: 700;
-    font-size: 0.9rem;
-    color: var(--lp-ink-3);
-    transition: 0.15s;
-    &:hover {
-      border-color: var(--lp-gold);
-    }
-    &.sel-yes {
-      background: rgba(60, 200, 130, 0.13);
-      border-color: rgba(60, 200, 130, 0.34);
-      color: #1f7a4f;
-    }
-    &.sel-no {
-      background: rgba(205, 70, 70, 0.12);
-      border-color: rgba(205, 70, 70, 0.42);
-      color: #b13a3a;
-    }
-  }
-  .rm-overall {
-    font-size: 0.92rem;
-    color: var(--lp-slate);
-    margin-bottom: 16px;
-    display: flex;
-    align-items: center;
-    gap: 0.6em;
-    flex-wrap: wrap;
-    b {
-      font-family: "Bricolage Grotesque";
-      font-size: 1.35rem;
-      color: var(--lp-ink);
-    }
-  }
-  .rm-overall-stars {
-    display: flex;
-    gap: 2px;
-    color: var(--lp-gold);
-    svg {
-      width: 16px;
-      height: 16px;
-      display: block;
-    }
-    svg.empty {
-      color: rgba(207, 214, 221, 0.85);
-    }
-  }
-  .rm-cap {
-    font-size: 0.74rem;
-    font-weight: 600;
-    color: #b13a3a;
-    background: rgba(205, 70, 70, 0.1);
-    border: 1px solid rgba(205, 70, 70, 0.32);
-    padding: 0.25em 0.65em;
-    border-radius: 99px;
-  }
-  .rm-clab {
-    font-size: 0.82rem;
-    font-weight: 700;
-    color: var(--lp-ink-2);
-    margin-bottom: 7px;
-    display: block;
-  }
-  .rm-comment {
-    width: 100%;
-    min-height: 64px;
-    border: 1px solid var(--lp-line);
-    border-radius: 11px;
-    padding: 11px 13px;
-    font-family: inherit;
-    font-size: 0.88rem;
-    color: var(--lp-ink);
-    resize: none;
-    background: var(--lp-paper);
-    &::placeholder {
-      color: var(--lp-slate-2);
-    }
-  }
-  .rm-rec {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin: 14px 0 6px;
-  }
-  .rm-recb {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5em;
-    border: 1px solid var(--lp-line);
-    background: var(--lp-white);
-    border-radius: 10px;
-    padding: 0.7em;
-    font-weight: 600;
-    font-size: 0.9rem;
-    color: var(--lp-ink-3);
-    transition: 0.15s;
-    svg {
-      width: 16px;
-      height: 16px;
-    }
-    &:hover {
-      border-color: var(--lp-gold);
-    }
-    &.sel-up {
-      background: rgba(60, 200, 130, 0.13);
-      border-color: rgba(60, 200, 130, 0.34);
-      color: #1f7a4f;
-    }
-    &.sel-down {
-      background: rgba(205, 70, 70, 0.1);
-      border-color: rgba(205, 70, 70, 0.42);
-      color: #b13a3a;
-    }
-  }
-  .rm-note {
-    font-size: 0.78rem;
-    color: var(--lp-slate-2);
-    margin-bottom: 16px;
-  }
-  .rm-foot {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-  .rm-cancel {
-    background: var(--lp-white);
-    border: 1px solid var(--lp-line);
-    color: var(--lp-ink-3);
-    font-weight: 600;
-    border-radius: 9px;
-    padding: 0.7em 1.3em;
-    font-size: 0.92rem;
-  }
-  .rm-save {
-    background: var(--lp-gold);
-    color: #241704;
-    font-weight: 700;
-    border-radius: 9px;
-    padding: 0.7em 1.4em;
-    font-size: 0.92rem;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5em;
-    box-shadow: 0 12px 28px -12px rgba(230, 169, 60, 0.8);
-    svg {
-      width: 15px;
-      height: 15px;
-    }
-  }
-  .rm-anon {
-    display: flex;
-    align-items: center;
-    gap: 0.5em;
-    font-size: 0.78rem;
-    color: var(--lp-slate);
-    margin-right: auto;
-    svg {
-      width: 14px;
-      height: 14px;
-      color: var(--lp-gold-deep);
-      flex: none;
-    }
+  // My ratings' form, standing on the page instead of over it.
+  .rating-demo > section {
+    max-width: none;
+    max-height: none;
+    animation: none;
   }
 
   /* ============================ COMPANIES ============================ */
   .companies-sec {
     background: var(--lp-white);
   }
-  .co-grid {
-    display: grid;
-    grid-template-columns: 1fr 1.15fr;
-    gap: 48px;
-    align-items: center;
-    margin-bottom: 26px;
+  .co-points {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 48px;
+    margin-bottom: 40px;
   }
-  .co-dir {
-    background: var(--lp-white);
+  // The Companies page on its own grey: the filters, then as many cards a row as fit.
+  .companies-demo {
+    padding: 20px;
+    background: #eef0f3;
     border: 1px solid var(--lp-line);
-    border-radius: 18px;
-    padding: 16px;
-    box-shadow: 0 30px 64px -34px rgba(11, 26, 44, 0.4);
+    border-radius: 24px;
+    margin-bottom: 24px;
   }
-  .co-bar {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 14px;
-    flex-wrap: wrap;
-  }
-  .co-search {
-    flex: 1;
-    min-width: 150px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    background: var(--lp-paper);
-    border: 1px solid var(--lp-line);
-    border-radius: 9px;
-    padding: 0.55em 0.8em;
-    color: var(--lp-slate-2);
-    font-size: 0.82rem;
-    svg {
-      width: 15px;
-      height: 15px;
-      flex: none;
-    }
-  }
-  .co-filter {
-    font-size: 0.78rem;
-    color: var(--lp-slate);
-    background: var(--lp-paper);
-    border: 1px solid var(--lp-line);
-    border-radius: 8px;
-    padding: 0.5em 0.7em;
-    display: flex;
-    align-items: center;
-    gap: 0.35em;
-    white-space: nowrap;
-    svg {
-      width: 11px;
-      height: 11px;
-    }
-  }
-  .co-count {
-    margin-left: auto;
-    font-family: "JetBrains Mono", monospace;
-    font-size: 0.72rem;
-    color: var(--lp-slate-2);
-    white-space: nowrap;
-  }
-  .co-cards {
+  .companies-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-  }
-  .co-card {
-    position: relative;
-    background: var(--lp-white);
-    border: 1px solid var(--lp-line);
-    border-radius: 13px;
-    padding: 15px;
-    &.you {
-      border-color: var(--lp-ink);
-      box-shadow: inset 0 0 0 1px var(--lp-ink);
-    }
-  }
-  .coc-av {
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
-    display: grid;
-    place-items: center;
-    color: #fff;
-    font-family: "Bricolage Grotesque";
-    font-weight: 700;
-    font-size: 1.05rem;
-    margin-bottom: 10px;
-  }
-  .coc-name {
-    font-family: "Bricolage Grotesque";
-    font-weight: 700;
-    font-size: 1rem;
-    line-height: 1.1;
-  }
-  .coc-meta {
-    font-size: 0.76rem;
-    color: var(--lp-slate);
-    margin-bottom: 10px;
-  }
-  .coc-pills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 10px;
-  }
-  .coc-pill {
-    font-size: 0.7rem;
-    font-weight: 500;
-    color: #33424f;
-    background: var(--lp-paper);
-    border: 1px solid var(--lp-line);
-    border-radius: 99px;
-    padding: 0.28em 0.6em;
-    display: flex;
-    align-items: center;
-    gap: 0.3em;
-    .st {
-      color: var(--lp-gold-deep);
-      font-size: 0.78rem;
-      line-height: 1;
-    }
-  }
-  .coc-hiring {
-    display: flex;
-    align-items: center;
-    gap: 0.45em;
-    font-size: 0.76rem;
-    font-weight: 600;
-    color: #2f9e69;
-    .gd {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #2f9e69;
-      flex: none;
-    }
-  }
-  .coc-honor {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35em;
-    font-size: 0.68rem;
-    font-weight: 600;
-    color: #1f7a4f;
-    background: rgba(60, 200, 130, 0.13);
-    border: 1px solid rgba(60, 200, 130, 0.34);
-    border-radius: 99px;
-    padding: 0.3em 0.65em;
-    margin-bottom: 10px;
-  }
-  .coc-badge {
-    position: absolute;
-    top: 13px;
-    right: 13px;
-    background: var(--lp-ink);
-    color: var(--lp-text-light);
-    font-family: "JetBrains Mono", monospace;
-    font-size: 0.58rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    padding: 0.4em 0.6em;
-    border-radius: 99px;
-  }
-  .coc-lock {
-    display: flex;
-    align-items: center;
-    gap: 0.45em;
-    font-size: 0.76rem;
-    color: var(--lp-slate);
-    font-weight: 500;
-    svg {
-      width: 13px;
-      height: 13px;
-      flex: none;
-    }
-  }
-
-  .co-rep {
-    background: var(--lp-white);
-    border: 1px solid var(--lp-line);
-    border-radius: 18px;
-    padding: 26px 28px;
-    box-shadow: 0 30px 64px -36px rgba(11, 26, 44, 0.4);
-  }
-  .rep-head {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    flex-wrap: wrap;
-  }
-  .rep-av {
-    width: 52px;
-    height: 52px;
-    border-radius: 14px;
-    display: grid;
-    place-items: center;
-    color: #fff;
-    font-family: "Bricolage Grotesque";
-    font-weight: 700;
-    font-size: 1.2rem;
-    flex: none;
-  }
-  .rep-name {
-    font-family: "Bricolage Grotesque";
-    font-weight: 700;
-    font-size: 1.2rem;
-  }
-  .rep-meta {
-    font-size: 0.84rem;
-    color: var(--lp-slate);
-  }
-  .rep-rating {
-    margin-left: auto;
-    text-align: right;
-  }
-  .rep-stars {
-    display: flex;
-    gap: 2px;
-    color: var(--lp-gold);
-    justify-content: flex-end;
-    margin-bottom: 3px;
-    svg {
-      width: 15px;
-      height: 15px;
-    }
-    svg.empty {
-      color: rgba(207, 214, 221, 0.7);
-    }
-  }
-  .star-partial {
-    position: relative;
-    display: inline-block;
-    line-height: 0;
-  }
-  .star-partial-fill {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    color: var(--lp-gold);
-  }
-  .rep-score {
-    font-family: "Bricolage Grotesque";
-    font-weight: 700;
-    font-size: 1.05rem;
-  }
-  .rep-rc {
-    font-family: "JetBrains Mono", monospace;
-    font-size: 0.72rem;
-    color: var(--lp-slate-2);
-  }
-  .rep-tags {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-top: 16px;
-  }
-  .rep-tag {
-    font-size: 0.76rem;
-    font-weight: 600;
-    color: var(--lp-gold-deep);
-    background: rgba(230, 169, 60, 0.14);
-    border: 1px solid rgba(230, 169, 60, 0.4);
-    border-radius: 99px;
-    padding: 0.32em 0.75em;
-    display: flex;
-    align-items: center;
-    gap: 0.4em;
-    svg {
-      width: 13px;
-      height: 13px;
-    }
-  }
-  .rep-stats {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    padding: 18px 0;
-    border-top: 1px solid var(--lp-line);
-    border-bottom: 1px solid var(--lp-line);
-    margin: 18px 0;
-  }
-  .rep-stat {
-    text-align: center;
-    padding: 0 6px;
-    & + .rep-stat {
-      border-left: 1px solid var(--lp-line);
-    }
-    .n {
-      font-family: "Bricolage Grotesque";
-      font-weight: 700;
-      font-size: 1.4rem;
-      display: block;
-      line-height: 1;
-      &.g {
-        color: var(--lp-gold-deep);
-      }
-      &.gr {
-        color: #2f9e69;
-      }
-    }
-    .l {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 0.64rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--lp-slate-2);
-      margin-top: 6px;
-    }
-  }
-  .rep-reviews {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 14px;
-  }
-  .rep-more {
-    display: flex;
-    justify-content: flex-end;
-    margin-bottom: 16px;
-    a {
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: var(--lp-gold-deep);
-      &:hover {
-        color: var(--lp-gold);
-      }
-    }
-  }
-  .rev-card {
-    border: 1px solid var(--lp-line);
-    border-left: 3px solid var(--lp-gold);
-    background: var(--lp-white);
-    border-radius: 12px;
-    padding: 16px 17px;
-  }
-  .rev-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 10px;
-    margin-bottom: 12px;
-  }
-  .rev-role {
-    font-family: "Bricolage Grotesque";
-    font-weight: 700;
-    font-size: 1rem;
-    line-height: 1.1;
-  }
-  .rev-dept {
-    font-size: 0.76rem;
-    color: var(--lp-slate);
-  }
-  .rev-r {
-    text-align: right;
-    flex: none;
-  }
-  .rev-score {
-    font-family: "Bricolage Grotesque";
-    font-weight: 700;
-    font-size: 1.05rem;
-    line-height: 1;
-    margin-bottom: 3px;
-  }
-  .rev-r-stars {
-    display: flex;
-    gap: 1px;
-    justify-content: flex-end;
-    color: var(--lp-gold);
-    svg {
-      width: 13px;
-      height: 13px;
-    }
-    svg.empty {
-      color: rgba(207, 214, 221, 0.7);
-    }
-  }
-  .rev-cats {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    background: var(--lp-paper);
-    border: 1px solid var(--lp-line);
-    border-radius: 10px;
-    padding: 11px 4px;
-    margin-bottom: 12px;
-  }
-  .rev-cat {
-    text-align: center;
-    padding: 0 6px;
-    & + .rev-cat {
-      border-left: 1px solid var(--lp-line);
-    }
-  }
-  .rev-cat-l {
-    font-size: 0.66rem;
-    color: var(--lp-slate);
-    margin-bottom: 5px;
-    line-height: 1.15;
-  }
-  .ms {
-    font-size: 0.72rem;
-    letter-spacing: 1px;
-    line-height: 1;
-    white-space: nowrap;
-    .on {
-      color: var(--lp-gold);
-    }
-    .off {
-      color: rgba(207, 214, 221, 0.7);
-    }
-  }
-  .rev-text {
-    font-size: 0.88rem;
-    color: var(--lp-ink-3);
-    margin-bottom: 10px;
-  }
-  .rev-wage {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4em;
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: #2f9e69;
-    margin-bottom: 11px;
-    svg {
-      width: 13px;
-      height: 13px;
-    }
-  }
-  .rev-bottom {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
-  .rev-date {
-    font-family: "JetBrains Mono", monospace;
-    font-size: 0.72rem;
-    color: var(--lp-slate-2);
-  }
-  .rev-rec {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4em;
-    font-size: 0.76rem;
-    font-weight: 600;
-    color: #1f7a4f;
-    background: rgba(60, 200, 130, 0.13);
-    border: 1px solid rgba(60, 200, 130, 0.34);
-    border-radius: 99px;
-    padding: 0.35em 0.8em;
-    svg {
-      width: 13px;
-      height: 13px;
+    margin-top: 16px;
+    > :nth-child(4) {
+      display: none;
     }
   }
 
@@ -2499,18 +1395,25 @@
     .after-grid {
       grid-template-columns: minmax(0, 1fr);
     }
-    .co-grid {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 34px;
-    }
-    .rep-reviews {
-      grid-template-columns: minmax(0, 1fr);
-    }
     .bgrid {
       grid-template-columns: 1fr 1fr;
     }
     .foot-grid {
       grid-template-columns: 1fr 1fr;
+    }
+  }
+  // Two companies a row, so all four of them; on phones one a row, and three again.
+  @media (min-width: 761px) and (max-width: 1040px) {
+    .companies-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      > :nth-child(4) {
+        display: flex;
+      }
+    }
+  }
+  @media (max-width: 760px) {
+    .companies-grid {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
   // Two a row: the ninth card centred under the others.
@@ -2546,20 +1449,33 @@
         content: none;
       }
     }
-    // Mono labels no smaller than 11px.
-    .cv-doc .cv-h,
-    .cv-doc .pref .pl,
-    .clm-eyebrow,
-    .coc-badge,
-    .coc-honor,
-    .rep-stat .l,
-    .rev-cat-l {
-      font-size: 0.6875rem;
+    // The app's screens keep the 12px they have at the edges in the app.
+    .cv-doc,
+    .unlock-demo,
+    .rating-demo,
+    .companies-demo,
+    .company-demo {
+      margin-inline: -12px;
     }
-    .clm-confirm,
-    .clm-cancel {
-      padding-left: 0.9em;
-      padding-right: 0.9em;
+    // The two views share the CV's width, as in My CV.
+    .cv-toggle {
+      flex: 1;
+      button {
+        flex: 1;
+        width: auto;
+      }
+    }
+    .co-points {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+    }
+    // Just the search and the cards.
+    .companies-pills {
+      display: none;
+    }
+    .companies-demo {
+      padding: 10px;
+      border-radius: 20px;
     }
     // Footer links, the logo and Log in tall enough to tap (44px).
     .nav .brand,
@@ -2577,21 +1493,6 @@
     }
   }
   @media (max-width: 600px) {
-    // The four rating categories as two rows of two, with a line between the
-    // rows as well as between the columns.
-    .rev-cats {
-      grid-template-columns: 1fr 1fr;
-    }
-    .rev-cat:nth-child(3) {
-      border-left: none;
-    }
-    .rev-cat:nth-child(-n + 2) {
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--lp-line);
-    }
-    .rev-cat:nth-child(n + 3) {
-      padding-top: 10px;
-    }
     .steps {
       grid-template-columns: 1fr;
     }
@@ -2603,22 +1504,6 @@
     }
     .foot-grid {
       grid-template-columns: 1fr;
-    }
-    .co-cards {
-      grid-template-columns: 1fr;
-    }
-    .rep-stats {
-      grid-template-columns: 1fr 1fr;
-      gap: 14px 0;
-    }
-    .rep-stat + .rep-stat {
-      border-left: none;
-    }
-    .rm-rec {
-      grid-template-columns: 1fr;
-    }
-    .clm-sub {
-      white-space: normal;
     }
   }
   @media (prefers-reduced-motion: reduce) {

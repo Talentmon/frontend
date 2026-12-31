@@ -65,8 +65,11 @@ export function setCreditBalance(next) {
   publish({ balance: typeof next === 'function' ? next(state.balance) : next, loaded: true, failed: false });
 }
 
-// The alert level is set on the Credits page's Settings tab.
-window.addEventListener(LOW_BALANCE_EVENT, (e) => publish({ lowBalanceThreshold: e.detail }));
+// The alert level is set on the Credits page's Settings tab. (No window in the build's prerender, which
+// loads this file through the candidate landing.)
+if (typeof window !== 'undefined') {
+  window.addEventListener(LOW_BALANCE_EVENT, (e) => publish({ lowBalanceThreshold: e.detail }));
+}
 
 // Only while something on the page shows the balance, and only while the tab is visible.
 let watchers = 0;

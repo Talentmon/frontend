@@ -1420,6 +1420,36 @@ $phone-max: 767px;
     }
   }
 
+  // The landing page's CV is narrower than the app's, but its preferences stay one strip of four
+  // (user, 2026-12-31): the salary takes what the others leave, so net and gross swap in place.
+  @media (min-width: #{$phone-max + 1px}) {
+    @container (min-width: 440px) and (max-width: 600px) {
+      &.compact .prefs {
+        grid-template-columns: auto auto minmax(0, 1fr) auto;
+      }
+
+      &.compact .pref {
+        padding: 16px 15px;
+        border-top: 0;
+      }
+
+      &.compact .pref + .pref {
+        border-left: 1px solid $line-soft;
+      }
+
+      &.compact .prefValue {
+        font-size: var(--cv-value);
+        line-height: 24px;
+      }
+    }
+
+    @container (min-width: 440px) and (max-width: 524px) {
+      &.compact .pref {
+        padding-inline: 10px;
+      }
+    }
+  }
+
   // Phones show the CV unzoomed: the labels and contacts at the same px as everywhere else.
   @media (max-width: $phone-max) {
     .prefLabel {

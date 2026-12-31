@@ -207,7 +207,7 @@ export const CvSheet = ({
   ...rest
 }) => (
   <div
-    className={cx(s.sheet, card && s.card, pad && s.pad, className)}
+    className={cx(s.sheet, card && s.card, pad && s.pad, compact && s.compact, className)}
     // The zoom shrinks these too, so they are set that much bigger.
     style={{
       '--cv-zoom': (fit / DESIGN_WIDTH) * scale,

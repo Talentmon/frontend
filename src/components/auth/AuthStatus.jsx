@@ -57,7 +57,8 @@ export const AccountDeleted = () => {
   );
 };
 
-export const AuthLoadError = ({ onRetry }) => {
+/** A card whose first button asks for the account again; the card stays until the answer changes that. */
+const RetryCard = ({ icon, title, text, onRetry }) => {
   const clerk = useClerk();
   const [busy, setBusy] = useState(false);
 
@@ -75,9 +76,9 @@ export const AuthLoadError = ({ onRetry }) => {
   return (
     <div className={styles.wrap}>
       <div className={styles.card} role="alert">
-        <span className={styles.icon} aria-hidden="true"><Icon name="WifiOff" size={22} /></span>
-        <h2>Couldn&apos;t load your account</h2>
-        <p>Talentmon isn&apos;t answering right now. Check your connection and try again in a moment.</p>
+        <span className={styles.icon} aria-hidden="true"><Icon name={icon} size={22} /></span>
+        <h2>{title}</h2>
+        <p>{text}</p>
         <div className={styles.actions}>
           <button type="button" className={styles.retry} onClick={retry} disabled={busy}>
             <Icon name="RefreshCw" size={16} />
@@ -91,3 +92,22 @@ export const AuthLoadError = ({ onRetry }) => {
     </div>
   );
 };
+
+export const AuthLoadError = ({ onRetry }) => (
+  <RetryCard
+    icon="WifiOff"
+    title="Couldn't load your account"
+    text="Talentmon isn't answering right now. Check your connection and try again in a moment."
+    onRetry={onRetry}
+  />
+);
+
+/** A login that is neither a candidate nor a company: made for a new admin, or left after one was removed. */
+export const NoRole = ({ onRetry }) => (
+  <RetryCard
+    icon="UserCog"
+    title="Nothing to open yet"
+    text="This login has no candidate or company account. If you're being made a Talentmon admin, try again once that's done."
+    onRetry={onRetry}
+  />
+);

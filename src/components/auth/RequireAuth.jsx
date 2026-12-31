@@ -35,8 +35,7 @@ const RequireAuth = ({ roles, requireCompleteProfile = false, requireOpenSearch 
   }
 
   if (!role) {
-    // Signed in via Clerk but never finished POST /auth/complete-profile
-    // (e.g. closed the tab mid-signup) — send back to pick a role.
+    // Neither a candidate nor a company (a login waiting to be made an admin): the login page says so.
     return <Navigate to="/login" replace />;
   }
 

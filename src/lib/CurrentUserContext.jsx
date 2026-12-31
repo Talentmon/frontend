@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useAuth, useClerk } from '@clerk/react';
 import apiClient from './apiClient';
 import { setTokenGetter } from './authToken';
@@ -29,6 +29,21 @@ export function homePathFor(role, company) {
 const refusal = (err) => (err?.response?.status === 403 ? err.response.data?.error : null);
 
 /**
+ * Makes the account of whoever just signed up, or closed the page right after the emailed code: as a candidate or as a
+ * company, as the sign-up form left it with their login on Clerk. False if it says neither (a login made for an admin).
+ */
+async function finishSignUp({ role, companyName } = {}) {
+  if (role !== 'CANDIDATE' && role !== 'COMPANY') return false;
+  try {
+    await apiClient.post('/auth/complete-profile', { role, ...(role === 'COMPANY' ? { companyName } : {}) });
+  } catch (err) {
+    // 409: another tab was faster.
+    if (err?.response?.status !== 409) throw err;
+  }
+  return true;
+}
+
+/**
  * Bridges the Clerk session into apiClient (token getter) and loads our own
  * `/auth/me` (Clerk owns identity, our DB owns role/candidate/company — see
  * backend plan decision #6). Every authenticated page reads role/profile
@@ -38,12 +53,15 @@ export function CurrentUserProvider({ children }) {
   const { isLoaded, isSignedIn, getToken } = useAuth();
   const clerk = useClerk();
   const [state, setState] = useState({ loading: true, ...NOBODY });
+  // Requests overlap (joining a team asks twice): an answer to an earlier one doesn't replace a later one's.
+  const asked = useRef(0);
+  const shown = useRef(0);
 
   useEffect(() => {
     // Register unconditionally, not gated on isSignedIn — that flag lags a
     // render behind the actual Clerk session becoming active (e.g. right
-    // after setActive()), which was causing the very next API call
-    // (complete-profile) to go out with no Authorization header at all.
+    // after setActive()), which was causing the very next API call to go
+    // out with no Authorization header at all.
     // getToken() itself is safe to call anytime; it just resolves to null
     // when there's no session.
     setTokenGetter(getToken);
@@ -54,25 +72,34 @@ export function CurrentUserProvider({ children }) {
   // and remount that page (losing its state) just to refresh e.g. the
   // company's name in the header after a profile save.
   const refetch = useCallback(async ({ silent = false } = {}) => {
-    if (!isSignedIn) {
+    asked.current += 1;
+    const mine = asked.current;
+    const show = (next) => {
+      if (mine < shown.current) return;
+      shown.current = mine;
+      setState(next);
+    };
+    // Clerk itself, not isSignedIn: joining a team calls the refetch it had before it signed in.
+    if (!clerk.session) {
       // Signed out: a salary view switched during the visit doesn't carry over to the next one.
       clearSalaryView();
-      setState({ loading: false, ...NOBODY });
+      show({ loading: false, ...NOBODY });
       return;
     }
     if (!silent) setState((prev) => ({ ...prev, loading: true, error: false }));
     let data;
     try {
       ({ data } = await apiClient.get('/auth/me'));
+      if (!data.user.role && (await finishSignUp(clerk.user?.unsafeMetadata))) ({ data } = await apiClient.get('/auth/me'));
     } catch (err) {
       // Pages behind RequireAuth show "Couldn't load your account" with Try again
       // instead of staying blank. Callers that await refetch still get the error.
       // A deleted account whose login is still there for a while: "This account was deleted".
-      if (refusal(err) === 'AccountDeletedException') setState({ loading: false, deleted: true, ...NOBODY });
-      else if (!silent) setState((prev) => ({ ...prev, loading: false, error: true }));
+      if (refusal(err) === 'AccountDeletedException') show({ loading: false, deleted: true, ...NOBODY });
+      else if (!silent) show((prev) => ({ ...prev, loading: false, error: true }));
       throw err;
     }
-    setState({
+    show({
       loading: false,
       error: false,
       user: data.user,
@@ -82,7 +109,7 @@ export function CurrentUserProvider({ children }) {
       adminProfile: data.adminProfile,
       launch: data.launch,
     });
-  }, [isSignedIn]);
+  }, [clerk]);
 
   useEffect(() => {
     if (!isLoaded) return;
@@ -99,6 +126,8 @@ export function CurrentUserProvider({ children }) {
   }, [isLoaded, isSignedIn, refetch, clerk]);
 
   const role = state.user?.role ?? null;
+  // Signed in a moment ago, and /auth/me hasn't been asked yet.
+  const unanswered = !!isSignedIn && !state.user && !state.error && !state.deleted;
   const companySuspended = !!state.company?.suspendedAt;
   // Prelaunch: until Talentmon has collected enough CVs, companies see Search but can't search yet, and what comes with it is locked.
   const searchOpen = role !== 'COMPANY' || state.launch?.open !== false;
@@ -134,7 +163,7 @@ export function CurrentUserProvider({ children }) {
       value={{
         clerkLoaded: isLoaded,
         isSignedIn: !!isSignedIn,
-        loading: !isLoaded || state.loading,
+        loading: !isLoaded || state.loading || unanswered,
         // /auth/me failed (offline, server down or waking up): RequireAuth offers Try again.
         loadError: !!state.error,
         // The account was deleted, and its login still works for a while (RequireAuth and the login page say so).

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useClerk } from '@clerk/react';
 import { useSignUp } from '@clerk/react/legacy';
+import { AuthLoadError } from '../../../components/auth/AuthStatus';
 import ContentSwap from '../../../components/ui/ContentSwap';
 import Skeleton, { Bone, BoneLines } from '../../../components/ui/Skeleton';
 import apiClient from '../../../lib/apiClient';
@@ -33,7 +34,7 @@ const AcceptInvite = () => {
   const ticket = searchParams.get('__clerk_ticket');
   const clerkStatus = searchParams.get('__clerk_status');
   const { signUp, isLoaded: signUpLoaded, setActive } = useSignUp();
-  const { isSignedIn, loading: currentUserLoading, user, role, company, refetch } = useCurrentUser();
+  const { isSignedIn, loading: currentUserLoading, loadError, user, role, company, refetch } = useCurrentUser();
 
   const [preview, setPreview] = useState(null); // { status: 'pending'|'expired'|'accepted'|'invalid', companyName?, email? }
   const [errors, setErrors] = useState({});
@@ -273,6 +274,9 @@ const AcceptInvite = () => {
       </>
     );
   };
+
+  // Signed in, but /auth/me didn't answer: it isn't known who is signed in. Its answer also joins them to the team.
+  if (isSignedIn && loadError && !submitting) return <AuthLoadError onRetry={() => refetch({ silent: true })} />;
 
   return (
     <div className="auth-page" data-role="hr">

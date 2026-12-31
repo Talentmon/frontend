@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useSignIn, useSignUp } from '@clerk/react/legacy';
-import apiClient from '../../../lib/apiClient';
 import { homePathFor, useCurrentUser } from '../../../lib/CurrentUserContext';
 import { setRememberLogin } from '../../../lib/rememberMe';
-import { AccountDeleted } from '../../../components/auth/AuthStatus';
+import { AccountDeleted, AuthLoadError, NoRole } from '../../../components/auth/AuthStatus';
 import CodeInput, { isFullCode } from '../../../components/ui/CodeInput';
 import ContentSwap from '../../../components/ui/ContentSwap';
 import ShowPassword from './ShowPassword';
@@ -36,7 +35,7 @@ const Login = () => {
   const [searchParams] = useSearchParams();
   const { signIn, isLoaded: signInLoaded, setActive: setActiveSignIn } = useSignIn();
   const { signUp, isLoaded: signUpLoaded, setActive: setActiveSignUp } = useSignUp();
-  const { isSignedIn, loading: currentUserLoading, accountDeleted, role, company, refetch } = useCurrentUser();
+  const { isSignedIn, loading: currentUserLoading, loadError, accountDeleted, user, role, company, refetch } = useCurrentUser();
 
   const [uiRole, setRole] = useState('hr'); // 'hr' | 'candidate' — matches existing UI naming
   const [mode, setMode] = useState('login'); // 'login' | 'signup'
@@ -46,9 +45,6 @@ const Login = () => {
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [verifyCode, setVerifyCode] = useState('');
-  const [pendingRole, setPendingRole] = useState(null); // role picked at signup, applied after verification
-  const [pendingCompanyName, setPendingCompanyName] = useState(''); // company signups only, sent with the role
-  const [almostCompanyName, setAlmostCompanyName] = useState(''); // "Almost there" screen's own Company name input
   const [resetEmail, setResetEmail] = useState(''); // forgot-password flow
   const [resetCode, setResetCode] = useState('');
   const [secondFactor, setSecondFactor] = useState(null); // { emailAddressId, email } while a login waits for its emailed code
@@ -69,12 +65,6 @@ const Login = () => {
     }
   }, [currentUserLoading, isSignedIn, role, company, navigate]);
 
-  // The "Almost there" screen starts clean — any note belongs to the step before it.
-  const showRolePicker = !currentUserLoading && isSignedIn && !role;
-  useEffect(() => {
-    if (showRolePicker) setNote('');
-  }, [showRolePicker]);
-
   const switchMode = (m) => {
     setMode(m);
     setStep('form');
@@ -88,23 +78,6 @@ const Login = () => {
     setStep('form');
     setNote('');
     setErrors({});
-  };
-
-  const finishWithRole = async (chosenRole, companyName) => {
-    try {
-      await apiClient.post('/auth/complete-profile', {
-        role: chosenRole,
-        ...(chosenRole === 'COMPANY' ? { companyName } : {}),
-      });
-    } catch (err) {
-      // 409 = role was already set by an earlier attempt (e.g. a retry after
-      // the "already signed in" race below) — treat as already-done, not an error.
-      if (err?.response?.status !== 409) throw err;
-    }
-    await refetch();
-    // A brand-new company profile is never complete yet, so this sends a
-    // company straight to its profile settings.
-    navigate(homePathFor(chosenRole, null));
   };
 
   function isAlreadySignedInError(err) {
@@ -159,20 +132,25 @@ const Login = () => {
   };
 
   // `name` is the candidate's full name, or the company name for a company
-  // signup — a company account is the company itself, not a person, so no
-  // personal name goes to Clerk for it (the company name goes to our backend
-  // with the role instead, after verification).
+  // signup — a company account is the company itself, not a person. What they
+  // sign up as is kept with the login on Clerk, so it isn't lost if the page is
+  // closed after the code: CurrentUserProvider makes the account from it, now
+  // or the next time they sign in.
   const handleSignupSubmit = async (name, email, password) => {
     if (!signUpLoaded) throw new Error('Still loading — please try again in a moment.');
     if (uiRole === 'hr') {
-      await signUp.create({ emailAddress: email, password });
-      setPendingCompanyName(name);
+      await signUp.create({ emailAddress: email, password, unsafeMetadata: { role: 'COMPANY', companyName: name } });
     } else {
       const [firstName, ...rest] = name.split(' ');
-      await signUp.create({ emailAddress: email, password, firstName, lastName: rest.join(' ') || undefined });
+      await signUp.create({
+        emailAddress: email,
+        password,
+        firstName,
+        lastName: rest.join(' ') || undefined,
+        unsafeMetadata: { role: 'CANDIDATE' },
+      });
     }
     await signUp.prepareEmailAddressVerification({ strategy: 'email_code' });
-    setPendingRole(uiRole === 'hr' ? 'COMPANY' : 'CANDIDATE');
     setStep('verify');
   };
 
@@ -243,6 +221,8 @@ const Login = () => {
     }
     setNote('');
     setSubmitting(true);
+    // As after a login: the button stays disabled while the account is made and loaded.
+    let signedIn = false;
     try {
       const result = await signUp.attemptEmailAddressVerification({ code: verifyCode });
       if (result.status !== 'complete') {
@@ -251,27 +231,21 @@ const Login = () => {
       }
       // The signup form has no "Remember me" — a fresh account stays signed in.
       setRememberLogin(true);
-      if (result.createdSessionId) {
-        try {
-          await setActiveSignUp({ session: result.createdSessionId });
-        } catch (activateErr) {
-          // Clerk sometimes activates the session automatically as part of
-          // completing verification — a redundant setActive() throws
-          // "already signed in" here, which is fine to ignore.
-          if (!isAlreadySignedInError(activateErr)) throw activateErr;
-        }
-      }
       try {
-        await finishWithRole(pendingRole, pendingCompanyName);
-      } catch {
-        // The code was fine and the account exists — only our backend step
-        // failed. The "Almost there" screen (signed in, no role) lets them retry.
-        setNote('Your account is created, but we could not finish setting it up — please try again.');
+        await setActiveSignUp({ session: result.createdSessionId });
+      } catch (activateErr) {
+        // Clerk sometimes activates the session automatically as part of
+        // completing verification — a redundant setActive() throws
+        // "already signed in" here, which is fine to ignore.
+        if (!isAlreadySignedInError(activateErr)) throw activateErr;
       }
+      signedIn = true;
+      setNote('Setting up your account…');
+      // The redirect effect above takes it from here.
     } catch (err) {
       setNote(firstClerkError(err, 'That code did not work — check it and try again.'));
     } finally {
-      setSubmitting(false);
+      if (!signedIn) setSubmitting(false);
     }
   };
 
@@ -429,76 +403,11 @@ const Login = () => {
     }
   };
 
-  // Signed in via Clerk but the account never picked a role (e.g. closed the
-  // tab mid-signup before verification). Let them finish without re-entering
-  // a password — the Clerk session already exists.
   if (isSignedIn && accountDeleted) return <AccountDeleted />;
 
-  if (showRolePicker) {
-    return (
-      <div className="auth-page" data-role={uiRole}>
-        <div className="auth">
-          <main className="auth-main">
-            <div className="auth-card">
-              <div className="card-head">
-                <h2>Almost there</h2>
-                <p>Your account exists — just pick how you&apos;ll use Talentmon.</p>
-              </div>
-              <div className="tabs" role="tablist" aria-label="Choose account type">
-                <span className={`tab-ind${uiRole === 'hr' ? ' to-hr' : ''}`} aria-hidden="true" />
-                <button type="button" className={`tab${uiRole === 'candidate' ? ' on' : ''}`} role="tab" onClick={() => setRole('candidate')}>Candidate</button>
-                <button type="button" className={`tab${uiRole === 'hr' ? ' on' : ''}`} role="tab" onClick={() => setRole('hr')}>Company</button>
-              </div>
-              <ContentSwap id={uiRole}>
-                {uiRole === 'hr' && (
-                  <div className={`field${errors.almostCompanyName ? ' invalid' : ''}`}>
-                    <label htmlFor="almostCompanyName">Company name</label>
-                    <div className="ctrl">
-                      <input
-                        id="almostCompanyName"
-                        type="text"
-                        autoComplete="organization"
-                        placeholder="Acme d.o.o."
-                        value={almostCompanyName}
-                        onChange={(e) => {
-                          setAlmostCompanyName(e.target.value);
-                          setErrors((prev) => ({ ...prev, almostCompanyName: undefined }));
-                        }}
-                      />
-                    </div>
-                    {errors.almostCompanyName && <span className="field-hint error">{errors.almostCompanyName}</span>}
-                  </div>
-                )}
-                <button
-                  type="button"
-                  className="btn-submit"
-                  disabled={submitting}
-                  onClick={async () => {
-                    const companyName = almostCompanyName.trim();
-                    if (uiRole === 'hr' && !companyName) {
-                      setErrors((prev) => ({ ...prev, almostCompanyName: 'This field is required.' }));
-                      return;
-                    }
-                    setSubmitting(true);
-                    try {
-                      await finishWithRole(uiRole === 'hr' ? 'COMPANY' : 'CANDIDATE', companyName);
-                    } catch (err) {
-                      setNote(firstClerkError(err, 'Something went wrong.'));
-                    } finally {
-                      setSubmitting(false);
-                    }
-                  }}
-                >
-                  <span>Continue</span>
-                </button>
-                <p className={`form-note${note ? ' show' : ''}`}>{note}</p>
-              </ContentSwap>
-            </div>
-          </main>
-        </div>
-      </div>
-    );
-  }
+  if (isSignedIn && loadError) return <AuthLoadError onRetry={() => refetch({ silent: true })} />;
+
+  if (isSignedIn && user && !role) return <NoRole onRetry={() => refetch({ silent: true })} />;
 
   return (
     <div className="auth-page" data-role={uiRole}>
@@ -780,7 +689,7 @@ const Login = () => {
                         <div className={`field${errors.companyName ? ' invalid' : ''}`}>
                           <label htmlFor="companyName">Company name</label>
                           <div className="ctrl">
-                            <input key="companyName" id="companyName" name="companyName" type="text" autoComplete="organization" placeholder="Acme d.o.o." required />
+                            <input key="companyName" id="companyName" name="companyName" type="text" autoComplete="organization" placeholder="Acme d.o.o." maxLength={200} required />
                           </div>
                           {errors.companyName && <span className="field-hint error">{errors.companyName}</span>}
                         </div>

@@ -165,7 +165,9 @@ $phone-max: 767px;
 // design to it (CvSheet fit). -----
 .paper {
   position: relative;
-  width: 788px;
+  // An A4 page's width on the screen, as the PDF is. CvSheet keeps `fit` at 788, so the room
+  // around the CV stays as it was and what's past 788 goes to the content (user, 2026-12-31).
+  width: 794px;
   max-width: 100%;
   margin: 0 auto;
   // Back from the screen-tall sheet (.paperFill) when the CV that came is shorter

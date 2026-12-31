@@ -19,7 +19,8 @@ const optKey = (o) => `${o.value}__${o.iso}`;
 //
 // The list is exactly as wide as the field; `fitOptions` lets it grow to fit
 // the longest option instead, for a narrow field like the phone country code.
-const FlagSelect = ({ value, onChange, groups, ariaLabel, className = '', fitOptions = false }) => {
+// `wideFlags`: 4:3 flags (the currency) instead of square ones.
+const FlagSelect = ({ value, onChange, groups, ariaLabel, className = '', fitOptions = false, wideFlags = false }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [activeKey, setActiveKey] = useState(null);
   const [rect, setRect] = useState(null);
@@ -29,6 +30,7 @@ const FlagSelect = ({ value, onChange, groups, ariaLabel, className = '', fitOpt
   const list = useClosing(listRef);
   const nodeRefs = useRef(new Map());
 
+  const flagClass = (iso) => `fi ${wideFlags ? 'is-wide' : 'fis'} fi-${iso} flagselect-flag`;
   const flatOptions = useMemo(() => groups.flatMap((g) => g.options), [groups]);
   const selected = flatOptions.find((o) => o.value === value) || flatOptions[0];
 
@@ -113,7 +115,7 @@ const FlagSelect = ({ value, onChange, groups, ariaLabel, className = '', fitOpt
         onClick={() => setIsOpen((o) => !o)}
         onKeyDown={handleKeyDown}
       >
-        {selected && <span className={`fi fis fi-${selected.iso} flagselect-flag`} aria-hidden="true" />}
+        {selected && <span className={flagClass(selected.iso)} aria-hidden="true" />}
         <span className="flagselect-value">{selected?.label}</span>
         <I name="chev" className="flagselect-chev" />
       </button>
@@ -152,7 +154,7 @@ const FlagSelect = ({ value, onChange, groups, ariaLabel, className = '', fitOpt
                       onMouseEnter={() => setActiveKey(k)}
                       onClick={() => commit(o)}
                     >
-                      <span className={`fi fis fi-${o.iso} flagselect-flag`} aria-hidden="true" />
+                      <span className={flagClass(o.iso)} aria-hidden="true" />
                       <span className="flagselect-opt-label">{o.label}</span>
                     </div>
                   );

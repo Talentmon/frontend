@@ -395,18 +395,13 @@ export const toNumber = (v) => {
 };
 
 /**
- * The salary minimum in the other period: { period, net, gross } (null until
- * both amounts are in). A year is a month times the salaries a year; a month
- * is a year divided by them.
+ * What a salary amount comes to in the period that isn't picked: a year is a month times the
+ * salaries a year; a month is a year divided by them. Nothing typed yet is 0.
  */
-export function salaryOtherPeriod(d) {
-  const net = toNumber(d?.salaryNet);
-  const gross = toNumber(d?.salaryGross);
-  if (net === null || gross === null) return null;
+export function salaryInOtherPeriod(amount, d) {
+  const n = toNumber(amount) ?? 0;
   const count = Number(d?.salariesPerYear) || 12;
-  return d?.salaryPeriod === 'year'
-    ? { period: 'month', net: Math.round(net / count), gross: Math.round(gross / count) }
-    : { period: 'year', net: net * count, gross: gross * count };
+  return d?.salaryPeriod === 'year' ? Math.round(n / count) : n * count;
 }
 
 // Below this share of gross, a net amount is most likely a typo.

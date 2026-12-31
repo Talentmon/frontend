@@ -9,7 +9,9 @@
   --ap-gold: #E6A93C;
   --ap-gold-2: #F2C871;
   --ap-gold-deep: #C98A1F;
+  --ap-gold-ink: #A8690F;
   --ap-slate: #566776;
+  --ap-slate-ink: #3D4A58;
   --ap-slate-2: #8693A0;
   --ap-line: #E1E4E0;
   --ap-mist: #E8ECF0;
@@ -111,28 +113,28 @@
   }
   .auth-topbar { display: none; }
 
-  .auth-card { width: 100%; max-width: 412px; margin: auto; padding: 8px 0 0; }
+  .auth-card { width: 100%; max-width: 430px; margin: auto; padding: 8px 0 0; }
   /* The invite while it loads. */
   .card-loading { display: flex; flex-direction: column; gap: 18px; > span { flex: none; } }
 
   /* tabs */
-  .tabs { position: relative; display: flex; background: var(--ap-mist); border-radius: 12px; padding: 5px; margin-bottom: 30px; }
+  .tabs { position: relative; display: flex; background: var(--ap-mist); border-radius: 14px; padding: 4px; margin-bottom: 30px; }
   .tab-ind {
-    position: absolute; top: 5px; left: 5px; height: calc(100% - 10px); width: calc(50% - 5px);
-    background: var(--ap-white); border-radius: 8px;
+    position: absolute; top: 4px; left: 4px; height: calc(100% - 8px); width: calc(50% - 4px);
+    background: var(--ap-white); border-radius: 10px;
     box-shadow: 0 2px 8px rgba(11, 26, 44, .12), 0 0 0 1px rgba(11, 26, 44, .04);
     transition: transform .32s var(--ap-ease);
     &.to-hr { transform: translateX(100%); }
   }
   .tab {
     position: relative; z-index: 2; flex: 1; display: flex; align-items: center; justify-content: center;
-    gap: .5em; padding: .7em .4em; font-size: .92rem; font-weight: 600; color: var(--ap-slate);
-    transition: color .25s; border-radius: 8px;
-    svg { width: 16px; height: 16px; }
+    gap: 8px; min-height: 40px; padding: 0 6px; font-size: 15px; font-weight: 600; color: var(--ap-slate);
+    transition: color .25s; border-radius: 10px;
+    svg { width: 17px; height: 17px; }
     &.on { color: var(--ap-ink); }
   }
 
-  .card-head { margin-bottom: 22px; h2 { font-size: 1.62rem; } p { color: var(--ap-slate); font-size: .96rem; margin-top: 5px; } }
+  .card-head { margin-bottom: 27px; h2 { font-size: 28px; } p { color: var(--ap-slate); font-size: 15.5px; margin-top: 7px; } }
 
   /* google */
   .btn-google {
@@ -152,14 +154,16 @@
 
   /* fields */
   .field {
-    margin-bottom: 16px;
-    label { display: block; font-size: .82rem; font-weight: 600; color: var(--ap-ink); margin-bottom: 7px; }
+    margin-bottom: 21px;
+    label { display: block; font-size: 14px; font-weight: 600; color: var(--ap-ink); margin-bottom: 7px; }
     .ctrl { position: relative; }
+    .ctrl svg { position: absolute; top: 50%; left: 17px; width: 19px; height: 19px; margin-top: -9.5px; color: #7b8794; pointer-events: none; }
+    .ctrl svg + input { padding-left: 46px; }
     // 16px: iPhones zoom the page into any field set smaller.
     .ctrl input {
-      width: 100%; border: 1.5px solid var(--ap-line); background: var(--ap-white); border-radius: var(--ap-r-sm);
-      padding: .77em 1em; font-size: 1rem; color: var(--ap-ink); transition: border-color .2s, box-shadow .2s;
-      &::placeholder { color: var(--ap-slate-2); }
+      width: 100%; height: 52px; border: 1.5px solid #dde1e6; background: var(--ap-white); border-radius: var(--ap-r-md);
+      padding: 0 16px; font-size: 1rem; color: var(--ap-ink); transition: border-color .2s, box-shadow .2s;
+      &::placeholder { color: #6f7c8a; opacity: 1; }
       &:hover, &:focus { outline: none; border-color: var(--ap-gold); box-shadow: 0 0 0 3px rgba(230, 169, 60, .18); }
     }
     .field-hint { display: block; font-size: .78rem; color: var(--ap-slate); margin-top: 6px; line-height: 1.4; }
@@ -171,44 +175,51 @@
 
   // The text sits in one span (.terms-text), so it wraps as a sentence beside the box.
   .terms-field {
-    .remember { display: flex; align-items: flex-start; }
-    .box { flex: none; margin-top: 2px; }
-    a { font-weight: 600; color: var(--ap-gold-deep); &:hover { text-decoration: underline; } }
+    .remember { display: flex; align-items: flex-start; font-size: 14.5px; font-weight: 500; color: var(--ap-slate-ink); }
+    .box { margin-top: 2px; }
+    a { font-weight: 600; color: var(--ap-gold-ink); &:hover { text-decoration: underline; } }
   }
 
-  .row-between { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 22px; }
+  // Under the password: "Show password", and what goes at the other end.
+  .row-between { display: flex; align-items: center; justify-content: space-between; margin: -5px 0 20px; .show-password { margin: 0; } }
+  .row-between + .terms-field { margin-top: -6px; }
   .remember {
-    display: flex; align-items: center; gap: .55em; font-size: .88rem; color: var(--ap-slate); cursor: pointer; user-select: none;
+    display: flex; align-items: center; gap: 10px; font-size: 14.5px; font-weight: 500; color: var(--ap-slate-ink); cursor: pointer; user-select: none;
     input { position: absolute; opacity: 0; width: 0; height: 0; }
-    .box { width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid var(--ap-line); background: var(--ap-white); display: grid; place-items: center; transition: .2s; svg { width: 12px; height: 12px; color: #241704; opacity: 0; transition: .15s; } }
+    .box { flex: none; width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid #cdd3da; background: var(--ap-white); display: grid; place-items: center; transition: .2s; svg { width: 12px; height: 12px; color: #241704; opacity: 0; transition: .15s; } }
     input:checked + .box { background: var(--ap-gold); border-color: var(--ap-gold); svg { opacity: 1; } }
     input:focus-visible + .box { outline: 3px solid var(--ap-gold); outline-offset: 2px; }
   }
   // Closer to the password above it than to what follows.
-  .show-password { margin: -6px 0 14px; .remember { width: fit-content; } }
-  .forgot { font-size: .88rem; font-weight: 600; color: var(--ap-gold-deep); &:hover { text-decoration: underline; } }
+  .show-password { margin: -7px 0 14px; .remember { width: fit-content; } }
+  .keep-logged-in { width: fit-content; margin-top: 20px; }
+  .forgot { font-size: 14.5px; font-weight: 700; color: var(--ap-gold-ink); &:hover { text-decoration: underline; } }
 
   .btn-submit {
-    display: flex; align-items: center; justify-content: center; gap: .5em; width: 100%;
-    background: var(--ap-gold); color: #241704; font-weight: 700; font-size: 1rem; border-radius: var(--ap-r-sm);
-    padding: .92em 1em; box-shadow: 0 10px 26px -12px rgba(230, 169, 60, .8);
+    display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; min-height: 54px;
+    background: var(--ap-gold); color: #241704; font-weight: 700; font-size: 1rem; border-radius: var(--ap-r-md);
+    padding: 10px 16px; box-shadow: 0 10px 26px -12px rgba(230, 169, 60, .8);
     transition: background-color .2s, transform .2s var(--ap-ease), box-shadow .2s;
     &:hover { background: var(--ap-gold-2); transform: translateY(-2px); box-shadow: 0 14px 32px -12px rgba(230, 169, 60, .9); }
-    svg { width: 1.05em; height: 1.05em; }
+    svg { flex: none; width: 18px; height: 18px; }
   }
 
-  // Under the emailed code (CodeInput): the same corners as its boxes.
-  .field:has([autocomplete='one-time-code']) + .btn-submit { margin-top: 24px; border-radius: var(--ap-r-md); }
+  // Under the emailed code (CodeInput).
+  .field:has([autocomplete='one-time-code']) + .btn-submit { margin-top: 24px; }
 
   .form-note { font-size: .82rem; color: var(--ap-slate); text-align: center; margin-top: 14px; min-height: 1.1em; opacity: 0; transition: opacity .3s; &.show { opacity: 1; } }
 
   .card-foot {
-    text-align: center; margin-top: 24px; padding-top: 22px; border-top: 1px solid var(--ap-line);
-    font-size: .92rem; color: var(--ap-slate);
-    a, .link-btn { font-weight: 700; color: var(--ap-gold-deep); font-size: inherit; &:hover { text-decoration: underline; } }
+    text-align: center; margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--ap-line);
+    font-size: 15px; color: var(--ap-slate);
+    a, .link-btn { font-weight: 700; color: var(--ap-gold-ink); font-size: inherit; white-space: nowrap; &:hover { text-decoration: underline; } }
+    .link-btn svg { display: inline-block; width: 15.5px; height: 15.5px; margin-left: 4px; vertical-align: -2.5px; }
   }
 
-  .legal { text-align: center; font-size: .76rem; color: var(--ap-slate-2); margin-top: 20px; max-width: 340px; margin-left: auto; margin-right: auto; a { text-decoration: underline; } }
+  .legal {
+    text-align: center; text-wrap: balance; font-size: 13px; color: #5f6e7c; margin-top: 14px;
+    a { font-weight: 600; color: var(--ap-slate-ink); text-decoration: underline; text-underline-offset: 3px; &:hover { color: var(--ap-ink); } }
+  }
 
   /* ===== RESPONSIVE ===== */
   @media (max-width: 860px) {
@@ -222,16 +233,17 @@
       .back-link { color: var(--ap-text-dim); &:hover { color: var(--ap-text-light); } }
     }
     .auth-top { display: none; }
-    .auth-card { padding: 36px 22px 40px; max-width: 440px; }
+    .auth-card { padding: 36px 22px 40px; max-width: 474px; }
 
     // Tall enough to tap (44px).
     .auth-topbar .back-link, .auth-topbar .brand, .tab { min-height: 44px; }
-    .row-between { margin: -6px 0 14px; }
-    .row-between .remember, .forgot { min-height: 44px; }
+    .row-between { margin: -17px 0 8px; }
+    .row-between .remember, .keep-logged-in, .forgot { min-height: 44px; }
+    .keep-logged-in { margin: 8px 0 -12px; }
     .terms-field { margin-top: -10px; }
     .terms-field .remember { padding: 10px 0; }
-    .show-password { margin: -14px 0 0; .remember { min-height: 44px; } }
-    .show-password + * { margin-top: 0; }
+    .show-password { margin: -17px 0 0; .remember { min-height: 44px; } }
+    .show-password + .terms-field, .row-between + .terms-field { margin-top: 0; }
   }
 
   @media (prefers-reduced-motion: reduce) {

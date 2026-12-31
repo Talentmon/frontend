@@ -133,7 +133,7 @@ export function CurrentUserProvider({ children }) {
 
   useEffect(() => {
     if (!isLoaded) return;
-    // Signed in without "Remember me" and the browser has been closed since —
+    // Signed in without "Keep me logged in" and the browser has been closed since —
     // end the session before anything renders as signed in. `loading` stays
     // true meanwhile; signOut flips isSignedIn, which re-runs this effect.
     if (isSignedIn && isExpiredSessionOnlyLogin()) {

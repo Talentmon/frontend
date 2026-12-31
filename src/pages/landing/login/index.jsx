@@ -6,6 +6,7 @@ import { setRememberLogin } from '../../../lib/rememberMe';
 import { AccountDeleted, AuthLoadError, NoRole } from '../../../components/auth/AuthStatus';
 import CodeInput, { isFullCode } from '../../../components/ui/CodeInput';
 import ContentSwap from '../../../components/ui/ContentSwap';
+import Unfold from '../../../components/ui/Unfold';
 import ShowPassword from './ShowPassword';
 import './styles.scss';
 
@@ -26,8 +27,22 @@ const CODE_INCOMPLETE = 'Enter all 6 digits of the code.';
 /** name@domain.tld, checked before anything goes to Clerk (it answered "Identifier is invalid."). */
 const looksLikeEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
-const ArrowIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+const Icon = ({ strokeWidth = 1.8, children }) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
+);
+const ArrowIcon = () => <Icon strokeWidth={2.2}><path d="M5 12h14M13 6l6 6-6 6" /></Icon>;
+const PersonIcon = () => <Icon strokeWidth={2}><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></Icon>;
+const BriefcaseIcon = () => <Icon strokeWidth={2}><rect x="3" y="8" width="18" height="12" rx="2.5" /><path d="M8 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></Icon>;
+const MailIcon = () => <Icon><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m4 7.5 8 5.5 8-5.5" /></Icon>;
+const LockIcon = () => <Icon><rect x="4" y="10.5" width="16" height="10.5" rx="2.5" /><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5" /></Icon>;
+
+/** Under the button that logs in; the form reads it as `remember` (lib/rememberMe). */
+const KeepLoggedIn = () => (
+  <label className="remember keep-logged-in">
+    <input type="checkbox" name="remember" />
+    <span className="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2"><path d="M20 6 9 17l-5-5" /></svg></span>
+    Keep me logged in
+  </label>
 );
 
 const Login = () => {
@@ -229,7 +244,7 @@ const Login = () => {
         setNote('That code did not work — check it and try again.');
         return;
       }
-      // The signup form has no "Remember me" — a fresh account stays signed in.
+      // The signup form has no "Keep me logged in" — a fresh account stays signed in.
       setRememberLogin(true);
       try {
         await setActiveSignUp({ session: result.createdSessionId });
@@ -491,7 +506,7 @@ const Login = () => {
                     <p className={`form-note${note ? ' show' : ''}`}>{note}</p>
                   </form>
                   <div className="card-foot">
-                    <span>Didn&apos;t get it? <button type="button" className="link-btn" onClick={handleResendCode}>Resend code →</button></span>
+                    <span>Didn&apos;t get it? <button type="button" className="link-btn" onClick={handleResendCode}>Resend code <ArrowIcon /></button></span>
                   </div>
                 </>
               )}
@@ -514,7 +529,7 @@ const Login = () => {
                   </form>
                   <div className="card-foot">
                     <span>
-                      Didn&apos;t get it? <button type="button" className="link-btn" onClick={handleResendLoginCode}>Resend code →</button>
+                      Didn&apos;t get it? <button type="button" className="link-btn" onClick={handleResendLoginCode}>Resend code <ArrowIcon /></button>
                       {' · '}
                       <button type="button" className="link-btn" onClick={() => switchMode('login')}>Back to log in</button>
                     </span>
@@ -532,6 +547,7 @@ const Login = () => {
                     <div className={`field${errors.resetEmail ? ' invalid' : ''}`}>
                       <label htmlFor="resetEmail">Email</label>
                       <div className="ctrl">
+                        <MailIcon />
                         <input
                           id="resetEmail"
                           type="email"
@@ -551,7 +567,7 @@ const Login = () => {
                     <p className={`form-note${note ? ' show' : ''}`}>{note}</p>
                   </form>
                   <div className="card-foot">
-                    <span>Remembered it? <button type="button" className="link-btn" onClick={() => switchMode('login')}>Back to log in →</button></span>
+                    <span>Remembered it? <button type="button" className="link-btn" onClick={() => switchMode('login')}>Back to log in <ArrowIcon /></button></span>
                   </div>
                 </>
               )}
@@ -571,6 +587,7 @@ const Login = () => {
                     <div className={`field${errors.newPassword ? ' invalid' : ''}`}>
                       <label htmlFor="newPassword">New password</label>
                       <div className="ctrl">
+                        <LockIcon />
                         <input
                           id="newPassword"
                           name="newPassword"
@@ -586,6 +603,7 @@ const Login = () => {
                     <div className={`field${errors.confirmNewPassword ? ' invalid' : ''}`}>
                       <label htmlFor="confirmNewPassword">Confirm new password</label>
                       <div className="ctrl">
+                        <LockIcon />
                         <input
                           id="confirmNewPassword"
                           name="confirmNewPassword"
@@ -605,14 +623,8 @@ const Login = () => {
                       )}
                     </div>
 
-                    <ShowPassword on={showPassword} onChange={setShowPassword} />
-
                     <div className="row-between">
-                      <label className="remember">
-                        <input type="checkbox" name="remember" />
-                        <span className="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2"><path d="M20 6 9 17l-5-5" /></svg></span>
-                        Remember me
-                      </label>
+                      <ShowPassword on={showPassword} onChange={setShowPassword} />
                       <button type="button" className="forgot" onClick={() => switchMode('login')}>Back to log in</button>
                     </div>
 
@@ -620,10 +632,11 @@ const Login = () => {
                       <span>{submitting ? 'Please wait…' : 'Save password & log in'}</span>
                       <ArrowIcon />
                     </button>
-                    <p className={`form-note${note ? ' show' : ''}`}>{note}</p>
+                    <Unfold when={note}>{note && <p className="form-note show">{note}</p>}</Unfold>
+                    <KeepLoggedIn />
                   </form>
                   <div className="card-foot">
-                    <span>Didn&apos;t get it? <button type="button" className="link-btn" onClick={handleResendResetCode}>Resend code →</button></span>
+                    <span>Didn&apos;t get it? <button type="button" className="link-btn" onClick={handleResendResetCode}>Resend code <ArrowIcon /></button></span>
                   </div>
                 </>
               )}
@@ -640,7 +653,7 @@ const Login = () => {
                       aria-selected={uiRole === 'candidate'}
                       onClick={() => switchRole('candidate')}
                     >
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
+                      <PersonIcon />
                       Candidate
                     </button>
                     <button
@@ -650,7 +663,7 @@ const Login = () => {
                       aria-selected={uiRole === 'hr'}
                       onClick={() => switchRole('hr')}
                     >
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><rect x="3" y="8" width="18" height="12" rx="2" /><path d="M8 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>
+                      <BriefcaseIcon />
                       Company
                     </button>
                   </div>
@@ -689,6 +702,7 @@ const Login = () => {
                         <div className={`field${errors.companyName ? ' invalid' : ''}`}>
                           <label htmlFor="companyName">Company name</label>
                           <div className="ctrl">
+                            <BriefcaseIcon />
                             <input key="companyName" id="companyName" name="companyName" type="text" autoComplete="organization" placeholder="Acme d.o.o." maxLength={200} required />
                           </div>
                           {errors.companyName && <span className="field-hint error">{errors.companyName}</span>}
@@ -699,6 +713,7 @@ const Login = () => {
                         <div className={`field${errors.fullName ? ' invalid' : ''}`}>
                           <label htmlFor="fullName">Full name</label>
                           <div className="ctrl">
+                            <PersonIcon />
                             <input key="fullName" id="fullName" name="fullName" type="text" autoComplete="name" placeholder="Jovana Kovacevic" required />
                           </div>
                           {errors.fullName && <span className="field-hint error">{errors.fullName}</span>}
@@ -708,6 +723,7 @@ const Login = () => {
                       <div className={`field${errors.email ? ' invalid' : ''}`}>
                         <label htmlFor="email">Email</label>
                         <div className="ctrl">
+                          <MailIcon />
                           <input ref={emailRef} id="email" name="email" type="email" autoComplete="email" placeholder="you@email.com" required />
                         </div>
                         {errors.email && <span className="field-hint error">{errors.email}</span>}
@@ -716,12 +732,13 @@ const Login = () => {
                       <div className={`field${errors.password ? ' invalid' : ''}`}>
                         <label htmlFor="password">Password</label>
                         <div className="ctrl">
+                          <LockIcon />
                           <input
                             id="password"
                             name="password"
                             type={showPassword ? 'text' : 'password'}
                             autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-                            placeholder="••••••••"
+                            placeholder={mode === 'signup' ? '••••••••' : 'Enter your password'}
                             required
                           />
                         </div>
@@ -732,6 +749,7 @@ const Login = () => {
                         <div className={`field${errors.confirmPassword ? ' invalid' : ''}`}>
                           <label htmlFor="confirmPassword">Confirm password</label>
                           <div className="ctrl">
+                            <LockIcon />
                             <input
                               id="confirmPassword"
                               name="confirmPassword"
@@ -752,18 +770,10 @@ const Login = () => {
                         </div>
                       )}
 
-                      <ShowPassword on={showPassword} onChange={setShowPassword} />
-
-                      {mode === 'login' && (
-                        <div className="row-between">
-                          <label className="remember">
-                            <input type="checkbox" name="remember" />
-                            <span className="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2"><path d="M20 6 9 17l-5-5" /></svg></span>
-                            Remember me
-                          </label>
-                          <button type="button" className="forgot" onClick={openForgotPassword}>Forgot password?</button>
-                        </div>
-                      )}
+                      <div className="row-between">
+                        <ShowPassword on={showPassword} onChange={setShowPassword} />
+                        {mode === 'login' && <button type="button" className="forgot" onClick={openForgotPassword}>Forgot password?</button>}
+                      </div>
 
                       {mode === 'signup' && (
                         <div className={`field terms-field${errors.terms ? ' invalid' : ''}`}>
@@ -788,17 +798,18 @@ const Login = () => {
                         </span>
                         <ArrowIcon />
                       </button>
-                      <p className={`form-note${note ? ' show' : ''}`}>{note}</p>
+                      <Unfold when={note}>{note && <p className="form-note show">{note}</p>}</Unfold>
+                      {mode === 'login' && <KeepLoggedIn />}
                     </form>
 
                     {/* FOOTER */}
                     <div className="card-foot">
                       {mode === 'signup' ? (
-                        <span>Already have an account? <button type="button" className="link-btn" onClick={() => switchMode('login')}>Log in →</button></span>
+                        <span>Already have an account? <button type="button" className="link-btn" onClick={() => switchMode('login')}>Log in <ArrowIcon /></button></span>
                       ) : uiRole === 'hr' ? (
-                        <span>New to Talentmon? <button type="button" className="link-btn" onClick={() => switchMode('signup')}>Make account →</button></span>
+                        <span>New to Talentmon? <button type="button" className="link-btn" onClick={() => switchMode('signup')}>Make account <ArrowIcon /></button></span>
                       ) : (
-                        <span>Don&apos;t have a profile yet? <button type="button" className="link-btn" onClick={() => switchMode('signup')}>Create one free →</button></span>
+                        <span>Don&apos;t have a profile yet? <button type="button" className="link-btn" onClick={() => switchMode('signup')}>Create one free <ArrowIcon /></button></span>
                       )}
                     </div>
 

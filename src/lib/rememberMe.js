@@ -1,6 +1,6 @@
-// "Remember me" on top of Clerk, which has no per-sign-in option for it —
+// "Keep me logged in" on top of Clerk, which has no per-sign-in option for it —
 // its session simply lasts for the instance-wide lifetime set in the Clerk
-// dashboard. For a sign-in *without* "Remember me" we leave two markers:
+// dashboard. For a sign-in *without* "Keep me logged in" we leave two markers:
 //  - a persistent flag in localStorage saying "this login is browser-session only"
 //  - a session cookie (no Expires/Max-Age), which the browser drops when it closes
 // On the next app start, flag present + cookie gone = the browser was closed
@@ -32,7 +32,7 @@ export function setRememberLogin(remember) {
     }
   } catch {
     // Storage blocked (private mode, site data disabled) — falls back to
-    // Clerk's default, i.e. behaves as if "Remember me" was checked.
+    // Clerk's default, i.e. behaves as if "Keep me logged in" was checked.
   }
 }
 

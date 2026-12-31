@@ -1008,7 +1008,7 @@ const CandidateProfileEdit = () => {
                 <I name="check" strokeWidth={2.4} />
                 Your changes have been saved to your CV.
               </div>
-              <CvPreview state={state} mode="self" card fit={730} valueSize={14} />
+              <CvPreview state={state} mode="self" card fit={788} valueSize={14} />
             </div>
           )}
         </main>

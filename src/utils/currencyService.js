@@ -19,20 +19,13 @@ export const currencySelectOptions = () => [
   ...OTHER_CURRENCIES.map((c) => ({ value: c.code, label: `${c.code} — ${c.name}`, group: 'All currencies' })),
 ];
 
-// Short symbol for `currencyCode` (€, $, £ ...). Intl returns the ISO code
-// itself for currencies without a symbol of their own (e.g. RSD).
-export const currencySymbol = (currencyCode) => {
-  try {
-    const parts = new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: currencyCode,
-      currencyDisplay: 'narrowSymbol',
-    }).formatToParts(0);
-    return parts.find((part) => part.type === 'currency')?.value || currencyCode;
-  } catch {
-    return currencyCode;
-  }
-};
+// The signs everyone knows; every other currency goes by its three letters, also one with a sign
+// of its own, since many share theirs: kr, $, ¥ (user, 2026-12-31). The backend keeps the same
+// three (unlocks/salary-clause.ts).
+const SIGNS = { EUR: '€', USD: '$', GBP: '£' };
+
+// What stands for `currencyCode` beside an amount: €, $, £, or the code itself (RSD, CAD ...).
+export const currencySymbol = (currencyCode) => SIGNS[currencyCode] || currencyCode;
 
 // Formats `amount` in its own currency - this is what candidates/employers
 // entered and it must never be silently converted. Falls back to a plain
@@ -46,6 +39,7 @@ export const formatMoney = (amount, currencyCode, { maximumFractionDigits = 0, m
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
       currency: currencyCode,
+      currencyDisplay: SIGNS[currencyCode] ? 'symbol' : 'code',
       minimumFractionDigits,
       maximumFractionDigits,
     }).format(value);

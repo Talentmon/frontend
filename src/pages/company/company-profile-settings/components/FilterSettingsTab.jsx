@@ -9,16 +9,9 @@ import styles from '../styles/company.module.scss';
 
 const CURRENCY_OPTIONS = currencySelectOptions();
 
-// "€", "$", "RSD" … worked out once per currency, since the list draws ~150 of them.
-const SYMBOLS = {};
-const symbolOf = (code) => {
-  if (!(code in SYMBOLS)) SYMBOLS[code] = currencySymbol(code);
-  return SYMBOLS[code];
-};
-
 /** A currency as the field and its list show it: symbol tile, then "EUR · Euro". */
 const renderCurrency = (option) => {
-  const symbol = symbolOf(option.value);
+  const symbol = currencySymbol(option.value);
   return (
     <span className={styles.fsCur}>
       <span className={styles.fsCurSym} data-long={symbol.length > 2 ? 'true' : undefined} aria-hidden="true">{symbol}</span>

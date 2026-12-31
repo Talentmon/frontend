@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import Icon from 'components/AppIcon';
-import ContentSwap from 'components/ui/ContentSwap';
 import { useCurrentUser } from 'lib/CurrentUserContext';
 import { listed } from 'utils/listed';
 import { EXAMPLE_CANDIDATE } from '../exampleCandidate';
 import CandidateCard from './CandidateCard';
 import ExampleCandidate, { ExampleTag } from './ExampleCandidate';
+import ExampleSwap from './ExampleSwap';
 import s from '../styles/startSearch.module.scss';
 
 /** A small candidate card, only grey shapes; `match`: how much of its ring is gold. `behind` the front one, it's paler. */
@@ -83,7 +83,7 @@ const StartSearch = ({ filtersOnLeft, example, exampleShown, onShowExample, onHi
         <Drawing />
       </section>
 
-      <ContentSwap id={exampleShown}>
+      <ExampleSwap open={exampleShown}>
         {exampleShown ? (
           <div className={s.example}>
             <ExampleCandidate {...example} onHide={onHideExample} autoFocus />
@@ -91,7 +91,7 @@ const StartSearch = ({ filtersOnLeft, example, exampleShown, onShowExample, onHi
         ) : (
           <NewHere onShow={() => { setSeen(true); onShowExample(); }} autoFocus={seen} />
         )}
-      </ContentSwap>
+      </ExampleSwap>
     </div>
   );
 };

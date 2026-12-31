@@ -124,6 +124,30 @@ $wide: 861px;
   }
 }
 
+// ===== New here? and the example, in each other's place (ExampleSwap) =====
+.swap {
+  position: relative;
+  display: flow-root; // its margins stay in, so its height is all it takes up
+}
+
+.swapping {
+  isolation: isolate;
+  overflow-y: clip;
+  pointer-events: none;
+
+  // The cards' shadows reach a little past the box.
+  @supports (overflow-clip-margin: 1px) {
+    overflow: clip;
+    overflow-clip-margin: 14px;
+  }
+}
+
+// The picture of what goes, where that was.
+.leaving {
+  position: absolute;
+  inset: 0 0 auto;
+}
+
 // ===== New here? =====
 .new {
   @include box;
@@ -152,7 +176,7 @@ $wide: 861px;
     content: "";
     position: absolute;
     inset: auto 0 0;
-    height: 56px;
+    height: 56px; // FADE in ExampleSwap
     background: linear-gradient(rgba($gold-soft, 0), $gold-soft);
   }
 
@@ -178,6 +202,13 @@ $wide: 861px;
   // Cards glide on their own as the filters hide or show (CandidateCard); this one would come out of the box, whole.
   > div {
     view-transition-name: none !important;
+  }
+
+  // Narrower than the card: as wide as the real one there, so it's the same card that grows into it.
+  @container (max-width: #{$card-w - 1px}) {
+    --scale: 0.75;
+    left: calc(50% - 100cqi * var(--scale) / 2);
+    width: 100cqi;
   }
 
   @container (min-width: #{$medium}) {

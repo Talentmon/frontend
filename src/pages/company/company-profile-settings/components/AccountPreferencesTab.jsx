@@ -97,11 +97,11 @@ const AccountPreferencesTab = ({
         }}
       />
 
-      {/* Language & Region */}
+      {/* Language, region and numbers */}
       <div className={styles.card}>
-        <SectionHead icon="Globe" title="Language and region" subtitle="How the platform is shown to you." />
+        <SectionHead icon="Globe" title="Language, region and numbers" subtitle="How the platform is shown to you." />
 
-        <div className={styles.form2}>
+        <div className={styles.form3}>
           <div className={styles.field}>
             <label className={styles.flabel} htmlFor="interfaceLanguage">Interface language</label>
             <div className={`${styles.inputIcon} ${styles.inputIconR}`}>

@@ -20,7 +20,7 @@ const LANGUAGE_OPTIONS = [
 
 /**
  * The admin's own account, in the order of the company and candidate Account
- * settings: profile, language and region, devices, sign-ins, password, 2FA. The
+ * settings: profile, language, region and numbers, devices, sign-ins, password, 2FA. The
  * name is saved with the page's Save, the password with its own button; everything
  * else saves as soon as it changes.
  */
@@ -70,9 +70,9 @@ const AccountTab = ({ me, name, onNameChange, onSavePrefs, onSave, isSaving, fir
       </div>
 
       <div className={styles.card}>
-        <SectionHead icon="Globe" title="Language and region" subtitle="How the platform is shown to you." />
+        <SectionHead icon="Globe" title="Language, region and numbers" subtitle="How the platform is shown to you." />
 
-        <div className={styles.form2}>
+        <div className={styles.form3}>
           <div className={styles.field}>
             <span className={styles.flabel}>Interface language</span>
             <Select

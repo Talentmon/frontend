@@ -1,4 +1,4 @@
-// How the app writes numbers. Every login picks its own in Settings → Language and region (User.numberFormat on the
+// How the app writes numbers. Every login picks its own in Settings → Number format (User.numberFormat on the
 // backend): recruiters of one company can be in different countries. Until they pick, the time zone of their computer
 // decides. The backend has the same two formats (common/utils/numbers.ts).
 //

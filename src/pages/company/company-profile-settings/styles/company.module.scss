@@ -492,6 +492,23 @@ $sticky-from: 921px;  // the two-column layout; below it everything scrolls
   }
 }
 
+// Three across needs ~600px inside the card. Next to the side nav that room
+// runs out below a 981px window, on its own below 701px. (Media queries, not
+// container queries: Chrome stops laying out a container inside the page's
+// <fieldset> once the window is resized.)
+@mixin fs-narrow {
+  @media (min-width: 921px) and (max-width: 980px), (max-width: 700px) { @content; }
+}
+
+// Three short fields in a row (Account settings: language, time zone, number format).
+.form3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 18px;
+
+  @include fs-narrow { grid-template-columns: minmax(0, 1fr); }
+}
+
 .field {
   min-width: 0;
 }
@@ -2839,14 +2856,6 @@ $red-deep: #b53e3e;
 }
 
 // ===== Filter settings (Salary view + Match) =====
-// Three across needs ~600px inside the card. Next to the side nav that room
-// runs out below a 981px window, on its own below 701px. (Media queries, not
-// container queries: Chrome stops laying out a container inside the page's
-// <fieldset> once the window is resized.)
-@mixin fs-narrow {
-  @media (min-width: 921px) and (max-width: 980px), (max-width: 700px) { @content; }
-}
-
 .fsBody {
   display: flex;
   flex-direction: column;

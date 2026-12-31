@@ -3,7 +3,7 @@ import { NUMBER_FORMATS } from 'utils/numbers';
 import { Hint } from './FormBits';
 import styles from '../styles/company.module.scss';
 
-/** Settings → Language and region: how numbers are written for this login (company, candidate and admin Settings). */
+/** Settings → Number format: how numbers are written for this login (company, candidate and admin Settings). */
 const NumberFormatField = ({ value, onChange, hint }) => (
   <div className={styles.field}>
     <span className={styles.flabel}>Number format</span>

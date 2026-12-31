@@ -4,8 +4,8 @@ import Icon from 'components/AppIcon';
 import Image from 'components/AppImage';
 import { hasPhoto, initialsOf } from 'utils/personInitials';
 import { formatCredits } from 'utils/formatCredits';
-import { salaryClauseAmounts, useSalaryView } from 'lib/salaryView';
-import { BalanceAfter, UnlockCandidate, UnlockHead, UnlockNote, UnlockReveals, UnlockShell } from './UnlockModalParts';
+import { useSalaryView } from 'lib/salaryView';
+import { BalanceAfter, SalaryClause, UnlockCandidate, UnlockHead, UnlockReveals, UnlockShell } from './UnlockModalParts';
 import styles from '../styles/unlockModal.module.scss';
 
 /**
@@ -13,8 +13,7 @@ import styles from '../styles/unlockModal.module.scss';
  * way the company views salaries (net or gross, per month or per year, picked
  * in the Salary filter / Company information): that amount in the chip beside
  * the position, and first in the salary clause, with the other basis for the
- * same period in brackets. The backend keeps the same sentence with the unlock
- * (unlocks/salary-clause.ts).
+ * same period in brackets (SalaryClause).
  */
 const UnlockConfirmModal = ({ candidate, creditCost, onConfirm, onClose }) => {
   const navigate = useNavigate();
@@ -23,8 +22,6 @@ const UnlockConfirmModal = ({ candidate, creditCost, onConfirm, onClose }) => {
   const [salaryView] = useSalaryView();
 
   if (!candidate) return null;
-
-  const clauseSalary = salaryClauseAmounts(candidate?.expectedSalary, salaryView);
 
   const handleConfirm = async () => {
     setConfirming(true);
@@ -97,16 +94,7 @@ const UnlockConfirmModal = ({ candidate, creditCost, onConfirm, onClose }) => {
         </div>
       </dl>
 
-      <UnlockNote title="Salary clause">
-        <p>
-          By unlocking, I accept that{' '}
-          <strong>
-            {clauseSalary
-              ? `the salary stated by the candidate, ${clauseSalary}, is the salary minimum that will be offered to them.`
-              : 'the salary stated by the candidate is the salary minimum that will be offered to them.'}
-          </strong>
-        </p>
-      </UnlockNote>
+      <SalaryClause candidate={candidate} salaryView={salaryView} />
 
       <div className={styles.actions}>
         <button type="button" className={styles.go} onClick={handleConfirm} disabled={confirming}>

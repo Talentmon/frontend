@@ -12,7 +12,7 @@ const HIRES_IN_SHOWN = 2;
 const hiresIn = (countries) =>
   `Hires in ${countries.slice(0, HIRES_IN_SHOWN).join(', ')}${countries.length > HIRES_IN_SHOWN ? ` +${countries.length - HIRES_IN_SHOWN}` : ''}`;
 
-const CompanyHeader = ({ company }) => {
+const CompanyHeader = ({ company, nameAs: Name = 'h1' }) => {
   // Two groups that wrap as wholes: where the company is, and how it works.
   const meta = [
     [
@@ -38,7 +38,7 @@ const CompanyHeader = ({ company }) => {
         <span className={styles.logo} style={{ background: company.color }} aria-hidden="true">{company.initial}</span>
         <div className={styles.nameBox}>
           <div className={styles.nameRow}>
-            <h1 className={styles.name}>{company.name}</h1>
+            <Name className={styles.name}>{company.name}</Name>
             {company.mine ? (
               <span className={cn(styles.chip, styles.mine)} title="Your employer can't see your profile">
                 <LockIcon />Your employer

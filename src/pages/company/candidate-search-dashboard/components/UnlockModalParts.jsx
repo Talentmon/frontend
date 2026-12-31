@@ -5,7 +5,7 @@ import { closing } from 'components/ui/closing';
 import useDialogFocus from 'hooks/useDialogFocus';
 import { useCreditBalance } from 'lib/creditBalance';
 import { creditWord } from 'utils/formatCredits';
-import { basisWord, formatSalaryAmount, periodWord, salaryForView } from 'lib/salaryView';
+import { basisWord, formatSalaryAmount, periodWord, salaryClauseAmounts, salaryForView } from 'lib/salaryView';
 import styles from '../styles/unlockModal.module.scss';
 
 // Pieces of the unlock modals (2026-11-29 designs): one candidate
@@ -139,10 +139,8 @@ export const UnlockReveals = ({ id, label = 'Unlocking reveals' }) => (
   </div>
 );
 
-/** "7 → 6 Credits"; grey until the balance has loaded, and "—" when it couldn't be read. */
-export const BalanceAfter = ({ cost }) => {
-  const { balance: now, loaded, failed } = useCreditBalance();
-  if (!loaded) return <BoneValue as="dd" className={styles.after} ready={failed} w={96} dark>—</BoneValue>;
+/** "7 → 6 Credits" */
+export const BalanceChange = ({ now, cost }) => {
   const after = Math.max(now - (cost ?? 0), 0);
   return (
     <dd className={styles.after}>
@@ -158,6 +156,13 @@ export const BalanceAfter = ({ cost }) => {
   );
 };
 
+/** The company's own balance; grey until it has loaded, and "—" when it couldn't be read. */
+export const BalanceAfter = ({ cost }) => {
+  const { balance: now, loaded, failed } = useCreditBalance();
+  if (!loaded) return <BoneValue as="dd" className={styles.after} ready={failed} w={96} dark>—</BoneValue>;
+  return <BalanceChange now={now} cost={cost} />;
+};
+
 /** The gold note with its heading ("Salary clause"); children are its text. */
 export const UnlockNote = ({ title, children }) => (
   <div className={styles.note} role="note">
@@ -170,3 +175,23 @@ export const UnlockNote = ({ title, children }) => (
     </div>
   </div>
 );
+
+/**
+ * "Salary clause" for one candidate: the amount as the company views salaries, the other basis in
+ * brackets. The backend keeps the same sentence with the unlock (unlocks/salary-clause.ts).
+ */
+export const SalaryClause = ({ candidate, salaryView }) => {
+  const amounts = salaryClauseAmounts(candidate?.expectedSalary, salaryView);
+  return (
+    <UnlockNote title="Salary clause">
+      <p>
+        By unlocking, I accept that{' '}
+        <strong>
+          {amounts
+            ? `the salary stated by the candidate, ${amounts}, is the salary minimum that will be offered to them.`
+            : 'the salary stated by the candidate is the salary minimum that will be offered to them.'}
+        </strong>
+      </p>
+    </UnlockNote>
+  );
+};

@@ -237,7 +237,7 @@ const ReputationTab = ({ company, reviews, seeAll }) => {
             Latest reviews
             {rated && <span className={styles.latestCount}>{reviews.length} of {company.totalReviews}</span>}
           </h2>
-          {rated && <SeeAllReviews {...seeAll} />}
+          {rated && seeAll && <SeeAllReviews {...seeAll} />}
         </div>
         {reviews.length === 0 ? (
           <div className={styles.noReviews}>
@@ -260,9 +260,10 @@ const ReputationTab = ({ company, reviews, seeAll }) => {
 
 /**
  * `company` in the companyToDetails shape, `reviews` (the two latest) in the
- * reviewToFrontend shape. `seeAll` = `{ to, state }` for a link, or `{ onClick }`.
+ * reviewToFrontend shape. `seeAll` = `{ to, state }` for a link, or `{ onClick }`; without it there is no
+ * "See all reviews" (the candidate landing's example). `nameAs`: the name's heading, where the page has its own h1.
  */
-const CompanyProfileCard = ({ company, reviews, seeAll, initialTab = 'about' }) => {
+const CompanyProfileCard = ({ company, reviews, seeAll, initialTab = 'about', nameAs }) => {
   const [tab, setTab] = useState(initialTab);
   const tabsRef = useSlidingThumb(tab);
 
@@ -278,7 +279,7 @@ const CompanyProfileCard = ({ company, reviews, seeAll, initialTab = 'about' }) 
 
   return (
     <section className={styles.card}>
-      <CompanyHeader company={company} />
+      <CompanyHeader company={company} nameAs={nameAs} />
       <Numbers company={company} />
       <div className={styles.tabs} role="tablist" aria-label="Company" ref={tabsRef}>
         <button {...tabProps('about')}>About the company</button>

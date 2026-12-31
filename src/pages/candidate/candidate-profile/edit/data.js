@@ -388,7 +388,7 @@ export function initials(name) {
   );
 }
 
-const toNumber = (v) => {
+export const toNumber = (v) => {
   const n = parseInt(String(v ?? '').replace(/[^\d]/g, ''), 10);
   return Number.isNaN(n) ? null : n;
 };

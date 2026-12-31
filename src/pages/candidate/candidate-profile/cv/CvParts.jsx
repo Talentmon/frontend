@@ -1,5 +1,6 @@
 import { Fragment, useState } from 'react';
-import { fmtNum, srPlural } from '../edit/data';
+import { formatMoney } from 'utils/currencyService';
+import { srPlural, toNumber } from '../edit/data';
 import s from './cv.module.scss';
 
 // The CV's parts, shared by My CV, the CV editor and the company's CV drawer
@@ -391,11 +392,11 @@ export const unlockText = (cost = 1) => `Name & contact unlock for ${cost} ${cos
 
 /**
  * The candidate's work preferences (the CV editor's) as the strip's cells. The salary shows
- * the net amount ("3.800 EUR net / month"); with a gross one too, a click swaps the two.
+ * the net amount ("€3,800 net / month", as companies see it); with a gross one too, a click swaps the two.
  */
 export function prefsFromData(d = {}) {
   const period = d.salaryPeriod === 'year' ? 'year' : 'month';
-  const amount = (v) => `${fmtNum(v)} ${d.salaryCurrency || ''}`.trim();
+  const amount = (v) => formatMoney(toNumber(v), d.salaryCurrency);
   const salaries = [
     d.salaryNet && { value: amount(d.salaryNet), unit: `net / ${period}`, basis: 'net' },
     d.salaryGross && { value: amount(d.salaryGross), unit: `gross / ${period}`, basis: 'gross' },

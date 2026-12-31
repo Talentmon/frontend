@@ -276,13 +276,14 @@ const Contact = ({ item }) => {
     </>
   );
   const title = item.title || item.text;
-  if (!item.href) return <span className={s.contact} title={title}>{inner}</span>;
+  const className = cx(s.contact, item.key === 'phone' && s.contactWhole);
+  if (!item.href) return <span className={className} title={title}>{inner}</span>;
   return item.external ? (
-    <a className={s.contact} href={item.href} target="_blank" rel="noopener noreferrer nofollow" title={title}>
+    <a className={className} href={item.href} target="_blank" rel="noopener noreferrer nofollow" title={title}>
       {inner}
     </a>
   ) : (
-    <a className={s.contact} href={item.href} title={title}>
+    <a className={className} href={item.href} title={title}>
       {inner}
     </a>
   );
@@ -292,6 +293,7 @@ const Contact = ({ item }) => {
  * Photo, name, role and years, location; the contacts under a line.
  * Anonymous (a company before the unlock): a locked silhouette, the role as the title,
  * the unlock pill, and no name or contacts.
+ * A long email ends in "…", the whole of it in its tooltip, so that the contacts stay in one row.
  */
 export function CvHeader({ anonymous = false, photo, initials, name, role, years, location, contacts = [], lockText }) {
   const yearsPill = yearsText(years) && <span className={s.years}>{yearsText(years)}</span>;

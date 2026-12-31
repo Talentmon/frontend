@@ -394,6 +394,20 @@ $phone-max: 767px;
     }
   }
 
+  // One row: the email and phone take the room beside LinkedIn and the links, and only the email
+  // gives way ("…"). The links go under them when less than some 25 letters of the email would
+  // show, so that a usual one is never cut for it.
+  .contacts > .contactGroup:first-child:not(:last-child) {
+    flex: 1 1 calc(var(--cv-contact, 13.5px) * 30);
+    max-width: max-content;
+  }
+
+  @media (min-width: ($phone-max + 1px)) {
+    .contactWhole {
+      flex-shrink: 0;
+    }
+  }
+
   a.contact:hover {
     background: #fffbf3;
 

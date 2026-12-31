@@ -3010,7 +3010,8 @@
      Unlocked toggle on the right (My CV's sliding one since 2026-12-22). A 14px gap
      (the editor cards' own), then the CV. The column stays put while the editor scrolls: it pins
      24px under the toolbar, as far down as the page starts, and is never taller than the screen,
-     so the card and the whole CV stay in view; the CV scrolls inside its frame. */
+     so the card and the whole CV stay in view; the CV scrolls inside its frame, its scrollbar
+     beside it (SideScrollbar). */
   .preview-col {
     position: sticky;
     top: 24px; // the page's own top padding, from the top of the scroll area under the toolbar
@@ -3146,8 +3147,15 @@
   .pv-toggle.is-unlocked .pv-toggle-pill {
     transform: translateX(100%);
   }
-  .pv-frame {
+  .pv-box {
+    position: relative;
     // Shrinks to what's left of the column under the card; the CV scrolls inside.
+    flex: 0 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .pv-frame {
     flex: 0 1 auto;
     min-height: 0;
     display: flex;
@@ -3162,6 +3170,35 @@
     flex: 1 1 auto;
     min-height: 0;
     overflow: auto;
+    scrollbar-width: none;
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+  // SideScrollbar: a 4px line 8px from the frame, in the page's own 22px side. Around it 16px to grab it by.
+  .side-bar {
+    position: absolute;
+    top: 8px;
+    bottom: 8px;
+    left: calc(100% + 2px);
+    width: 16px;
+    touch-action: none;
+    &.is-off {
+      visibility: hidden;
+    }
+  }
+  .side-bar-thumb {
+    position: absolute;
+    top: 0;
+    left: 6px;
+    width: 4px;
+    border-radius: 99px;
+    background: #cbd2da;
+    transition: background-color 0.25s ease;
+  }
+  .side-bar:hover .side-bar-thumb,
+  .side-bar.is-moving .side-bar-thumb {
+    background: #a3adb8;
   }
 
   /* ===== SAVED (READ-ONLY) VIEW ===== */

@@ -41,6 +41,7 @@ import UnsavedChangesDialog from './UnsavedChangesDialog';
 import { describeChanges } from './unsavedChanges';
 import ToastHost from './ToastHost';
 import CvPreview from './CvPreview';
+import SideScrollbar from './SideScrollbar';
 import './styles.scss';
 
 const SUMMARY_MIN_LENGTH = 200;
@@ -116,6 +117,7 @@ const CandidateProfileEdit = () => {
   const [savedMode, setSavedMode] = useState(false);
   const [mobilePane, setMobilePane] = useState('edit');
   const paneRef = useSlidingThumb(!savedMode && mobilePane);
+  const cvScrollRef = useRef(null);
   const [dirty, setDirty] = useState(false);
   const [toasts, setToasts] = useState([]);
   // What Undo can bring back, newest last: { id, name, noun, sub, restore } (the UNDO section below).
@@ -993,12 +995,15 @@ const CandidateProfileEdit = () => {
                         </button>
                       </div>
                     </div>
-                    <div className="pv-frame">
-                      <div className="pv-scroll">
-                        <ContentSwap id={loadFailed ? 'failed' : previewMode} fallback={<CvLoading />}>
-                          {loadFailed ? notLoaded : cvIn && <CvPreview state={state} mode={previewMode} pad scale={PREVIEW_SCALE} />}
-                        </ContentSwap>
+                    <div className="pv-box">
+                      <div className="pv-frame">
+                        <div className="pv-scroll" ref={cvScrollRef}>
+                          <ContentSwap id={loadFailed ? 'failed' : previewMode} fallback={<CvLoading />}>
+                            {loadFailed ? notLoaded : cvIn && <CvPreview state={state} mode={previewMode} pad scale={PREVIEW_SCALE} />}
+                          </ContentSwap>
+                        </div>
                       </div>
+                      <SideScrollbar boxRef={cvScrollRef} />
                     </div>
                   </div>
                 </div>

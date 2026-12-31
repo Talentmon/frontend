@@ -90,8 +90,8 @@ const FILTER_GROUPS = [
 
 const PURCHASED_CARD = [
   { icon: 'Mail', title: 'Contact', text: 'Email and phone with a copy button (click to write or call), and a link to their LinkedIn.' },
-  { icon: 'FileText', title: 'Open CV', text: 'The full CV, with Send email and Print. Choose “Save as PDF” in the print dialog to keep a PDF.' },
-  { icon: 'Download', title: 'Download CV', text: 'Saves a copy of the CV to your computer.' },
+  { icon: 'FileText', title: 'Open CV', text: 'The full CV, with Send email and Download PDF.' },
+  { icon: 'Download', title: 'Download PDF', text: 'Saves the CV to your computer as a PDF: the same CV, without the photo. The button is on the card and in the open CV.' },
   { icon: 'FilePenLine', title: 'Notes', text: 'The button beside the name opens the same notes as on Bookmarked. Each shows who wrote it and when; your whole team sees them and can edit them.' },
   { icon: 'Route', title: 'Hire tracking', text: 'The bar at the bottom shows the current status. Open it to see the steps: click one, or use Move to and Reject. Undo puts a rejected candidate back on their step.' },
   { icon: 'BriefcaseBusiness', title: 'Hiring for', text: 'The position you’re considering them for: pick one you already use or type a new one. It fills in the hire form, and the pipeline can show one position at a time.' },

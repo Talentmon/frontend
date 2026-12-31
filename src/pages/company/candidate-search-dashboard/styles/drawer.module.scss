@@ -428,7 +428,7 @@ $phone-max: 767px;
   }
 }
 
-// ----- purchased-profiles footer: send-mail / print (no bookmark or unlock
+// ----- purchased-profiles footer: send-mail / Download PDF (no bookmark or unlock
 // actions here — every profile shown is already bought). -----
 .mailBtn {
   flex: 1;
@@ -440,6 +440,7 @@ $phone-max: 767px;
   color: #241704;
   font-weight: 700;
   font-size: 0.95rem;
+  border: 1.5px solid transparent; // as tall as Download PDF, which has one
   border-radius: $r-sm;
   padding: 0.85em 1em;
   box-shadow: 0 10px 24px -12px rgba(230, 169, 60, 0.8);
@@ -460,7 +461,7 @@ $phone-max: 767px;
   }
 }
 
-.printBtn {
+.downloadBtn {
   flex: 1;
   display: flex;
   align-items: center;
@@ -481,6 +482,11 @@ $phone-max: 767px;
     border-color: $gold;
     background: $mist;
   }
+}
+
+// Download PDF's icon while the PDF is being made.
+.spin {
+  animation: cvSpin 1s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

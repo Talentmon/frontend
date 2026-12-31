@@ -17,7 +17,7 @@ import CvSide from '../candidate-filters/CvSide';
 import PurchasedResultsBar from './components/PurchasedResultsBar';
 import FeedbackModal from './components/FeedbackModal';
 import CandidatePreviewDrawer from '../candidate-search-dashboard/components/CandidatePreviewDrawer';
-import { downloadCandidateCv, printCandidateCv } from 'utils/downloadCv';
+import useCvDownload from './useCvDownload';
 import {
   listPurchases,
   purchaseToFrontend,
@@ -134,6 +134,9 @@ const PurchasedProfiles = () => {
     setTimeout(() => setNotification(null), 3000);
   };
 
+  // Download PDF, on the cards, in the table and in the open CV.
+  const { making: makingPdf, download: downloadCv } = useCvDownload(showNotification);
+
   const handleStatusChange = async (profileId, newStatus) => {
     const purchase = purchasedProfiles?.find((p) => p?.id === profileId);
     if (!purchase) return;
@@ -232,9 +235,7 @@ const PurchasedProfiles = () => {
 
   const handleCvDownload = (profileId) => {
     const profile = purchasedProfiles?.find((p) => p?.id === profileId);
-    if (!profile) return;
-    downloadCandidateCv(profile);
-    showNotification(`${profile?.name}'s CV has been downloaded`);
+    if (profile) downloadCv(profile, salaryView);
   };
 
   const handleViewDetails = (profileId) => {
@@ -246,10 +247,6 @@ const PurchasedProfiles = () => {
 
   const handleClosePreview = () => {
     setPreviewId(null);
-  };
-
-  const handleCvPrint = (profile) => {
-    printCandidateCv(profile);
   };
 
   const handleProvideFeedback = (profileId) => {
@@ -351,6 +348,7 @@ const PurchasedProfiles = () => {
                 isActive={previewId === profile?.id}
                 onStatusChange={handleStatusChange}
                 onCvDownload={handleCvDownload}
+                isMakingPdf={makingPdf.includes(profile?.id)}
                 onViewDetails={handleViewDetails}
                 onAddNote={handleAddNote}
                 onEditNote={handleEditNote}
@@ -369,6 +367,7 @@ const PurchasedProfiles = () => {
             onSaveHiringFor={handleSaveHiringFor}
             onStatusChange={handleStatusChange}
             onCvDownload={handleCvDownload}
+            makingPdf={makingPdf}
             onViewDetails={handleViewDetails}
             onAddNote={handleAddNote}
             onEditNote={handleEditNote}
@@ -462,7 +461,7 @@ const PurchasedProfiles = () => {
 
         {/* CV preview drawer — enters from the right, as on Search, with the
             cards column packed against it. Every profile is already purchased, so it always renders
-            fully unlocked (no anonymity banner) with send-mail/print actions
+            fully unlocked (no anonymity banner) with send-mail/Download PDF actions
             instead of bookmark/unlock. It gets every unlocked candidate, not
             just the filtered ones, so filtering beside an open CV keeps it open. */}
         <CandidatePreviewDrawer
@@ -470,7 +469,8 @@ const PurchasedProfiles = () => {
           activeId={previewId}
           onClose={handleClosePreview}
           purchasedCandidates={purchasedProfiles.map((p) => p?.id)}
-          onPrint={handleCvPrint}
+          onDownload={handleCvDownload}
+          makingPdf={makingPdf}
           variant="purchased"
           pushBreakpoint={CV_PUSH_BREAKPOINT}
           forceOverlay={viewMode === 'table'}

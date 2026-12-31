@@ -1,15 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import Icon from 'components/AppIcon';
 import { hasPhoto, initialsOf } from 'utils/personInitials';
-import { availabilityLabels, jobTypeLabels } from '../utils/cvHelpers';
-import { basisWord, formatSalaryAmount, periodWord, salaryForView, useSalaryView } from 'lib/salaryView';
+import { cvContacts, cvPrefs } from '../utils/cvHelpers';
+import { useSalaryView } from 'lib/salaryView';
 import {
   CvBanner,
   CvHeader,
   CvPrefs,
   CvSection,
   CvSheet,
-  contactGroups,
   unlockText
 } from '../../../candidate/candidate-profile/cv/CvParts';
 import CvSections, { CvText } from '../../../candidate/candidate-profile/cv/CvSections';
@@ -74,7 +73,6 @@ const CandidatePreviewDrawer = ({
   purchasedCandidates = [],
   onBookmark = () => {},
   onUnlock = () => {},
-  onPrint = () => {},
   unlockCost = 1,
   // Pages whose results are already full-width (list rows, or grids with no
   // room to spare) pass this to keep the drawer overlay+scrim at every
@@ -85,9 +83,12 @@ const CandidatePreviewDrawer = ({
   // the left (mirror of the search dashboard's filter+results layout).
   side = 'right',
   // 'default' shows the bookmark/unlock actions (search + bookmarks pages).
-  // 'purchased' shows send-email/print actions instead, since every profile
+  // 'purchased' shows Send email / Download PDF instead, since every profile
   // shown here is already unlocked — there's nothing left to buy or save.
   variant = 'default',
+  // 'purchased': saves the CV as a PDF; `makingPdf` holds the ids of those being made.
+  onDownload = () => {},
+  makingPdf = [],
   // Bookmarked passes false: everything listed there is already saved, and the
   // card's own X removes it, so the footer keeps only Unlock.
   showBookmark = true,
@@ -168,43 +169,14 @@ const CandidatePreviewDrawer = ({
   }, [isOpen, onClose]);
 
   // Only what the candidate actually entered: a contact they didn't give isn't shown.
-  const contact = {
-    email: candidate?.email,
-    phone: candidate?.phone,
-    linkedin: candidate?.linkedin
-  };
-  const contacts = contactGroups(contact);
+  const contacts = cvContacts(candidate);
   const isRevealed = !!candidate && purchasedCandidates?.includes(candidate?.id);
   const isBookmarked = !!candidate && bookmarkedCandidates?.includes(candidate?.id);
+  const isMakingPdf = !!candidate && makingPdf.includes(candidate.id);
 
   if (!candidate) return null;
 
-  // Purchased profiles already carry a formatted work arrangement/notice
-  // string (workArrangement/notice) instead of the search dashboard's raw
-  // jobType/availability codes — prefer those when present.
-  const workMode = candidate?.workArrangement
-    || (candidate?.jobType?.includes('remote') ? 'Remote' : 'On-site');
-  const workType = candidate?.jobType
-    ?.map((t) => jobTypeLabels?.[t])
-    ?.find(Boolean) || 'Full-time';
-  // The notice as the candidate gave it ("6 weeks"); older data only has the bucket.
-  const availabilityLabel = candidate?.noticeText
-    || candidate?.notice
-    || (candidate?.availability && (availabilityLabels?.[candidate?.availability] || candidate?.availability));
-  // The salary as the cards show it, in the company's view (the Salary filter: net or gross,
-  // month or year): it changes with the filter, never on a click (user, 2026-12-16).
-  const salary = salaryForView(candidate?.expectedSalary, salaryView);
-  const prefs = [
-    { label: 'Work mode', value: workMode },
-    { label: 'Type', value: workType },
-    {
-      label: 'Salary minimum',
-      value: salary ? formatSalaryAmount(salary) : '—',
-      unit: salary ? `${basisWord(salary.basis)} / ${periodWord(salary.period, 'long')}` : '',
-      gold: true
-    },
-    availabilityLabel && { label: 'Availability', value: availabilityLabel }
-  ].filter(Boolean);
+  const prefs = cvPrefs(candidate, salaryView);
   // The work preferences and the Summary are always on top; the other sections follow in the
   // candidate's order.
   const restSections = (candidate?.cvSections || []).filter((sec) => sec.type !== 'preferences' && sec.type !== 'summary');
@@ -293,16 +265,16 @@ const CandidatePreviewDrawer = ({
         {variant === 'purchased' ? (
           <div className={styles.foot}>
             <a
-              href={contact.email ? `mailto:${contact.email}` : undefined}
-              aria-disabled={!contact.email}
+              href={candidate?.email ? `mailto:${candidate.email}` : undefined}
+              aria-disabled={!candidate?.email}
               className={styles.mailBtn}
             >
               Send email
               <Icon name="Mail" size={18} />
             </a>
-            <button type="button" className={styles.printBtn} onClick={() => onPrint(candidate)}>
-              Print
-              <Icon name="Printer" size={18} />
+            <button type="button" className={styles.downloadBtn} onClick={() => onDownload(candidate.id)} aria-busy={isMakingPdf}>
+              Download PDF
+              <Icon name={isMakingPdf ? 'Loader2' : 'Download'} size={18} className={isMakingPdf ? styles.spin : ''} />
             </button>
           </div>
         ) : (

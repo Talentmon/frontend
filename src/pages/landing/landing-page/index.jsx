@@ -420,7 +420,7 @@ const LandingPage = () => {
                         <Icon name="FileText" size={18} />
                         Open CV
                       </button>
-                      <button type="button" className="tc-icon-btn" aria-label="Download CV" title="Download CV">
+                      <button type="button" className="tc-icon-btn" aria-label="Download PDF" title="Download PDF">
                         <Icon name="Download" size={18} />
                       </button>
                     </div>
@@ -691,8 +691,8 @@ const LandingPage = () => {
                       <span><span className="lab">LinkedIn</span><span className="val">/in/michaelcarter-dev</span></span>
                     </div>
                     <div className="ul-row">
-                      <span className="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M6 9V3h12v6" /><rect x="4" y="9" width="16" height="7" rx="2" /><path d="M8 16h8v5H8z" /></svg></span>
-                      <span><span className="lab">Full CV</span><span className="val">Print or save as PDF</span><span className="ul-note">Open the complete profile, print it, or save it as a PDF.</span></span>
+                      <span className="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M12 11v6M9.5 14.5 12 17l2.5-2.5" strokeLinecap="round" /></svg></span>
+                      <span><span className="lab">Full CV</span><span className="val">Download as PDF</span><span className="ul-note">Open the complete profile, or save it to your computer as a PDF.</span></span>
                     </div>
                     <div className="ul-row">
                       <span className="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg></span>
@@ -828,7 +828,7 @@ const LandingPage = () => {
               <span>Every package includes</span>
               <em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6"><path d="M20 6 9 17l-5-5" /></svg>Full candidate search</em>
               <em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6"><path d="M20 6 9 17l-5-5" /></svg>Shortlist &amp; pipeline</em>
-              <em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6"><path d="M20 6 9 17l-5-5" /></svg>Print-ready CV on unlock</em>
+              <em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6"><path d="M20 6 9 17l-5-5" /></svg>PDF of every unlocked CV</em>
               <em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6"><path d="M20 6 9 17l-5-5" /></svg>Team accounts</em>
             </div>
             <p className="price-note">Prices in EUR, VAT included · Pay in your own currency at checkout</p>

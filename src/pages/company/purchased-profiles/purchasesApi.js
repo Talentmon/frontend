@@ -13,26 +13,6 @@ const NOTICE_LABELS = {
   '3-months': '3 months',
 };
 
-const isoYear = (iso) => (iso ? new Date(iso)?.getFullYear() : '');
-
-function mapWorkHistory(experiences = []) {
-  return experiences.map((exp) => ({
-    position: exp.role,
-    company: exp.company,
-    period: `${isoYear(exp.startDate)} - ${exp.endDate ? isoYear(exp.endDate) : 'Present'}`,
-    description: exp.description || '',
-  }));
-}
-
-// Most recent entry only (by end/start date) — the CV preview and the
-// downloaded CV show a single "highlight" education line, not a full history.
-function mapEducation(education = []) {
-  const best = [...education].sort(
-    (a, b) => new Date(b.endDate || b.startDate || 0) - new Date(a.endDate || a.startDate || 0)
-  )[0];
-  return best ? { degree: best.degree, institution: best.school, year: isoYear(best.endDate || best.startDate) } : null;
-}
-
 export function listPurchases() {
   return apiClient.get('/companies/me/purchases').then((r) => r.data);
 }
@@ -57,8 +37,6 @@ export function purchaseToFrontend(row) {
     industries: [...new Set(experiences.map((e) => e.industry).filter(Boolean))],
     subIndustries: [...new Set(experiences.map((e) => e.subIndustry).filter(Boolean))],
     company: row.currentEmployerName || '',
-    workHistory: mapWorkHistory(row.experiences),
-    education: mapEducation(row.education),
     notice: NOTICE_LABELS[base.availability] || '',
     isAvailable: row.status === 'ACTIVE',
     recruitmentStatus: STATUS_TO_FRONTEND[row.recruitmentStatus] || 'new',

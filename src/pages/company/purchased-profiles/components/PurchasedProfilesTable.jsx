@@ -204,6 +204,7 @@ const PurchasedProfilesTable = ({
   onSaveHiringFor,
   onStatusChange,
   onCvDownload,
+  makingPdf = [],
   onViewDetails,
   onAddNote,
   onEditNote,
@@ -375,10 +376,16 @@ const PurchasedProfilesTable = ({
                       type="button"
                       className={styles.tIconBtn}
                       onClick={() => onCvDownload(id)}
-                      title="Download CV"
-                      aria-label={`Download CV of ${profile?.name}`}
+                      title="Download PDF"
+                      aria-label={`Download PDF of ${profile?.name}'s CV`}
+                      aria-busy={makingPdf.includes(id)}
                     >
-                      <Icon name="Download" size={17} strokeWidth={1.9} />
+                      <Icon
+                        name={makingPdf.includes(id) ? 'Loader2' : 'Download'}
+                        size={17}
+                        strokeWidth={1.9}
+                        className={makingPdf.includes(id) ? styles.spin : ''}
+                      />
                     </button>
                     <NotesButton
                       ref={(el) => { notesBtnRefs.current[id] = el; }}

@@ -22,6 +22,7 @@ const PurchasedProfileCard = React.forwardRef(({
   profile,
   onStatusChange,
   onCvDownload,
+  isMakingPdf = false,
   onViewDetails,
   onAddNote,
   onEditNote,
@@ -116,10 +117,11 @@ const PurchasedProfileCard = React.forwardRef(({
         <button
           className={`${dashboardStyles.scIconBtn} ${dashboardStyles.scSaveBtn} ${styles.downloadBtn}`}
           onClick={() => onCvDownload(profile?.id)}
-          aria-label="Download CV"
-          title="Download CV"
+          aria-label="Download PDF"
+          aria-busy={isMakingPdf}
+          title="Download PDF"
         >
-          <Icon name="Download" size={19} />
+          <Icon name={isMakingPdf ? 'Loader2' : 'Download'} size={19} className={isMakingPdf ? styles.spin : ''} />
         </button>
       </div>
 

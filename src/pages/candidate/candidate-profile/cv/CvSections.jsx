@@ -10,6 +10,7 @@ import s from './cv.module.scss';
 // CV editor has. `anonymous` is what a company sees before the unlock: nothing on it points at
 // the candidate, so employers and personal sites are hidden chips, and no link, credential ID,
 // DOI or co-author shows. The sections from Projects on follow the 2026-12-16 CandCV6 design.
+// The PDF a company downloads draws the same CV by itself: what changes here changes in pdf/CvPdf.jsx too.
 
 const shown = (entries) => (entries || []).filter((e) => e.visible !== false);
 // Rich text with any words in it (an emptied editor leaves "<p><br></p>").

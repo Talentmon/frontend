@@ -223,7 +223,6 @@ export function candidateToFrontend(raw) {
   const { city, country } = splitLocation(raw.location, raw.country);
   return {
     id: raw.id,
-    anonCode: raw.anonCode,
     name: null,
     avatar: '/assets/images/no_image.png',
     position: raw.roleTitle || '',

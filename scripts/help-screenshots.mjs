@@ -79,7 +79,6 @@ function candidate(spec) {
   const cid = `help-cand-${spec.key}`;
   return {
     id: cid,
-    anonCode: `TC-${1000 + ([...spec.key].reduce((n, ch) => n * 31 + ch.charCodeAt(0), 7) % 9000)}`,
     roleTitle: spec.role,
     yearsExperience: spec.years,
     location: spec.city,

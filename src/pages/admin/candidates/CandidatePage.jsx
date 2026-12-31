@@ -80,13 +80,14 @@ const Head = ({ data, children }) => {
   const deleted = !!candidate.deletedAt;
   const state = deleted ? { label: 'Deleted' } : CANDIDATE_STATE[data.state];
   const place = [candidate.location, candidate.country].filter(Boolean).join(', ');
+  const title = deleted ? 'Deleted candidate' : candidate.name || 'No name yet';
   return (
     <section className="card">
       <div className="profile-head">
-        <Avatar id={candidate.id} name={candidate.name || candidate.anonCode} size="xl" />
+        <Avatar id={candidate.id} name={title} size="xl" />
         <div className="profile-name">
           <div>
-            <h1>{deleted ? candidate.anonCode : candidate.name || 'No name yet'}</h1>
+            <h1>{title}</h1>
             <Badge dot tone={state.tone}>{state.label}</Badge>
             {!deleted && candidate.uploadFlagged && <ManyUploads />}
           </div>
@@ -148,7 +149,6 @@ const Account = ({ candidate, onDelete }) => (
         <div><dt>Status</dt><dd>{STATUS_LABEL[candidate.status]}</dd></div>
         <div><dt>Registered</dt><dd>{shortDate(candidate.createdAt)}</dd></div>
         <div><dt>Last sign-in</dt><dd>{candidate.lastSignInAt ? shortDate(candidate.lastSignInAt) : 'not recorded'}</dd></div>
-        <div><dt>Code</dt><dd title="What a company sees instead of the name until it unlocks the CV">{candidate.anonCode}</dd></div>
       </dl>
       {onDelete && <button type="button" className="btn compact danger delete-account" onClick={onDelete}><Icon name="Trash2" size={15} />Delete the account</button>}
     </div>
@@ -250,7 +250,7 @@ const OneCandidate = ({ candidateId }) => {
             {candidate.hidden
               ? <button type="button" className="btn primary" disabled={busy} onClick={showAgain}><Icon name="Eye" size={18} />{busy ? 'Saving…' : 'Show it to companies again'}</button>
               : <button type="button" className="btn" onClick={() => setHiding(true)}><Icon name="EyeOff" size={18} />Hide the profile</button>}
-            <Link className="btn" to="/admin/notifications" state={{ account: { kind: 'CANDIDATE', id: candidate.id, name: candidate.name || candidate.anonCode, email: candidate.email } }}><Icon name="Megaphone" size={18} />Notify</Link>
+            <Link className="btn" to="/admin/notifications" state={{ account: { kind: 'CANDIDATE', id: candidate.id, name: candidate.name || candidate.email, email: candidate.email } }}><Icon name="Megaphone" size={18} />Notify</Link>
           </div>
         )}
       </Head>

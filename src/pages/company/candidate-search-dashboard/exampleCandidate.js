@@ -38,7 +38,6 @@ const EXPERIENCES = [
 
 const CV = {
   id: 'example',
-  anonCode: 'EXAMPLE',
   roleTitle: 'Senior React Engineer',
   location: 'San Francisco',
   country: 'United States',

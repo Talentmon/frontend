@@ -48,7 +48,7 @@ const COLUMNS = [
     sortBy: true,
     cell: (c) => (
       <div className="who-cell">
-        <Avatar id={c.id} name={c.name || c.anonCode} />
+        <Avatar id={c.id} name={c.name || c.email} />
         <div>
           <div className="badges">
             <CandidateLink candidate={c}>{c.name || 'No name yet'}</CandidateLink>
@@ -78,13 +78,11 @@ const COLUMNS = [
   REGISTERED,
   { id: 'lastSignIn', label: 'Last sign-in', desc: true, sortBy: true, cell: (c) => dateCell(c.lastSignInAt) },
 ];
+// Nothing says who they were: only when they left and why.
 const DELETED_COLUMNS = [
-  { id: 'name', label: 'Candidate', width: '14%', sortBy: true, cell: (c) => <CandidateLink candidate={c}>{c.anonCode}</CandidateLink> },
-  REGISTERED,
-  { id: 'deleted', label: 'Deleted', desc: true, sortBy: true, cell: (c) => dateCell(c.deletedAt) },
-  { id: 'reason', label: 'Reason', sortBy: true, cell: (c) => candidateDeletionLabel(c.deletionReason) },
-  { id: 'comment', label: 'Comment', width: '32%', sortBy: true, cell: (c) => (c.deletionComment ? `“${c.deletionComment}”` : '—') },
-  UNLOCKS,
+  { id: 'deleted', label: 'Deleted', width: '18%', desc: true, sortBy: true, cell: (c) => dateCell(c.deletedAt) },
+  { id: 'reason', label: 'Reason', width: '32%', sortBy: true, cell: (c) => candidateDeletionLabel(c.deletionReason) },
+  { id: 'comment', label: 'Comment', sortBy: true, cell: (c) => (c.deletionComment ? `“${c.deletionComment}”` : '—') },
 ];
 
 const WhyTheyLeft = ({ reasons }) => (
@@ -167,9 +165,11 @@ const AdminCandidates = () => {
         ) : list?.tab === tab.id && (
           <>
             {deleted && deletionReasons.length > 0 && <WhyTheyLeft reasons={deletionReasons} />}
-            <section className="card filter-bar">
-              <SearchField label={deleted ? 'Search code…' : 'Name, email, phone or code…'} value={typed} onChange={(e) => setTyped(e.target.value)} />
-            </section>
+            {!deleted && (
+              <section className="card filter-bar">
+                <SearchField label="Name, email or phone…" value={typed} onChange={(e) => setTyped(e.target.value)} />
+              </section>
+            )}
             <div className="showing">
               <span>Showing {items.length} of {count(counts[tab.id], 'candidate')}</span>
               <span className="small">{tab.tip}</span>
@@ -184,7 +184,7 @@ const AdminCandidates = () => {
                 sort={sort}
                 onSort={(next) => show({ sort: sortText(next) })}
                 presorted
-                opens={(c) => `/admin/candidates/${c.id}`}
+                opens={deleted ? undefined : (c) => `/admin/candidates/${c.id}`}
                 empty={list.q ? 'Nobody matches the search.' : 'Nobody here.'}
                 emptyIcon="Users"
               />

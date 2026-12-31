@@ -278,7 +278,7 @@ const BulkActionsToolbar = ({
                   <li key={candidate.id}>
                     <span className={unlockStyles.clauseDot} aria-hidden="true" />
                     <span>
-                      <span className={unlockStyles.clausePos}>{candidate?.position || candidate?.anonCode}</span>
+                      <span className={unlockStyles.clausePos}>{candidate?.position || 'Candidate'}</span>
                       {parts && (
                         <>
                           {' '}<span className={unlockStyles.clauseDash}>—</span>{' '}

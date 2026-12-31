@@ -23,8 +23,3 @@ export const jobTypeLabels = {
   contract: 'Contract',
   freelance: 'Freelance'
 };
-
-// "Candidate · TC-XXXX" code shown instead of the real name until the profile
-// is unlocked — the backend's anonCode, same as the candidate-profile page's
-// anonymous view.
-export const candidateCode = (candidate) => candidate?.anonCode || 'TC-····';

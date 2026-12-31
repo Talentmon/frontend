@@ -101,7 +101,7 @@ export const UnlockCandidate = ({ candidate, salaryView, small = false, as: Tag 
       </div>
       <div className={styles.info}>
         <p className={styles.position} title={candidate?.position || undefined}>
-          {candidate?.position || candidate?.anonCode || 'Candidate'}
+          {candidate?.position || 'Candidate'}
         </p>
         <CandidateMeta candidate={candidate} />
       </div>

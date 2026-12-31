@@ -89,7 +89,7 @@
     font-family: "JetBrains Mono", monospace;
   }
   .wrap {
-    max-width: 1250px;
+    max-width: 1253px;
     margin: 0 auto;
     padding: 0 22px;
   }
@@ -255,9 +255,10 @@
   }
   .edit-grid {
     display: grid;
-    // 468 editor + 712 preview at the full 1250 page (1206 inside the padding,
-    // less the gap); narrower screens keep the same proportion.
-    grid-template-columns: 468fr 712fr;
+    // 468 editor + 715 preview at the full 1253 page (1209 inside the padding,
+    // less the gap); narrower screens keep the same proportion. 715 is My CV's
+    // 794 at 0.9, as its text is (PREVIEW_SCALE), so the lines break in the same places.
+    grid-template-columns: 468fr 715fr;
     gap: 26px;
     align-items: start;
   }

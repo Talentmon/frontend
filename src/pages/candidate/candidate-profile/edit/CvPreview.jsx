@@ -7,25 +7,15 @@ import CvSections from '../cv/CvSections';
 /**
  * The CV being edited, as it reads (the one My CV and the company's drawer show):
  * "self" in full, "company" as a company sees it before the unlock.
- * `fit`, `labelSize`, `valueSize`, `card` and `pad` as CvSheet's: the saved view is a card as
- * wide as My CV (794, `fit` 788), the live preview 712 inside its own frame. The text in both is at
- * the old editor's sizes (`compact`), the contacts too (13.12px text, 35px tall).
+ * `card`, `pad` and `scale` as CvSheet's: the saved view is a card, the same as My CV; the live
+ * preview is My CV made smaller (`scale`), inside its own frame.
  */
-const CvPreview = ({ state, mode = 'self', fit, labelSize, valueSize, card = false, pad = false }) => {
+const CvPreview = ({ state, mode = 'self', scale, card = false, pad = false }) => {
   const { basics: b, sections } = state;
   const anonymous = mode !== 'self';
 
   return (
-    <CvSheet
-      fit={fit}
-      labelSize={labelSize}
-      valueSize={valueSize}
-      contactSize={13.12}
-      contactHeight={35}
-      compact
-      card={card}
-      pad={pad}
-    >
+    <CvSheet fit={788} scale={scale} card={card} pad={pad}>
       <CvHeader
         anonymous={anonymous}
         // A photo hidden from the CV leaves the initials.

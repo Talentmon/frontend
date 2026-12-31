@@ -183,14 +183,16 @@ const DESIGN_WIDTH = 976;
  * The CV's column. `fit` is how wide it is where it shows: the whole design shrinks to it in
  * proportion (788 on My CV and in the drawer). `card` gives it the paper around it (My CV, the
  * saved view, the drawer); `pad` only the paper's room (the editor's preview, in its own frame).
+ * `scale` makes all of it that much smaller, the text too: the editor's preview is My CV at 0.9.
  * `labelSize` and `valueSize`: the preferences' labels (WORK MODE …) and values (Hybrid …) in
  * screen px, not shrunk with the rest. `contactSize` and `contactHeight`: the contacts' text and
  * height in screen px, the same way. The rest of the text is at the old CV's sizes, in screen px
  * too (cv.module.scss); `compact` takes the old editor's, a little smaller (Summary 14.4px, not
- * 15.2px), for the editor's preview and saved view.
+ * 15.2px), for the CV on the candidates' landing page.
  */
 export const CvSheet = ({
   fit = DESIGN_WIDTH,
+  scale = 1,
   labelSize = 10,
   valueSize = 15,
   contactSize = 13.76,
@@ -207,7 +209,8 @@ export const CvSheet = ({
     className={cx(s.sheet, card && s.card, pad && s.pad, className)}
     // The zoom shrinks these too, so they are set that much bigger.
     style={{
-      '--cv-zoom': fit / DESIGN_WIDTH,
+      '--cv-zoom': (fit / DESIGN_WIDTH) * scale,
+      ...(scale !== 1 && { '--cv-scale': scale }),
       '--cv-label': `${((labelSize * DESIGN_WIDTH) / fit).toFixed(2)}px`,
       '--cv-value': `${((valueSize * DESIGN_WIDTH) / fit).toFixed(2)}px`,
       '--cv-contact': `${((contactSize * DESIGN_WIDTH) / fit).toFixed(2)}px`,

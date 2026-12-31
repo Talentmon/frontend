@@ -51,6 +51,8 @@ const RESTORED_MS = 4000;
 // The Undo toast's and the "restored" toast's timers (toastTimers), beside the other toasts' ids.
 const UNDO_TOAST = 'undo';
 const RESTORED_TOAST = 'restored';
+// The live preview is My CV at this size, the text too. Its column (styles.scss, .edit-grid) is as wide: 794 × 0.9.
+const PREVIEW_SCALE = 0.9;
 const REQUIRED_BASICS_FIELDS = ['name', 'role', 'location', 'country', 'phone'];
 
 /** Every section but the work preferences and the summary moves (those two stay on top: pinTopSections). */
@@ -994,7 +996,7 @@ const CandidateProfileEdit = () => {
                     <div className="pv-frame">
                       <div className="pv-scroll">
                         <ContentSwap id={loadFailed ? 'failed' : previewMode} fallback={<CvLoading />}>
-                          {loadFailed ? notLoaded : cvIn && <CvPreview state={state} mode={previewMode} pad fit={712} valueSize={14} />}
+                          {loadFailed ? notLoaded : cvIn && <CvPreview state={state} mode={previewMode} pad scale={PREVIEW_SCALE} />}
                         </ContentSwap>
                       </div>
                     </div>
@@ -1008,7 +1010,7 @@ const CandidateProfileEdit = () => {
                 <I name="check" strokeWidth={2.4} />
                 Your changes have been saved to your CV.
               </div>
-              <CvPreview state={state} mode="self" card fit={788} valueSize={14} />
+              <CvPreview state={state} mode="self" card />
             </div>
           )}
         </main>

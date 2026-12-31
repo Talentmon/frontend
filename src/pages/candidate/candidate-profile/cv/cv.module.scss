@@ -10,14 +10,16 @@
 // The text is the exception (user, 2026-12-15): the name, role, location, section titles and
 // everything in the sections read at the old CV's sizes, in screen px, while the spacing, icons
 // and photo shrink with the rest. t() sizes them up by 1 / zoom; the second size is the old
-// editor's, for the editor's preview and saved view (CvSheet `compact`). The work preferences
-// and the contacts take theirs from CvSheet.
+// editor's, for the CV on the candidates' landing page (CvSheet `compact`). The work preferences
+// and the contacts take theirs from CvSheet. Only the editor's preview shrinks the text too: it
+// is My CV at 0.9 (CvSheet `scale`), so its lines break in the same places (user, 2026-12-31).
 //
 // Every rule sits under .sheet: the pages' own h1/h2/h3/a rules and resets (.cp-page h1,
 // .cp-page * { padding: 0 } …) don't reach in, and every text sets its own line height
 // (index.css gives each element `normal`).
 
-// $size on My CV and in the drawer, $compact in the editor, both as many px on the screen.
+// $size on My CV, in the saved view and in the drawer, $compact on the landing page, both as many
+// px on the screen.
 @function t($size, $compact: $size) {
   @if $compact == $size {
     @return calc(#{$size} * var(--cv-text, 1));
@@ -48,8 +50,8 @@ $phone-max: 767px;
 .sheet {
   // The design shrunk to the width it has here (CvSheet's `fit`).
   zoom: var(--cv-zoom, 1);
-  // What t() sizes the text up by, so the zoom brings it back to its screen px.
-  --cv-text: calc(1 / var(--cv-zoom, 1));
+  // What t() sizes the text up by, so the zoom brings it back to its screen px (times `scale`).
+  --cv-text: calc(var(--cv-scale, 1) / var(--cv-zoom, 1));
   // A job title's line: its date shares it, its timeline dot sits in its middle.
   --cv-title-lh: #{t(21.2px, 20px)};
   // The parts below ask how wide the CV is (prefs, languages), not the window.

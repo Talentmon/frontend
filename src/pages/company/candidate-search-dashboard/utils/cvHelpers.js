@@ -29,7 +29,7 @@ export const jobTypeLabels = {
 
 /** The candidate's contacts as the CV groups them; only the ones they gave. */
 export const cvContacts = (candidate) =>
-  contactGroups({ email: candidate?.email, phone: candidate?.phone, linkedin: candidate?.linkedin });
+  contactGroups({ email: candidate?.email, phone: candidate?.phone, linkedin: candidate?.linkedin, links: candidate?.links });
 
 /**
  * The work preferences strip (CvPrefs' items). The salary is as the cards show it, in the

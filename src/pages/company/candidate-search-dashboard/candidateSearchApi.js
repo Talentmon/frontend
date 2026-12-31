@@ -269,6 +269,7 @@ export function revealedToFrontend(snapshot = {}) {
     email: snapshot.email || undefined,
     phone: snapshot.phone || undefined,
     linkedin: snapshot.linkedin || undefined,
+    links: snapshot.links || [], // none in a CV unlocked before the backend kept them
     company: snapshot.currentEmployerName || undefined,
     // The same jobs, now with the employers' names (and the CV's sections with them).
     ...(snapshot.experiences

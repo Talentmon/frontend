@@ -434,6 +434,15 @@ const SalaryCell = ({ item }) => {
     );
   }
   const next = options[(shown + 1) % options.length];
+  const amount = (option) => (
+    <span className={s.prefValue}>
+      <span>{option.value}</span>
+      <span className={s.prefUnit}>
+        {option.unit}
+        <Glyph.swap />
+      </span>
+    </span>
+  );
   return (
     <button
       type="button"
@@ -442,12 +451,9 @@ const SalaryCell = ({ item }) => {
       title={`Show ${next.basis}`}
     >
       <span className={s.prefLabel}>{item.label}</span>
-      <span className={s.prefValue}>
-        <span>{current.value}</span>
-        <span className={s.prefUnit}>
-          {current.unit}
-          <Glyph.swap />
-        </span>
+      {amount(current)}
+      <span className={s.prefSizer} aria-hidden="true">
+        {amount(next)}
       </span>
     </button>
   );

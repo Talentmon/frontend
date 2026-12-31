@@ -499,6 +499,16 @@ $phone-max: 767px;
     color: $gold-label;
   }
 
+  // The amount not shown, unseen: it only keeps the cell wide enough for it, where the cell is as
+  // wide as what's in it (the landing page's strip, below). The margin takes back the cell's gap.
+  .prefSizer {
+    display: none;
+    height: 0;
+    margin-top: -7px;
+    overflow: hidden;
+    visibility: hidden;
+  }
+
   // Net and gross both given: the salary is a button, a click shows the other one.
   .prefSwap {
     margin: 0;
@@ -1421,16 +1431,25 @@ $phone-max: 767px;
   }
 
   // The landing page's CV is narrower than the app's, but its preferences stay one strip of four
-  // (user, 2026-12-31): the salary takes what the others leave, so net and gross swap in place.
+  // (user, 2026-12-31): the salary is as wide as its longer amount, so net and gross swap in
+  // place, and the other three share the room that's left evenly.
   @media (min-width: #{$phone-max + 1px}) {
     @container (min-width: 440px) and (max-width: 600px) {
       &.compact .prefs {
-        grid-template-columns: auto auto minmax(0, 1fr) auto;
+        grid-template-columns: auto auto fit-content(100%) auto;
       }
 
       &.compact .pref {
-        padding: 16px 15px;
+        padding: 16px 12px;
         border-top: 0;
+      }
+
+      &.compact .prefLabel {
+        white-space: nowrap;
+      }
+
+      &.compact .prefSizer {
+        display: block;
       }
 
       &.compact .pref + .pref {
@@ -1443,7 +1462,7 @@ $phone-max: 767px;
       }
     }
 
-    @container (min-width: 440px) and (max-width: 524px) {
+    @container (min-width: 440px) and (max-width: 500px) {
       &.compact .pref {
         padding-inline: 10px;
       }

@@ -34,6 +34,7 @@ import DeleteCompanyDialog from './DeleteCompanyDialog';
 import { DoubtsText, PossiblyFake, registerOf } from './doubts';
 import { fieldValue, PROFILE_FIELDS } from './profileFields';
 import SuspendCompanyDialog from './SuspendCompanyDialog';
+import { formatNumber } from 'utils/numbers';
 import './companyPage.scss';
 
 // Admin → Companies → one company: its credits and money, every payment and change of balance, the team, its
@@ -189,7 +190,7 @@ const HISTORY_COLUMNS = [
   { id: 'by', label: 'By', cell: whoChanged },
   { id: 'amount', label: 'Amount', right: true, cell: (t) => (t.paidCents ? eur(t.paidCents) : '—') },
   { id: 'credits', label: 'Credits', right: true, cell: (t) => <b className={t.amount < 0 ? 'red' : 'green'}>{t.amount < 0 ? '−' : '+'}{Math.abs(t.amount)}</b> },
-  { id: 'balance', label: 'Balance', right: true, cell: (t) => <b>{t.balanceAfter}</b> },
+  { id: 'balance', label: 'Balance', right: true, cell: (t) => <b>{formatNumber(t.balanceAfter)}</b> },
 ];
 
 const BalanceHistory = ({ companyId, history, setHistory }) => {
@@ -251,7 +252,7 @@ const profileGroups = (company) => {
         ...said('company'),
         { label: 'Reviews', icon: 'Star', value: reviews.total ? `${reviews.averageRating.toFixed(1)} · ${count(reviews.total, 'review')}` : 'No reviews' },
         // As candidates see it on the public page
-        { label: 'Salary minimum honored', icon: 'Wallet', value: reviews.total ? `${reviews.minWageRate}% · ${reviews.minWageCount} of ${count(reviews.total, 'review')}` : NOTHING },
+        { label: 'Salary minimum honored', icon: 'Wallet', value: reviews.total ? `${reviews.minWageRate}% · ${formatNumber(reviews.minWageCount)} of ${count(reviews.total, 'review')}` : NOTHING },
         { label: 'Registered', icon: 'Clock', value: shortDate(company.createdAt) },
       ],
     },
@@ -322,7 +323,7 @@ const numbers = ({ credits, money, hires, unlocks }) => {
       main: true,
       value: credits.balance,
       valueTone: credits.bought > 0 && credits.balance <= 5 && 'red',
-      hint: credits.runwayMonths === null ? 'nothing spent in 30 days' : `${credits.spentLast30d} spent in 30 days, lasts ${lasts}`,
+      hint: credits.runwayMonths === null ? 'nothing spent in 30 days' : `${formatNumber(credits.spentLast30d)} spent in 30 days, lasts ${lasts}`,
     },
     {
       label: 'Paid',
@@ -336,7 +337,7 @@ const numbers = ({ credits, money, hires, unlocks }) => {
       label: 'Credits bought / spent',
       icon: 'Flame',
       tone: 'blue',
-      value: `${credits.bought} / ${credits.spent}`,
+      value: `${formatNumber(credits.bought)} / ${formatNumber(credits.spent)}`,
       hint: credits.corrected ? `${credits.corrected > 0 ? '+' : '−'}${Math.abs(credits.corrected)} by corrections` : 'no corrections',
     },
     { label: 'Hired', icon: 'Award', tone: 'grey', value: hires, hint: `of ${count(unlocks, 'unlocked profile')}` },
@@ -412,7 +413,7 @@ const OneCompany = ({ companyId }) => {
 
   const corrected = (amount, balance) => {
     setCorrecting(false);
-    toast(`${count(Math.abs(amount), 'credit')} ${amount > 0 ? 'added' : 'taken off'}. The balance is ${balance} now, and the company has been told.`);
+    toast(`${count(Math.abs(amount), 'credit')} ${amount > 0 ? 'added' : 'taken off'}. The balance is ${formatNumber(balance)} now, and the company has been told.`);
     load();
   };
 

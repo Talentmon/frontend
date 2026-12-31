@@ -2,7 +2,7 @@ import Icon from 'components/AppIcon';
 import Select from 'components/ui/Select';
 import { BoneValue } from 'components/ui/Skeleton';
 import { cn } from 'utils/cn';
-import { count } from '../adminApi';
+import { count, num } from '../adminApi';
 import { IconTile } from './PageParts';
 
 /** The tabs as one dropdown showing the current one, where a row of them doesn't fit. */
@@ -17,7 +17,7 @@ const TabPicker = ({ label, tabs, value, onChange }) => (
       renderLabel={(tab) => (
         <span className="adp-tab-option">
           <Icon name={tab?.icon} size={18} />{tab?.label}
-          {tab?.count !== undefined && <span className={cn('adp-count', tab.hot && tab.count > 0 && 'hot')}>{tab.count}</span>}
+          {tab?.count !== undefined && <span className={cn('adp-count', tab.hot && tab.count > 0 && 'hot')}>{num(tab.count)}</span>}
         </span>
       )}
     />
@@ -28,7 +28,7 @@ const TabPicker = ({ label, tabs, value, onChange }) => (
 const under = ({ sub, count: n, hot }, of) => {
   if (sub !== undefined) return sub;
   if (n === undefined) return '—';
-  if (hot) return n > 0 ? `${n} waiting` : 'Nothing waiting';
+  if (hot) return n > 0 ? `${num(n)} waiting` : 'Nothing waiting';
   return count(n, ...of);
 };
 

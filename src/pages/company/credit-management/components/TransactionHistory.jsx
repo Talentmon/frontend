@@ -7,6 +7,7 @@ import Select from 'components/ui/Select';
 import useSlidingThumb from 'hooks/useSlidingThumb';
 import { creditWord } from 'utils/formatCredits';
 import { formatPrice, getTransactions, transactionToFrontend } from '../creditsApi';
+import { formatNumber } from 'utils/numbers';
 import styles from '../styles/credits.module.scss';
 
 const TYPE_TO_BACKEND = { purchase: 'PURCHASE', unlock: 'UNLOCK' };
@@ -53,7 +54,7 @@ const groupByDay = (items) =>
     return groups;
   }, []);
 
-/** €99, −€99, or €20.50: cents only when there are any. */
+/** €99, −€99, or €20,50: cents only when there are any. */
 const paidLabel = (t) => `${t.cost < 0 ? '−' : ''}${formatPrice(Math.abs(t.cost), t.currency, { cents: !Number.isInteger(t.cost) })}`;
 
 const csvCell = (value) => {
@@ -188,13 +189,13 @@ const TransactionHistory = ({ balance, balanceLoaded = true, balanceFailed }) =>
           </div>
         </td>
         <td className={`${styles.htNum} ${styles.htCredits} ${sign}`}>
-          {t.amount > 0 && '+'}{t.amount < 0 && '−'}{Math.abs(t.amount)}
+          {t.amount > 0 && '+'}{t.amount < 0 && '−'}{formatNumber(Math.abs(t.amount))}
         </td>
         <td className={`${styles.htNum} ${styles.htAmount} ${t.cost ? '' : styles.htNoAmount}`}>
           {t.cost ? paidLabel(t) : '—'}
         </td>
         <td className={`${styles.htNum} ${styles.htBalance}`}>
-          <span className={styles.htMobileLabel}>Balance </span>{t.balanceAfter}
+          <span className={styles.htMobileLabel}>Balance </span>{formatNumber(t.balanceAfter)}
         </td>
       </tr>
     );
@@ -211,17 +212,17 @@ const TransactionHistory = ({ balance, balanceLoaded = true, balanceFailed }) =>
         <div className={`${styles.histStat} ${styles.histStatDark}`}>
           <span className={styles.histStatLabel}>Current balance</span>
           <BoneValue dark ready={balanceLoaded || balanceFailed} className={styles.histStatValue}>
-            {balanceLoaded ? balance ?? 0 : '—'}
+            {balanceLoaded ? formatNumber(balance ?? 0) : '—'}
             <span className={styles.histStatUnit}>{creditWord(balanceLoaded ? balance ?? 0 : 2)}</span>
           </BoneValue>
         </div>
         <div className={styles.histStat}>
           <span className={styles.histStatLabel}>Credits purchased</span>
           <BoneValue ready={summary || loadError} w={64} className={styles.histStatValue}>
-            {summary ? summary.purchasedCredits : '—'}
+            {summary ? formatNumber(summary.purchasedCredits) : '—'}
             {summary && (
               <span className={styles.histStatUnit}>
-                in {summary.purchaseCount} {summary.purchaseCount === 1 ? 'purchase' : 'purchases'}
+                in {formatNumber(summary.purchaseCount)} {summary.purchaseCount === 1 ? 'purchase' : 'purchases'}
               </span>
             )}
           </BoneValue>
@@ -255,8 +256,8 @@ const TransactionHistory = ({ balance, balanceLoaded = true, balanceFailed }) =>
                       {member.name}
                       {member.removed && <span className={styles.memberFormer}> (former member)</span>}
                     </td>
-                    <td className={styles.memberNum} data-label="Purchases">{member.purchases}</td>
-                    <td className={styles.memberNum} data-label="Credits">{member.credits}</td>
+                    <td className={styles.memberNum} data-label="Purchases">{formatNumber(member.purchases)}</td>
+                    <td className={styles.memberNum} data-label="Credits">{formatNumber(member.credits)}</td>
                     <td className={styles.memberNum} data-label="Paid">{formatPrice(member.paidCents / 100, summary.currency, { cents: member.paidCents % 100 !== 0 })}</td>
                   </tr>
                 ))}
@@ -328,7 +329,7 @@ const TransactionHistory = ({ balance, balanceLoaded = true, balanceFailed }) =>
               </table>
               <div className={styles.histFoot}>
                 <span className={styles.histFootCount}>
-                  Showing {transactions.length} of {total} {total === 1 ? 'transaction' : 'transactions'}
+                  Showing {formatNumber(transactions.length)} of {formatNumber(total)} {total === 1 ? 'transaction' : 'transactions'}
                   {transactions.length < total && (
                     <button type="button" className={styles.histMore} onClick={loadMore} disabled={loadingMore}>
                       {loadingMore ? 'Loading…' : 'Load more'}

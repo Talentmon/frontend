@@ -12,8 +12,8 @@ const AT_ONCE = 50;
 
 /** The status filter's options, with how many companies have each. counts: { all, active, low, … }. */
 const statusOptions = (counts) => [
-  { value: 'all', label: `All statuses${counts ? ` (${counts.all})` : ''}` },
-  ...Object.entries(COMPANY_STATUS).map(([value, { label }]) => ({ value, label: `${label}${counts ? ` (${counts[value]})` : ''}` })),
+  { value: 'all', label: `All statuses${counts ? ` (${num(counts.all)})` : ''}` },
+  ...Object.entries(COMPANY_STATUS).map(([value, { label }]) => ({ value, label: `${label}${counts ? ` (${num(counts[value])})` : ''}` })),
 ];
 
 /** Every company as a customer, over all time. The search, status and order are in the page's address (`shown`, `show`). */
@@ -42,7 +42,7 @@ const CompaniesTab = ({ shown, show }) => {
 
       <Strip
         cells={[
-          { icon: 'Building2', label: 'Total companies', value: num(summary?.totalCompanies), hint: of ? `${of.active + of.low + of.empty} active · ${of.never} never bought` : '—' },
+          { icon: 'Building2', label: 'Total companies', value: num(summary?.totalCompanies), hint: of ? `${num(of.active + of.low + of.empty)} active · ${num(of.never)} never bought` : '—' },
           { icon: 'Users', tone: 'blue', label: 'HR seats (logins)', value: num(summary?.hrSeatsTotal), hint: `${num(summary?.avgSeatsPerCompany)} avg / company` },
           { icon: 'Star', label: 'Avg company rating', value: summary?.avgRating ? summary.avgRating.toFixed(1) : '—', hint: 'of 5' },
           { icon: 'CircleCheck', tone: 'green', label: 'Companies rated', value: num(summary?.companiesRated), hint: `of ${num(summary?.totalCompanies)}` },
@@ -59,8 +59,8 @@ const CompaniesTab = ({ shown, show }) => {
           <div className="showing">
             <span>
               {list.total > list.items.length
-                ? `Showing ${list.items.length} of ${list.total} companies. Search to find the others.`
-                : `Showing ${list.items.length} of ${summary.totalCompanies} companies`}
+                ? `Showing ${num(list.items.length)} of ${num(list.total)} companies. Search to find the others.`
+                : `Showing ${num(list.items.length)} of ${num(summary.totalCompanies)} companies`}
             </span>
             <span className="small">Click a column name to sort by it</span>
           </div>

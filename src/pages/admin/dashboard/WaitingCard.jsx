@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import Icon from 'components/AppIcon';
-import { shortDate } from '../adminApi';
+import { num, shortDate } from '../adminApi';
 import { CardHead, IconTile } from '../components/PageParts';
 
 /** Everything that needs a decision, and the way to it. `waiting` is null while it loads, or when it couldn't be. */
@@ -12,7 +12,7 @@ const WaitingCard = ({ waiting }) => {
       title: 'Possible returning companies',
       icon: 'Building2',
       n: matches?.count,
-      sub: `${matches?.names.join(', ')}${more > 0 ? ` and ${more} more` : ''}`,
+      sub: `${matches?.names.join(', ')}${more > 0 ? ` and ${num(more)} more` : ''}`,
       to: '/admin/companies?show=matches',
     },
     {
@@ -39,7 +39,7 @@ const WaitingCard = ({ waiting }) => {
           <Link key={title} className="waiting-item" to={to}>
             <span className="waiting-icon">
               <IconTile icon={icon} tone={n ? tone : 'grey'} />
-              {n > 0 && <span className="adp-count hot">{n}</span>}
+              {n > 0 && <span className="adp-count hot">{num(n)}</span>}
             </span>
             <div>
               <b>{title}</b>

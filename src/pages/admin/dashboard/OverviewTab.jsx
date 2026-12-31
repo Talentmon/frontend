@@ -82,7 +82,7 @@ const OverviewTab = ({ overview, waiting, isAllTime, before }) => {
   const loop = overview?.loop;
   const sales = (overview?.salesByMonth || []).map((m) => ({ ...m, deductedCents: m.totalCents - m.netCents - m.unknownCents }));
   const needCredits = health ? health.companiesNearEmpty + health.companiesOutOfCredits : 0;
-  const newInPeriod = (n) => overview && !isAllTime && <span className={`num-hint strong ${n ? 'green' : ''}`}>{n} new</span>;
+  const newInPeriod = (n) => overview && !isAllTime && <span className={`num-hint strong ${n ? 'green' : ''}`}>{num(n)} new</span>;
 
   return (
     <>

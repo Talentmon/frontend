@@ -2,6 +2,7 @@ import Icon from 'components/AppIcon';
 import { BoneValue } from 'components/ui/Skeleton';
 import Unfold from 'components/ui/Unfold';
 import { creditWord } from 'utils/formatCredits';
+import { formatNumber } from 'utils/numbers';
 import styles from '../styles/credits.module.scss';
 
 // Coin with concentric rings, sitting behind the right side of the card.
@@ -40,7 +41,7 @@ const CreditBalance = ({ balance, loaded = true, failed = false, onRetry, isLowB
           <p className={styles.balSub}>Available Credits for unlocking profiles</p>
           <p className={styles.balAmount}>
             <BoneValue dark ready={loaded || failed} w="1.4em" h="0.62em" className={styles.balValue}>
-              {loaded ? balance?.toLocaleString('sr-RS') : '–'}
+              {loaded ? formatNumber(balance ?? 0) : '–'}
             </BoneValue>
             <span className={styles.balUnit}>{creditWord(loaded ? balance : 2)}</span>
           </p>

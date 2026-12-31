@@ -1,5 +1,6 @@
 import Select from 'components/ui/Select';
 import { Checkbox } from 'components/ui/Checkbox';
+import { formatNumber } from 'utils/numbers';
 import CandidateFilterSidebar from '../../candidate-filters/CandidateFilterSidebar';
 import { SideField, toOptions } from '../../candidate-filters/commonFields';
 import { optionLabel, toggleIn } from '../../candidate-filters/commonFilters';
@@ -47,7 +48,7 @@ const PurchasedFilterSidebar = ({ filters, onFiltersChange, profiles = [], ...sl
                   <span className={cf.sideOpt}>
                     <span className={`${styles.tDot} ${styles[STATUS_TONES[key]]}`} aria-hidden="true" />
                     {STATUS_LABELS[key]}
-                    <span className={cf.sideOptCount}>{count}</span>
+                    <span className={cf.sideOptCount}>{formatNumber(count)}</span>
                   </span>
                 )}
               />

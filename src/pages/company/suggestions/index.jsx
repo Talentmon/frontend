@@ -6,6 +6,7 @@ import LiveList from 'components/ui/LiveList';
 import Skeleton, { Bone, BoneLines, BoneValue } from 'components/ui/Skeleton';
 import TextareaField from 'components/ui/TextareaField';
 import { relativeTime } from 'utils/formatDate';
+import { formatNumber } from 'utils/numbers';
 import {
   AREAS_BY_BOARD,
   AREA_BY_VALUE,
@@ -161,7 +162,7 @@ const Segment = ({ label, options, value, onChange, counts = {} }) => {
       {options.map((o) => (
         <button key={o.id} type="button" aria-pressed={o.id === value} style={{ width: o.width }} onClick={() => onChange(o.id)}>
           {o.label}
-          {counts[o.id] !== undefined && <span className={styles.segmentCount}>{counts[o.id]}</span>}
+          {counts[o.id] !== undefined && <span className={styles.segmentCount}>{formatNumber(counts[o.id])}</span>}
         </button>
       ))}
     </div>
@@ -244,12 +245,12 @@ const VoteButtons = ({ suggestion, busy, onVote }) => {
         className={`${styles.vote} ${value > 0 ? styles.voteUp : styles.voteDown} ${locked ? styles.voteLocked : ''}`}
         disabled={locked || busy}
         aria-pressed={on}
-        aria-label={`${label} (${count})`}
+        aria-label={`${label} (${formatNumber(count)})`}
         title={why || (on ? 'Take your vote back' : label)}
         onClick={() => onVote(suggestion, on ? 0 : value)}
       >
         <Glyph name={glyph} size={17} strokeWidth={1.9} />
-        {count}
+        {formatNumber(count)}
       </button>
     );
   };
@@ -635,7 +636,7 @@ const Suggestions = ({ board = 'COMPANY' }) => {
             >
               <span className={styles.viewIcon}><Icon name={v.icon} size={18} /></span>
               <span className={styles.viewText}>
-                <BoneValue as="b" ready={items || loadError} w={20}>{items ? counts.byView[v.id] : '–'}</BoneValue>
+                <BoneValue as="b" ready={items || loadError} w={20}>{items ? formatNumber(counts.byView[v.id] || 0) : '–'}</BoneValue>
                 <span>{v.label}</span>
               </span>
             </button>
@@ -656,7 +657,7 @@ const Suggestions = ({ board = 'COMPANY' }) => {
                   >
                     <span className={styles.areaIcon}><Icon name="LayoutGrid" size={14} /></span>
                     <span className={styles.areaName}>All areas</span>
-                    <BoneValue ready={items || loadError} w={14} className={styles.areaCount}>{items ? counts.total : '–'}</BoneValue>
+                    <BoneValue ready={items || loadError} w={14} className={styles.areaCount}>{items ? formatNumber(counts.total) : '–'}</BoneValue>
                   </button>
                 </li>
                 {areas.map((a) => (
@@ -669,7 +670,7 @@ const Suggestions = ({ board = 'COMPANY' }) => {
                       <span className={styles.areaIcon}><AreaIcon area={a.value} /></span>
                       <span className={styles.areaName}>{a.label}</span>
                       <BoneValue ready={items || loadError} w={14} className={styles.areaCount}>
-                        {items ? counts.byArea[a.value] || 0 : '–'}
+                        {items ? formatNumber(counts.byArea[a.value] || 0) : '–'}
                       </BoneValue>
                     </button>
                   </li>
@@ -757,7 +758,7 @@ const Suggestions = ({ board = 'COMPANY' }) => {
                     </h2>
                     <p className={styles.listSub}>
                       <BoneValue ready={items || loadError} w={92} aria-live="polite">
-                        {items && `${visible.length} ${visible.length === 1 ? 'suggestion' : 'suggestions'}`}
+                        {items && `${formatNumber(visible.length)} ${visible.length === 1 ? 'suggestion' : 'suggestions'}`}
                       </BoneValue>
                       {filtered && (
                         <button

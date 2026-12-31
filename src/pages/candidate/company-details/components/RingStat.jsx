@@ -1,4 +1,5 @@
 import { cn } from 'utils/cn';
+import { formatNumber } from 'utils/numbers';
 import { plural } from '../utils';
 import styles from '../styles/companyDetails.module.scss';
 
@@ -17,14 +18,14 @@ export const wageTone = (pct) => (pct == null ? 'none' : pct <= 60 ? 'red' : pct
 export const recommendSub = (c) => {
   if (c.recommendRate == null) return 'No answers yet';
   if (c.recommendCount == null || c.recommendAnswered == null) return '';
-  return `${c.recommendCount} of ${plural(c.recommendAnswered, 'candidate', 'candidates')}`;
+  return `${formatNumber(c.recommendCount)} of ${plural(c.recommendAnswered, 'candidate', 'candidates')}`;
 };
 
 /** "3 of 4 reviews" under Salary minimum honored. */
 export const salarySub = (c) => {
   if (c.minWageRate == null) return 'No reviews yet';
   if (c.minWageCount == null) return '';
-  return `${c.minWageCount} of ${plural(c.totalReviews, 'review', 'reviews')}`;
+  return `${formatNumber(c.minWageCount)} of ${plural(c.totalReviews, 'review', 'reviews')}`;
 };
 
 export const percent = (pct) => (pct == null ? '—' : `${pct}%`);

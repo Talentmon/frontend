@@ -19,6 +19,7 @@ import {
   removeHiddenEmployer,
   listMyUnlocks,
 } from '../settingsApi';
+import { formatNumber } from 'utils/numbers';
 import UnlockLogModal from './UnlockLogModal';
 import LegalCard from 'pages/company/company-profile-settings/components/LegalCard';
 import { CANDIDATE_LEGAL } from 'pages/landing/legal/legalSummaries';
@@ -228,7 +229,7 @@ const PrivacyTab = ({ fireToast, cvEmployer }) => {
         <div className={s.actionRow}>
           <div className={styles.switchText}>
             <BoneValue as="b" ready={unlocks || unlocksFailed} w={170}>
-              {unlocksFailed ? 'Couldn’t load the log' : unlockCount === 0 ? 'No unlocks yet' : `${unlockCount} ${unlockCount === 1 ? 'company' : 'companies'} unlocked you`}
+              {unlocksFailed ? 'Couldn’t load the log' : unlockCount === 0 ? 'No unlocks yet' : `${formatNumber(unlockCount)} ${unlockCount === 1 ? 'company' : 'companies'} unlocked you`}
             </BoneValue>
             <BoneValue ready={unlocks || unlocksFailed} w={210}>
               {unlocksFailed

@@ -34,6 +34,7 @@ import {
   FILTER_SETTINGS_FIELDS,
 } from './companyApi';
 import { loadCatalog } from 'utils/catalog';
+import { numberFormat } from 'utils/numbers';
 
 // The tab a profile field is on (Salary view and Match are on Filter settings).
 const tabOfField = (field) => (FILTER_SETTINGS_FIELDS.includes(field) ? 'filters' : 'company');
@@ -43,7 +44,7 @@ import shell from 'styles/pageShell.module.scss';
 const CompanyProfileSettings = () => {
   const navigate = useNavigate();
   const clerk = useClerk();
-  const { refetch: refetchCurrentUser, isCompanyOwner, company: currentCompany, searchOpen } = useCurrentUser();
+  const { refetch: refetchCurrentUser, saveNumberFormat, isCompanyOwner, company: currentCompany, searchOpen } = useCurrentUser();
   const [confirmDialog, askConfirm] = useConfirmDialog();
   // A bell link can open a tab directly (?tab=reputation for review notifications).
   const [searchParams, setSearchParams] = useSearchParams();
@@ -206,6 +207,8 @@ const CompanyProfileSettings = () => {
     try {
       // Everything saved on this tab is the signed-in member's own.
       const saved = await updateMyPreferences(personalPreferencesToPayload(preferences));
+      // The number format belongs to the login, not to the seat on the team.
+      if (preferences.numberFormat !== numberFormat()) await saveNumberFormat(preferences.numberFormat);
       setPreferences(companyPreferencesToFrontend(saved));
       // Silent: picks up a changed display name without unmounting this page.
       refetchCurrentUser({ silent: true }).catch(() => {});

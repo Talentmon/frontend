@@ -6,6 +6,7 @@ import Unfold from 'components/ui/Unfold';
 import { cn } from 'utils/cn';
 import { listCompanies, getCompanyFilterOptions, companyToListCard } from '../companiesApi';
 import CompanyCard from './CompanyCard';
+import { formatNumber } from 'utils/numbers';
 import styles from './styles/companyList.module.scss';
 
 // Companies, per the 2026-12-13 "CandCompanies" design: three columns, twelve
@@ -202,7 +203,7 @@ const CompanyList = () => {
           </div>
           {(total !== null || !failed) && (
             <BoneValue ready={total !== null} w={84} className={styles.count}>
-              <strong>{total}</strong> {plural(total, 'company', 'companies')}
+              <strong>{formatNumber(total ?? 0)}</strong> {plural(total, 'company', 'companies')}
             </BoneValue>
           )}
         </header>

@@ -15,6 +15,7 @@ import UnlockConfirmModal from '../candidate-search-dashboard/components/UnlockC
 import BuyCreditsModal from '../candidate-search-dashboard/components/BuyCreditsModal';
 import CandidatePreviewDrawer from '../candidate-search-dashboard/components/CandidatePreviewDrawer';
 import Icon from 'components/AppIcon';
+import { formatNumber } from 'utils/numbers';
 import ContentSwap from 'components/ui/ContentSwap';
 import { ListSearch } from '../candidate-filters/CandidateFilterBar';
 import { COMMON_EMPTY, applyCommonFilters, commonOptions } from '../candidate-filters/commonFilters';
@@ -339,9 +340,9 @@ const BookmarkedCandidatesPage = () => {
         setSelectedCandidates((prev) => prev?.filter((id) => !unlockedIds.includes(id)));
       }
       if (result?.failed?.length > 0) {
-        showToast(`Unlocked ${unlockedCount} of ${candidateIds?.length} candidates — some could not be unlocked.`);
+        showToast(`Unlocked ${formatNumber(unlockedCount)} of ${formatNumber(candidateIds.length)} candidates — some could not be unlocked.`);
       } else {
-        showToast(`Unlocked ${unlockedCount} candidate${unlockedCount === 1 ? '' : 's'} and moved to Purchased Profiles`);
+        showToast(`Unlocked ${formatNumber(unlockedCount)} candidate${unlockedCount === 1 ? '' : 's'} and moved to Purchased Profiles`);
       }
 
       // Real name/photo per candidate, straight from what was just unlocked
@@ -375,11 +376,11 @@ const BookmarkedCandidatesPage = () => {
         .filter((_, i) => results[i].status === 'rejected')
         .map((c) => c.id);
       setAllBookmarkedCandidates((prev) => [...prev, ...removed.filter((c) => failedIds.includes(c.id))]);
-      showToast(`Removed ${candidateIds?.length - failedCount} of ${candidateIds?.length} — some could not be removed.`);
+      showToast(`Removed ${formatNumber(candidateIds.length - failedCount)} of ${formatNumber(candidateIds.length)} — some could not be removed.`);
     } else {
       showToast(
-        `Removed ${candidateIds?.length} candidate${candidateIds?.length === 1 ? '' : 's'} from bookmarks` +
-          (skipped > 0 ? ` · ${skipped} of teammates' personal bookmarks skipped` : ''),
+        `Removed ${formatNumber(candidateIds.length)} candidate${candidateIds?.length === 1 ? '' : 's'} from bookmarks` +
+          (skipped > 0 ? ` · ${formatNumber(skipped)} of teammates' personal bookmarks skipped` : ''),
       );
     }
   };

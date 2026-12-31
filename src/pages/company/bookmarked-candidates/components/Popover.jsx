@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { closing } from 'components/ui/closing';
+import { formatNumber } from 'utils/numbers';
 import styles from '../styles/bookmarked.module.scss';
 
 /**
@@ -99,7 +100,7 @@ export const MenuOption = ({ label, count, checked, radio = false, disabled = fa
   >
     <CheckBox checked={checked} round={radio} />
     <span className={styles.menuLabel}>{label}</span>
-    {count !== undefined && <span className={styles.menuCount}>{count}</span>}
+    {count !== undefined && <span className={styles.menuCount}>{formatNumber(count)}</span>}
   </button>
 );
 

@@ -11,10 +11,10 @@ const PackageBar = ({ pkg, max, popular }) => (
     <div className="bar-head">
       <span>
         <b>{pkg.name}</b>
-        {pkg.credits !== null && <span className="muted">· {pkg.credits}</span>}
+        {pkg.credits !== null && <span className="muted">· {num(pkg.credits)}</span>}
         {popular && <Badge tone="amber" title="Bought more often than any other"><Icon name="Star" size={14} fill="currentColor" aria-hidden="true" />Most popular</Badge>}
       </span>
-      <span className="nowrap"><span className="muted">{pkg.units} ·</span> <b>{eur(pkg.revenueCents)}</b></span>
+      <span className="nowrap"><span className="muted">{num(pkg.units)} ·</span> <b>{eur(pkg.revenueCents)}</b></span>
     </div>
     <div className="track"><i style={{ width: barWidth(pkg.revenueCents, max) }} /></div>
   </div>

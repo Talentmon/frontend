@@ -8,6 +8,7 @@ import { allSkillNames, makeSkillMatcher } from 'utils/skillMatch';
 import { currencySymbol } from 'utils/currencyService';
 import { DEFAULT_SALARY_VIEW, basisWord, periodWord, rangeView, salaryBase } from 'lib/salaryView';
 import { EMPTY_EXPERIENCE, experienceActive, inExperienceRange } from 'utils/experienceRange';
+import { formatNumber } from 'utils/numbers';
 
 export const COMMON_EMPTY = {
   search: '',
@@ -81,15 +82,15 @@ export const toggleIn = (list = [], value) => (list.includes(value) ? list.filte
 
 export const optionLabel = (options, value) => options.find((option) => option.value === value)?.label || value;
 
-/** "From €2,000 net / mo" — the range in the salary view (and currency) it's typed in. */
+/** "From €2.000 net / mo" — the range in the salary view (and currency) it's typed in. */
 export const salaryChipLabel = (salary, view = DEFAULT_SALARY_VIEW) => {
   const { min, max } = salary || {};
   // In the range's own net/gross and month/year (lib/salaryView rangeView).
   const terms = rangeView(salary, view);
   const symbol = currencySymbol(terms.currency);
   const prefix = symbol.length > 1 ? `${symbol} ` : symbol;
-  const from = min ? `${prefix}${Number(min).toLocaleString('en-US')}` : '';
-  const to = max ? `${prefix}${Number(max).toLocaleString('en-US')}` : '';
+  const from = min ? `${prefix}${formatNumber(Number(min))}` : '';
+  const to = max ? `${prefix}${formatNumber(Number(max))}` : '';
   const range = from && to ? `${from} – ${to}` : from ? `From ${from}` : `Up to ${to}`;
   return `${range} ${basisWord(terms.basis)} / ${periodWord(terms.period)}`;
 };

@@ -5,6 +5,7 @@ import { getTimezoneOptions } from 'utils/timezones';
 import { COMPANY_LEGAL } from 'pages/landing/legal/legalSummaries';
 import ChangeEmailModal from './ChangeEmailModal';
 import LegalCard from './LegalCard';
+import NumberFormatField from './NumberFormatField';
 import PasswordGroup from './PasswordGroup';
 import SectionHead from './SectionHead';
 import YourDevicesCard from './YourDevicesCard';
@@ -120,6 +121,12 @@ const AccountPreferencesTab = ({
               searchable
             />
           </div>
+
+          <NumberFormatField
+            value={preferences?.numberFormat}
+            onChange={(value) => handlePreferenceChange('numberFormat', value)}
+            hint="Only for you. Everyone on your team picks their own."
+          />
         </div>
       </div>
 

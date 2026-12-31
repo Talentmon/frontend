@@ -2,12 +2,15 @@ import { useMemo, useState } from 'react';
 import Icon from 'components/AppIcon';
 import Select from 'components/ui/Select';
 import saveFile from 'utils/saveFile';
+import { useCurrentUser } from 'lib/CurrentUserContext';
+import { numberFormat } from 'utils/numbers';
 import { getTimezoneOptions } from 'utils/timezones';
 import { PHONE_CODES, DEFAULT_PHONE_CODE } from 'pages/candidate/candidate-profile/edit/data';
 import SectionHead from 'pages/company/company-profile-settings/components/SectionHead';
 import ChangeEmailModal from 'pages/company/company-profile-settings/components/ChangeEmailModal';
 import YourDevicesCard from 'pages/company/company-profile-settings/components/YourDevicesCard';
 import { Group, Hint } from 'pages/company/company-profile-settings/components/FormBits';
+import NumberFormatField from 'pages/company/company-profile-settings/components/NumberFormatField';
 import PasswordGroup from 'pages/company/company-profile-settings/components/PasswordGroup';
 import styles from 'pages/company/company-profile-settings/styles/company.module.scss';
 import { getMyData, pauseAccount } from '../settingsApi';
@@ -38,6 +41,7 @@ const AccountTab = ({
   onDeleteAccount,
   fireToast,
 }) => {
+  const { saveNumberFormat } = useCurrentUser();
   const [showEmailModal, setShowEmailModal] = useState(false);
   // Bumped after a password change so the devices list drops the signed-out ones.
   const [devicesKey, setDevicesKey] = useState(0);
@@ -175,6 +179,12 @@ const AccountTab = ({
               searchable
             />
           </div>
+
+          <NumberFormatField
+            value={numberFormat()}
+            onChange={(next) => saveNumberFormat(next).catch(() => fireToast('Could not save — please try again.', 'error'))}
+            hint="How salaries and other numbers are written for you."
+          />
         </div>
       </div>
 

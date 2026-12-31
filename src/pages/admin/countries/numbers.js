@@ -1,6 +1,8 @@
+import { formatNumber } from 'utils/numbers';
+
 // How a country (or the whole world) stands with its CVs: { cvs, goal, newCvs } with newCvs of the last 30 days.
 
-export const number = (n) => n.toLocaleString('en-US');
+export const number = (n) => formatNumber(n);
 
 export const reached = ({ cvs, goal }) => cvs >= goal;
 

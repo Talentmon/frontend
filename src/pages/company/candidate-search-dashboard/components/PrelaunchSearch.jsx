@@ -12,6 +12,7 @@ import ExampleCandidate from './ExampleCandidate';
 import FilterSidebar from './FilterSidebar';
 import SearchToolbar from './SearchToolbar';
 import useExampleCandidate from './useExampleCandidate';
+import { formatNumber } from 'utils/numbers';
 import styles from '../styles/dashboard.module.scss';
 import s from '../styles/prelaunch.module.scss';
 
@@ -24,7 +25,7 @@ const OpensSoon = ({ goal, opensFrom }) => {
       <div className={s.noticeText}>
         <h2 id="opens-soon-title">Search opens soon</h2>
         <p>
-          We’re collecting CVs first. {goal && <>Goal: <b>{goal.toLocaleString('en-US')} worldwide</b>. </>}
+          We’re collecting CVs first. {goal && <>Goal: <b>{formatNumber(goal)} worldwide</b>. </>}
           Countries that fill up faster open sooner.
         </p>
         <p>Set your filters and save them now. They’ll be ready when Search opens.</p>

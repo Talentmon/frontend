@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { closing } from 'components/ui/closing';
 import useDialogFocus from 'hooks/useDialogFocus';
+import { formatNumber } from 'utils/numbers';
 import styles from '../styles/reorderScopeModal.module.scss';
 
 // The design's mini lists show at most this many cards; a longer list shows its likeness.
@@ -104,7 +105,7 @@ const ReorderScopeModal = ({ shown, total, lines, shownMap, onPick, onClose }) =
           <div className={styles.headText}>
             <h2 id="reorderScopeTitle" className={styles.title}>Reorder with filters on?</h2>
             <span className={styles.sub}>
-              <strong>{shown} of {total}</strong> cards are shown right now.
+              <strong>{formatNumber(shown)} of {formatNumber(total)}</strong> cards are shown right now.
             </span>
           </div>
         </div>
@@ -129,7 +130,7 @@ const ReorderScopeModal = ({ shown, total, lines, shownMap, onPick, onClose }) =
         <div className={styles.options} role="radiogroup" aria-label="How to reorder">
           <Option
             on={pick === 'all'}
-            title={`Reorder all ${total}`}
+            title={`Reorder all ${formatNumber(total)}`}
             text="Filters pause while you reorder and come back when you save or cancel."
             cards={miniCards(shownMap.map(() => true))}
             onPick={() => setPick('all')}
@@ -137,8 +138,8 @@ const ReorderScopeModal = ({ shown, total, lines, shownMap, onPick, onClose }) =
           />
           <Option
             on={pick === 'some'}
-            title={`Reorder only these ${shown}`}
-            text={`They trade places among themselves. ${hidden === 1 ? 'The 1 hidden card keeps its spot.' : `The ${hidden} hidden cards keep their spots.`}`}
+            title={`Reorder only these ${formatNumber(shown)}`}
+            text={`They trade places among themselves. ${hidden === 1 ? 'The 1 hidden card keeps its spot.' : `The ${formatNumber(hidden)} hidden cards keep their spots.`}`}
             cards={miniCards(shownMap)}
             onPick={() => setPick('some')}
             onKeyDown={onArrow}
@@ -160,7 +161,7 @@ const ReorderScopeModal = ({ shown, total, lines, shownMap, onPick, onClose }) =
             Cancel
           </button>
           <button type="button" className={styles.cta} onClick={() => onPick(pick === 'all' ? 'all' : 'filtered')}>
-            {pick === 'all' ? `Reorder all ${total}` : `Reorder these ${shown}`}
+            {pick === 'all' ? `Reorder all ${formatNumber(total)}` : `Reorder these ${formatNumber(shown)}`}
           </button>
         </div>
       </div>

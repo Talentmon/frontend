@@ -107,7 +107,7 @@ const CountryList = ({ data, prelaunch, shown, show, ...rest }) => {
           options={kinds.map((id) => ({ value: id, label: `${SHOWN[id][0]} (${countries.filter(SHOWN[id][1]).length})` }))}
         />
       </FilterBar>
-      <div className="showing"><span>Showing {rows.length} of {count(countries.length, 'country', 'countries')} with a CV or a company</span></div>
+      <div className="showing"><span>Showing {number(rows.length)} of {count(countries.length, 'country', 'countries')} with a CV or a company</span></div>
       <AdminTable
         label="Countries"
         size="wide"

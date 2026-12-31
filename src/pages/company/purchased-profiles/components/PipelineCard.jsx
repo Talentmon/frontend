@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import Icon from 'components/AppIcon';
 import Popover from '../../bookmarked-candidates/components/Popover';
 import bm from '../../bookmarked-candidates/styles/bookmarked.module.scss';
+import { formatNumber } from 'utils/numbers';
 import { ATTENTION_DAYS } from '../purchasesApi';
 import styles from '../styles/purchased.module.scss';
 
@@ -13,7 +14,7 @@ const STAGE = {
   rejected: { label: 'Rejected', tone: 'sRejected', empty: 'None rejected' }
 };
 
-const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const plural = (n, word) => `${formatNumber(n)} ${word}${n === 1 ? '' : 's'}`;
 
 const avgText = (key, days) => {
   if (days === null) return '';
@@ -28,11 +29,11 @@ const stageAria = (stage, selected) => {
   const parts = [`${meta.label}, ${plural(stage.n, 'candidate')}`];
   if (stage.n) {
     const shown = stage.names.slice(0, 3).join(', ');
-    parts[0] += `: ${shown}${stage.n > 3 ? ` and ${stage.n - 3} more` : ''}`;
+    parts[0] += `: ${shown}${stage.n > 3 ? ` and ${formatNumber(stage.n - 3)} more` : ''}`;
     const avg = avgText(stage.key, stage.avgDays);
     if (avg) parts.push(avg.replace('avg', 'average'));
   }
-  if (stage.waiting) parts.push(`${stage.waiting} waiting up to ${stage.maxWait} days`);
+  if (stage.waiting) parts.push(`${formatNumber(stage.waiting)} waiting up to ${stage.maxWait} days`);
   if (selected) parts.push('selected');
   return parts.join(', ');
 };
@@ -50,7 +51,7 @@ const Segment = ({ stage, selected, onPick, chevron, first }) => {
     >
       <span className={styles.segMain}>
         <span className={styles.segTop}>
-          {stage.n > 0 && <span className={styles.segN}>{stage.n}</span>}
+          {stage.n > 0 && <span className={styles.segN}>{formatNumber(stage.n)}</span>}
           <span className={styles.segLabel}>
             <span className={styles.segDot} aria-hidden="true" />
             {meta.label}
@@ -118,7 +119,7 @@ const PipelineCard = ({
     ? ''
     : attention.length === 1
       ? `${longest.name} has been at ${STAGE[longest.status].label} for ${longest.days} days without a change.`
-      : `${attention.length} candidates need a follow-up — longest: ${longest.name}, ${longest.days} days at ${STAGE[longest.status].label}.`;
+      : `${formatNumber(attention.length)} candidates need a follow-up — longest: ${longest.name}, ${longest.days} days at ${STAGE[longest.status].label}.`;
 
   return (
     <section aria-label="Pipeline" className={styles.pipeCard}>
@@ -170,7 +171,7 @@ const PipelineCard = ({
                   <span className={styles.scopeOption}>
                     <span className={styles.scopeName}>{p.position}</span>
                     <span className={styles.scopeMeta}>
-                      {p.unlocked} unlocked · {p.hired} hired · {p.hireRate}%
+                      {formatNumber(p.unlocked)} unlocked · {formatNumber(p.hired)} hired · {p.hireRate}%
                     </span>
                   </span>
                 </button>

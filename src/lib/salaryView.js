@@ -171,7 +171,7 @@ export function salaryForView(expectedSalary, view = DEFAULT_SALARY_VIEW) {
   return fallback != null ? { amount: fallback, currency, basis, period: view.period } : null;
 }
 
-/** "€1,500" — the amount only, in the candidate's own currency. */
+/** "€1.500" — the amount only, in the candidate's own currency. */
 export const formatSalaryAmount = (salary) => (salary ? formatMoney(salary.amount, salary.currency) : '');
 
 /** The EUR value a view filters and sorts on. */
@@ -179,7 +179,7 @@ export const salaryBase = (expectedSalary, view = DEFAULT_SALARY_VIEW) => expect
 
 /**
  * Both amounts for the salary clause, the viewed basis first:
- * "€1,500 net per month (€2,100 gross per month)". The backend keeps the same
+ * "€1.500 net per month (€2.100 gross per month)". The backend keeps the same
  * sentence with the unlock (unlocks/salary-clause.ts).
  */
 export function salaryClauseAmounts(expectedSalary, view = DEFAULT_SALARY_VIEW) {
@@ -190,7 +190,7 @@ export function salaryClauseAmounts(expectedSalary, view = DEFAULT_SALARY_VIEW) 
 
 /**
  * The same two amounts apart, for the bulk unlock's list, which styles them
- * differently: { main: "€1,500 net per month", other: "€2,100 gross per month" | null },
+ * differently: { main: "€1.500 net per month", other: "€2.100 gross per month" | null },
  * or null without a salary.
  */
 export function salaryClauseParts(expectedSalary, view = DEFAULT_SALARY_VIEW) {

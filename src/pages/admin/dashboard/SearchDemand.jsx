@@ -75,7 +75,7 @@ const SearchDemand = ({ period, companiesTotal }) => {
         className={fading}
         cells={[
           { icon: 'Search', tone: 'blue', label: 'Searches', value: num(demand?.searches), hint: 'with filters' },
-          { icon: 'Building2', label: 'Companies that searched', value: num(demand?.companies), hint: companiesTotal !== undefined && `of ${companiesTotal}` },
+          { icon: 'Building2', label: 'Companies that searched', value: num(demand?.companies), hint: companiesTotal !== undefined && `of ${num(companiesTotal)}` },
           { icon: 'X', tone: 'red', label: 'Found nobody', value: num(demand?.foundNobody), hint: shareOf(demand?.foundNobody), valueTone: demand?.foundNobody ? 'red' : '' },
           { icon: 'TriangleAlert', label: `Found fewer than ${FEW}`, value: num(demand?.foundFew), hint: shareOf(demand?.foundFew), valueTone: demand?.foundFew ? 'gold' : '' },
         ]}
@@ -83,7 +83,7 @@ const SearchDemand = ({ period, companiesTotal }) => {
 
       {typed > 0 && (
         <Note tone="amber">
-          {typed} {typed === 1 ? 'name' : 'names'} more than one candidate typed {typed === 1 ? 'isn’t' : 'aren’t'} in the skills or certificates companies pick from.{' '}
+          {num(typed)} {typed === 1 ? 'name' : 'names'} more than one candidate typed {typed === 1 ? 'isn’t' : 'aren’t'} in the skills or certificates companies pick from.{' '}
           <Link className="link" to="/admin/settings?tab=catalogs">Open Catalogs</Link>
         </Note>
       )}
@@ -106,7 +106,7 @@ const SearchDemand = ({ period, companiesTotal }) => {
               limit={all ? undefined : FIRST}
               rowKey={(w) => `${w.type}|${w.name}`}
               size="narrow"
-              foot={(all || items.length <= FIRST) && demand.wanted.total > items.length && <div className="showing">The {items.length} most wanted of {demand.wanted.total}.</div>}
+              foot={(all || items.length <= FIRST) && demand.wanted.total > items.length && <div className="showing">The {num(items.length)} most wanted of {num(demand.wanted.total)}.</div>}
               empty={demand.period === 'all' ? `Nobody has searched by ${kind.label.toLowerCase()} yet.` : `Nobody searched by ${kind.label.toLowerCase()} in this period.`}
             />
           </div>

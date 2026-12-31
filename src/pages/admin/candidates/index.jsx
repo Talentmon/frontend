@@ -8,6 +8,7 @@ import {
   count,
   getCandidateDirectory,
   missingParts,
+  num,
   shortDate,
 } from '../adminApi';
 import AdminTable from '../components/AdminTable';
@@ -90,7 +91,7 @@ const WhyTheyLeft = ({ reasons }) => (
     <b>Why they left:</b>
     {CANDIDATE_DELETION_REASONS.map((reason) => {
       const n = reasons.find((r) => r.reason === reason)?.count || 0;
-      return <Badge key={reason} tone={n > 0 && 'amber'}>{candidateDeletionLabel(reason)}<b>{n}</b></Badge>;
+      return <Badge key={reason} tone={n > 0 && 'amber'}>{candidateDeletionLabel(reason)}<b>{num(n)}</b></Badge>;
     })}
   </section>
 );
@@ -171,7 +172,7 @@ const AdminCandidates = () => {
               </section>
             )}
             <div className="showing">
-              <span>Showing {items.length} of {count(counts[tab.id], 'candidate')}</span>
+              <span>Showing {num(items.length)} of {count(counts[tab.id], 'candidate')}</span>
               <span className="small">{tab.tip}</span>
             </div>
             <div className={`fading${list.key !== key ? ' refetching' : ''}`}>

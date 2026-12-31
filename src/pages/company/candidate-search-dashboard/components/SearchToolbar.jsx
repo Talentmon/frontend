@@ -3,6 +3,7 @@ import Icon from 'components/AppIcon';
 import { closing } from 'components/ui/closing';
 import SalaryViewMenu from './SalaryViewMenu';
 import ViewToggle from './ViewToggle';
+import { formatNumber } from 'utils/numbers';
 import styles from '../styles/dashboard.module.scss';
 
 // Best match first by default (Filter settings → Match). The same Match, and everyone when a search has nothing
@@ -177,7 +178,7 @@ const SearchToolbar = ({
               <span className={styles.resultsCountPending}>No search yet</span>
             ) : countKnown ? (
               <>
-                <strong>{resultsCount}</strong>
+                <strong>{formatNumber(resultsCount)}</strong>
                 {resultsCount === 1 ? 'candidate found' : 'candidates found'}
               </>
             ) : searching ? (

@@ -4,6 +4,7 @@ import Skeleton, { Bone, BoneLines, BoneRows } from 'components/ui/Skeleton';
 import Unfold from 'components/ui/Unfold';
 import { cn } from 'utils/cn';
 import { companyVisual } from '../adminApi';
+import { formatNumber } from 'utils/numbers';
 import '../styles.scss';
 
 // What the admin pages are put together from, per the Admin mockup (../styles.scss).
@@ -32,7 +33,7 @@ export const Segmented = ({ label, options, value, onChange, className }) => (
       <button key={option.id} type="button" className={value === option.id ? 'on' : undefined} aria-pressed={value === option.id} onClick={() => onChange(option.id)}>
         {option.label}
         {/* Empty until its number is loaded, so the switch doesn't grow then. */}
-        {'count' in option && <span className={cn('adp-count', option.count > 0 && 'hot')} title={option.count === undefined ? undefined : option.countTitle}>{option.count}</span>}
+        {'count' in option && <span className={cn('adp-count', option.count > 0 && 'hot')} title={option.count === undefined ? undefined : option.countTitle}>{option.count === undefined ? undefined : formatNumber(option.count)}</span>}
       </button>
     ))}
   </div>
@@ -156,7 +157,7 @@ export const MoreFoot = ({ shown, total, loading, onMore }) => (
   <Unfold when={shown < total}>
     {shown < total && (
       <div className="showing">
-        <span>{shown} of {total}</span>
+        <span>{formatNumber(shown)} of {formatNumber(total)}</span>
         <button type="button" className="btn compact" disabled={loading} onClick={onMore}>{loading ? 'Loading…' : 'Show more'}</button>
       </div>
     )}

@@ -6,6 +6,7 @@ import useDialogFocus from 'hooks/useDialogFocus';
 import { useCreditBalance } from 'lib/creditBalance';
 import { creditWord } from 'utils/formatCredits';
 import { basisWord, formatSalaryAmount, periodWord, salaryClauseAmounts, salaryForView } from 'lib/salaryView';
+import { formatNumber } from 'utils/numbers';
 import styles from '../styles/unlockModal.module.scss';
 
 // Pieces of the unlock modals (2026-11-29 designs): one candidate
@@ -145,12 +146,12 @@ export const BalanceChange = ({ now, cost }) => {
   return (
     <dd className={styles.after}>
       <span className={styles.srText}>From </span>
-      {now}
+      {formatNumber(now)}
       <span className={styles.afterArrow} aria-hidden="true">
         <Icon name="ArrowRight" size={14} strokeWidth={2.2} />
       </span>
       <span className={styles.srText}> to </span>
-      <strong>{after}</strong>
+      <strong>{formatNumber(after)}</strong>
       {creditWord(after)}
     </dd>
   );

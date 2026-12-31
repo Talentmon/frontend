@@ -1,10 +1,13 @@
 import { useMemo, useState } from 'react';
 import Icon from 'components/AppIcon';
 import Select from 'components/ui/Select';
+import { useCurrentUser } from 'lib/CurrentUserContext';
+import { numberFormat } from 'utils/numbers';
 import { getTimezoneOptions } from 'utils/timezones';
 import SectionHead from 'pages/company/company-profile-settings/components/SectionHead';
 import YourDevicesCard from 'pages/company/company-profile-settings/components/YourDevicesCard';
 import { Group, Hint } from 'pages/company/company-profile-settings/components/FormBits';
+import NumberFormatField from 'pages/company/company-profile-settings/components/NumberFormatField';
 import PasswordGroup from 'pages/company/company-profile-settings/components/PasswordGroup';
 import SignInHistoryCard from 'pages/candidate/candidate-settings/components/SignInHistoryCard';
 import styles from 'pages/company/company-profile-settings/styles/company.module.scss';
@@ -17,11 +20,12 @@ const LANGUAGE_OPTIONS = [
 
 /**
  * The admin's own account, in the order of the company and candidate Account
- * settings: profile, language and time zone, devices, sign-ins, password, 2FA. The
+ * settings: profile, language and region, devices, sign-ins, password, 2FA. The
  * name is saved with the page's Save, the password with its own button; everything
  * else saves as soon as it changes.
  */
 const AccountTab = ({ me, name, onNameChange, onSavePrefs, onSave, isSaving, fireToast }) => {
+  const { saveNumberFormat } = useCurrentUser();
   // Bumped after a password change so the cards below drop the devices it signed out.
   const [devicesKey, setDevicesKey] = useState(0);
   const timezoneOptions = useMemo(() => getTimezoneOptions(me.timezone), [me.timezone]);
@@ -90,6 +94,11 @@ const AccountTab = ({ me, name, onNameChange, onSavePrefs, onSave, isSaving, fir
             />
             <Hint>The dashboard’s months and periods follow it.</Hint>
           </div>
+          <NumberFormatField
+            value={numberFormat()}
+            onChange={(next) => saveNumberFormat(next).catch(() => fireToast('Could not save — please try again.', 'error'))}
+            hint="Only for you. Other admins pick their own."
+          />
         </div>
       </div>
 

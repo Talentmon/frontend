@@ -6,7 +6,7 @@ import LiveList from 'components/ui/LiveList';
 import TextareaField from 'components/ui/TextareaField';
 import Unfold from 'components/ui/Unfold';
 import { cn } from 'utils/cn';
-import { count, dateTime, errorText, getAnnouncements, sendAnnouncement, shortDate, withdrawAnnouncement } from '../adminApi';
+import { count, dateTime, errorText, getAnnouncements, num, sendAnnouncement, shortDate, withdrawAnnouncement } from '../adminApi';
 import { useAdminConfirm } from '../components/AdminDialog';
 import { useAdminToast } from '../components/AdminToast';
 import HeadCard from '../components/HeadCard';
@@ -126,7 +126,7 @@ const Sent = ({ notification: n, onWithdraw, busy }) => (
     <div className="item-text">
       <div className="item-line"><b>{n.title}</b>{n.withdrawnAt && <Badge dot>Withdrawn {shortDate(n.withdrawnAt)}</Badge>}</div>
       <p className="typed">{n.text}</p>
-      <span className="sub">To {sentTo(n)}{!n.account && ` · ${count(n.recipients, 'account')}`}{!n.withdrawnAt && ` · ${n.read === 0 ? 'nobody has read it yet' : n.account ? 'read' : `${n.read} read it`}`}</span>
+      <span className="sub">To {sentTo(n)}{!n.account && ` · ${count(n.recipients, 'account')}`}{!n.withdrawnAt && ` · ${n.read === 0 ? 'nobody has read it yet' : n.account ? 'read' : `${num(n.read)} read it`}`}</span>
       <span className="sub">{dateTime(n.sentAt)}{n.sentBy && ` · ${n.sentBy}`}</span>
       {onWithdraw && !n.withdrawnAt && <button type="button" className="btn compact" disabled={busy} onClick={onWithdraw}><Icon name="Undo2" size={15} />{busy ? 'Withdrawing…' : 'Withdraw'}</button>}
     </div>

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router';
 import AppHeader from 'components/ui/AppHeader';
 import UserProfileDropdown from 'components/ui/UserProfileDropdown';
-import { getMe, getNewSuggestionCount, getOpenReportCount, getOpenSupportCount, getPendingMatchCount } from '../adminApi';
+import { count, getMe, getNewSuggestionCount, getOpenReportCount, getOpenSupportCount, getPendingMatchCount } from '../adminApi';
 
 const PROFILE_MENU = [
   { name: 'Notifications', path: '/admin/notifications', icon: 'Megaphone', description: 'Write to everyone, or to one account' },
@@ -13,8 +13,6 @@ const MENU_LINKS = [
   { name: 'Notifications', path: '/admin/notifications', icon: 'Megaphone' },
   { name: 'Settings', path: '/admin/settings', icon: 'Settings' },
 ];
-
-const counted = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 /**
  * The admin top bar: the company and candidate bar with the admin's links
@@ -50,12 +48,12 @@ const AdminAppBar = ({ name, pendingMatches, newSuggestions, openReports, openSu
 
   const navItems = [
     { name: 'Dashboard', path: '/admin', icon: 'LayoutDashboard' },
-    { name: 'Companies', path: '/admin/companies', icon: 'Building2', count: pending, countTitle: counted(pending, 'possible returning company', 'possible returning companies') },
+    { name: 'Companies', path: '/admin/companies', icon: 'Building2', count: pending, countTitle: count(pending, 'possible returning company', 'possible returning companies') },
     { name: 'Candidates', path: '/admin/candidates', icon: 'Users' },
     { name: 'Countries', path: '/admin/countries', icon: 'Globe' },
-    { name: 'Suggestions', path: '/admin/suggestions', icon: 'Lightbulb', count: fresh, countTitle: counted(fresh, 'new suggestion', 'new suggestions') },
-    { name: 'Reviews', path: '/admin/reviews', icon: 'Star', count: reports, countTitle: counted(reports, 'report to decide', 'reports to decide') },
-    { name: 'Support', path: '/admin/support', icon: 'LifeBuoy', count: support, countTitle: counted(support, 'request waiting for an answer', 'requests waiting for an answer') },
+    { name: 'Suggestions', path: '/admin/suggestions', icon: 'Lightbulb', count: fresh, countTitle: count(fresh, 'new suggestion', 'new suggestions') },
+    { name: 'Reviews', path: '/admin/reviews', icon: 'Star', count: reports, countTitle: count(reports, 'report to decide', 'reports to decide') },
+    { name: 'Support', path: '/admin/support', icon: 'LifeBuoy', count: support, countTitle: count(support, 'request waiting for an answer', 'requests waiting for an answer') },
   ];
 
   // The name from the admin profile (Settings → Profile), or "Admin" until one is entered.

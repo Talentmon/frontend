@@ -26,6 +26,7 @@ import { cn } from "../../utils/cn";
 import useListEscape from "../../hooks/useListEscape";
 import useTrackedRect from "./useTrackedRect";
 import { useClosing } from "./closing";
+import { formatNumber } from 'utils/numbers';
 
 const LIST_HEIGHT = 248;
 const opensUp = (rect) => {
@@ -315,7 +316,7 @@ const Combobox = React.forwardRef(({
                                     onClick={handleBulk}
                                 >
                                     {bulk.add ? <CheckCheck className="ui-combo__bulk-icon" strokeWidth={2.4} /> : <X className="ui-combo__bulk-icon" strokeWidth={2.4} />}
-                                    <span className="ui-combo__bulk-text">{bulk.add ? `Select all (${bulk.count})` : `Remove all (${bulk.count})`}</span>
+                                    <span className="ui-combo__bulk-text">{bulk.add ? `Select all (${formatNumber(bulk.count)})` : `Remove all (${formatNumber(bulk.count)})`}</span>
                                 </div>
                             )}
                             {visibleOptions?.length === 0 ? (

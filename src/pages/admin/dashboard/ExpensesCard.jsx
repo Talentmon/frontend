@@ -8,6 +8,7 @@ import { Badge, CardHead, Check, IconTile } from '../components/PageParts';
 import useCanEdit from '../useCanEdit';
 import ExpenseDialog from './ExpenseDialog';
 import { CATEGORY, dayLabel, KIND, REPEAT } from './expenseWords';
+import { formatNumber } from 'utils/numbers';
 
 const when = ({ repeat, startDate, endDate }) => {
   if (repeat === 'ONCE') return dayLabel(startDate);
@@ -39,7 +40,7 @@ const COLUMNS = [
     right: true,
     desc: true,
     sortBy: (e) => e.amountEurCents,
-    cell: (e) => <>{eur(e.amountEurCents)}{e.currency !== 'EUR' && <span className="sub">{(e.amountCents / 100).toLocaleString('en-US')} {e.currency}</span>}</>,
+    cell: (e) => <>{eur(e.amountEurCents)}{e.currency !== 'EUR' && <span className="sub">{formatNumber(e.amountCents / 100)} {e.currency}</span>}</>,
   },
 ];
 const inPeriod = (label) => ({

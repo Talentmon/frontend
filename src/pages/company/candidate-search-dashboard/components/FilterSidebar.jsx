@@ -37,6 +37,7 @@ import LanguageLevelFilter from './LanguageLevelFilter';
 import PickedChips from './PickedChips';
 import SalaryRangeFilter from './SalaryRangeFilter';
 import SkillsMatchToggle, { CERTIFICATE_MATCH, LANGUAGE_MATCH } from './SkillsMatchToggle';
+import { formatNumber } from 'utils/numbers';
 import styles from '../styles/dashboard.module.scss';
 
 // Several can be picked; a candidate matches with any of them, exactly that level.
@@ -366,7 +367,7 @@ const optionLabel = (options, value) => options.find((option) => option.value ==
 
 const formatAmount = (value) => {
   const number = Number(value);
-  return Number.isFinite(number) ? number.toLocaleString('en-US') : String(value);
+  return Number.isFinite(number) ? formatNumber(number) : String(value);
 };
 
 // What a collapsed group lists under its title, e.g. "React, TypeScript +1".

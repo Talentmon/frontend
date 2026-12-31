@@ -3,6 +3,7 @@ import { ACCEPTED_IMAGE_TYPES, resizeImageToWebp } from 'utils/resizeImage';
 import { industryNames } from 'utils/catalog';
 import { CURRENCY_MAP } from 'utils/currencies';
 import { shortDate } from 'utils/formatDate';
+import { numberFormat } from 'utils/numbers';
 import { registrationNumberProblem } from 'utils/registrationNumber';
 
 /**
@@ -316,6 +317,8 @@ export function companyPreferencesToFrontend(data) {
     email: data.email || '',
     language: 'en',
     timezone: data.timezone,
+    // The login’s, not the backend’s preferences (CurrentUserContext saveNumberFormat).
+    numberFormat: numberFormat(),
     twoFactorEnabled: data.twoFactorEnabled,
   };
 }

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
+import { formatNumber } from 'utils/numbers';
 import Icon from '../AppIcon';
 import { HEADER_FOCUS, headerTray } from './headerStyles';
 import { useClosing } from './closing';
@@ -94,7 +95,7 @@ const AppHeader = ({
     >
       <NavIcon icon={item?.icon} />
       <span>{item?.name}</span>
-      {item?.count > 0 && <span className="ui-header__count" title={item?.countTitle}>{item?.count}</span>}
+      {item?.count > 0 && <span className="ui-header__count" title={item?.countTitle}>{formatNumber(item.count)}</span>}
     </Link>
   );
 

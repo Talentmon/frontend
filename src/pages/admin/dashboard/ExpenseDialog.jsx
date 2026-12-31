@@ -5,7 +5,8 @@ import { errorText, saveExpense } from '../adminApi';
 import AdminDialog from '../components/AdminDialog';
 import styles from '../components/adminDialog.module.scss';
 import { Segmented } from '../components/PageParts';
-import { CATEGORY, KIND, REPEAT, toCents } from './expenseWords';
+import { CATEGORY, KIND, REPEAT } from './expenseWords';
+import { centsField, toCents } from 'utils/numbers';
 
 // Mirrors expense.dto.ts on the backend.
 const NAME_MAX = 80;
@@ -22,7 +23,7 @@ const START = (expense) => ({
   category: expense?.category ?? '',
   kind: expense?.kind ?? 'FIXED',
   repeat: expense?.repeat ?? 'MONTHLY',
-  amount: expense ? String(expense.amountCents / 100) : '',
+  amount: expense ? centsField(expense.amountCents) : '',
   currency: expense?.currency ?? 'EUR',
   startDate: expense?.startDate ?? today(),
   endDate: expense?.endDate ?? '',
@@ -85,7 +86,7 @@ const ExpenseDialog = ({ expense, onClose, onDone }) => {
         </div>
         <div>
           <label className={styles.label} htmlFor="expense-amount">Amount</label>
-          <input id="expense-amount" className="field" inputMode="decimal" value={amount} onChange={typed('amount')} maxLength={12} disabled={busy} autoComplete="off" placeholder="19.90" aria-invalid={wrongAmount || undefined} />
+          <input id="expense-amount" className="field" inputMode="decimal" value={amount} onChange={typed('amount')} maxLength={12} disabled={busy} autoComplete="off" placeholder={centsField(1990)} aria-invalid={wrongAmount || undefined} />
         </div>
         <div>
           <span className={styles.label}>Currency</span>
@@ -94,7 +95,7 @@ const ExpenseDialog = ({ expense, onClose, onDone }) => {
         {(wrongAmount || currency === 'RSD' || rewritesPast) && (
           <p className={wrongAmount ? styles.error : styles.said} role="status">
             {wrongAmount
-              ? 'Type the amount like 1250 or 1250.50, without a sign for thousands.'
+              ? `Type the amount like 1250 or ${centsField(125050)}.`
               : rewritesPast
                 ? 'This changes the amount in the months behind you too. If only the price went up, set the last day here and add the new price as another expense.'
                 : 'It is turned into euros at the rate of the day you type it in, and stays that way.'}

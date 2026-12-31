@@ -5,8 +5,9 @@ import Icon from 'components/AppIcon';
 import ContentSwap from 'components/ui/ContentSwap';
 import Skeleton, { Bone, BoneLines } from 'components/ui/Skeleton';
 import useSlidingThumb from 'hooks/useSlidingThumb';
-import { creditWord } from 'utils/formatCredits';
+import { formatCredits } from 'utils/formatCredits';
 import { formatPrice, getUsageAnalytics } from '../creditsApi';
+import { formatNumber } from 'utils/numbers';
 import styles from '../styles/credits.module.scss';
 
 // Recharts 3 draws its layers into <g> elements through portals. React gives every portal
@@ -49,16 +50,16 @@ const HIRED_COLOR = '#2f9e69';
 const AXIS = { fill: '#566776', fontSize: 12 };
 
 const percent = (share) => `${Math.round(share * 100)}%`;
-const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const plural = (n, word) => `${formatNumber(n)} ${word}${n === 1 ? '' : 's'}`;
 
 const runwayText = (months) =>
   months < 1 ? 'less than a month' : months >= 12 ? 'over a year' : `about ${plural(Math.round(months), 'month')}`;
 
 const paceText = ({ perMonth, runwayMonths }, balance) => {
   if (!perMonth) return 'No profiles unlocked in this period';
-  const average = `Avg. ${perMonth} ${perMonth === 1 ? 'unlock' : 'unlocks'} a month`;
+  const average = `Avg. ${formatNumber(perMonth)} ${perMonth === 1 ? 'unlock' : 'unlocks'} a month`;
   if (!balance || runwayMonths === null) return average;
-  return `${average} · your ${balance} ${creditWord(balance)} will last ${runwayText(runwayMonths)} at this pace`;
+  return `${average} · your ${formatCredits(balance)} will last ${runwayText(runwayMonths)} at this pace`;
 };
 
 const ChartTooltip = ({ active, payload, label }) => {
@@ -70,7 +71,7 @@ const ChartTooltip = ({ active, payload, label }) => {
         <span key={p.dataKey}>
           <i style={{ background: p.color }} />
           {p.name}
-          <strong>{p.value}</strong>
+          <strong>{formatNumber(p.value)}</strong>
         </span>
       ))}
     </div>
@@ -154,16 +155,16 @@ const UsageAnalytics = () => {
             dark
             label="Hire rate"
             value={totals.hireRate === null ? '—' : percent(totals.hireRate)}
-            hint={totals.unlocked ? `${totals.hires} of ${plural(totals.unlocked, 'profile')} hired` : 'No profiles unlocked yet'}
+            hint={totals.unlocked ? `${formatNumber(totals.hires)} of ${plural(totals.unlocked, 'profile')} hired` : 'No profiles unlocked yet'}
           />
           <Kpi
             label="Profiles unlocked"
-            value={totals.unlocked}
-            hint={totals.spent !== null ? `${formatPrice(totals.spent, currency)} in Credits` : `${totals.unlocked} ${creditWord(totals.unlocked)} spent`}
+            value={formatNumber(totals.unlocked)}
+            hint={totals.spent !== null ? `${formatPrice(totals.spent, currency)} in Credits` : `${formatCredits(totals.unlocked)} spent`}
           />
           <Kpi
             label="Hires"
-            value={totals.hires}
+            value={formatNumber(totals.hires)}
             hint={totals.hires ? 'Marked Hired so far' : <Link to="/purchased-profiles">Mark hires on Purchased</Link>}
           />
           <Kpi
@@ -173,7 +174,7 @@ const UsageAnalytics = () => {
           />
           <Kpi
             label="Time to hire"
-            value={totals.medianDaysToHire ?? '—'}
+            value={totals.medianDaysToHire === null ? '—' : formatNumber(totals.medianDaysToHire)}
             unit={totals.medianDaysToHire === null ? null : (totals.medianDaysToHire === 1 ? 'day' : 'days')}
             hint={totals.medianDaysToHire === null ? 'Shown after your first hire' : 'Median, unlock to hire'}
           />
@@ -199,7 +200,7 @@ const UsageAnalytics = () => {
                 <BarChart accessibilityLayer={false} data={monthly} barGap={2} barCategoryGap="22%" margin={{ top: 6, right: 4, bottom: 0, left: -14 }}>
                   <CartesianGrid vertical={false} stroke="#E4E7EA" />
                   <XAxis dataKey="month" tickLine={false} axisLine={{ stroke: '#D5DAE0' }} tick={AXIS} tickMargin={8} />
-                  <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={AXIS} width={44} />
+                  <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={AXIS} tickFormatter={(n) => formatNumber(n)} width={44} />
                   {/* stroke: Recharts 3 outlines the hover band by default; it stays a plain tint. */}
                   <Tooltip content={<ChartTooltip />} cursor={{ fill: 'rgba(11, 26, 44, 0.04)', stroke: 'none' }} />
                   <Bar dataKey="unlocked" name="Unlocked" fill={UNLOCKED_COLOR} radius={[4, 4, 0, 0]} maxBarSize={20} />
@@ -215,7 +216,7 @@ const UsageAnalytics = () => {
               </thead>
               <tbody>
                 {monthly.map((m, i) => (
-                  <tr key={i}><th scope="row">{m.month}</th><td>{m.unlocked}</td><td>{m.hired}</td></tr>
+                  <tr key={i}><th scope="row">{m.month}</th><td>{formatNumber(m.unlocked)}</td><td>{formatNumber(m.hired)}</td></tr>
                 ))}
               </tbody>
             </table>
@@ -240,7 +241,7 @@ const UsageAnalytics = () => {
                           <span className={`${styles.anStageFill} ${styles[stage.tone]}`} style={{ width: percent(share) }} />
                         </span>
                         <span className={styles.anStageCount}>
-                          {count}<small>{percent(share)}</small>
+                          {formatNumber(count)}<small>{percent(share)}</small>
                         </span>
                       </li>
                     );
@@ -285,8 +286,8 @@ const UsageAnalytics = () => {
                         {member.name}
                         {member.removed && <span className={styles.memberFormer}> (former member)</span>}
                       </td>
-                      <td className={styles.memberNum} data-label="Unlocked">{member.unlocked}</td>
-                      <td className={styles.memberNum} data-label="Hired">{member.hired}</td>
+                      <td className={styles.memberNum} data-label="Unlocked">{formatNumber(member.unlocked)}</td>
+                      <td className={styles.memberNum} data-label="Hired">{formatNumber(member.hired)}</td>
                       <td className={styles.memberNum} data-label="Hire rate">
                         {member.unlocked ? percent(member.hired / member.unlocked) : '—'}
                       </td>

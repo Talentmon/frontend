@@ -3,6 +3,7 @@ import useDialogFocus from 'hooks/useDialogFocus';
 import Icon from 'components/AppIcon';
 import { closing } from 'components/ui/closing';
 import AutoTextarea from 'components/ui/AutoTextarea';
+import { formatCredits } from 'utils/formatCredits';
 import { DELETION_REASONS, getCreditBalance } from '../companyApi';
 import styles from '../styles/company.module.scss';
 
@@ -86,7 +87,7 @@ const DeleteAccountModal = ({ isVisible, companyName, onClose, onConfirm, busy, 
               <li className={styles.consItem}>
                 <span className={styles.consX}><Icon name="X" size={12} /></span>
                 {credits > 0
-                  ? <span>You have <b>{credits} {credits === 1 ? 'Credit' : 'Credits'}</b> — they will be lost and are not refunded.</span>
+                  ? <span>You have <b>{formatCredits(credits)}</b> — they will be lost and are not refunded.</span>
                   : 'Any remaining Credits will be lost and are not refunded.'}
               </li>
             )}

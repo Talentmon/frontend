@@ -13,6 +13,7 @@ import RingStat, { recommendSub, salarySub, wageTone } from './components/RingSt
 import CompanyMissing from './components/CompanyMissing';
 import useEvenRows from './components/useEvenRows';
 import { BackIcon, DollarIcon, ThumbUpIcon } from './components/icons';
+import { formatNumber } from 'utils/numbers';
 import styles from './styles/companyDetails.module.scss';
 
 // Two cards a row, so an even number a page.
@@ -221,7 +222,7 @@ const CompanyDetailsReviews = () => {
             )}
             {(total !== null || !failed) && (
               <BoneValue ready={total !== null} w={150} className={styles.allCount}>
-                Showing <strong>{total}</strong> of <strong>{allCount}</strong> {allCount === 1 ? 'review' : 'reviews'}
+                Showing <strong>{formatNumber(total ?? 0)}</strong> of <strong>{formatNumber(allCount ?? 0)}</strong> {allCount === 1 ? 'review' : 'reviews'}
               </BoneValue>
             )}
           </div>

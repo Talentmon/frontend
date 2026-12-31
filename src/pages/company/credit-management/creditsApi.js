@@ -6,7 +6,7 @@ export function listPackages() {
   return apiClient.get('/companies/me/credits/packages').then((r) => r.data);
 }
 
-/** "€199", "$216" — or "€19.90" with `cents`, for per-unlock prices. */
+/** "€199", "$216" — or "€19,90" with `cents`, for per-unlock prices. */
 export const formatPrice = (amount, currency, { cents = false } = {}) =>
   formatMoney(amount, currency || 'EUR', cents ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : {});
 

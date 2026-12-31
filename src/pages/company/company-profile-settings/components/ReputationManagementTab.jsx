@@ -16,6 +16,7 @@ import {
   ThumbUpIcon,
 } from '../../../candidate/company-details/components/icons';
 import { plural } from '../../../candidate/company-details/utils';
+import { formatNumber } from 'utils/numbers';
 import styles from '../styles/company.module.scss';
 
 // Settings → Reputation, per the 2026-12-14 "CompanyReputation" design: the
@@ -87,7 +88,7 @@ const ReputationManagementTab = ({ reputationData, companyName, onChange }) => {
                     <span className={styles.repRowBar} aria-hidden="true">
                       <span style={{ width: `${rated ? (count / total) * 100 : 0}%` }} />
                     </span>
-                    <span className={cn(styles.repRowNum, count === 0 && styles.repRowNumZero)}>{count}</span>
+                    <span className={cn(styles.repRowNum, count === 0 && styles.repRowNumZero)}>{formatNumber(count)}</span>
                   </div>
                 );
               })}
@@ -126,7 +127,7 @@ const ReputationManagementTab = ({ reputationData, companyName, onChange }) => {
                       <span className={styles.repCatText}>
                         {cat.label}
                         {cat.optional && (
-                          <span className={styles.repCatSub}>{reputationData.benefitsCount} of {total} rated</span>
+                          <span className={styles.repCatSub}>{formatNumber(reputationData.benefitsCount)} of {formatNumber(total)} rated</span>
                         )}
                       </span>
                     </span>
@@ -149,7 +150,7 @@ const ReputationManagementTab = ({ reputationData, companyName, onChange }) => {
           subtitle={`Candidates rate you after your hiring process with them. You can reply once to each rating, publicly, as ${companyName || 'your company'}.`}
           aside={reviews.length > PREVIEW_COUNT && (
             <button type="button" className={styles.repToggle} aria-expanded={showAll} onClick={() => setShowAll((v) => !v)}>
-              {showAll ? 'Show fewer' : `Show all ratings (${reviews.length})`}
+              {showAll ? 'Show fewer' : `Show all ratings (${formatNumber(reviews.length)})`}
               <span className={cn(styles.repToggleChevron, showAll && styles.repToggleChevronUp)}><ChevronIcon size={14} /></span>
             </button>
           )}

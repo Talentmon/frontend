@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import SalaryViewMenu from '../candidate-search-dashboard/components/SalaryViewMenu';
+import { formatNumber } from 'utils/numbers';
 import ds from '../candidate-search-dashboard/styles/dashboard.module.scss';
 import bm from '../bookmarked-candidates/styles/bookmarked.module.scss';
 
@@ -49,7 +50,7 @@ const ResultsCount = ({ shown, total, fill = false }) => {
     <div ref={rowRef} className={`${ds.resultsInfo} ${fill ? bm.resultsInfoFull : ''}`}>
       <p role="status" className={bm.resultsCount}>
         <span ref={wordRef} className={tight ? bm.srOnly : undefined}>Showing </span>
-        <strong>{shown}</strong> of {total} candidate{total === 1 ? '' : 's'}
+        <strong>{formatNumber(shown)}</strong> of {formatNumber(total)} candidate{total === 1 ? '' : 's'}
       </p>
       <span className={ds.resultsDivider} aria-hidden="true" />
       <SalaryViewMenu fitButton />

@@ -49,7 +49,7 @@ const PoolFreshness = ({ pool, freshness }) => {
         </div>
         {out.length > 0 && (
           <Note tone="amber">
-            {pool.total - pool.inSearch} not in Search:{' '}
+            {num(pool.total - pool.inSearch)} not in Search:{' '}
             {out.map(([state, one, many], i) => (
               <Fragment key={state}>{i > 0 && ', '}<Link className="link" to={`/admin/candidates?show=${state}`}>{count(pool.notInSearch[state], one, many)}</Link></Fragment>
             ))}.
@@ -60,7 +60,7 @@ const PoolFreshness = ({ pool, freshness }) => {
   );
 };
 
-const signed = (n) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n)}`;
+const signed = (n) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${num(Math.abs(n))}`;
 
 const PoolGrowth = ({ flow, periodLabel }) => {
   const most = flow ? Math.max(flow.registered, flow.left) : 0;

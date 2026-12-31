@@ -5,6 +5,7 @@
 // rates (see exchangeRateService.js for that). Every other salary service
 // depends on this one, never the other way round.
 import { CURRENCY_MAP, CURRENCY_CODES, MOST_USED_CURRENCIES, OTHER_CURRENCIES } from './currencies';
+import { formatNumber } from './numbers';
 
 export { CURRENCY_CODES, CURRENCY_MAP, MOST_USED_CURRENCIES, OTHER_CURRENCIES };
 
@@ -33,17 +34,17 @@ export const currencySymbol = (currencyCode) => SIGNS[currencyCode] || currencyC
 export const formatMoney = (amount, currencyCode, { maximumFractionDigits = 0, minimumFractionDigits = 0 } = {}) => {
   const value = Number(amount) || 0;
   if (!isSupportedCurrency(currencyCode)) {
-    return `${value.toLocaleString('en-US')} ${currencyCode || ''}`.trim();
+    return `${formatNumber(value)} ${currencyCode || ''}`.trim();
   }
   try {
-    return new Intl.NumberFormat('en-US', {
+    return formatNumber(value, {
       style: 'currency',
       currency: currencyCode,
       currencyDisplay: SIGNS[currencyCode] ? 'symbol' : 'code',
       minimumFractionDigits,
       maximumFractionDigits,
-    }).format(value);
+    });
   } catch {
-    return `${value.toLocaleString('en-US')} ${currencyCode}`;
+    return `${formatNumber(value)} ${currencyCode}`;
   }
 };

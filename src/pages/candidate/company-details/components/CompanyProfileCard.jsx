@@ -26,6 +26,7 @@ import {
   PhoneIcon,
   DocIcon,
 } from './icons';
+import { formatNumber } from 'utils/numbers';
 import styles from '../styles/companyDetails.module.scss';
 
 // The company card, per the 2026-12-13 "CandCompanyAbout3" design, in the
@@ -235,7 +236,7 @@ const ReputationTab = ({ company, reviews, seeAll }) => {
         <div className={styles.latestHead}>
           <h2 className={styles.latestTitle}>
             Latest reviews
-            {rated && <span className={styles.latestCount}>{reviews.length} of {company.totalReviews}</span>}
+            {rated && <span className={styles.latestCount}>{reviews.length} of {formatNumber(company.totalReviews)}</span>}
           </h2>
           {rated && seeAll && <SeeAllReviews {...seeAll} />}
         </div>
@@ -284,7 +285,7 @@ const CompanyProfileCard = ({ company, reviews, seeAll, initialTab = 'about', na
       <div className={styles.tabs} role="tablist" aria-label="Company" ref={tabsRef}>
         <button {...tabProps('about')}>About the company</button>
         <button {...tabProps('reputation')}>
-          Reputation<span className={styles.tabCount}>{company.totalReviews}</span>
+          Reputation<span className={styles.tabCount}>{formatNumber(company.totalReviews)}</span>
         </button>
       </div>
 

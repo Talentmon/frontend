@@ -306,7 +306,7 @@ export const CardStats = ({ candidate, salaryFirst = false }) => {
   const salaryStat = (
     <div className={styles.scStat}>
       <span className={styles.scStatK}>Salary minimum</span>
-      {/* Just the amount, never broken ("RSD 230,000"). Net/gross and month/year are the
+      {/* Just the amount, never broken ("RSD 230.000"). Net/gross and month/year are the
           same for every card, so the results line above the list says it once. */}
       <span className={styles.scStatV}>
         <span className={styles.scStatAmount}>{salary ? formatSalaryAmount(salary) : '—'}</span>

@@ -3,7 +3,8 @@ import Icon from 'components/AppIcon';
 import ContentSwap from 'components/ui/ContentSwap';
 import Skeleton, { Bone, BoneLines } from 'components/ui/Skeleton';
 import { useCurrentUser } from 'lib/CurrentUserContext';
-import { creditWord } from 'utils/formatCredits';
+import { creditWord, formatCredits } from 'utils/formatCredits';
+import { formatNumber } from 'utils/numbers';
 import { checkoutCurrencyNote, formatPrice, listPackagesWithBonuses, savingsPercent } from '../creditsApi';
 import styles from '../styles/credits.module.scss';
 
@@ -95,7 +96,7 @@ const CreditPackages = ({ onPurchase, viewOnly = false }) => {
               <article
                 key={pkg.id}
                 className={`${styles.pkg} ${pkg.popular ? styles.pop : ''}`}
-                aria-label={`${pkg.name}: ${pkg.credits} ${creditWord(pkg.credits)} for ${price}`}
+                aria-label={`${pkg.name}: ${formatCredits(pkg.credits)} for ${price}`}
               >
                 {pkg.popular && (
                   <span className={styles.pkgBadge}><Icon name="Star" size={12} fill="currentColor" />Most popular</span>
@@ -108,7 +109,7 @@ const CreditPackages = ({ onPurchase, viewOnly = false }) => {
 
                 <p className={styles.pkgBig}>
                   <Coin big />
-                  <b>{pkg.credits}</b>
+                  <b>{formatNumber(pkg.credits)}</b>
                   <span>{creditWord(pkg.credits)}</span>
                 </p>
 
@@ -126,7 +127,7 @@ const CreditPackages = ({ onPurchase, viewOnly = false }) => {
                   <div className={styles.pkgBonus}>
                     <span className={styles.pkgBonusIcon}><Icon name="Bookmark" size={15} strokeWidth={2.2} /></span>
                     <span className={styles.pkgBonusText}>
-                      <b>+{pkg.bookmarkBonus} bookmarks</b>
+                      <b>+{formatNumber(pkg.bookmarkBonus)} bookmarks</b>
                       <span>Bonus for {pkg.bookmarkBonusMonths} months</span>
                     </span>
                   </div>
@@ -135,7 +136,7 @@ const CreditPackages = ({ onPurchase, viewOnly = false }) => {
                     <span className={styles.pkgBonusIcon}><Icon name="Bookmark" size={15} strokeWidth={2.2} /></span>
                     <span className={styles.pkgBonusText}>
                       <b>No bookmark bonus</b>
-                      <span>From {firstBonus.credits} {creditWord(firstBonus.credits)}</span>
+                      <span>From {formatCredits(firstBonus.credits)}</span>
                     </span>
                   </div>
                 ))}

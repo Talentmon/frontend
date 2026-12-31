@@ -21,6 +21,7 @@ import { scrollPageToTop } from 'components/ui/appScroll';
 import { useCurrentUser } from 'lib/CurrentUserContext';
 import { creditWord, formatCredits } from 'utils/formatCredits';
 import { checkoutCurrencyNote, formatPrice, getUsageAnalytics } from './creditsApi';
+import { formatNumber } from 'utils/numbers';
 import styles from './styles/credits.module.scss';
 import shell from 'styles/pageShell.module.scss';
 
@@ -287,7 +288,7 @@ const CreditManagement = () => {
               <div className={`${styles.balChip} ${isLowBalance ? styles.low : ''}`}>
                 <CreditCoin size={20} tone="light" />
                 <BoneValue ready={balanceLoaded || balanceFailed} w={28}>
-                  {balanceLoaded ? currentBalance?.toLocaleString('sr-RS') : '–'}
+                  {balanceLoaded ? formatNumber(currentBalance ?? 0) : '–'}
                 </BoneValue>
                 <span className={styles.balChipUnit}>{creditWord(balanceLoaded ? currentBalance : 2)}</span>
               </div>

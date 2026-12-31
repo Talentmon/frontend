@@ -1,5 +1,6 @@
 import apiClient from 'lib/apiClient';
 import { companyVisual } from '../candidate/companiesApi';
+import { centsField, formatNumber } from 'utils/numbers';
 
 // ---- Dashboard ----
 /** What an admin has to act on: { matches: { count, names }, suggestions: { company, candidate, newestAt }, reports, support and payments: { count, oldestAt }, disputes: { count, newestAt } }. */
@@ -104,21 +105,21 @@ export function removeAdmin(userId) {
 }
 
 // ---- Formatting helpers ----
-/** €892, €757.30 or −€5.45: the cents show when there are any, so amounts that belong together add up. */
+/** €892, €757,30 or −€5,45 (or with a dot, as this admin writes them): the cents show when there are any, so amounts that belong together add up. */
 export const eur = (cents) =>
   cents === null || cents === undefined
     ? '—'
-    : `${cents < 0 ? '−' : ''}€${(Math.abs(cents) / 100).toLocaleString('en-US', { minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
-export const eurCents2 = (cents) => `€${((cents || 0) / 100).toFixed(2)}`;
+    : `${cents < 0 ? '−' : ''}€${formatNumber(Math.abs(cents) / 100, { minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
+export const eurCents2 = (cents) => `€${centsField(cents || 0)}`;
 
 // "—" until a number is there: a report still loading, or one that failed, must not read as zero.
-export const num = (value) => value ?? '—';
+export const num = (value) => (typeof value === 'number' ? formatNumber(value) : value ?? '—');
 export const pct = (value) => (value === null || value === undefined ? '—' : `${value}%`);
-export const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+export const count = (n, one, many = `${one}s`) => `${num(n)} ${n === 1 ? one : many}`;
 export const share = (part, whole) => (whole ? Math.round((part / whole) * 100) : 0);
 
 /** How long the Credits last at the pace of the last 30 days. */
-export const runwayLabel = (months) => (months === null || months === undefined ? '—' : months < 1 ? '< 1 mo' : `~${months} mo`);
+export const runwayLabel = (months) => (months === null || months === undefined ? '—' : months < 1 ? '< 1 mo' : `~${num(months)} mo`);
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 /** '2026-12' → 'Dec' and 'Dec 2026'. */

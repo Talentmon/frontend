@@ -3,20 +3,22 @@ import Icon from 'components/AppIcon';
 import { useConfirmDialog } from 'components/ui/ConfirmDialog';
 import SectionHead from 'pages/company/company-profile-settings/components/SectionHead';
 import styles from 'pages/company/company-profile-settings/styles/company.module.scss';
+import { formatCredits } from 'utils/formatCredits';
 import { setCreditPackagePrice, eurCents2, updateCreditPackage } from '../../adminApi';
+import { centsField, toCents } from 'utils/numbers';
 import s from '../settings.module.scss';
 
 /** The package's price in EUR cents: the one currency credits are sold in (Paddle converts at checkout). */
 const priceOf = (pkg) => pkg.prices?.find((p) => p.currency === 'EUR')?.priceCents ?? null;
-const priceField = (cents) => (cents === null ? '' : (cents / 100).toFixed(2));
+const priceField = (cents) => (cents === null ? '' : centsField(cents));
 
 /** One package and its price. A typed price does nothing until Save, and `onSave` asks once more, as `onChange` does. */
 const PackageRow = ({ pkg, canEdit, lastOnSale, onSave, onChange }) => {
   const current = priceOf(pkg);
   const [value, setValue] = useState(priceField(current));
   const [busy, setBusy] = useState(false);
-  const cents = Math.round(Number(value) * 100);
-  const changed = value !== '' && cents > 0 && cents !== current;
+  const cents = toCents(value);
+  const changed = cents > 0 && cents !== current;
 
   const submit = async (e) => {
     e.preventDefault();
@@ -44,7 +46,7 @@ const PackageRow = ({ pkg, canEdit, lastOnSale, onSave, onChange }) => {
             {!pkg.active && <span className={s.offBadge}>Not on sale</span>}
           </div>
           <div className={`${styles.devMeta} ${s.packageMeta}`}>
-            <span>{pkg.credits} {pkg.credits === 1 ? 'Credit' : 'Credits'}</span>
+            <span>{formatCredits(pkg.credits)}</span>
             {canEdit && pkg.active && !pkg.popular && (
               <button type="button" className={s.makePopular} disabled={busy} onClick={() => change({ popular: true })}><Icon name="Star" size={13} />Make it most popular</button>
             )}
@@ -60,10 +62,10 @@ const PackageRow = ({ pkg, canEdit, lastOnSale, onSave, onChange }) => {
           <Icon name="Euro" size={16} />
           <input
             className={styles.finput}
-            type="number"
+            type="text"
             inputMode="decimal"
-            min="0.01"
-            step="0.01"
+            autoComplete="off"
+            maxLength={12}
             aria-label={`${pkg.name} price in euros`}
             value={value}
             disabled={!canEdit || busy}

@@ -1,3 +1,5 @@
+import { formatNumber } from './numbers';
+
 /** "Credit" for one (or minus one, a spend), "Credits" otherwise — for labels next to a separately styled number. */
 export const creditWord = (count) => (Math.abs(Number(count)) === 1 ? 'Credit' : 'Credits');
 
@@ -12,4 +14,4 @@ export const LOW_CREDIT_BALANCE = 5;
 export const LOW_BALANCE_EVENT = 'credits:low-balance-threshold';
 
 /** "1 Credit", "5 Credits" */
-export const formatCredits = (count) => `${count} ${creditWord(count)}`;
+export const formatCredits = (count) => `${formatNumber(count)} ${creditWord(count)}`;

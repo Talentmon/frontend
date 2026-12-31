@@ -1,4 +1,6 @@
 import { Link } from 'react-router';
+import { formatMoney } from 'utils/currencyService';
+import { formatNumber } from 'utils/numbers';
 import Icon from 'components/AppIcon';
 import ContactSupport from 'pages/candidate/candidate-help/ContactSupport';
 import { Callout, Cards, LegalCards, Path, SectionHead, StepRow, TextSteps } from 'pages/candidate/candidate-help/CandidateHelpParts';
@@ -196,7 +198,7 @@ const CompanyHelp = () => {
                   rows={[
                     [
                       { icon: 'Mail', title: 'Company email', text: 'Your login email, filled in for you.' },
-                      { icon: 'FileText', title: 'Description', text: 'Up to 1,000 characters about what you do and how you work. Candidates read it first, so make it count.' },
+                      { icon: 'FileText', title: 'Description', text: `Up to ${formatNumber(1000)} characters about what you do and how you work. Candidates read it first, so make it count.` },
                     ],
                     [
                       { icon: 'Users', title: 'Company size', text: 'Size also sets how many team accounts you get (see Team). After the first choice, it can be changed once a year.' },
@@ -450,7 +452,7 @@ const CompanyHelp = () => {
                   icon="Euro"
                   title="Salary"
                   center
-                  demo={<RangeDemo from="€2,000" to="€4,000" label="Lower is better" better="left" />}
+                  demo={<RangeDemo from={formatMoney(2000, 'EUR')} to={formatMoney(4000, 'EUR')} label="Lower is better" better="left" />}
                 >
                   Only when Filter settings says which end of your range ranks higher: that end counts 100%, the other
                   50%, and in between in proportion. Otherwise salary only filters.
@@ -673,8 +675,8 @@ const CompanyHelp = () => {
                 </p>
                 <Callout tone="gold" icon="Scale" title="The salary clause">
                   By unlocking, you accept that <b>the salary minimum the candidate entered is the lowest you’ll offer
-                  them</b>. The confirmation names both amounts, the one your team sees first, for example “€1,500 net /
-                  month (€2,100 gross / month)”, and they’re kept with the unlock even if the candidate changes their
+                  them</b>. The confirmation names both amounts, the one your team sees first, for example “{formatMoney(1500, 'EUR')} net /
+                  month ({formatMoney(2100, 'EUR')} gross / month)”, and they’re kept with the unlock even if the candidate changes their
                   profile later. If net and gross don’t match, offering at least the gross amount meets the clause. That’s
                   what makes candidates trust the platform, and after a hire they’re asked whether it was honored (see
                   Reputation).

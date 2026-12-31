@@ -1,5 +1,6 @@
 import { certificationNames, findIssuer, industryNames, issuerNames, issuerOf, skillNames, subIndustryNames } from 'utils/catalog';
 import { LANGUAGE_NAMES, LEVELS, LEVEL_NOTES } from 'utils/languages';
+import { formatNumber } from 'utils/numbers';
 
 let uid = 0;
 export function createId() {
@@ -436,8 +437,7 @@ export function salaryRow(d) {
 
 export function fmtNum(v) {
   const n = String(v).replace(/[^\d]/g, '');
-  if (!n) return String(v);
-  return n.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return n ? formatNumber(Number(n)) : String(v);
 }
 
 export function srPlural(num, unit) {

@@ -6,6 +6,7 @@ import Unfold from 'components/ui/Unfold';
 import Image from 'components/AppImage';
 import { hasPhoto, initialsOf } from 'utils/personInitials';
 import { creditWord, formatCredits } from 'utils/formatCredits';
+import { formatNumber } from 'utils/numbers';
 import { salaryClauseParts, useSalaryView } from 'lib/salaryView';
 import { lacksCredits } from 'lib/creditBalance';
 import useDialogFocus from 'hooks/useDialogFocus';
@@ -163,11 +164,11 @@ const BulkActionsToolbar = ({
             <div className={styles.bulkLeft}>
               <label className={styles.checkLabel}>
                 <input type="checkbox" checked={allSelected} onChange={handleSelectAllChange} />
-                {selectedCount} of {allCandidates?.length} selected
+                {formatNumber(selectedCount)} of {formatNumber(allCandidates?.length ?? 0)} selected
               </label>
 
               <span className={styles.bulkInfo}>
-                {selectedCount} not unlocked • {formatCredits(unlockCost)} needed
+                {formatNumber(selectedCount)} not unlocked • {formatCredits(unlockCost)} needed
               </span>
             </div>
 
@@ -176,7 +177,7 @@ const BulkActionsToolbar = ({
                 className={styles.btnPrimary}
                 onClick={() => handleBulkAction('unlock')}
               >
-                <Icon name="Unlock" size={14} />Unlock all ({unlockCost})
+                <Icon name="Unlock" size={14} />Unlock all ({formatNumber(unlockCost)})
               </button>
 
               <button className={styles.btnGhost} onClick={() => handleBulkAction('remove')}>
@@ -196,13 +197,13 @@ const BulkActionsToolbar = ({
           <UnlockHead
             icon="AlertTriangle"
             eyebrow="Not enough Credits"
-            title={one ? "Can't unlock this candidate" : `Can't unlock all ${selectedCount} candidates`}
+            title={one ? "Can't unlock this candidate" : `Can't unlock all ${formatNumber(selectedCount)} candidates`}
             titleId="insufficientCreditsTitle"
           />
 
           <p className={unlockStyles.lead}>
-            You have <b>{creditBalance}</b> {creditWord(creditBalance)}, but unlocking{' '}
-            {one ? 'the selected candidate' : `all ${selectedCount} selected candidates`} needs <b>{unlockCost}</b>.
+            You have <b>{formatNumber(creditBalance)}</b> {creditWord(creditBalance)}, but unlocking{' '}
+            {one ? 'the selected candidate' : `all ${formatNumber(selectedCount)} selected candidates`} needs <b>{formatNumber(unlockCost)}</b>.
           </p>
 
           <UnlockNote>
@@ -230,7 +231,7 @@ const BulkActionsToolbar = ({
         >
           <UnlockHead
             eyebrow={one ? 'Unlocking profile' : 'Unlocking profiles'}
-            title={`Unlock ${selectedCount} candidate${one ? '' : 's'}?`}
+            title={`Unlock ${formatNumber(selectedCount)} candidate${one ? '' : 's'}?`}
             titleId="bulkUnlockModalTitle"
             count={selectedCount}
           />
@@ -253,7 +254,7 @@ const BulkActionsToolbar = ({
               <dt>Price</dt>
               <dd className={unlockStyles.priceSplit}>
                 {eachCost != null && (
-                  <span className={unlockStyles.priceEach}>{selectedCount} × {formatCredits(eachCost)}</span>
+                  <span className={unlockStyles.priceEach}>{formatNumber(selectedCount)} × {formatCredits(eachCost)}</span>
                 )}
                 <span className={unlockStyles.price}>{formatCredits(unlockCost)}</span>
               </dd>
@@ -341,7 +342,7 @@ const RemoveConfirm = ({ count, onConfirm, onCancel }) => {
           <div>
             <h3 id="bulkRemoveTitle">Remove candidates</h3>
             <p className={styles.modalSub}>
-              {count} selected candidate{plural}
+              {formatNumber(count)} selected candidate{plural}
             </p>
           </div>
         </div>
@@ -349,7 +350,7 @@ const RemoveConfirm = ({ count, onConfirm, onCancel }) => {
         <div className={styles.modalWarning}>
           <Icon name="AlertTriangle" size={16} />
           <span>
-            Are you sure you want to remove {count} candidate{plural} from your bookmarks? This action cannot be undone.
+            Are you sure you want to remove {formatNumber(count)} candidate{plural} from your bookmarks? This action cannot be undone.
           </span>
         </div>
 

@@ -4,6 +4,7 @@ import CreditCoin from './CreditCoin';
 import { HEADER_FOCUS } from './headerStyles';
 import BuyCreditsModal from 'pages/company/candidate-search-dashboard/components/BuyCreditsModal';
 import { useCreditBalance } from 'lib/creditBalance';
+import { formatNumber } from 'utils/numbers';
 
 const CreditCounter = () => {
   const { balance: creditBalance, lowBalanceThreshold, loaded } = useCreditBalance();
@@ -26,10 +27,10 @@ const CreditCounter = () => {
         <CreditCoin size={20} />
         <span className="ui-credits__amount">
           <span
-            aria-label={loaded ? `${creditBalance} credits left` : 'Credits loading'}
+            aria-label={loaded ? `${formatNumber(creditBalance)} credits left` : 'Credits loading'}
             className={`ui-credits__number ${isLowBalance ? 'ui-credits__number--low' : ''}`}
           >
-            {loaded ? creditBalance : '–'}
+            {loaded ? formatNumber(creditBalance) : '–'}
           </span>
           {isLowBalance && (
             <Icon name="AlertTriangle" size={14} color="var(--color-warning)" aria-label="Low balance" />

@@ -11,6 +11,7 @@ import {
   errorText,
   getCompanyDirectory,
   getCompanyMatches,
+  num,
   rejectCompanyMatch,
   shortDate,
 } from '../adminApi';
@@ -106,7 +107,7 @@ const statusOptions = (items) => [
   ['all', 'All statuses'],
   ...Object.entries(COMPANY_STATUS).map(([id, { label }]) => [id, label]),
   ...Object.entries(MARKS).map(([id, [label]]) => [id, label]),
-].map(([value, label]) => ({ value, label: `${label} (${items.filter(hasStatus(value)).length})` }));
+].map(([value, label]) => ({ value, label: `${label} (${num(items.filter(hasStatus(value)).length)})` }));
 
 /** A row of MONEY_COLUMNS out of a row of the directory. */
 const asCustomer = (c) => ({ ...c.money, id: c.id, name: c.name, logoUrl: c.logoUrl, rating: c.reviews.averageRating, reviewCount: c.reviews.total });
@@ -136,8 +137,8 @@ const DirectoryList = ({ directory, list, shown, show }) => {
       <div className="showing">
         <span>
           {items.length >= limit && !shown.q
-            ? `Showing ${rows.length} of the newest ${limit} companies, out of ${total}. Search to find the others.`
-            : `Showing ${rows.length} of ${count(total, 'company', 'companies')}`}
+            ? `Showing ${num(rows.length)} of the newest ${num(limit)} companies, out of ${num(total)}. Search to find the others.`
+            : `Showing ${num(rows.length)} of ${count(total, 'company', 'companies')}`}
         </span>
         {whole && <Segmented label="Columns" options={VIEWS} value={shown.view} onChange={(view) => show({ view, sort: '' })} />}
       </div>

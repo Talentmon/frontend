@@ -4,9 +4,10 @@ import Icon from 'components/AppIcon';
 import Skeleton, { BoneCard, BoneLines } from 'components/ui/Skeleton';
 import BuyCreditsModal from '../../candidate-search-dashboard/components/BuyCreditsModal';
 import { useCreditBalance } from 'lib/creditBalance';
+import { formatNumber } from 'utils/numbers';
 import styles from '../styles/purchased.module.scss';
 
-const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const plural = (n, word) => `${formatNumber(n)} ${word}${n === 1 ? '' : 's'}`;
 
 /**
  * Title and the hiring numbers over every unlocked candidate, in one card that
@@ -45,7 +46,7 @@ const PurchasedHeader = ({ analytics, loading = false, showStats = true }) => {
       tone: 'green',
       value: `${hireRate}%`,
       valueTone: hired ? 'green' : '',
-      chip: hired ? `${hired} of ${total} hired` : 'No hires yet',
+      chip: hired ? `${formatNumber(hired)} of ${formatNumber(total)} hired` : 'No hires yet',
       chipTone: hired ? 'green' : 'neutral'
     },
     ...(hired
@@ -59,14 +60,14 @@ const PurchasedHeader = ({ analytics, loading = false, showStats = true }) => {
             chip: 'unlock to hire',
             chipTone: 'neutral'
           },
-          { label: 'Credits per hire', icon: 'Coins', tone: 'gold', value: String(creditsPerHire), chip: 'per hire', chipTone: 'neutral' }
+          { label: 'Credits per hire', icon: 'Coins', tone: 'gold', value: creditsPerHire === null ? '—' : formatNumber(creditsPerHire), chip: 'per hire', chipTone: 'neutral' }
         ]
       : [
           {
             label: 'Moved past New',
             icon: 'ArrowRightLeft',
             tone: 'blue',
-            value: `${movedPastNew} of ${total}`,
+            value: `${formatNumber(movedPastNew)} of ${formatNumber(total)}`,
             chip: `${total ? Math.round((movedPastNew / total) * 100) : 0}%`,
             chipTone: 'blue',
             title: 'Average time to hire and Credits per hire show up after your first hire'
@@ -75,8 +76,8 @@ const PurchasedHeader = ({ analytics, loading = false, showStats = true }) => {
             label: 'Unlocked this week',
             icon: 'Unlock',
             tone: 'gold',
-            value: String(unlockedThisWeek),
-            chip: weekDiff > 0 ? `↑ ${weekDiff} vs last week` : weekDiff < 0 ? `↓ ${-weekDiff} vs last week` : 'Same as last week',
+            value: formatNumber(unlockedThisWeek),
+            chip: weekDiff > 0 ? `↑ ${formatNumber(weekDiff)} vs last week` : weekDiff < 0 ? `↓ ${formatNumber(-weekDiff)} vs last week` : 'Same as last week',
             chipTone: weekDiff > 0 ? 'green' : weekDiff < 0 ? 'red' : 'neutral'
           }
         ]),
@@ -84,8 +85,8 @@ const PurchasedHeader = ({ analytics, loading = false, showStats = true }) => {
       label: 'Credits spent',
       icon: 'Coins',
       tone: 'neutral',
-      value: String(totalSpent),
-      chip: balanceLoaded ? `${balance} left` : '',
+      value: formatNumber(totalSpent),
+      chip: balanceLoaded ? `${formatNumber(balance)} left` : '',
       chipTone: lowCredits ? 'red' : 'neutral',
       buy: lowCredits
     }

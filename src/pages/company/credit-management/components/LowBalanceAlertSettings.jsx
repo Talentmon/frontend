@@ -6,6 +6,7 @@ import Unfold from 'components/ui/Unfold';
 import { useCurrentUser } from 'lib/CurrentUserContext';
 import { creditWord, formatCredits, LOW_BALANCE_EVENT } from 'utils/formatCredits';
 import { getLowBalanceAlert, updateLowBalanceAlert } from '../creditsApi';
+import { formatNumber } from 'utils/numbers';
 import styles from '../styles/credits.module.scss';
 
 const PRESETS = [3, 5, 10, 20];
@@ -300,7 +301,7 @@ const LowBalanceAlertSettings = ({ balance, balanceLoaded, balanceFailed, pacePe
             <div className={styles.lbaEyebrow}>Right now</div>
             <div className={styles.lbaBalance}>
               <BoneValue dark ready={balanceLoaded || balanceFailed} className={styles.lbaBalanceValue}>
-                {balanceLoaded ? balance.toLocaleString('sr-RS') : '—'}
+                {balanceLoaded ? formatNumber(balance) : '—'}
               </BoneValue>
               <span className={styles.lbaBalanceUnit}>{creditWord(balance)}</span>
             </div>

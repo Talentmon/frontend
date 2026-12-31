@@ -1,24 +1,23 @@
 import { useId } from 'react';
-import Input from 'components/ui/Input';
+import AmountInput from 'components/ui/AmountInput';
 import Select from 'components/ui/Select';
 import RatesSourceLink from 'components/RatesSourceLink';
+import { cn } from 'utils/cn';
 import { currencySelectOptions, currencySymbol } from 'utils/currencyService';
 import { getExchangeRate, useExchangeRates } from 'utils/exchangeRateService';
+import { formatNumber } from 'utils/numbers';
 import { SALARY_BASIS_OPTIONS, SALARY_PERIOD_OPTIONS, rangeView, useSalaryView } from 'lib/salaryView';
 import styles from '../styles/dashboard.module.scss';
 
 const currencyOptions = currencySelectOptions();
 
-// Filter inputs are white with the same 9px corners as the dropdowns.
-// White with 9px corners, over Input's own look (dashboard.module.scss .fieldInput).
-const INPUT_CLASS = styles.fieldInput;
+// Filter inputs are white with the same 9px corners as the dropdowns, over ui/Input's look.
+const INPUT_CLASS = cn('ui-input__field', styles.fieldInput);
 
-// Salary inputs take whole numbers only.
-const blockNonDigitKeys = (e) => {
-  if (['e', 'E', '+', '-', '.', ','].includes(e?.key)) e.preventDefault();
-};
+const PLACEHOLDERS = { MONTH: [1500, 4000], YEAR: [18000, 48000] };
 
-const PLACEHOLDERS = { MONTH: ['1,500', '4,000'], YEAR: ['18,000', '48,000'] };
+// As many as a yearly salary of any currency needs (the CV editor takes the same).
+const MAX_DIGITS = 9;
 
 /**
  * Salary filter shared by Search (FilterSidebar), Bookmarked and Purchased.
@@ -45,8 +44,8 @@ const SalaryRangeFilter = ({ value, onChange, rangeLabel = 'Range' }) => {
   const exchangeRates = useExchangeRates();
   const filterCurrency = view.currency;
   const symbol = currencySymbol(filterCurrency);
-  // Left padding grows with the symbol so "RSD" fits as well as "€".
-  const symbolPadding = { paddingLeft: `calc(${symbol.length}ch + 20px)` };
+  // Left padding grows with the symbol so "RSD" fits as well as "€"; little on the right, so "120.000" fits on phones.
+  const symbolPadding = { paddingLeft: `calc(${symbol.length}ch + 20px)`, paddingRight: 4 };
   const hasRange = !!(value?.min || value?.max);
   // What the range means: the terms it was typed in, or the view's while it's empty.
   const terms = rangeView(hasRange ? value : null, view);
@@ -67,19 +66,17 @@ const SalaryRangeFilter = ({ value, onChange, rangeLabel = 'Range' }) => {
   const salaryInput = (bound, label, placeholder) => (
     <div className={styles.salaryField}>
       <span className={styles.salarySymbol} aria-hidden="true">{symbol}</span>
-      <Input
-        type="number"
-        min="0"
-        step="1"
-        inputMode="numeric"
-        className={INPUT_CLASS}
-        placeholder={placeholder}
-        aria-label={`${label} (${filterCurrency})`}
-        style={symbolPadding}
-        value={value?.[bound] || ''}
-        onKeyDown={blockNonDigitKeys}
-        onChange={(e) => change(bound, String(e?.target?.value || '').replace(/\D/g, ''))}
-      />
+      <div className="ui-input">
+        <AmountInput
+          className={INPUT_CLASS}
+          placeholder={formatNumber(placeholder)}
+          aria-label={`${label} (${filterCurrency})`}
+          style={symbolPadding}
+          value={value?.[bound]}
+          maxDigits={MAX_DIGITS}
+          onChange={(digits) => change(bound, digits)}
+        />
+      </div>
     </div>
   );
 

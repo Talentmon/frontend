@@ -27,8 +27,8 @@ const urgent = (c) => c.balance <= 0 || (c.runwayMonths !== null && c.runwayMont
 
 const NUDGE_COLUMNS = [
   { id: 'name', label: 'Company', width: '30%', sortBy: (c) => c.name, cell: (c) => <CompanyLink company={c} /> },
-  { id: 'balance', label: 'Balance', right: true, desc: true, sortBy: (c) => c.balance, cell: (c) => <b className={c.balance ? undefined : 'red'}>{c.balance}</b> },
-  { id: 'burn', label: 'Spent, 30 days', right: true, desc: true, sortBy: (c) => c.burnPerMonth, cell: (c) => c.burnPerMonth },
+  { id: 'balance', label: 'Balance', right: true, desc: true, sortBy: (c) => c.balance, cell: (c) => <b className={c.balance ? undefined : 'red'}>{num(c.balance)}</b> },
+  { id: 'burn', label: 'Spent, 30 days', right: true, desc: true, sortBy: (c) => c.burnPerMonth, cell: (c) => num(c.burnPerMonth) },
   { id: 'runway', label: 'Runway', right: true, desc: true, sortBy: (c) => c.runwayMonths, cell: (c) => runwayLabel(c.runwayMonths) },
   { id: 'active', label: 'Last active', desc: true, sortBy: (c) => (c.lastActiveAt ? +new Date(c.lastActiveAt) : null), cell: (c) => timeAgo(c.lastActiveAt) },
   {

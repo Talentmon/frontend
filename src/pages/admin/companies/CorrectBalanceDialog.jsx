@@ -4,6 +4,7 @@ import { correctCompanyCredits, count, errorText } from '../adminApi';
 import AdminDialog from '../components/AdminDialog';
 import styles from '../components/adminDialog.module.scss';
 import { Segmented } from '../components/PageParts';
+import { formatNumber } from 'utils/numbers';
 
 // Mirrors correct-credits.dto.ts on the backend.
 const MAX_CREDITS = 500;
@@ -30,8 +31,8 @@ const CorrectBalanceDialog = ({ company, balance, onClose, onStale, onDone }) =>
   const n = Number(amount);
   const adding = direction === 'add';
   const refused = n > MAX_CREDITS
-    ? `At most ${MAX_CREDITS} at a time.`
-    : !adding && n > balance && `There ${balance === 1 ? 'is' : 'are'} only ${balance} to take off.`;
+    ? `At most ${formatNumber(MAX_CREDITS)} at a time.`
+    : !adding && n > balance && `There ${balance === 1 ? 'is' : 'are'} only ${formatNumber(balance)} to take off.`;
   const reasonLength = reason.trim().length;
 
   const save = async () => {
@@ -77,7 +78,7 @@ const CorrectBalanceDialog = ({ company, balance, onClose, onStale, onDone }) =>
       </div>
       {refused
         ? <p className={styles.error} role="status">{refused}</p>
-        : <div className={styles.result} role="status">Balance: {balance}{n > 0 && <> → <b>{adding ? balance + n : balance - n}</b></>}</div>}
+        : <div className={styles.result} role="status">Balance: {formatNumber(balance)}{n > 0 && <> → <b>{formatNumber(adding ? balance + n : balance - n)}</b></>}</div>}
       <div>
         <label className={styles.label} htmlFor="correct-reason">Reason <span>(the company reads it in its bell and History)</span></label>
         <TextareaField

@@ -9,11 +9,10 @@ import useSlidingThumb from 'hooks/useSlidingThumb';
 import SectionHead from 'pages/company/company-profile-settings/components/SectionHead';
 import SettingsSkeleton from 'pages/company/company-profile-settings/components/SettingsSkeleton';
 import styles from 'pages/company/company-profile-settings/styles/company.module.scss';
-import { addCatalogAlias, errorText, getAdminCatalog, leaveAsTyped, removeCatalogEntry, saveCatalogEntry, shortDate, undoSorted } from '../../adminApi';
+import { addCatalogAlias, count, errorText, getAdminCatalog, leaveAsTyped, num, removeCatalogEntry, saveCatalogEntry, shortDate, undoSorted } from '../../adminApi';
 import { EntryDialog, NameDialog, SameAsDialog } from './CatalogDialogs';
 import s from '../settings.module.scss';
 
-const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const lower = (text) => text.toLowerCase();
 
 // Rows shown before "Show all": of a list, and of the two cards above it.
@@ -56,7 +55,7 @@ const ShowAll = ({ rows, shown, onClick }) => {
   const more = rows.length > shown.length;
   return (
     <Unfold when={more}>
-      {more && <button type="button" className={`${styles.btnSm} ${s.showAll}`} onClick={onClick}>Show all {rows.length}</button>}
+      {more && <button type="button" className={`${styles.btnSm} ${s.showAll}`} onClick={onClick}>Show all {num(rows.length)}</button>}
     </Unfold>
   );
 };

@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useAuth, useClerk } from '@clerk/react';
+import { setNumberFormat } from 'utils/numbers';
 import apiClient from './apiClient';
 import { setTokenGetter } from './authToken';
 import { clearRememberLogin, isExpiredSessionOnlyLogin } from './rememberMe';
@@ -77,6 +78,8 @@ export function CurrentUserProvider({ children }) {
     const show = (next) => {
       if (mine < shown.current) return;
       shown.current = mine;
+      // Before anything is drawn with the new account: every number on the page is written this person's way.
+      if (typeof next !== 'function') setNumberFormat(next.user?.numberFormat);
       setState(next);
     };
     // Clerk itself, not isSignedIn: joining a team calls the refetch it had before it signed in.
@@ -110,6 +113,23 @@ export function CurrentUserProvider({ children }) {
       launch: data.launch,
     });
   }, [clerk]);
+
+  const { user } = state;
+  /** Settings → Number format. The page is written the new way at once, and the old way again if it couldn't be saved. */
+  const saveNumberFormat = useCallback(async (next) => {
+    const before = user?.numberFormat;
+    const show = (format) => {
+      setNumberFormat(format);
+      setState((prev) => (prev.user ? { ...prev, user: { ...prev.user, numberFormat: format } } : prev));
+    };
+    show(next);
+    try {
+      await apiClient.patch('/auth/me', { numberFormat: next });
+    } catch (err) {
+      show(before);
+      throw err;
+    }
+  }, [user]);
 
   useEffect(() => {
     if (!isLoaded) return;
@@ -185,6 +205,7 @@ export function CurrentUserProvider({ children }) {
         // that are open already (null: this company sees every country's candidates). null for non-company roles.
         launch: state.launch,
         refetch,
+        saveNumberFormat,
       }}
     >
       {children}

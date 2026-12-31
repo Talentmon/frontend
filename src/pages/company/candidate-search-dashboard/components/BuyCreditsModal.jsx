@@ -15,6 +15,7 @@ import {
   listPackagesWithBonuses,
   savingsPercent,
 } from 'pages/company/credit-management/creditsApi';
+import { formatNumber } from 'utils/numbers';
 import styles from '../styles/dashboard.module.scss';
 
 // Packages and their bookmark bonuses, loaded once per page load for every place that opens the modal.
@@ -30,7 +31,7 @@ const loadPackages = () => {
 };
 
 const unitWord = (n) => (n === 1 ? 'Credit' : 'Credits');
-const count = (n) => Number(n).toLocaleString('en-US');
+const count = (n) => formatNumber(Number(n));
 
 // The small line icons of the "Top up credits" design (the pay button keeps our CreditCard icon).
 const Line = ({ size = 14, strokeWidth = 2.2, children }) => (
@@ -184,7 +185,7 @@ const BuyCreditsModal = ({ onClose, onPurchased = () => {}, notice = '' }) => {
                   type="button"
                   role="radio"
                   aria-checked={on}
-                  aria-label={`${pkg.name}, ${pkg.credits} ${unitWord(pkg.credits)} for ${price}`}
+                  aria-label={`${pkg.name}, ${count(pkg.credits)} ${unitWord(pkg.credits)} for ${price}`}
                   className={`${styles.qbPack} ${on ? styles.sel : ''}`}
                   onClick={() => setPickedId(pkg.id)}
                   disabled={busy || done}
@@ -227,7 +228,7 @@ const BuyCreditsModal = ({ onClose, onPurchased = () => {}, notice = '' }) => {
                 <span className={styles.qbRowLabel}>Bonus</span>
                 <span className={styles.qbBonus}>
                   <Line><path d="M6 4h12v17l-6-4-6 4z" /></Line>
-                  <strong>+{selected.bookmarkBonus} bookmarks</strong>
+                  <strong>+{count(selected.bookmarkBonus)} bookmarks</strong>
                   {selected.bookmarkBonusMonths > 0 && <span>for {selected.bookmarkBonusMonths} months</span>}
                 </span>
               </div>

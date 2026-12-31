@@ -1,6 +1,6 @@
 @use '../../styles/mixins' as *;
 
-// RequireAuth while /auth/me loads, when it couldn't be loaded, and for a suspended company.
+// RequireAuth while /auth/me loads, when it couldn't be loaded, and for a deleted account or a suspended company.
 $ink: #0b1a2c;
 $gold: #e6a93c;
 $gold-2: #f2c871;

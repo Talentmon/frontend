@@ -4,6 +4,7 @@ import { useSignIn, useSignUp } from '@clerk/react/legacy';
 import apiClient from '../../../lib/apiClient';
 import { homePathFor, useCurrentUser } from '../../../lib/CurrentUserContext';
 import { setRememberLogin } from '../../../lib/rememberMe';
+import { AccountDeleted } from '../../../components/auth/AuthStatus';
 import CodeInput, { isFullCode } from '../../../components/ui/CodeInput';
 import ContentSwap from '../../../components/ui/ContentSwap';
 import ShowPassword from './ShowPassword';
@@ -35,7 +36,7 @@ const Login = () => {
   const [searchParams] = useSearchParams();
   const { signIn, isLoaded: signInLoaded, setActive: setActiveSignIn } = useSignIn();
   const { signUp, isLoaded: signUpLoaded, setActive: setActiveSignUp } = useSignUp();
-  const { isSignedIn, loading: currentUserLoading, role, company, refetch } = useCurrentUser();
+  const { isSignedIn, loading: currentUserLoading, accountDeleted, role, company, refetch } = useCurrentUser();
 
   const [uiRole, setRole] = useState('hr'); // 'hr' | 'candidate' — matches existing UI naming
   const [mode, setMode] = useState('login'); // 'login' | 'signup'
@@ -431,6 +432,8 @@ const Login = () => {
   // Signed in via Clerk but the account never picked a role (e.g. closed the
   // tab mid-signup before verification). Let them finish without re-entering
   // a password — the Clerk session already exists.
+  if (isSignedIn && accountDeleted) return <AccountDeleted />;
+
   if (showRolePicker) {
     return (
       <div className="auth-page" data-role={uiRole}>

@@ -2,7 +2,7 @@ import { Navigate, useLocation } from 'react-router';
 import { useCurrentUser } from '../../lib/CurrentUserContext';
 import CompanySuspended from './CompanySuspended';
 import NoCompanyAccess from './NoCompanyAccess';
-import { AuthLoadError, AuthLoading } from './AuthStatus';
+import { AccountDeleted, AuthLoadError, AuthLoading } from './AuthStatus';
 
 /**
  * Wrap a route element to require a signed-in Clerk session and (optionally)
@@ -14,11 +14,15 @@ import { AuthLoadError, AuthLoading } from './AuthStatus';
  * `allowSuspended` (the bar around the pages and Help, where support is).
  */
 const RequireAuth = ({ roles, requireCompleteProfile = false, requireOpenSearch = false, allowSuspended = false, children }) => {
-  const { clerkLoaded, isSignedIn, loading, loadError, role, company, companyProfileComplete, companySuspended, searchOpen, refetch } = useCurrentUser();
+  const { clerkLoaded, isSignedIn, loading, loadError, accountDeleted, role, company, companyProfileComplete, companySuspended, searchOpen, refetch } = useCurrentUser();
   const location = useLocation();
 
   if (!clerkLoaded || loading) {
     return <AuthLoading />;
+  }
+
+  if (isSignedIn && accountDeleted) {
+    return <AccountDeleted />;
   }
 
   // Signed in, but /auth/me didn't answer: say so instead of a blank page.

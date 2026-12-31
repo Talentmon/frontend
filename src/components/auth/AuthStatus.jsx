@@ -36,6 +36,27 @@ export const AuthLoading = () => (
   </div>
 );
 
+/**
+ * The account was deleted, but its login is still there (Clerk removes it a moment later, or the backend asks again
+ * until it does). Shown instead of any page, and on the login page.
+ */
+export const AccountDeleted = () => {
+  const clerk = useClerk();
+
+  return (
+    <div className={styles.wrap}>
+      <div className={styles.card}>
+        <span className={`${styles.icon} ${styles.stop}`} aria-hidden="true"><Icon name="UserX" size={22} /></span>
+        <h2>This account was deleted</h2>
+        <p>It can&apos;t be opened any more, but you can create a new one with the same email. If the email is still taken, try again in an hour.</p>
+        <div className={styles.actions}>
+          <button type="button" className={styles.retry} onClick={() => clerk.signOut({ redirectUrl: '/login' })}>Sign out</button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 export const AuthLoadError = ({ onRetry }) => {
   const clerk = useClerk();
   const [busy, setBusy] = useState(false);

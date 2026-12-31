@@ -7,6 +7,8 @@ import { clearSalaryView } from './salaryView';
 
 const CurrentUserContext = createContext(null);
 
+const NOBODY = { user: null, candidate: null, company: null, membership: null, adminProfile: null, launch: null };
+
 const ROLE_HOME = {
   CANDIDATE: '/candidate-profile',
   COMPANY: '/candidate-search-dashboard',
@@ -23,6 +25,9 @@ export function homePathFor(role, company) {
   return ROLE_HOME[role] || '/';
 }
 
+/** The name of what the backend refused a request with (its own exceptions, such as CompanySuspendedException). */
+const refusal = (err) => (err?.response?.status === 403 ? err.response.data?.error : null);
+
 /**
  * Bridges the Clerk session into apiClient (token getter) and loads our own
  * `/auth/me` (Clerk owns identity, our DB owns role/candidate/company — see
@@ -32,7 +37,7 @@ export function homePathFor(role, company) {
 export function CurrentUserProvider({ children }) {
   const { isLoaded, isSignedIn, getToken } = useAuth();
   const clerk = useClerk();
-  const [state, setState] = useState({ loading: true, user: null, candidate: null, company: null, membership: null, adminProfile: null, launch: null });
+  const [state, setState] = useState({ loading: true, ...NOBODY });
 
   useEffect(() => {
     // Register unconditionally, not gated on isSignedIn — that flag lags a
@@ -52,7 +57,7 @@ export function CurrentUserProvider({ children }) {
     if (!isSignedIn) {
       // Signed out: a salary view switched during the visit doesn't carry over to the next one.
       clearSalaryView();
-      setState({ loading: false, user: null, candidate: null, company: null, membership: null, adminProfile: null, launch: null });
+      setState({ loading: false, ...NOBODY });
       return;
     }
     if (!silent) setState((prev) => ({ ...prev, loading: true, error: false }));
@@ -62,7 +67,9 @@ export function CurrentUserProvider({ children }) {
     } catch (err) {
       // Pages behind RequireAuth show "Couldn't load your account" with Try again
       // instead of staying blank. Callers that await refetch still get the error.
-      if (!silent) setState((prev) => ({ ...prev, loading: false, error: true }));
+      // A deleted account whose login is still there for a while: "This account was deleted".
+      if (refusal(err) === 'AccountDeletedException') setState({ loading: false, deleted: true, ...NOBODY });
+      else if (!silent) setState((prev) => ({ ...prev, loading: false, error: true }));
       throw err;
     }
     setState({
@@ -96,17 +103,21 @@ export function CurrentUserProvider({ children }) {
   // Prelaunch: until Talentmon has collected enough CVs, companies see Search but can't search yet, and what comes with it is locked.
   const searchOpen = role !== 'COMPANY' || state.launch?.open !== false;
 
-  // Suspended, or Search closed again, while a page was open: the backend refuses its next request, and /auth/me says
-  // why (RequireAuth shows it).
+  // Deleted, suspended, or Search closed again, while a page was open: the backend refuses its next request, and
+  // /auth/me says why (RequireAuth shows it).
   useEffect(() => {
-    if (!state.company || companySuspended) return undefined;
+    if (!state.user) return undefined;
     const id = apiClient.interceptors.response.use(undefined, (err) => {
-      const reason = err?.response?.status === 403 ? err.response.data?.error : null;
-      if (reason === 'CompanySuspendedException' || (reason === 'SearchNotOpenException' && searchOpen)) refetch({ silent: true }).catch(() => {});
+      const reason = err?.config?.url === '/auth/me' ? null : refusal(err);
+      if (
+        reason === 'AccountDeletedException' ||
+        (reason === 'CompanySuspendedException' && !companySuspended) ||
+        (reason === 'SearchNotOpenException' && searchOpen)
+      ) refetch({ silent: true }).catch(() => {});
       return Promise.reject(err);
     });
     return () => apiClient.interceptors.response.eject(id);
-  }, [state.company, companySuspended, searchOpen, refetch]);
+  }, [state.user, companySuspended, searchOpen, refetch]);
 
   // The other way round nothing is refused: a page left open while Search was closed asks again when it's looked at.
   useEffect(() => {
@@ -126,6 +137,8 @@ export function CurrentUserProvider({ children }) {
         loading: !isLoaded || state.loading,
         // /auth/me failed (offline, server down or waking up): RequireAuth offers Try again.
         loadError: !!state.error,
+        // The account was deleted, and its login still works for a while (RequireAuth and the login page say so).
+        accountDeleted: !!state.deleted,
         user: state.user,
         candidate: state.candidate,
         company: state.company,
